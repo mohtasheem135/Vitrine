@@ -1,0 +1,133 @@
+---
+slug: scroll-snap
+title: Scroll Snap
+pillar: layout-structure
+category: overflow-scroll
+subcategory: scroll-snap
+tags: [scroll-snap, carousel, overflow, snap-align, scroll-padding]
+summary: CSS scroll-snap locks a scroll container to clean stopping points for carousels and full-page sections.
+difficulty: beginner
+stack: [css, tailwind]
+preview: scroll-snap
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pure-CSS mechanism where a scroll container declares snap points and its children declare where they align, so the viewport settles on a slide or section instead of stopping mid-content.
+whereToUse:
+  - Image or card carousels that should rest on one slide at a time
+  - Full-page section scrollers where each panel fills the viewport
+  - Onboarding or story flows stepped through one screen per swipe
+whenNotToUse:
+  - Long-form reading content users need to scan freely
+  - Cases where forced stopping points fight the user's intent
+related: [horizontal-scroll-row, overflow-container, scroll-anchoring]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind horizontal carousel using CSS scroll snap. The
+      container is overflow-x-auto with snap-x snap-mandatory, each slide is
+      snap-center and full width. Keep it keyboard scrollable.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a CSS scroll-snap carousel in React + TypeScript with Tailwind.
+      Requirements:
+      - Scroll container: overflow-x-auto, scroll-snap-type x mandatory, and
+        scroll-padding so snapped slides clear any sticky controls.
+      - Each slide: shrink-0, w-full (or a fixed width), scroll-snap-align center.
+      - Add overscroll-behavior-x contain so swiping past the ends does not chain
+        to the page.
+      - Accessibility: give the container role and an aria-label, make it
+        focusable with tabIndex 0 so keyboard users can scroll with arrow keys,
+        and keep the native scrollbar visible.
+      Render five slides.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + Tailwind component demonstrating CSS scroll snap. Use
+      scroll-snap-type on the container and scroll-snap-align on children.
+      Show both a horizontal carousel (snap x mandatory, slides snap-center) and
+      note how to switch to vertical full-page sections (snap-y, h-screen panels).
+      Explain scroll-padding and overscroll-behavior in comments. Keyboard users
+      must be able to scroll the region.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind scroll-snap carousel. Container has
+      scroll-snap-type x mandatory, scroll-padding-inline for sticky controls, and
+      overscroll-behavior-x contain. Slides are scroll-snap-align center, shrink-0.
+      Use snap-proximity (not mandatory) when slides vary in size. Make the
+      container focusable with a visible focus ring and an accessible label, keep
+      the scrollbar, and respect prefers-reduced-motion for any programmatic
+      scrollIntoView. SSR-safe, responsive.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a full-bleed image carousel using CSS scroll snap in React +
+      Tailwind. Horizontal overflow scroll, snap-x snap-mandatory, each image
+      snap-center and full width. Add dot indicators, keep it keyboard and
+      trackpad friendly, and contain overscroll so it does not bounce the page.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a scroll container snap to each child: set scroll-snap-type x mandatory
+      on the parent and scroll-snap-align center on each slide. Add scroll-padding
+      for sticky headers and keep the region keyboard scrollable.
+---
+
+## What it is
+
+Scroll snap is a CSS feature that turns a free-scrolling overflow container into one that settles on predictable stopping points. You set `scroll-snap-type` on the scroll container and `scroll-snap-align` on each child. The browser handles the easing and momentum natively, so a carousel rests cleanly on a slide and a full-page scroller lands squarely on each section — no JavaScript required.
+
+## How it works
+
+The parent declares the axis and strictness; the children declare where they line up.
+
+```css
+.carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;   /* snap on the x axis, always */
+  scroll-padding-inline: 1rem;     /* keep snapped slides clear of edges */
+  overscroll-behavior-x: contain;  /* do not chain swipes to the page */
+}
+.slide {
+  flex: 0 0 100%;                  /* full-width slide */
+  scroll-snap-align: center;       /* snap point at the slide's center */
+}
+```
+
+In Tailwind the same idea reads as utilities:
+
+```tsx
+export function Carousel() {
+  return (
+    <div
+      role="region"
+      aria-label="Featured slides"
+      tabIndex={0}
+      className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-px-4"
+    >
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="shrink-0 basis-full snap-center p-4">
+          <div className="h-64 rounded-xl bg-neutral-200" />
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+Use `mandatory` when every slide is the same size and you always want a snap; use `proximity` when slides vary or you want snapping only when the user lands close to a point. `scroll-padding` offsets the snap so a sticky header or inset does not cover the snapped child.
+
+## When to use it (and when not)
+
+Reach for scroll snap when content is naturally chunked into equal units — slides, cards, full-screen panels — and resting between them looks broken. It shines for carousels and section scrollers because the native momentum feels better than any JS slider. Avoid it for dense reading content or anything users skim, where forced stops interrupt the flow and frustrate fine scrolling.
+
+## Pitfalls
+
+- `scroll-snap-type: mandatory` can fight the user by yanking them to the next slide even when they meant to stop partway; switch to `proximity` if slides are tall or content overflows a single panel.
+- Forgetting `scroll-padding` makes snapped children hide behind sticky headers or sit flush against edges — set it to the inset you need.
+- Hiding the scrollbar to look cleaner removes a visible affordance; keep `tabIndex={0}` and an `aria-label` so keyboard users can focus the region and arrow through it.
+- Without `overscroll-behavior: contain`, swiping past the last slide chains the scroll to the page behind it, which feels like the carousel leaking.

@@ -1,0 +1,126 @@
+---
+slug: horizontal-scroll-row
+title: Horizontal Scroll Row
+pillar: layout-structure
+category: overflow-scroll
+subcategory: horizontal-scroll-row
+tags: [overflow-x, horizontal, snap, cards, keyboard]
+summary: An overflow-x row of cards that scrolls sideways with snap and stays friendly to keyboard and trackpad users.
+difficulty: beginner
+stack: [css, tailwind]
+preview: horizontal-scroll-row
+images:
+  cover: ""
+  gallery: []
+whatItIs: A single-row flex track set to overflow-x-auto so cards extend past the edge and scroll horizontally, optionally with scroll-snap and accessible focus handling.
+whereToUse:
+  - Card shelves like media rows, product picks, or related links
+  - Tag, chip, or filter strips that exceed the container width
+  - Compact galleries inside a fixed-height section
+whenNotToUse:
+  - Primary content that must be fully visible without scrolling
+  - Layouts where wrapping to multiple rows reads better than sideways scroll
+related: [scroll-snap, overflow-container, scroll-anchoring]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind horizontal card row. A flex track with
+      overflow-x-auto and snap-x, each card shrink-0 with a fixed width and
+      snap-start. Make it keyboard and trackpad scrollable.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a horizontal scroll card row in React + TypeScript with Tailwind.
+      Requirements:
+      - Flex track, overflow-x-auto, gap between cards, snap-x snap-mandatory.
+      - Cards: shrink-0, fixed width (e.g. w-64), snap-start.
+      - scroll-px for the snap inset; overscroll-x-contain so swipes do not move
+        the page.
+      - Accessibility: wrap in a region with aria-label, set tabIndex 0 so it can
+        be focused and scrolled with arrow keys, and keep the scrollbar visible.
+      - Add Prev and Next buttons that call scrollBy by one card width and respect
+        prefers-reduced-motion (behavior auto vs smooth).
+      Render eight cards.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + Tailwind horizontal card shelf. Use a flex container with
+      overflow-x-auto and a gap, fixed-width shrink-0 cards, and scroll snap
+      (snap-x, cards snap-start). Explain in comments why trackpad two-finger
+      scroll works for free and how to enable keyboard scrolling by making the
+      track focusable. Add arrow buttons using scrollBy.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind horizontal scroll row. Flex track,
+      overflow-x-auto, snap-x snap-mandatory, fixed-width shrink-0 cards with
+      snap-start, scroll-px inset, overscroll-x-contain. Provide accessible
+      paging buttons (scrollBy one card width, smooth unless reduced-motion),
+      disable buttons at the ends by reading scrollLeft, keep the scrollbar and a
+      focusable labelled region. Responsive and SSR-safe.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Netflix-style horizontal card row in React + Tailwind. Flex track
+      with overflow-x-auto and scroll snap, fixed-width cards, hover-revealed
+      prev/next arrow buttons that scroll by one viewport, keyboard scrollable,
+      and overscroll contained so it does not drag the page.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a row of cards scroll sideways: a flex container with overflow-x-auto,
+      fixed-width shrink-0 children, optional scroll-snap, and tabIndex 0 plus an
+      aria-label so keyboard and trackpad users can scroll it.
+---
+
+## What it is
+
+A horizontal scroll row is a flex track that lets its children spill past the container width and scroll on the x axis. It is the foundation of card shelves, chip strips, and compact galleries. The browser handles trackpad and touch scrolling for free; your job is to size the children, add optional snap, and make sure keyboard users are not left out.
+
+## How it works
+
+The track scrolls; the children refuse to shrink so they overflow.
+
+```tsx
+export function CardRow() {
+  return (
+    <div
+      role="region"
+      aria-label="Recommended items"
+      tabIndex={0}
+      className="flex gap-4 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-px-4 pb-4"
+    >
+      {Array.from({ length: 8 }, (_, i) => (
+        <article
+          key={i}
+          className="w-64 shrink-0 snap-start rounded-xl border p-4"
+        >
+          <div className="h-36 rounded-lg bg-neutral-200" />
+          <h3 className="mt-3 font-medium">Card {i + 1}</h3>
+        </article>
+      ))}
+    </div>
+  );
+}
+```
+
+The critical bits: `overflow-x-auto` enables the scrollbar, `shrink-0` (Tailwind for `flex-shrink: 0`) keeps each card at its real width instead of squeezing to fit, and `snap-start` lines the next card up with the left edge. For paging buttons, call `el.scrollBy({ left: cardWidth, behavior: "smooth" })`, falling back to `behavior: "auto"` under `prefers-reduced-motion`.
+
+```css
+.row { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  .row { scroll-behavior: auto; }
+}
+```
+
+## When to use it (and when not)
+
+Use a horizontal row for secondary, browsable collections — "more like this", recent items, filter chips — where sideways scanning is a familiar pattern. It keeps a long list compact inside a fixed height. Avoid it for primary content that needs to be seen at a glance, or when wrapping to multiple rows on a grid would let users compare items more easily.
+
+## Pitfalls
+
+- Without `tabIndex={0}` and a label, a mouse-free user cannot focus or scroll the row at all; horizontal scroll is the most commonly inaccessible overflow pattern.
+- Hiding the scrollbar for aesthetics removes the only visual hint that more cards exist off-screen; if you must hide it, add visible arrow buttons or a gradient fade.
+- Forgetting `shrink-0` lets flex squeeze every card to fit, so nothing overflows and there is nothing to scroll.
+- Skipping `overscroll-behavior-x: contain` means reaching the end of the row chains the gesture into navigating the page, which feels accidental.

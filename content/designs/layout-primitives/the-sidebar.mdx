@@ -1,0 +1,133 @@
+---
+slug: the-sidebar
+title: The Sidebar
+pillar: layout-structure
+category: layout-primitives
+subcategory: the-sidebar
+tags: [layout, flexbox, sidebar, responsive, primitive]
+summary: A primitive that pairs a fixed-width sidebar with a fluid main area and wraps to a stack when space runs out, with no media queries.
+difficulty: intermediate
+stack: [css, tailwind, react]
+preview: the-sidebar
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-element layout where one element takes an ideal fixed width and the other fills whatever remains. When the main area would get too narrow, the pair wraps into a vertical stack automatically using flex-basis math instead of a media query.
+whereToUse:
+  - App shells with a navigation rail beside scrolling content
+  - Forms with a label or help column next to inputs
+  - Media plus text rows such as an avatar beside a comment
+whenNotToUse:
+  - When both columns must always stay side by side at every width
+  - When you need three or more aligned columns
+related: [the-switcher, the-cluster, the-cover]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a reusable React + Tailwind Sidebar layout. One side has a fixed width,
+      the other fills the rest, and they wrap to a stack on narrow screens using
+      flex-wrap and flex-basis, no media queries.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Sidebar layout primitive in React + TypeScript + Tailwind.
+      Props: side (left or right), sideWidth, contentMin (a percentage min-width
+      for the main area, default 50%), space, sidebar slot and children for main.
+      Use flex flex-wrap with gap. The sidebar gets a fixed flex-basis and does not
+      grow; the main area gets flex-grow with a basis using contentMin so it wraps
+      below the sidebar when it can no longer fit. No media queries.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a Sidebar component (React + TypeScript + Tailwind) following the
+      Every Layout pattern. Explain the flex-basis trick: the main element has
+      flex-grow plus a flex-basis set so that once it cannot stay above a chosen
+      percentage it wraps under the sidebar with no media query. Expose side,
+      sideWidth, contentMin and space props and show an app shell example.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Sidebar primitive for a React + TypeScript design
+      system. Use flex-wrap with gap, a fixed-basis non-growing sidebar and a
+      growing main area whose flex-basis enforces a minimum width before wrapping,
+      all without media queries. Support side and sideWidth, document the API,
+      give Storybook examples for an app shell and a media object.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a Sidebar layout with Tailwind. A 16rem-wide sidebar sits beside a
+      main area that fills the rest. When the main area drops below half the width
+      it wraps below the sidebar. Use flex-wrap and flex-basis, not breakpoints.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable Sidebar layout component where one column has a fixed width,
+      the other fills the rest, and they stack on narrow screens without media
+      queries.
+---
+
+## What it is
+
+The Sidebar puts two elements next to each other where one has an *ideal* width (a nav rail, an avatar, a label column) and the other takes the remaining space. The clever part is that it reflows to a vertical stack when the container gets too narrow — without a single media query. The threshold is driven by the content, not by an arbitrary device breakpoint.
+
+## How it works
+
+The wrapper is `display: flex` with `flex-wrap: wrap`. The sidebar gets a fixed `flex-basis` and is told *not* to grow. The main element grows and is given a `flex-basis` expressed as a percentage; when honoring that percentage would push the main element below the sidebar's intrinsic width, the flex algorithm wraps it onto the next line.
+
+```css
+.with-sidebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space, 1rem);
+}
+.with-sidebar > .sidebar {
+  flex-basis: var(--sidebar-width, 16rem);
+  flex-grow: 1;
+}
+.with-sidebar > .main {
+  flex-basis: 0;
+  flex-grow: 999;          /* devours leftover space */
+  min-inline-size: 50%;    /* wrap once it can't stay this wide */
+}
+```
+
+The `flex-grow: 999` on the main area means it claims essentially all the free space, pinning the sidebar to its `flex-basis`. The `min-inline-size: 50%` is the wrap trigger: the main area refuses to shrink below half, so the pair breaks to a stack instead.
+
+```tsx
+type SidebarProps = {
+  sideWidth?: string;   // e.g. "16rem"
+  contentMin?: string;  // e.g. "50%"
+  space?: string;       // e.g. "1rem"
+  sidebar: React.ReactNode;
+  children: React.ReactNode;
+};
+
+export function Sidebar({
+  sideWidth = "16rem", contentMin = "50%", space = "1rem",
+  sidebar, children,
+}: SidebarProps) {
+  return (
+    <div className="flex flex-wrap" style={{ gap: space }}>
+      <div className="grow" style={{ flexBasis: sideWidth }}>{sidebar}</div>
+      <div
+        className="grow-[999] basis-0"
+        style={{ minInlineSize: contentMin }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+```
+
+## When to use it
+
+Use it for app shells, dashboards, and any "fixed thing beside a fluid thing" pair: a media object (avatar + comment), a form's help column, a settings nav beside a panel. Because the wrap point depends on actual available space, the same component behaves correctly inside a wide page and a narrow card. For a layout where the two halves are *equal* and switch wholesale between row and stack, reach for the Switcher instead.
+
+## Pitfalls
+
+- **Forgetting `flex-wrap: wrap`.** Without it the sidebar just squashes instead of stacking; nothing reflows.
+- **Tailwind arbitrary `flex-basis`.** The dynamic `sideWidth` is easiest via inline `style`; Tailwind's `basis-*` scale rarely has the exact value you need.
+- **`contentMin` too small.** A tiny `min-inline-size` means the layout almost never wraps and the main area gets uncomfortably narrow on small screens.
+- **Padding inflating the basis.** Set `box-sizing: border-box` (Tailwind default) so padding does not push the wrap threshold around unexpectedly.

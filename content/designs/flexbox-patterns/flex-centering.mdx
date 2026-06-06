@@ -1,0 +1,130 @@
+---
+slug: flex-centering
+title: Centering
+pillar: layout-structure
+category: flexbox-patterns
+subcategory: flex-centering
+tags: [flexbox, centering, alignment, css, tailwind]
+summary: Centering content both horizontally and vertically with Flexbox and how it compares to grid place-items.
+difficulty: beginner
+stack: [css, tailwind]
+preview: flex-centering
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern that centers one or more items along both axes of a container by combining justify-content and align-items in a flex context.
+whereToUse:
+  - Centering a spinner or empty-state message in a panel
+  - Vertically and horizontally centering hero content
+  - Aligning an icon inside a button or badge
+whenNotToUse:
+  - Centering many items in a 2D grid where place-items is simpler
+  - Text centering inside a paragraph where text-align is enough
+related: [flexbox-basics, space-distribution]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Show the classic Flexbox dead-center pattern in Tailwind using flex,
+      items-center, and justify-center on a full-height box.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain how to center content with Flexbox in both CSS and React + Tailwind.
+      Cover justify-center for the main axis and items-center for the cross axis,
+      then show the equivalent grid place-items-center and when each is preferable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a centered empty-state card in React + Tailwind. Center an icon, a
+      heading, and a button vertically and horizontally inside a min-h-screen
+      container, and explain the two flex properties doing the work.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Center wrapper component in React + TypeScript that centers any
+      children with Flexbox. Add an optional axis prop (both, horizontal,
+      vertical) mapped through a static Tailwind class lookup.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a loading overlay in React + Tailwind that perfectly centers a
+      spinner using flex items-center justify-center over a full-screen backdrop.
+  - tool: generic
+    variant: minimal
+    body: |
+      Give the CSS and Tailwind to center a single element both horizontally and
+      vertically inside its parent.
+---
+
+## What it is
+
+Centering is the most common reason people reach for Flexbox. By turning a
+container into a flex context and setting alignment on both axes, a child sits
+perfectly in the middle with no magic numbers, negative margins, or transforms.
+
+## How it works
+
+Set `justify-content: center` to center along the main axis and `align-items:
+center` to center along the cross axis. Together they produce true 2D centering.
+
+```css
+.center {
+  display: flex;
+  justify-content: center; /* main axis */
+  align-items: center;     /* cross axis */
+  min-height: 100vh;
+}
+```
+
+```tsx
+<div className="flex min-h-screen items-center justify-center">
+  <div className="rounded-xl border p-8 text-center">
+    <Spinner />
+    <p>Loading your dashboard</p>
+  </div>
+</div>
+```
+
+The Grid equivalent collapses both axes into one declaration:
+
+```css
+.center-grid {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+```
+
+In Tailwind that is `grid place-items-center`. Both achieve the same result for
+a single centered item.
+
+## When to use it (and when not)
+
+Flex centering is ideal when you center **one** thing, or a small stack that
+should also be centered along its own axis. It composes well with `flex-col` to
+center a vertical group of elements.
+
+When you simply need to drop an item dead-center with no other flex behavior,
+`place-items-center` on a grid is shorter and reads as pure centering intent.
+Reach for Grid when you center items inside cells of a larger 2D layout, since
+you avoid wrapping each cell in its own flex container.
+
+## Responsive notes
+
+Centering rarely needs breakpoint changes, but the container height does. Use
+`min-h-screen` or a fixed height so there is cross-axis space to center within;
+without height, vertical centering has nothing to work against. For stacked
+content, pair `flex-col items-center` so children also center horizontally as
+they stack on mobile.
+
+## Pitfalls
+
+- Vertical centering does nothing if the container has no height. The flex box
+  shrinks to its content, so add `min-height` or a height.
+- Confusing the axes: in `flex-col`, `justify-center` now centers vertically and
+  `items-center` centers horizontally. The properties swap roles.
+- Centering text-only content with flex when `text-align: center` would do.
+  Flex is for boxes, not inline text runs.
+- A centered child with `width: 100%` or a long line can still overflow. Cap it
+  with `max-w-*` so centering stays visually meaningful.

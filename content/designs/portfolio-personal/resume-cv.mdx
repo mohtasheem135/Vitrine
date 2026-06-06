@@ -1,0 +1,124 @@
+---
+slug: resume-cv
+title: Resume / CV
+pillar: page-templates
+category: portfolio-personal
+subcategory: resume-cv
+tags: [resume, cv, experience, skills, print]
+summary: A web resume with a header, experience history, skills, education, and a download-as-PDF action that mirrors a print-friendly layout.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: resume-cv
+images:
+  cover: ""
+  gallery: []
+whatItIs: A single-page web rendering of a curriculum vitae, opening with a name and contact header, then listing work experience, skills, and education in a scannable structure, with a button to download or print a clean PDF version.
+whereToUse:
+  - The resume page of a personal portfolio
+  - As a shareable link to send recruiters
+  - As the canonical online version of a document you also distribute as a file
+whenNotToUse:
+  - A narrative about page already covers your background
+  - When an external resume host is mandated by an application system
+  - When the role wants only a portfolio of work rather than a formal CV
+related: [portfolio-home, about-page, contact-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a React + Tailwind web resume. Header with name, title, and contact links. An Experience section listing roles (company, title, dates, bullet achievements), a Skills section as grouped tags, and an Education section. Add a Download PDF button that triggers a clean print layout via a print stylesheet (hide nav and the button, keep one column). Use semantic headings and accessible link names.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a responsive web resume in React with Tailwind CSS.
+      Regions:
+      1. Header: name as h1, professional title, and contact row (email, location, links) with a Download PDF button.
+      2. Experience: a reverse-chronological list of roles, each with company, title, date range, and bullet-point achievements.
+      3. Skills: grouped categories (Languages, Frameworks, Tools) rendered as tag chips.
+      4. Education: institution, degree, and dates.
+      Print: a print stylesheet (or @media print) that hides navigation and the download button, forces a single column, removes shadows and backgrounds, and avoids breaking a role across pages. The Download PDF button should call window.print() as a baseline. Explain print-specific decisions and heading hierarchy in comments.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production web resume in React + Tailwind. Components: `ResumeHeader`, `ExperienceList`, `SkillGroups`, `EducationList`, `DownloadButton`.
+      Requirements:
+      - Content is data-driven from a structured resume object; reverse-chronological ordering computed, not hardcoded.
+      - A dedicated print stylesheet: hide chrome, single column, neutral ink, page-break-inside avoid on each role and education entry, and printed URLs after link text.
+      - Download PDF triggers window.print() and is hidden in the printed output; optionally support a real PDF export hook.
+      - Strict heading hierarchy (one h1, h2 per section), contact links with accessible names, and a visible focus ring.
+      Provide typed props, no any, and tests for ordering and that print-only/screen-only classes are applied correctly.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a polished web resume that also prints beautifully. Header: large name, a one-line title, a contact row with subtle icons, and a Download PDF button (top-right on screen, hidden in print). Experience as a clean reverse-chronological list with company, role, dates right-aligned, and tight achievement bullets. Skills as grouped chip clusters. Education compact at the bottom. Use a restrained typographic palette, generous line spacing on screen, and a print mode that strips color/shadows to single-column black-on-white with no page breaks inside a role. Mobile: contact row wraps, dates move under titles.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      Add a web resume page to this repo with our React + Tailwind conventions.
+      Compose ResumeHeader, ExperienceList, SkillGroups, EducationList, DownloadButton from a structured resume data object.
+      - Reverse-chronological ordering computed from dates; reuse our Section/Chip primitives.
+      - Add a print stylesheet: hide nav and the Download button, single column, neutral ink, page-break-inside: avoid on each role and education entry, and show link URLs in print.
+      - Download PDF calls window.print() and is excluded from printed output.
+      - One h1, h2 per section; contact links have accessible names; focus rings visible.
+      Add tests verifying ordering and that print-only and screen-only utility classes are applied, then wire the route.
+---
+
+## Anatomy
+
+A web resume is a structured document. The **header** carries name, title, and contact details plus the download action. The **experience list** is the core, in reverse chronological order. A **skills** block groups competencies into scannable clusters. An **education** section closes the credentials. Threaded through it all is the **print layout** that the download button surfaces.
+
+## How it works
+
+The download action drives a print-friendly rendering. The simplest reliable path is the browser's own print pipeline, with a print stylesheet hiding the page chrome and forcing a clean single column, while page-break rules keep each role intact.
+
+```tsx
+function DownloadButton() {
+  return (
+    <button
+      onClick={() => window.print()}
+      className="rounded-lg bg-indigo-600 px-4 py-2 text-white print:hidden focus-visible:ring-2"
+    >
+      Download PDF
+    </button>
+  );
+}
+// in the print stylesheet:
+// @media print {
+//   nav, .print\:hidden { display: none; }
+//   .role { break-inside: avoid; }
+//   body { color: #000; background: #fff; }
+// }
+```
+
+## Layout & structure
+
+On screen the header spans full width with the download button at the top right. Experience and education are single-column lists with dates aligned to the trailing edge; skills use chip clusters that wrap. In print, everything forces to one column, drops shadows and background tints to neutral ink, hides navigation and the button, and applies `break-inside: avoid` so no role is split across pages. On mobile the contact row wraps and dates drop beneath titles.
+
+## Content & copy
+
+Lead with the name and a concise professional title. Experience bullets describe outcomes, not duties, and start with verbs. Date ranges read like 2021 – Present. Skills are grouped under Languages, Frameworks, and Tools. The action reads Download PDF. Keep the whole resume scannable in under a minute; brevity signals confidence.
+
+## States & edge cases
+
+The print view must hide nav and the button and never split a role mid-page. Long bullet lists should still print without overlapping the next entry. Links show their URL in print since they are not clickable on paper. With no education or a single role the layout stays balanced. Provide a fallback if `window.print` is unavailable by linking a static PDF.
+
+## Accessibility
+
+Use one `h1` for the name and `h2` for each section so the outline is clean. Contact links have descriptive names like Email Sam rather than bare icons. The download button is keyboard reachable with a visible focus ring. Date ranges and skill chips read sensibly in source order. Print and screen variants both maintain logical reading order.
+
+## Pitfalls
+
+- **No print stylesheet.** Printing the screen layout drags in nav, shadows, and dark backgrounds; a dedicated print mode is essential.
+- **Roles splitting across pages.** Without break-inside rules, a job's bullets can straddle a page break and read poorly.
+- **Icon-only contact links.** A bare email or LinkedIn glyph needs an accessible name.
+- **Hardcoded ordering.** Compute reverse-chronological order from dates so adding a role can't break sequence.
+- **Hiding link destinations in print.** On paper links aren't clickable, so omitting their URLs loses information.
+
+## Variations
+
+A one-page-strict variant constrains content to fit a single printed sheet. A two-column variant places skills and education in a sidebar with experience as the main column. For developers, add a projects section; for academics, expand education and add publications.

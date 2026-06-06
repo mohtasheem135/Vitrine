@@ -1,0 +1,143 @@
+---
+slug: legal-page
+title: Legal / Terms
+pillar: page-templates
+category: company-trust
+subcategory: legal-page
+tags: [legal, terms, privacy, policy, toc]
+summary: A legal document page with a title, a last-updated date, a table of contents, and long prose sections set at a readable measure.
+difficulty: beginner
+stack: [react, tailwind]
+preview: legal-page
+images:
+  cover: ""
+  gallery: []
+whatItIs: A legal page for terms, privacy policies, or similar documents, presenting a title, an effective or last-updated date, a navigable table of contents, and numbered prose sections set at a comfortable reading width.
+whereToUse:
+  - Terms of service
+  - Privacy policies
+  - Cookie notices
+  - Acceptable-use policies
+whenNotToUse:
+  - Short notices that fit in a paragraph
+  - For interactive consent flows where a document layout would slow the user down
+related: [about-company, contact-page, team-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a Legal/Terms page in React and Tailwind. A title, a last-updated
+      date, a table of contents linking to sections, and long prose sections with
+      numbered headings. Cap the reading measure near 70ch for legibility. Make
+      TOC links jump to anchored sections and keep headings semantically ordered.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a Legal/Terms page with React and Tailwind CSS.
+      Layout:
+        - A header with the document title and a "Last updated: Jun 7, 2026" line.
+        - A table of contents listing every section, each link jumping to an
+          anchored heading.
+        - The document body as numbered sections of long prose, set at a readable
+          measure around 70ch with generous line-height.
+      On desktop, show the table of contents as a sticky sidebar that highlights
+      the section currently in view; on mobile collapse it into a jump menu.
+      Ensure section headings carry stable ids, the table of contents links are
+      keyboard-accessible, and prose remains legible with strong contrast.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production Legal/Terms page in React + TypeScript with Tailwind.
+      Render sections from typed content (id, heading, body). Build a sticky table
+      of contents that scroll-spies the active section via IntersectionObserver
+      and a mobile jump menu. Constrain prose to ~70ch with comfortable
+      line-height and clear heading hierarchy. Add per-heading anchor links with
+      copy-link buttons and a "back to top" control. Accessibility: a labeled
+      navigation landmark for the table of contents, aria-current on the active
+      link, scroll-margin so anchored headings aren't hidden under a sticky bar,
+      and visible focus rings. Keep the page printable.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a Legal/Terms page. A clean header with the document title and a
+      muted last-updated date. A two-column reading layout: a slim sticky table
+      of contents on the left highlighting the current section, and a single
+      column of long legal prose on the right at a comfortable ~70ch width with
+      numbered section headings. A subtle "back to top" button appears on scroll.
+      Sober, trustworthy, document-like aesthetic with excellent readability.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      In this React + Tailwind repo, add a Legal/Terms route. Render sections
+      from typed content with stable heading ids. Build a sticky table of contents
+      using IntersectionObserver scroll-spy with aria-current on the active link,
+      plus a mobile jump menu. Constrain prose to ~70ch, add scroll-margin so
+      anchored headings clear any sticky header, per-heading copy-link buttons, a
+      back-to-top control, and a last-updated line. Use a labeled nav landmark and
+      focus-visible styles, and keep it printable. Write a test that the table of
+      contents lists every section and that anchors resolve to matching ids.
+---
+
+## Anatomy
+
+A legal page is deliberately simple: a **document header** with the title and a **last-updated date**, a **table of contents** that maps the document, and a stack of **prose sections** with numbered headings. The defining concern is readability — long legal text must be set at a comfortable measure so users can actually read it.
+
+The table of contents does double duty: it previews the document's scope and lets users jump to the clause they need.
+
+## How it works
+
+Sections render from typed content, each heading carrying a stable `id`. The table of contents links to those ids; on desktop a scroll-spy using `IntersectionObserver` marks the section in view with `aria-current`. Anchored headings use `scroll-margin` so they aren't hidden under a sticky bar. Each heading offers a copy-link button for citing a specific clause.
+
+```tsx
+function useScrollSpy(ids: string[]) {
+  const [active, setActive] = React.useState(ids[0]);
+  React.useEffect(() => {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible) setActive(visible.target.id);
+      },
+      { rootMargin: "-40% 0px -55% 0px" }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, [ids]);
+  return active;
+}
+```
+
+## Layout & structure
+
+A two-column reading layout pairs a slim sticky table of contents with a single prose column capped near 70ch. On mobile the table of contents collapses into a jump menu above the content. Numbered section headings and generous line-height structure the long text. A back-to-top control appears on scroll for quick navigation through a long document.
+
+## Content & copy
+
+The header must state the document type and a clear last-updated or effective date. Section headings should be short, numbered, and scannable. The prose itself is the lawyers' domain, but the layout should preserve paragraph breaks, lists, and definitions so dense clauses stay parseable. Avoid all-caps blocks; use proper emphasis instead.
+
+## States & edge cases
+
+A very long document needs the scroll-spy and back-to-top to stay usable. Deep-linking to a clause must land with the heading visible, not tucked under a sticky bar. Print and PDF export should drop the sticky table of contents and render clean prose. Multiple versions may need a version selector or an archive link. The page should render fully without JavaScript.
+
+## Accessibility
+
+Wrap the table of contents in a labeled `nav` landmark and mark the active link with `aria-current="location"`. Section headings need stable ids and correct nesting under the page `h1`. Apply `scroll-margin-top` so anchored headings clear sticky elements. Keep contrast high for long reading and ensure copy-link and back-to-top controls have visible focus and accessible names.
+
+## Pitfalls
+
+- **Full-width prose.** Legal text spanning the whole viewport is exhausting to read; cap the measure near 70ch.
+- **Anchors hidden under sticky headers.** Without scroll-margin, deep links land with the heading off-screen.
+- **No table of contents on long documents.** Forcing users to scroll a wall of clauses to find one term frustrates and erodes trust.
+- **All-caps clause blocks.** Long uppercase runs are harder to read and not more legally binding; use normal case with emphasis.
+- **JavaScript-dependent content.** If sections only render with JS, the document fails for crawlers, print, and reader modes.
+
+## Variations
+
+A multi-document hub variant lists terms, privacy, and cookies with a shared shell. A versioned variant adds a date selector showing historical revisions. A localized variant offers language switching with per-language documents. A summary variant pairs each section with a plain-language synopsis beside the formal text.

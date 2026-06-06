@@ -1,0 +1,133 @@
+---
+slug: overflow-container
+title: Overflow Container
+pillar: layout-structure
+category: overflow-scroll
+subcategory: overflow-container
+tags: [overflow, min-height, flex, scrollbar-gutter, scroll]
+summary: Constrain a region so it scrolls internally instead of stretching its parent or the whole page.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: overflow-container
+images:
+  cover: ""
+  gallery: []
+whatItIs: A bounded region with overflow auto that scrolls its own content while the surrounding layout stays fixed, made reliable inside flex and grid by allowing the item to shrink with min-height 0.
+whereToUse:
+  - Sidebars, panels, and chat logs that scroll while the shell stays put
+  - Modal or drawer bodies with a fixed header and footer
+  - Dashboard cards or tables with a capped height
+whenNotToUse:
+  - Short content that fits without scrolling
+  - Main page content where natural document scroll is expected
+related: [scroll-snap, horizontal-scroll-row, scroll-anchoring]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind panel with a fixed header, a scrolling body, and a
+      fixed footer. Use flex flex-col, give the body flex-1 min-h-0 overflow-y-auto
+      so it scrolls instead of pushing the panel taller.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create an internally scrolling panel in React + TypeScript with Tailwind.
+      Requirements:
+      - Outer panel: fixed or capped height, flex flex-col.
+      - Header and footer are flex-none.
+      - Body: flex-1, min-h-0, overflow-y-auto so it takes remaining space and
+        scrolls. Explain why min-h-0 is required for a flex item to shrink below
+        its content.
+      - Add scrollbar-gutter stable so content does not shift when the scrollbar
+        appears.
+      - overscroll-behavior contain so scrolling the body does not chain to the
+        page.
+      - Accessibility: the scroll body is focusable (tabIndex 0) with an
+        aria-label so keyboard users can scroll it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + Tailwind layout with a header, a scrollable content area,
+      and a footer inside a height-constrained shell. Use flex-col, flex-1 and
+      min-h-0 on the scroll area with overflow-y-auto. Explain in comments the
+      min-height 0 flexbox gotcha and add scrollbar-gutter stable to prevent
+      layout shift. Make the scroll region keyboard focusable.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind scroll container. App shell uses
+      flex-col with a header/footer flex-none and a body flex-1 min-h-0
+      overflow-y-auto. Apply scrollbar-gutter stable both-edges to avoid layout
+      shift, overscroll-behavior contain to stop scroll chaining, and overflow
+      clip where you need clipping without a scroll context. Body is a labelled
+      focusable region. Works the same in CSS grid using minmax(0, 1fr).
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a chat panel in React + Tailwind. Fixed-height card, flex-col, a
+      sticky header, a message list that scrolls (flex-1 min-h-0 overflow-y-auto
+      overscroll-contain), and an input footer pinned at the bottom. Use
+      scrollbar-gutter stable so the list does not jump when the scrollbar shows.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a region scroll internally: cap its height, set overflow auto, and if
+      it is a flex or grid child add min-height 0 (or minmax(0,1fr)) so it can
+      shrink. Add scrollbar-gutter stable to avoid layout shift.
+---
+
+## What it is
+
+An overflow container is a region that scrolls its own content while the layout around it stays still — a sidebar, a chat log, a modal body. The mechanism is `overflow: auto`, but the part that trips people up is making the region actually take a bounded height inside a flex or grid parent. Without that, the content pushes the container taller and the whole page scrolls instead.
+
+## How it works
+
+The pattern is a column with a fixed header and footer and a flexible, scrolling middle.
+
+```tsx
+export function Panel() {
+  return (
+    <div className="flex h-96 flex-col rounded-xl border">
+      <header className="flex-none border-b p-3 font-medium">Inbox</header>
+
+      <div
+        role="region"
+        aria-label="Messages"
+        tabIndex={0}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 [scrollbar-gutter:stable]"
+      >
+        {Array.from({ length: 30 }, (_, i) => (
+          <p key={i} className="py-2">Message {i + 1}</p>
+        ))}
+      </div>
+
+      <footer className="flex-none border-t p-3">Reply…</footer>
+    </div>
+  );
+}
+```
+
+The load-bearing line is `min-h-0` on the scroll area. By default a flex item has `min-height: auto`, which refuses to shrink below its content's intrinsic size — so the body grows and never scrolls. Setting `min-height: 0` lets it shrink to its `flex-1` share, and `overflow-y-auto` then kicks in. In CSS Grid the equivalent is a track of `minmax(0, 1fr)`.
+
+```css
+.scroll-area {
+  flex: 1 1 0%;
+  min-height: 0;            /* allow shrink so overflow can scroll */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable; /* reserve space so layout does not shift */
+}
+```
+
+Use `overflow: clip` instead of `hidden` when you only want to cut off overflow without creating a scroll container or a new scroll position.
+
+## When to use it (and when not)
+
+Use an internal scroll region whenever part of the UI should move independently of the rest — fixed app chrome with a scrolling workspace, a drawer with a sticky action bar, a capped-height table. Avoid it for short content that already fits, and resist nesting it inside the main document scroll, where users expect one natural scroll and a second scroll trap feels disorienting.
+
+## Pitfalls
+
+- The number one bug: a flex child that will not scroll. The fix is almost always `min-height: 0` (or `minmax(0, 1fr)` in grid) so the item can shrink below its content.
+- When a scrollbar appears only after content overflows, the layout jumps sideways; `scrollbar-gutter: stable` reserves the space up front.
+- Without `overscroll-behavior: contain`, scrolling to the end of the region chains the gesture to the page behind it, scrolling something the user did not intend.
+- Hiding the scrollbar on a keyboard-reachable region removes its only affordance; keep `tabIndex={0}` and a label so the area can be focused and scrolled.

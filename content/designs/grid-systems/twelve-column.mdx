@@ -1,0 +1,124 @@
+---
+slug: twelve-column
+title: 12-Column Grid
+pillar: layout-structure
+category: grid-systems
+subcategory: twelve-column
+tags: [grid, columns, layout, responsive, spans]
+summary: The classic twelve-column system where items span column counts that divide cleanly into halves thirds quarters and sixths.
+difficulty: beginner
+stack: [css, tailwind]
+preview: twelve-column
+images:
+  cover: ""
+  gallery: []
+whatItIs: A twelve-column grid defines twelve equal column tracks so layout elements can span fractions of the width by occupying spans like 6 for a half 4 for a third and 3 for a quarter.
+whereToUse:
+  - Marketing and content page layouts
+  - Design systems standardising on a column count
+  - Forms and sections needing flexible proportions
+whenNotToUse:
+  - Tiny components where twelve tracks are overkill
+  - Content-driven galleries better served by auto-fit
+related: [css-grid, grid-template-areas, asymmetric]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain why 12 columns divide cleanly, then build a React + Tailwind
+      grid-cols-12 layout with a col-span-8 main and col-span-4 sidebar.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach the 12-column grid system. Explain why 12 divides into halves,
+      thirds, quarters, and sixths. Build a React + Tailwind page using
+      grid-cols-12 with a main content area and sidebar, showing the raw CSS
+      grid-column spans first and then the Tailwind col-span utilities.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a 12-column responsive page in React + Tailwind. Use grid-cols-12,
+      a col-span-12 header, a col-span-8 main, and a col-span-4 aside. Explain
+      how spans add up to 12 and how they reflow on mobile.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production 12-column layout system in React + TypeScript and
+      Tailwind. Provide Col and Row components where span is a typed prop mapped
+      to col-span classes via a static lookup, validated to stay within 12.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a 12-column marketing page in React + Tailwind with header,
+      two-thirds main column, one-third sidebar, and a three-up card row.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a minimal 12-column grid using grid-template-columns repeat(12, 1fr)
+      plus the Tailwind grid-cols-12 with col-span equivalents.
+---
+
+## What it is
+
+The twelve-column grid is the workhorse of web and print layout. The container is
+divided into **twelve equal columns**, and elements span a number of those
+columns. Twelve is chosen because it **divides cleanly** into halves (6), thirds
+(4), quarters (3), and sixths (2) — so the same grid can express the most common
+proportions without fractional widths.
+
+## How it works
+
+Define twelve equal tracks, then place items with column spans that add up to
+twelve per row.
+
+```css
+.layout {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.5rem;
+}
+.header { grid-column: span 12; } /* full width */
+.main   { grid-column: span 8; }  /* two thirds */
+.aside  { grid-column: span 4; }  /* one third  */
+```
+
+Tailwind exposes this directly with `grid-cols-12` and `col-span-*` utilities.
+
+```tsx
+<div className="grid grid-cols-12 gap-6">
+  <header className="col-span-12">Header</header>
+  <main className="col-span-12 lg:col-span-8">Main content</main>
+  <aside className="col-span-12 lg:col-span-4">Sidebar</aside>
+</div>
+```
+
+Because spans are additive, `8 + 4 = 12` fills a row exactly. You can also use
+`col-start-*` to push an item to a specific line, leaving an intentional offset.
+
+## When to use it (and when not)
+
+Use the twelve-column grid for page-level layouts, marketing sites, and design
+systems that need a shared, predictable proportion language across many screens.
+It is the right default whenever designers and engineers must speak the same
+layout vocabulary. Skip it for small isolated components — a card's internals
+rarely need twelve tracks — and for content-count-driven galleries, where
+`auto-fit` adapts better than fixed spans.
+
+## Responsive notes
+
+The twelve-column system shines responsively: keep twelve tracks at every
+breakpoint and only change the **spans**. Elements go full width on mobile and
+split as space grows — `col-span-12 lg:col-span-8`. Because the track count stays
+constant, the gutters and alignment remain stable; only the proportions shift.
+
+## Pitfalls
+
+- **Spans exceeding 12:** if a row's spans sum to more than twelve, items wrap
+  into an implicit new row, often unexpectedly.
+- **Forgetting mobile spans:** an element fixed at `col-span-4` stays a sliver on
+  phones — always set a `col-span-12` base and widen at larger breakpoints.
+- **Dynamic span classes:** `col-span-${n}` will not be compiled; map spans
+  through a static lookup object.
+- **Gutters and totals:** `gap` does not consume column units, so twelve spans
+  still fit — but very large gaps on narrow screens can crush content; scale gap
+  with breakpoints.

@@ -1,0 +1,173 @@
+---
+slug: about-company
+title: About Us
+pillar: page-templates
+category: company-trust
+subcategory: about-company
+tags: [about, company, mission, team, trust]
+summary: A company about page that opens with a mission hero, tells the origin story, surfaces values and stats, teases the team, and closes with a call to action.
+difficulty: beginner
+stack: [react, tailwind]
+preview: about-company
+images:
+  cover: ""
+  gallery: []
+whatItIs: A narrative page that explains who a company is, why it exists, and what it stands for. It stacks a mission hero, an origin story, a values grid, headline stats, a team teaser, and a closing CTA so a visitor leaves trusting the brand.
+whereToUse:
+  - Startup and SaaS marketing sites that need a credibility page
+  - Agencies and studios telling a founding story to win clients
+  - Any brand turning visitors into believers before they buy
+whenNotToUse:
+  - When you have no real story, values, or numbers to share yet
+  - As a substitute for a product or pricing page
+  - For internal tools where users are already logged in
+related: [team-page, careers, contact-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an About Us page in React + Tailwind as stacked sections:
+      a mission hero (eyebrow, big headline, one-line mission, subtle CTA),
+      an origin-story block (heading + two prose paragraphs + a framed image),
+      a 3-column values grid (icon, title, one sentence each),
+      a stats band (4 big numbers with labels),
+      a team teaser (4 avatars + a "Meet the team" link),
+      and a closing CTA band.
+      Use one h1 in the hero, h2 per section, generous vertical rhythm, fully responsive.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a composable About Us page in React + Tailwind, one component per section:
+      MissionHero, StoryBlock, Values, Stats, TeamTeaser, CtaBand.
+      - MissionHero: eyebrow pill, single h1, a one-sentence mission statement, muted subcopy.
+      - StoryBlock: two-column on desktop (prose left, founder photo right), single column on mobile.
+      - Values: responsive grid of 3 to 6 cards, each with an icon, a title, and one line of copy.
+      - Stats: a band of four metrics (e.g. "10k+ customers") with accessible labels under each number.
+      - TeamTeaser: a row of avatars with a link to the full team page.
+      Use a clamp() type scale, consistent section padding like py-20 md:py-28, and semantic landmarks.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production About Us page in React + TypeScript + Tailwind.
+      - Content-driven: each section reads typed props (mission, story[], values[], stats[], team[]) so it is reusable.
+      - Accessibility: exactly one h1, logical heading order, the stats band uses a description list so each number has a programmatic label, every avatar has descriptive alt text, visible focus rings, and a prefers-reduced-motion guard on count-up animations.
+      - Performance: lazy-load the founder photo and team avatars below the fold and reserve their dimensions to avoid layout shift.
+      - Document the analytics event fired by the closing CTA.
+  - tool: v0
+    variant: detailed
+    body: |
+      A warm, editorial About Us page. Centered mission hero with a small eyebrow pill,
+      a large tracking-tight headline, and a one-line mission in muted text. Below it a
+      story section with prose on the left and a softly shadowed founder photo on the right.
+      Then a three-card values grid with rounded-2xl cards and line icons, a full-width
+      stats band with four oversized numbers, a row of circular team avatars with a
+      "Meet the team" link, and a gradient closing CTA. Lots of whitespace, calm palette,
+      responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add an /about route to our Next.js + Tailwind app. Create components/about/ with one
+      file per section (MissionHero, StoryBlock, Values, Stats, TeamTeaser, CtaBand) and
+      compose them in app/(site)/about/page.tsx. Drive all copy, values, stats, and team
+      members from a single about.config.ts. Match our existing design tokens (spacing,
+      radius, type scale). Add page metadata (title, description, OpenGraph). Use next/image
+      for the founder photo and avatars; keep sections server-rendered unless they animate.
+---
+
+## Anatomy
+
+An About page is a **trust narrative** stacked top to bottom, each section answering one question:
+
+1. **Mission hero** — "What do you believe in?" An eyebrow, a single headline, and a one-sentence mission.
+2. **Origin story** — "How did you get here?" Two short prose paragraphs beside a founder or workspace photo.
+3. **Values** — "What do you stand for?" A grid of 3 to 6 named values, each with an icon and one line.
+4. **Stats** — "Are you real and growing?" Four big numbers (customers, years, countries, uptime).
+5. **Team teaser** — "Who's behind this?" A row of avatars with a link to the full team page.
+6. **Closing CTA** — "What now?" A focused band inviting the next step (join, contact, start).
+
+## How it works
+
+The page is **composition, not one giant block** — each section is an independent, reorderable component fed by content. The hero owns the only `h1`; every other section is an `h2`. Keep a single consistent vertical rhythm so the page reads as one calm scroll.
+
+```tsx
+export default function AboutPage() {
+  return (
+    <main>
+      <MissionHero />   {/* the only h1 on the page */}
+      <StoryBlock />
+      <Values />
+      <Stats />
+      <TeamTeaser />
+      <CtaBand />
+    </main>
+  );
+}
+
+function Stats() {
+  const stats = [
+    { value: "10k+", label: "Customers" },
+    { value: "8", label: "Years shipping" },
+    { value: "40", label: "Countries" },
+    { value: "99.9%", label: "Uptime" },
+  ];
+  return (
+    <section className="border-y bg-slate-50 py-16">
+      <h2 className="sr-only">By the numbers</h2>
+      <dl className="mx-auto grid max-w-5xl grid-cols-2 gap-8 px-6 md:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="text-center">
+            <dt className="sr-only">{s.label}</dt>
+            <dd>
+              <span className="block text-4xl font-extrabold">{s.value}</span>
+              <span className="mt-1 block text-sm text-slate-500">{s.label}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+```
+
+## Layout & structure
+
+- Cap content width (`max-w-5xl` for sections, `max-w-3xl` for hero and prose) and center it.
+- Use one rhythm — for example `py-20 md:py-28` on every `section`.
+- The story block is two-column on desktop and stacks to a single column on mobile, photo last.
+- Set prose to a readable measure (`max-w-prose`) so story paragraphs don't run too wide.
+
+## Content & copy
+
+- **Mission:** one sentence on the outcome you create, not the product you ship.
+- **Story:** concrete and specific (the moment it started), never a wall of corporate filler.
+- **Values:** name them as verbs or principles, each backed by one honest line.
+- **Stats:** real, current numbers — round, but don't invent.
+- **CTA:** a verb the visitor wants ("Join us," "Talk to us"), not "Learn more."
+
+## States & edge cases
+
+- If you have **fewer than four stats**, drop to a 2 or 3 column band rather than padding with weak metrics.
+- The team teaser should degrade to 2–3 avatars gracefully and still link out.
+- Long mission headlines must wrap cleanly — test the worst case width.
+- When the founder photo is missing, fall back to a neutral illustration, never a broken image.
+
+## Accessibility
+
+- Exactly **one `h1`** (the mission); section titles are `h2`.
+- Render stats as a description list so each number has a programmatic label, not just a visual one.
+- Every avatar and the founder photo needs real `alt` text (a name or role), never "image."
+- Respect `prefers-reduced-motion` for any count-up or reveal animation.
+
+## Pitfalls
+
+- **Vague mission filler** like "we empower synergy" — say something a competitor couldn't.
+- **Stockphoto values** with no substance — three honest values beat six generic ones.
+- **Inflated or stale numbers** that erode the very trust the page exists to build.
+- **No next step** — an About page with no CTA wastes the goodwill it just earned.
+- **Skipping heading order** by styling stats as headings — use a list, keep `h2` for real sections.
+
+## Variations
+
+- **Timeline story** that replaces the prose block with a vertical milestone list.
+- **Manifesto hero** where the entire viewport is the mission statement in large type.
+- **Investor-focused** variant that leads with stats and logos before the story.

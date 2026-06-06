@@ -1,0 +1,129 @@
+---
+slug: three-pane
+title: Three-Pane
+pillar: layout-structure
+category: page-scaffolds
+subcategory: three-pane
+tags: [grid, three-pane, layout, scaffold, mail]
+summary: A list plus detail plus context arrangement in the style of mail and chat clients that collapses pane by pane as the viewport narrows.
+difficulty: advanced
+stack: [css, tailwind, react]
+preview: three-pane
+images:
+  cover: ""
+  gallery: []
+whatItIs: The Three-Pane scaffold lays out a navigation or list pane, a detail pane, and an optional context pane side by side, each scrolling independently, in the manner of email and chat clients.
+whereToUse:
+  - Email, chat, and messaging clients with folders, threads, and message views
+  - Issue trackers and CRMs showing a list, a record, and related context
+  - File or media browsers with a tree, a list, and a preview
+whenNotToUse:
+  - Simple content pages with one primary reading column
+  - Workflows where users focus on a single record at a time on small screens
+related: [holy-grail, dashboard-shell, sidebar-layout]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a three-pane layout in React and Tailwind like an email client. A list
+      pane, a detail pane, and a context pane, each scrolling on its own. Full
+      height.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a three-pane mail layout in React + Tailwind with semantic
+      landmarks. Requirements:
+      - Full viewport height grid with three columns where the list and context
+        panes are fixed width and the detail pane is minmax(0,1fr).
+      - Use a nav or section for the list, main for the detail, and aside for
+        context, each with its own overflow-y-auto.
+      - Responsive collapse: hide the context pane first, then on mobile show one
+        pane at a time with list-to-detail navigation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a three-pane layout component in React and Tailwind CSS in the style
+      of a mail client. Use CSS Grid with three columns: a fixed-width list, a
+      fluid detail pane using minmax(0,1fr), and a fixed-width context aside. Make
+      the layout min-h-dvh and give each pane its own overflow-y-auto. Use
+      semantic elements for each region.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready three-pane mail layout in React + Tailwind +
+      TypeScript. Three independently scrolling panes via CSS Grid, semantic
+      landmarks, and a responsive strategy that drops the context aside below xl,
+      narrows to list plus detail at lg, and on mobile shows a single pane at a
+      time driven by selection state with a back affordance. Include overscroll
+      containment, labeled regions, and keyboard navigation between list items.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a three-pane email client layout. A left folder and message list, a
+      center reading pane, and a right context panel with details. Full height,
+      each pane scrolls independently, collapses to one pane on mobile.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a full-height three-pane layout with a list, a detail pane, and a
+      context pane that each scroll independently and collapse on mobile.
+---
+
+## What it is
+
+The Three-Pane scaffold is the layout of mail and chat clients: a list pane (folders or conversations), a detail pane (the open message or thread), and a context pane (sender details, attachments, related items). Each pane scrolls independently and serves a distinct level of focus — pick in the list, read in the detail, reference in the context. As the viewport shrinks, panes drop away from the edges inward until a phone shows one pane at a time.
+
+## How it works
+
+A full-height grid with three columns: fixed-width list and context rails flanking a fluid detail pane. Each pane is its own scroll container so a long list and a long message scroll without affecting one another.
+
+```css
+.panes {
+  display: grid;
+  min-height: 100dvh;
+  /* list | detail | context */
+  grid-template-columns: 18rem minmax(0, 1fr) 20rem;
+}
+.panes > * { overflow-y: auto; overscroll-behavior: contain; }
+
+@media (max-width: 80rem) { /* drop context first */
+  .panes { grid-template-columns: 18rem minmax(0, 1fr); }
+}
+```
+
+In React + Tailwind, the list is a `nav`, the detail is `main`, and context is an `aside`, each independently scrolling:
+
+```tsx
+export function ThreePane() {
+  return (
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_20rem]">
+      <nav aria-label="Messages" className="border-r overflow-y-auto overscroll-contain">
+        List
+      </nav>
+
+      <main className="overflow-y-auto overscroll-contain p-6">Detail</main>
+
+      <aside aria-label="Details" className="hidden xl:block border-l overflow-y-auto overscroll-contain p-4">
+        Context
+      </aside>
+    </div>
+  );
+}
+```
+
+The detail pane uses `minmax(0, 1fr)` so it claims the leftover width and never collapses under wide content, while the rails keep their fixed widths. The breakpoint utilities encode the collapse order directly in the column template.
+
+## When to use it (and when not)
+
+Use three panes for triage-style apps where users scan a list, dive into a record, and reference related context without losing their place — email, chat, issue trackers, CRMs, file browsers. It is the wrong tool for linear reading or single-record tasks; a content page or a focused detail view serves those better, and three panes on a phone become a frustrating game of squeezed columns if you don't collapse them properly.
+
+## Responsive notes
+
+Collapse from the outside in. The context `aside` hides first (below `xl`) since it is supplementary. At the next step (below `lg`) you are down to list plus detail. On mobile, show one pane at a time: render the list by default and swap to the detail when an item is selected, with a back control to return — drive this with selection state, not just CSS, so navigation is real. This mirrors how native mail apps behave on phones.
+
+## Pitfalls
+
+- **Three independent scrollers.** Each pane needs its own `overflow-y-auto`; if you scroll the page instead, selecting a far-down list item scrolls the detail out of view. Keep the document body locked.
+- **Detail pane min-width.** Use `minmax(0, 1fr)` for the detail column so a wide quoted email or table doesn't blow the grid out horizontally.
+- **Mobile is stateful, not just CSS.** Hiding panes with breakpoints alone strands users on a phone; the single-pane mobile view must respond to selection and offer a way back.
+- **`dvh` for full height.** Use `min-h-dvh` so panes reach the bottom of the dynamic mobile viewport, and `overscroll-contain` so reaching a pane's end doesn't chain-scroll a neighbor or the page.

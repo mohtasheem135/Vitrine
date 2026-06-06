@@ -1,0 +1,179 @@
+---
+slug: saas-landing-hero
+title: SaaS Landing Page
+pillar: page-templates
+category: marketing-landing
+subcategory: saas-landing
+tags: [saas, landing, marketing, template, hero, conversion]
+summary: The full conventional high-converting SaaS marketing page — nav, hero, logo cloud, feature grid, social proof, pricing peek, and footer.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: saas-landing-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete SaaS marketing page assembled from proven sections — a value-prop hero with dual CTAs, trust logos, a benefits/feature grid, testimonials, and a closing call to action — engineered to move a visitor from "what is this?" to "start free."
+whereToUse:
+  - Product, startup, and B2B SaaS marketing sites
+  - The primary acquisition page a paid campaign points to
+  - Re-launches where a single clear value proposition leads
+whenNotToUse:
+  - Content/editorial sites with no single product to sell
+  - Apps where users are already logged in (use a dashboard)
+  - When you cannot articulate one dominant value proposition yet
+related: [pricing-page, signup, product-landing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a SaaS landing page in React + Tailwind with these sections stacked
+      vertically: a sticky top nav (logo, 4 links, "Sign in" + "Start free"),
+      a centered hero (eyebrow pill, big headline with one word highlighted,
+      one-line subcopy, primary + ghost CTA, "no credit card" note), a grayscale
+      logo strip, a 3-column feature grid with icons, a testimonial, and a footer.
+      Make it fully responsive and use a generous vertical rhythm.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a complete SaaS marketing page as a set of composable React + Tailwind
+      sections (one component each): <Nav>, <Hero>, <LogoCloud>, <Features>,
+      <Testimonial>, <CtaBand>, <Footer>.
+      - Nav: sticky, backdrop-blur on scroll, mobile hamburger -> drawer.
+      - Hero: eyebrow badge, h1 (single gradient-highlighted word), subhead,
+        primary CTA + secondary ghost CTA, micro-trust line, and a framed product
+        screenshot with a soft shadow and subtle gradient glow below the copy.
+      - Features: 3x2 grid, each card = icon, title, one-sentence benefit.
+      - Use a clamp()-based responsive type scale and consistent section padding
+        (e.g. py-20 md:py-28). Semantic landmarks: one <h1>, section headings as <h2>.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production SaaS landing page in React + TypeScript + Tailwind.
+      Requirements:
+      - Content-driven: each section takes typed props (headline, sub, ctas[],
+        logos[], features[], testimonial) so the page is reusable.
+      - Accessibility: a single h1, logical heading order, visible focus rings,
+        accessible names on every CTA, alt text on the product image, and a
+        prefers-reduced-motion guard on any entrance animation.
+      - Performance: prioritize the hero image (fetchpriority="high"), lazy-load
+        below-the-fold imagery, and reserve image dimensions to avoid layout shift.
+      - Provide a clear primary vs secondary action hierarchy and document the
+        analytics events to fire on each CTA click.
+  - tool: v0
+    variant: detailed
+    body: |
+      A modern SaaS landing page. Sticky translucent nav with logo, links, and a
+      gradient "Start free" button. Hero: centered, eyebrow pill ("v2 is live"),
+      large tracking-tight headline with one indigo-highlighted word, muted
+      subcopy, two buttons, and a customer logo row beneath. Then an alternating
+      feature section (text left / screenshot right, then reversed), a 3-card
+      testimonial wall, a gradient CTA band, and a multi-column footer. Clean,
+      lots of whitespace, rounded-2xl cards, soft shadows. Responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Scaffold a SaaS landing route in our Next.js + Tailwind app. Create a
+      `components/marketing/` folder with one file per section (Nav, Hero,
+      LogoCloud, Features, Testimonials, CtaBand, Footer) and compose them in
+      `app/(marketing)/page.tsx`. Drive all copy/links from a single
+      `marketing.config.ts`. Match our existing design tokens (spacing, radius,
+      font scale). Add metadata (title, description, OpenGraph) and ensure the
+      hero image uses next/image with priority. Keep each component server-rendered
+      unless it needs interactivity (mobile nav, CTA tracking).
+---
+
+## Anatomy
+
+A SaaS landing page is a **vertical funnel** of sections, each answering the next
+question a skeptical visitor asks:
+
+1. **Nav** — "Where am I, and how do I start?" Logo, a few links, a quiet "Sign in"
+   and a loud "Start free."
+2. **Hero** — "What is this and why should I care?" The value proposition in one
+   headline, one line of support, and the primary action.
+3. **Logo cloud** — "Do real companies trust it?" A grayscale strip of customer logos.
+4. **Features / benefits** — "What does it actually do for me?" 3–6 benefit cards or
+   alternating feature rows.
+5. **Social proof** — "What do users say?" Testimonials, ratings, or case studies.
+6. **Closing CTA** — "OK, how do I start?" A focused call-to-action band.
+7. **Footer** — "Where's everything else?" Links, legal, social.
+
+## How it works
+
+The page is **composition, not one giant component** — each section is independent and
+reorderable. The hero carries the most weight; everything else supports it.
+
+```tsx
+export default function SaasLanding() {
+  return (
+    <>
+      <Nav />
+      <main>
+        <Hero />        {/* the only h1 on the page */}
+        <LogoCloud />
+        <Features />
+        <Testimonials />
+        <CtaBand />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="mx-auto max-w-3xl px-6 py-24 text-center">
+      <span className="rounded-full border px-3 py-1 text-xs">New · v2 is live</span>
+      <h1 className="mt-6 text-5xl font-extrabold tracking-tight">
+        Ship UI <span className="text-indigo-500">faster</span>
+      </h1>
+      <p className="mt-4 text-lg text-slate-500">The component toolkit for modern teams.</p>
+      <div className="mt-8 flex justify-center gap-3">
+        <button className="rounded-full bg-indigo-600 px-6 py-3 text-white">Start free</button>
+        <button className="rounded-full border px-6 py-3">Book a demo</button>
+      </div>
+      <p className="mt-3 text-xs text-slate-400">No credit card required</p>
+    </section>
+  );
+}
+```
+
+## Layout & structure
+
+- Cap content width (`max-w-6xl` for sections, `max-w-3xl` for hero copy) and center it.
+- Use one consistent vertical rhythm — e.g. `py-20 md:py-28` on every `<section>`.
+- The hero is single-column on mobile; the product shot moves below the copy.
+- Keep the nav sticky with a `backdrop-blur` that engages once the user scrolls.
+
+## Content & copy
+
+- **Headline:** the outcome, not the feature ("Ship UI faster," not "A component library").
+- **Subcopy:** one sentence naming who it's for and the mechanism.
+- **Primary CTA:** a verb the user wants to do ("Start free"), not "Submit."
+- **Feature cards:** lead each with the benefit; the feature is the supporting detail.
+
+## States & edge cases
+
+- CTA buttons need hover, focus-visible, and a disabled/loading state if they submit.
+- The logo cloud should degrade gracefully when you only have 2–3 logos (center them).
+- Long headlines must wrap without breaking the layout — test the worst case.
+
+## Accessibility
+
+- Exactly **one `<h1>`** (the hero); section titles are `<h2>`.
+- Every CTA has an accessible name; icon-only buttons get `aria-label`.
+- The product screenshot needs real `alt` text describing the product, not "hero image."
+- Respect `prefers-reduced-motion` for any reveal/parallax animation.
+
+## Pitfalls
+
+- **Diluting the headline** with two value props — pick one.
+- **Two competing primary buttons** — make the secondary visibly quieter (ghost/outline).
+- **Decorative art instead of a product shot** — show the actual product when you can.
+- **No trust above the fold** — a thin logo strip dramatically lifts conversion.
+
+## Variations
+
+- **Split hero** (copy left, screenshot right) for image-heavy products.
+- **Search/command hero** for tools where the first action is a query.
+- **Video-background hero** for brand-led launches (keep text legible with an overlay).

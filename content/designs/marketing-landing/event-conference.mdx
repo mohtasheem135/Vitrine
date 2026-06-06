@@ -1,0 +1,171 @@
+---
+slug: event-conference
+title: Event / Conference
+pillar: page-templates
+category: marketing-landing
+subcategory: event-conference
+tags: [event, conference, speakers, agenda, tickets]
+summary: A conference landing page with a date-and-location hero, a speakers grid, a session agenda, ticket tiers, venue details, and a prominent register call to action.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: event-conference
+images:
+  cover: ""
+  gallery: []
+whatItIs: A conference landing page that opens with a hero carrying the date and location, presents a speakers grid and a session agenda, lists ticket tiers, shows venue details, and drives sign-ups through a register call to action.
+whereToUse:
+  - Single-track or multi-track conferences and summits selling tickets.
+  - Meetups, workshops, and one-day events that need a schedule and speakers.
+  - Recurring annual events that update speakers and agenda each cycle.
+whenNotToUse:
+  - Always-on products where no fixed date or schedule applies.
+  - Simple RSVP pages that need only a name and a yes or no.
+  - Internal events that do not require public ticketing or marketing.
+related: [pricing-page, signup, contact-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a conference landing page in React and Tailwind CSS. Sections top to
+      bottom: a hero showing the event name, date, and location with a register
+      button; a speakers grid of headshots with names and titles; an agenda list
+      of time-slotted sessions; ticket tiers as pricing cards; a venue section with
+      address and a map placeholder; and a final register CTA. Make it responsive
+      so grids and agenda stack on mobile. Use semantic sections and accessible
+      labels for the schedule and ticket buttons.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a complete conference landing page using React and Tailwind CSS.
+      Sections in order:
+      1. Hero: event name, prominent date and location, and a register CTA.
+      2. Speakers grid: cards with headshot, name, role, and company, responsive
+         from 4 columns down to 1.
+      3. Agenda: a vertical timeline of sessions with start time, title, and speaker;
+         support multiple days with tabs.
+      4. Ticket tiers: three pricing cards (early-bird, standard, VIP) with feature
+         lists and a buy button, highlighting one recommended tier.
+      5. Venue: address, transit notes, and a map placeholder.
+      6. Register CTA closing band.
+      Include sold-out and early-bird-ended states on tickets, accessible time
+      semantics in the agenda, and keyboard-navigable day tabs. Provide full code
+      with mock data.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready conference landing page in React, TypeScript, and
+      Tailwind CSS. Implement a date-and-location hero, a speakers grid, a
+      multi-day agenda with accessible tabs, ticket tiers, a venue section, and a
+      register CTA. Requirements: Speaker, Session, and Ticket types; agenda driven
+      by data with proper time elements; tab panels wired with roving focus and
+      aria-selected; ticket cards with sold-out and early-bird-ended states; WCAG AA
+      contrast; visible focus; and reduced-motion handling. Componentize and keep
+      the data layer separate from presentation.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an exciting conference landing page. A bold hero with the event name,
+      a large date-and-city line, and a glowing Register button over an energetic
+      gradient. Below: a speakers grid of circular headshots with names and roles, a
+      clean agenda timeline with day tabs, three ticket-tier cards with one
+      highlighted Most Popular tier, a venue card with a map and address, and a
+      sticky register bar on scroll. Mobile-first, vibrant, rounded cards, soft
+      shadows. Tailwind only.
+  - tool: cursor
+    variant: production
+    body: |
+      In this repo, build a conference landing page as a React + TypeScript route
+      with Tailwind. Create components: EventHero, SpeakersGrid, Agenda, TicketTiers,
+      Venue, and RegisterCTA. Drive SpeakersGrid, Agenda, and TicketTiers from typed
+      arrays. Agenda supports multiple days via accessible tabs (role=tablist,
+      aria-selected, arrow-key navigation). TicketTiers render sold-out and
+      early-bird-ended states and disable the buy button accordingly. Add time
+      elements with datetime attributes, focus-visible rings, and a prefers-reduced-
+      motion guard. Provide the files and sample data.
+---
+
+## Anatomy
+
+A conference page must answer when, where, who, and how much, then make
+registering effortless. The hero carries the date and location so visitors orient
+instantly. The speakers grid sells the lineup. The agenda shows the value of
+attending hour by hour. Ticket tiers convert, the venue section reassures on
+logistics, and the register CTA appears wherever intent peaks.
+
+## How it works
+
+Speakers, sessions, and tickets render from typed data so each year's update is a
+content change, not a rebuild. The agenda groups sessions by day behind accessible
+tabs, and ticket cards reflect availability state. The hero date uses a real time
+element so it carries machine-readable meaning.
+
+```tsx
+type Ticket = { name: string; price: string; perks: string[]; state: "available" | "soldout" | "ended" };
+
+function TicketCard({ t, featured }: { t: Ticket; featured?: boolean }) {
+  const disabled = t.state !== "available";
+  return (
+    <div className={`rounded-2xl border p-6 ${featured ? "ring-2 ring-indigo-600" : ""}`}>
+      <h3 className="text-lg font-semibold">{t.name}</h3>
+      <p className="mt-2 text-3xl font-bold">{t.price}</p>
+      <ul className="mt-4 space-y-1 text-sm">
+        {t.perks.map((p) => <li key={p}>• {p}</li>)}
+      </ul>
+      <button
+        disabled={disabled}
+        className="mt-6 w-full rounded-lg bg-indigo-600 py-2 text-white disabled:opacity-50"
+      >
+        {t.state === "soldout" ? "Sold out" : t.state === "ended" ? "Early-bird ended" : "Register"}
+      </button>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+A centered container frames every section. The hero is full width with the date
+and location prominent near the headline. The speakers grid runs four columns on
+desktop and collapses to one on mobile. The agenda is a vertical timeline grouped
+by day tabs. Ticket tiers sit in a three-card row with the recommended tier
+visually lifted. The venue pairs address text with a map block, and a register
+CTA closes the page, optionally as a sticky bar.
+
+## Content & copy
+
+The hero must show the exact date and city without scrolling. Speaker cards list
+name, role, and company. Agenda entries lead with the time, then the session
+title and speaker. Ticket tier names should be intuitive, such as Early Bird and
+VIP, with concrete perks. The register CTA should create gentle urgency tied to a
+real deadline rather than a fake countdown.
+
+## States & edge cases
+
+Tickets need available, sold-out, and early-bird-ended states with disabled
+buttons where appropriate. The agenda must handle a single-day event by hiding
+tabs, and a to-be-announced speaker with a placeholder card. If the venue is
+virtual, swap the map for a streaming note. Handle waitlist capture once all tiers
+sell out.
+
+## Accessibility
+
+Use one H1 in the hero and use real time elements with datetime attributes in the
+agenda. Make day tabs a proper tablist with aria-selected and arrow-key
+navigation. Give speaker headshots descriptive alt text, ensure ticket buttons
+announce their disabled reason, meet WCAG AA contrast, keep focus visible, and
+respect `prefers-reduced-motion`.
+
+## Pitfalls
+
+- **Hiding the date and location.** If visitors must hunt for when and where, many leave. Put both in the hero above the fold.
+- **Static agenda markup.** Hardcoding sessions makes multi-day or last-minute changes painful. Drive the schedule from data.
+- **Fake countdown urgency.** Invented timers that reset on reload destroy trust. Anchor urgency to a real ticket deadline.
+- **Inaccessible day tabs.** Tabs without keyboard support and aria-selected exclude many attendees. Implement the full tab pattern.
+- **Unclear ticket states.** A buy button that does nothing when sold out frustrates users. Disable it and label the reason.
+
+## Variations
+
+Add a sponsors section between agenda and tickets for sponsor-funded events.
+Replace the static map with an embedded interactive map. Offer a session filter by
+track for multi-track conferences, or add a past-edition highlights reel for
+recurring annual events.

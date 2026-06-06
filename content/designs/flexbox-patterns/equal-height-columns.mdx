@@ -1,0 +1,132 @@
+---
+slug: equal-height-columns
+title: Equal-Height Columns
+pillar: layout-structure
+category: flexbox-patterns
+subcategory: equal-height-columns
+tags: [flexbox, align-items, stretch, cards, tailwind]
+summary: Giving side-by-side cards matching heights automatically with the default align-items stretch behavior.
+difficulty: beginner
+stack: [css, tailwind]
+preview: equal-height-columns
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern where flex items in a row all stretch to the height of the tallest one because align-items defaults to stretch, producing even columns without scripts or fixed heights.
+whereToUse:
+  - Pricing tables where tiers must align at the bottom
+  - Feature card rows with uneven copy length
+  - Comparison columns that should share a baseline edge
+whenNotToUse:
+  - Cards that intentionally vary in height for visual rhythm
+  - Masonry layouts where uneven heights are the point
+related: [media-object, flex-wrap]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Show three Tailwind cards in a flex row that share equal height because
+      align-items defaults to stretch.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain how Flexbox gives equal-height columns via the default
+      align-items stretch in CSS and React + Tailwind. Show three cards with
+      different copy lengths that still align, and push a button to the bottom
+      of each with mt-auto.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a three-tier pricing row in React + Tailwind where all cards are the
+      same height even with different feature lists. Use flex on the row and a
+      flex-col card with mt-auto on the CTA so buttons align at the bottom.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement an equal-height CardRow in React + TypeScript. The row is a flex
+      container relying on stretch; each card is a flex-col so internal content
+      can push the footer down. Ensure it wraps cleanly on small screens.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a feature comparison of three cards in React + Tailwind with equal
+      heights and bottom-aligned action buttons using flex and mt-auto.
+  - tool: generic
+    variant: minimal
+    body: |
+      Give CSS and Tailwind for two columns that always match height.
+---
+
+## What it is
+
+When you place cards side by side in a flex row, they often have different
+amounts of text and end up ragged. Flexbox fixes this for free: the default
+`align-items: stretch` makes every item grow to the tallest one, giving clean
+equal-height columns with no JavaScript or hardcoded heights.
+
+## How it works
+
+A flex row already stretches its children on the cross axis. You do not set
+anything special; just avoid overriding `align-items`. To then align inner
+elements like a button to the bottom, make each card a column and use `mt-auto`.
+
+```css
+.row {
+  display: flex;
+  gap: 1.5rem;
+  /* align-items: stretch is the default */
+}
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.card .cta {
+  margin-top: auto; /* pin to bottom */
+}
+```
+
+```tsx
+<div className="flex gap-6">
+  {tiers.map((t) => (
+    <div key={t.name} className="flex flex-1 flex-col rounded-xl border p-6">
+      <h3>{t.name}</h3>
+      <p className="text-gray-600">{t.blurb}</p>
+      <button className="mt-auto rounded bg-black px-4 py-2 text-white">
+        Choose
+      </button>
+    </div>
+  ))}
+</div>
+```
+
+The cards stretch to equal height; `mt-auto` shoves each button to the bottom
+edge so they line up regardless of copy length.
+
+## When to use it (and when not)
+
+Use this whenever side-by-side content blocks should read as a tidy set with a
+shared bottom edge: pricing tiers, feature cards, comparison columns. It is the
+simplest way to avoid the classic uneven-card look.
+
+When you actually want varied heights, such as a masonry or staggered gallery,
+stretch works against you and you should set `align-items: flex-start`. For a
+true responsive grid that also handles wrapping with aligned rows, CSS Grid is
+the better tool since flex rows align per row only.
+
+## Responsive notes
+
+Add `flex-wrap` and `flex-1 basis-72` so cards stack on mobile while still
+stretching within each row. Each wrapped row equalizes independently, which is
+usually fine for two or three items. On very small screens, switching to
+`flex-col` makes height equalization moot since items are full width.
+
+## Pitfalls
+
+- Overriding `align-items` to `center` or `flex-start` silently disables the
+  equal-height effect. Leave it at stretch.
+- A child with an explicit `height` will not stretch. Remove fixed heights to
+  let stretch work.
+- `mt-auto` only pins to the bottom when the card itself is a flex column. A
+  plain block card ignores it.
+- Once items wrap, only items within the same row equalize. Across wrapped rows
+  heights can differ, which is where Grid wins.

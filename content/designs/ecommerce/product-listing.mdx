@@ -1,0 +1,167 @@
+---
+slug: product-listing
+title: Product Listing
+pillar: page-templates
+category: ecommerce
+subcategory: product-listing
+tags: [ecommerce, plp, filters, grid, pagination]
+summary: A category page that pairs a faceted filter sidebar and a sort bar with a responsive product-card grid and pagination so shoppers can narrow a large catalog.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: product-listing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A product listing page (PLP), also called a category page. A filter sidebar exposes facets like price, size, color, and brand; a sort bar controls ordering and result counts; and a product-card grid renders the matching items with pagination or infinite scroll. It turns a large catalog into a navigable, narrowable set.
+whereToUse:
+  - Category and collection pages in any storefront
+  - Search-results pages that need faceted refinement
+  - Any catalog large enough to require filtering and sorting
+whenNotToUse:
+  - Tiny catalogs that fit on one screen without filters
+  - Curated single-collection drops better shown as an editorial grid
+  - Flows where a guided quiz or finder serves the user better than facets
+related: [storefront-home, product-detail, shopping-cart]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a product listing page in React + Tailwind. Left: a filter sidebar
+      with facet groups (category, price range, color swatches, size, brand) each
+      as checkboxes. Right: a sort bar showing the result count and a sort dropdown,
+      above a product-card grid (image, name, price, rating). Add pagination at the
+      bottom. On mobile, collapse the sidebar behind a "Filters" button that opens
+      a drawer. Make the grid responsive.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Product Listing page as a React + TypeScript component.
+      - A `FilterSidebar` with collapsible facet groups: price (range slider),
+        color (swatch toggles), size (chips), brand (checkbox list with counts).
+      - A `SortBar` with "X results", active filter pills (removable), and a sort
+        `select` (Featured, Price, Newest, Rating).
+      - A `ProductGrid` of `ProductCard`s (image, title, price, sale badge, rating).
+      - Pagination with prev/next and numbered pages.
+      Lift filter state up; show how selecting a facet updates the result set and the
+      URL query string.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production PLP in React + TypeScript + Tailwind.
+      - Filters drive URL search params so results are shareable and bookmarkable.
+      - Accessibility: the filter sidebar is a labelled `aside`; facet groups use
+        fieldset/legend; the mobile drawer traps focus and closes on Escape; the
+        results region uses `aria-live` to announce the new count.
+      - Performance: virtualize or paginate large grids, lazy-load card images with
+        fixed aspect ratios, and debounce facet changes.
+      - States: loading skeletons, a clear "no results" view with a reset action.
+      - Document the facet data model and how counts are computed.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern category page. Left sidebar (sticky) with neat facet groups:
+      a price slider, round color swatches, size chips, and brand checkboxes with
+      counts. Main area: a top bar reading "248 results" with removable filter
+      pills and a sort dropdown on the right, then a 3-up product grid of rounded
+      cards — image, name, price, a star rating, and a wishlist heart in the corner.
+      Numbered pagination at the bottom. On mobile, a "Filters" button opens a
+      bottom sheet. Lots of whitespace, subtle borders, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a `/c/[category]` PLP route to our Next.js app. Read facet and sort
+      selections from `searchParams`, query our catalog API server-side, and render
+      `ProductCard` from our component library in a responsive grid. Build
+      `FilterSidebar` and `SortBar` in `components/catalog/`; on mobile render the
+      sidebar inside our `Drawer` component. Update the URL on facet changes without
+      a full reload, paginate via a `page` param, and add loading and empty states.
+---
+
+## Anatomy
+
+A PLP is a refinement surface wrapped around a grid:
+
+1. **Filter sidebar** — grouped facets (price, color, size, brand) with counts.
+2. **Sort bar** — result count, active-filter pills, and a sort control.
+3. **Product grid** — reusable cards (image, name, price, rating, wishlist).
+4. **Pagination** — numbered pages or a load-more / infinite scroll.
+
+## How it works
+
+Filters and sort are the single source of truth, ideally encoded in the URL so a refined view is shareable. Changing a facet updates the query, refetches the matching products, and re-announces the count. Each result renders through the same card component used elsewhere in the store.
+
+```tsx
+export function ProductListing({ products, total, facets }: PlpData) {
+  const [params, setParams] = useSearchParams();
+  const toggle = (key: string, value: string) =>
+    setParams((p) => updateFacet(p, key, value));
+
+  return (
+    <div className="mx-auto grid max-w-7xl gap-6 p-6 md:grid-cols-[16rem_1fr]">
+      <FilterSidebar facets={facets} selected={params} onToggle={toggle} />
+      <div>
+        <div className="flex items-center justify-between">
+          <p aria-live="polite">{total} results</p>
+          <select
+            value={params.get("sort") ?? "featured"}
+            onChange={(e) => setParams((p) => p.set("sort", e.target.value))}
+            className="rounded-lg border px-3 py-2"
+          >
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {products.map((p) => <ProductCard key={p.id} product={p} />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+- Desktop uses a two-track grid: a fixed-width sidebar and a fluid grid (`md:grid-cols-[16rem_1fr]`).
+- The sidebar can be `sticky top-20` so facets stay reachable while scrolling.
+- On mobile the sidebar becomes a **drawer / bottom sheet** opened by a "Filters" button; the sort control stays inline.
+- The grid scales 2 to 4 columns; cards keep a consistent image aspect ratio.
+- The sort bar may also become sticky so sort/count and a result-summary stay visible.
+
+## Content & copy
+
+- The result count is precise and live ("248 results"), updating as facets change.
+- Active filters render as removable pills with a "Clear all" affordance.
+- Sort options use plain language ("Price: low to high", not "ASC").
+- Facet counts tell shoppers how many items each option yields before they click.
+
+## States & edge cases
+
+- **Loading:** card skeletons that preserve the grid layout; keep the sidebar interactive.
+- **No results:** an explicit empty state with the active filters listed and a one-tap reset.
+- **Out of stock:** cards show a "Sold out" badge; optionally a facet to hide them.
+- **Filter with zero matches:** disable or grey the facet option and show its count as 0.
+- **Deep pagination:** preserve scroll position and the facet state when navigating back.
+
+## Accessibility
+
+- The sidebar is a labelled `aside`; each facet group is a `fieldset` with a `legend`.
+- The mobile filter drawer traps focus, restores focus on close, and closes on Escape.
+- The results count lives in an `aria-live="polite"` region so screen readers hear updates.
+- Color swatches expose the color name (not color alone) and have visible focus rings.
+- Pagination links are real anchors with `aria-current="page"` on the active page.
+
+## Pitfalls
+
+- **Filters not in the URL** — refined views become unshareable and break the back button.
+- **Silent result updates** — changing a facet without announcing the new count strands assistive-tech users.
+- **Color-only swatches** — relying on hue alone fails colorblind shoppers; pair with a label.
+- **Layout shift on load** — cards without reserved image dimensions jump as photos arrive.
+- **Hidden mobile filters with no count** — bury facets behind a button without showing how many are active and shoppers forget they applied them.
+
+## Variations
+
+- **Top filter bar** — horizontal facet dropdowns instead of a sidebar, freeing full width for the grid.
+- **Infinite scroll** — replace pagination with load-more plus a visible "X of Y" indicator.
+- **List view toggle** — let shoppers switch between a card grid and a denser list layout.

@@ -1,0 +1,137 @@
+---
+slug: chat-messaging
+title: Chat / Messaging
+pillar: page-templates
+category: app-dashboard
+subcategory: chat-messaging
+tags: [chat, messaging, conversations, thread, composer]
+summary: A messaging interface pairing a conversation list with a message thread and a composer, framed by an application shell.
+difficulty: advanced
+stack: [react, tailwind]
+preview: chat-messaging
+images:
+  cover: ""
+  gallery: []
+whatItIs: A real-time chat layout combining a conversations list, a scrollable message thread with grouped bubbles, and a composer for sending new messages.
+whereToUse:
+  - Team chat
+  - Customer support
+  - Direct messaging
+  - Any product where users hold ongoing back-and-forth conversations
+whenNotToUse:
+  - One-off transactional notices or async ticketing where a thread metaphor adds noise; use a feed or queue instead
+related: [crm-dashboard, settings, user-profile]
+prompts:
+  - tool: claude
+    variant: minimal
+    title: Minimal brief
+    body: |
+      Build a Chat / Messaging page in React and Tailwind.
+      Two main regions: a conversation list (avatar, name, last-message preview, time, unread badge) and a message thread (date dividers, grouped bubbles, own vs other alignment, read receipts) with a composer at the bottom (text input, attach, send).
+      Wrap it in an app shell with a topbar (search, new chat, avatar).
+      Selecting a conversation loads its thread. On mobile show the list, then the thread with back navigation. Auto-scroll to the newest message. Add loading skeletons, an empty-thread state, and a no-conversation-selected state. Use semantic landmarks and keep it accessible.
+  - tool: chatgpt
+    variant: detailed
+    title: Detailed build
+    body: |
+      Create a responsive Chat / Messaging page with React and Tailwind CSS.
+      Regions:
+      - Conversation list: each row has an avatar with presence dot, name, last-message snippet, timestamp, and an unread count badge. A search field filters conversations.
+      - Message thread: a sticky header with the contact name and presence, date dividers, message bubbles grouped by sender with own messages right-aligned, timestamps, and read receipts. A typing indicator appears when the other person types.
+      - Composer: a growing text area, attach and emoji buttons, and a send button; Enter sends, Shift+Enter newlines.
+      Topbar: search, a New chat button, and an avatar menu.
+      Responsive: list + thread on desktop; on mobile show the list then the thread with back navigation.
+      Auto-scroll to newest on send and on new incoming messages unless the user has scrolled up (then show a jump-to-latest pill). Provide loading skeletons, an empty-thread state, a no-selection placeholder, and an error state. Use nav, main, and complementary landmarks and ensure full keyboard support.
+  - tool: gemini
+    variant: production
+    title: Production implementation
+    body: |
+      Implement a production-grade Chat / Messaging interface in React with Tailwind CSS.
+      Architecture: conversation list and thread as independent components; selection in a store reflected in the URL; messages keyed stably and grouped by sender and day.
+      Performance: virtualize both the conversation list and the message thread, maintain scroll anchoring so prepending older messages on scroll-up does not jump, batch incoming socket updates, and debounce search. Lazy-load media in bubbles.
+      Realtime: optimistic send with pending/sent/failed states and retry; a typing indicator throttled; presence updates.
+      Responsive: list + thread on desktop, single pane with back navigation on mobile.
+      Accessibility: the thread as a log region with aria-live polite for incoming messages, an accessible name per region, focus returned to the composer after send, a roving tabindex over conversations, and a skip link. Provide loading, empty, no-selection, and error states.
+  - tool: v0
+    variant: detailed
+    title: v0 generation
+    body: |
+      Design a Chat / Messaging screen with React and Tailwind.
+      Left: a conversation list with circular avatars (with a small presence dot), name, a gray last-message preview, a right-aligned time, and a rounded unread badge; an accent highlight on the active conversation.
+      Right: a thread with a slim header (avatar, name, presence), centered date dividers, chat bubbles (own messages accent-colored and right-aligned, others neutral and left-aligned), small timestamps, and read ticks. A composer bar with a rounded growing input, attach and emoji icons, and a send button.
+      Use a clean light surface, soft bubble corners, comfortable spacing, and a subtle thread background. On mobile show the list then the thread with a back arrow. Show skeletons while loading and a friendly empty state. Keep contrast and focus states strong.
+  - tool: cursor
+    variant: production
+    title: Cursor / Next.js integration
+    body: |
+      Add a Chat / Messaging route to this Next.js App Router + Tailwind project.
+      Create app/(app)/chat/page.tsx and app/(app)/chat/[id]/page.tsx so the selected conversation drives the URL and the thread.
+      Build components: ConversationList (virtualized), ConversationRow, MessageThread (virtualized with scroll anchoring), MessageBubble, Composer. Fetch the list and initial page of messages in a Server Component; subscribe to a realtime channel on the client for new messages and presence.
+      Implement optimistic send with pending/sent/failed and retry, a throttled typing indicator, Enter-to-send with Shift+Enter newline, and auto-scroll with a jump-to-latest pill when scrolled up.
+      Follow existing conventions: the cn() helper, design tokens, and the shared topbar. Show the list then the thread with back nav on mobile. Add loading.tsx skeletons and an error.tsx boundary. Use a log region with aria-live for the thread, return focus to the composer after send, and include a skip link.
+---
+
+## Anatomy
+
+Chat is a list-detail layout tuned for conversation: a list to pick a thread, a thread of grouped bubbles, and an always-present composer.
+
+- Conversation list: avatar, name, preview, time, unread badge.
+- Thread: date dividers, grouped bubbles, own vs other alignment, receipts.
+- Composer: growing input, attach, emoji, send.
+- Topbar: search, new chat, avatar.
+
+## How it works
+
+The selected conversation id drives the thread and the URL. The thread is a scrollable log that anchors to the bottom; sending appends an optimistic bubble, and incoming messages append unless the user has scrolled up, in which case a jump-to-latest pill appears.
+
+```tsx
+function ChatLayout({ selectedId }: { selectedId?: string }) {
+  return (
+    <div className="grid h-full grid-cols-1 md:grid-cols-[20rem_1fr]">
+      <nav aria-label="Conversations" className="border-r overflow-y-auto">
+        <ConversationList selectedId={selectedId} />
+      </nav>
+      <main id="content" aria-label="Conversation" className="flex flex-col">
+        {selectedId ? (
+          <>
+            <div role="log" aria-live="polite" className="flex-1 overflow-y-auto">
+              <MessageThread id={selectedId} />
+            </div>
+            <Composer conversationId={selectedId} />
+          </>
+        ) : (
+          <NoConversationSelected />
+        )}
+      </main>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+A two-track grid pins the list and flexes the thread. The thread itself is a flex column: a sticky header, a growing scrollable log, and a pinned composer. On mobile the list fills the screen and selecting a conversation pushes the thread with a back control. Both list and log virtualize.
+
+## Content & copy
+
+List rows show name, a one-line last-message preview, a relative time, and an unread count. Bubbles carry the message text, a timestamp, and a read receipt for own messages. Date dividers read "Today", "Yesterday", or a date. The placeholder reads "Select a conversation to start chatting".
+
+## States & edge cases
+
+Skeletons load the list and thread. An empty thread invites the first message. Own messages show pending, sent, and failed states with retry. A typing indicator appears and clears on a throttle. Scroll-up reveals a jump-to-latest pill. Long messages wrap; links and media render safely.
+
+## Accessibility
+
+Mark the thread as a `log` with `aria-live="polite"` so incoming messages are announced without stealing focus. Return focus to the composer after sending. Use a roving tabindex over conversations, give each region a name, and ensure Enter sends while Shift+Enter inserts a newline. Provide a skip link and visible focus.
+
+## Pitfalls
+
+- **Forcing scroll to bottom while reading history.** Only auto-scroll when the user is already at the bottom; otherwise show a jump pill.
+- **No optimistic send.** Without pending/sent/failed states the UI feels laggy and dropped messages go unnoticed.
+- **Scroll jump when prepending history.** Maintain scroll anchoring so loading older messages does not yank the viewport.
+- **Aria-live too aggressive.** Use polite, not assertive, or every message interrupts the screen reader.
+- **Losing the composer focus after send.** Return focus so users can fire off the next message.
+
+## Variations
+
+Add group chats with member avatars and mentions, threaded replies within a conversation, reactions on bubbles, or voice notes. A pinned-messages bar, message search within a thread, and a right-side details panel for shared media are common extensions.

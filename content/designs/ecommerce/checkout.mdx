@@ -1,0 +1,171 @@
+---
+slug: checkout
+title: Checkout
+pillar: page-templates
+category: ecommerce
+subcategory: checkout
+tags: [ecommerce, checkout, payment, shipping, forms]
+summary: A multi-section checkout that collects contact, shipping, and payment details in one flow beside a sticky order summary so a shopper can review and pay with minimal friction.
+difficulty: advanced
+stack: [react, tailwind]
+preview: checkout
+images:
+  cover: ""
+  gallery: []
+whatItIs: A checkout page is the form-heavy screen where a shopper turns a cart into a paid order. It gathers contact details, a shipping address and method, and payment, usually as stacked sections or numbered steps, while a sticky order summary keeps the items and total in view. The goal is to reduce friction and second-guessing so the shopper completes the purchase.
+whereToUse:
+  - The single-page or stepped flow reached from the cart
+  - Guest and account checkout for physical or digital goods
+  - Any purchase that needs address, shipping choice, and payment capture
+whenNotToUse:
+  - One-tap express buy where a wallet supplies everything
+  - Free signups or lead forms with no payment
+  - Quote requests where no money changes hands at this step
+related: [shopping-cart, product-detail, order-confirmation]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a checkout page in React + Tailwind. Two columns on desktop: a stacked
+      form on the left and a sticky order summary on the right. The form has three
+      sections — Contact (email), Shipping (name, address, city, postal, country, and
+      a shipping-method radio group), and Payment (card number, expiry, CVC). The
+      summary lists items, subtotal, shipping, tax, and total, with a "Place order"
+      button under it. Validate required fields and show inline errors. Stack to one
+      column on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Checkout page as a React + TypeScript component.
+      - Three form sections: `ContactSection` (email), `ShippingSection` (address
+        fields plus a shipping-method radio group that changes the total), and
+        `PaymentSection` (card fields or a payment-element placeholder).
+      - A sticky `OrderSummary` with line items, subtotal, the selected shipping cost,
+        tax, a promo field, and the grand total.
+      - A "Place order" button that is disabled until all sections validate.
+      Manage form state, validate per field with inline errors, recompute the total
+      when the shipping method changes, and explain guest-vs-account checkout.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production checkout in React + TypeScript + Tailwind.
+      - Validate fields with a schema; show inline, field-level errors and a summary
+        of errors on submit; never lose entered data on failure.
+      - Accessibility: each section is a fieldset with a legend; inputs have visible
+        labels, correct autocomplete tokens (email, address-line1, postal-code,
+        cc-number), and errors linked via aria-describedby; the total updates in an
+        aria-live region.
+      - Use a real payment element (do not hand-roll card capture in production);
+        handle a declined card, a 3DS challenge, and a network error without
+        double-charging (idempotency key on submit).
+      - States: submitting spinner with a disabled button, success redirect to the
+        confirmation page, and a recoverable error banner.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern checkout page. Left: a single column with three clearly titled
+      cards — Contact (email), Shipping (full address with a tidy grid of fields and a
+      list of selectable shipping-method options showing price and ETA), and Payment
+      (card number with a card-brand icon, expiry, CVC). Right: a sticky order-summary
+      card with small product thumbnails, subtotal, shipping, tax, a promo input, a
+      bold total, and a full-width dark "Place order" button with a lock icon and
+      "Secure payment" microcopy. Inline validation in red under fields. Soft borders,
+      generous spacing, responsive single column on mobile.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a `/checkout` page to our Next.js app. Build the form with our form library
+      and a Zod schema, split into Contact, Shipping, and Payment sections using our
+      field components with proper autocomplete tokens. Render a sticky `OrderSummary`
+      from the cart, recompute totals when the shipping method changes, and integrate
+      our payment provider's element for card capture. On submit, create the order via
+      our orders API with an idempotency key, handle declines and 3DS, then redirect to
+      `/order/[id]/confirmation`. Add submitting, error, and validation states; keep
+      the total in an aria-live region.
+---
+
+## Anatomy
+
+A checkout is stacked sections paired with a persistent summary:
+
+1. **Contact** — email (and phone) for receipts and order updates.
+2. **Shipping** — address fields and a shipping-method choice that affects the total.
+3. **Payment** — card or wallet capture, ideally via a hosted payment element.
+4. **Order summary** — items, subtotal, shipping, tax, discounts, and the total.
+5. **Place order** — the primary action, disabled until everything validates.
+
+## How it works
+
+The form collects contact, shipping, and payment, each section validated independently so errors stay local. Choosing a shipping method recomputes the total, which the summary reflects live. On submit the order is created with an idempotency key to prevent double charges, payment is captured, and the shopper is redirected to the confirmation page.
+
+```tsx
+export function Checkout({ cart, methods }: CheckoutProps) {
+  const [method, setMethod] = useState(methods[0]);
+  const [errors, setErrors] = useState<Errors>({});
+  const total = cart.subtotal + method.price + cart.tax;
+
+  async function placeOrder(form: FormData) {
+    const result = checkoutSchema.safeParse(Object.fromEntries(form));
+    if (!result.success) return setErrors(toErrors(result.error));
+    await createOrder({ ...result.data, method: method.id }, { idempotencyKey });
+  }
+
+  return (
+    <form action={placeOrder} className="mx-auto grid max-w-6xl gap-8 p-6 lg:grid-cols-[1fr_22rem]">
+      <div className="space-y-8">
+        <ContactSection errors={errors} />
+        <ShippingSection methods={methods} value={method} onMethod={setMethod} errors={errors} />
+        <PaymentSection errors={errors} />
+      </div>
+      <OrderSummary cart={cart} shipping={method.price} total={total} />
+    </form>
+  );
+}
+```
+
+## Layout & structure
+
+- Desktop uses a two-column split: the stacked form and a narrower summary (`lg:grid-cols-[1fr_22rem]`).
+- The summary is `sticky top-20` so items and total stay in view through a long form.
+- Sections are visually separated cards or fieldsets in a clear order: contact, shipping, payment.
+- Address fields use a sensible grid (two-up for city/postal) but collapse to one column on mobile.
+- On mobile the summary collapses to a tappable "Order total" bar that expands the breakdown.
+
+## Content & copy
+
+- Section headings are plain ("Contact", "Shipping", "Payment").
+- Field labels are visible and specific; placeholders never replace labels.
+- The shipping method shows price and estimated delivery so the choice is informed.
+- The pay button states the amount when possible ("Pay $84.00") and signals security.
+- Error copy says what to fix, not just that something is wrong.
+
+## States & edge cases
+
+- **Validation errors:** inline, field-level, with focus moved to the first error on submit.
+- **Shipping change:** the total and tax recompute and announce.
+- **Declined card:** a recoverable banner that keeps entered data and offers a retry.
+- **3DS challenge:** a clear hand-off and return without losing form state.
+- **Submitting:** a disabled button with a spinner so the order is never double-placed.
+- **Out-of-stock at submit:** surface the item and send the shopper back to fix the cart.
+
+## Accessibility
+
+- Each section is a `fieldset` with a `legend`; every input has a visible `label`.
+- Inputs carry correct `autocomplete` tokens (email, address-line1, postal-code, cc-number).
+- Errors are tied to fields via `aria-describedby` and summarized for the whole form on submit.
+- The order total updates inside an `aria-live="polite"` region.
+- The submit button has a clear name, a visible focus ring, and a busy state.
+
+## Pitfalls
+
+- **Hand-rolling card capture** — never collect raw card data yourself; use a hosted payment element for compliance.
+- **No idempotency on submit** — a double click or retry can double-charge the customer.
+- **Losing data on error** — wiping the form after a decline forces a frustrating re-entry.
+- **Missing autocomplete tokens** — without them, browser and password-manager autofill fails and abandonment rises.
+- **Silent total changes** — switching shipping without announcing the new total confuses assistive-tech users.
+
+## Variations
+
+- **Stepped checkout** — split contact, shipping, and payment into numbered steps with a progress indicator.
+- **Express wallet** — surface Apple Pay / Google Pay at the top to skip most of the form.
+- **One-page accordion** — collapse completed sections into editable summaries as the shopper advances.

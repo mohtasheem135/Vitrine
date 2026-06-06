@@ -1,0 +1,143 @@
+---
+slug: adaptive-nav
+title: Adaptive Nav
+pillar: layout-structure
+category: responsive-patterns
+subcategory: adaptive-nav
+tags: [navigation, responsive, hamburger, priority-plus, tailwind]
+summary: A navigation that switches from a horizontal bar to a hamburger drawer at a breakpoint and can prioritize visible links.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: adaptive-nav
+images:
+  cover: ""
+  gallery: []
+whatItIs: A responsive nav that shows inline links on wide screens and collapses to a toggle-driven drawer on narrow ones, optionally using the priority-plus pattern to keep top links visible and overflow the rest into a menu.
+whereToUse:
+  - Marketing and product site headers with several top-level links
+  - Apps that need a full menu on mobile via a drawer
+  - Toolbars with more actions than fit at narrow widths
+whenNotToUse:
+  - Two or three links that fit comfortably at every width
+  - Contexts where a persistent sidebar nav is the better pattern
+related: [breakpoint-strategy, mobile-first]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a React + Tailwind header nav that shows inline links at md and up and
+      a hamburger button that toggles a mobile drawer below md.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an adaptive navbar in React + Tailwind. Inline horizontal links from
+      md up; below md a hamburger toggles a slide-in drawer with the same links.
+      Manage open state with useState, trap focus in the drawer, close on Escape
+      and on link click, and set aria-expanded on the toggle. Explain when to
+      reach for the priority-plus overflow pattern instead.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a responsive site header in React + Tailwind with a logo, primary
+      links, and a CTA button. Collapse links into a hamburger drawer under the
+      md breakpoint. Include accessible labels, aria-expanded, and a backdrop that
+      closes the drawer.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production adaptive nav in React + TypeScript + Tailwind using
+      the priority-plus pattern. Keep the first N links inline and move overflow
+      into a "More" menu when space runs out; below md, switch entirely to a
+      drawer. Handle keyboard navigation, focus management, and resize without
+      layout jank.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind navbar that is a horizontal bar on desktop and a
+      hamburger-triggered drawer on mobile. Include smooth open/close transitions
+      and an overlay.
+  - tool: generic
+    variant: minimal
+    body: |
+      Build a responsive nav: inline links on wide screens, hamburger + drawer on
+      narrow screens. Toggle with a button and aria-expanded.
+---
+
+## What it is
+
+An adaptive nav presents links inline when there's room and collapses them behind
+a toggle when there isn't. The classic version flips at a breakpoint (`hidden
+md:flex` for the bar, a hamburger below). The **priority-plus** refinement keeps
+the most important links visible and pushes the rest into a "More" overflow menu,
+so the nav degrades gracefully instead of disappearing all at once.
+
+## How it works
+
+The simplest reliable approach uses a breakpoint plus a toggled drawer:
+
+```tsx
+function Nav() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="flex items-center justify-between px-4 py-3">
+      <a href="/" className="font-bold">Brand</a>
+
+      {/* Inline links: md and up */}
+      <nav className="hidden gap-6 md:flex">
+        <a href="/features">Features</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs">Docs</a>
+      </nav>
+
+      {/* Hamburger: below md */}
+      <button
+        className="md:hidden"
+        aria-expanded={open}
+        aria-controls="mobile-nav"
+        onClick={() => setOpen((v) => !v)}
+      >
+        Menu
+      </button>
+
+      {open && (
+        <nav
+          id="mobile-nav"
+          className="absolute inset-x-0 top-full flex flex-col gap-2 border-t bg-white p-4 md:hidden"
+        >
+          <a href="/features" onClick={() => setOpen(false)}>Features</a>
+          <a href="/pricing" onClick={() => setOpen(false)}>Pricing</a>
+          <a href="/docs" onClick={() => setOpen(false)}>Docs</a>
+        </nav>
+      )}
+    </header>
+  );
+}
+```
+
+Priority-plus measures how many links fit and overflows the remainder into a
+dropdown — usually with a `ResizeObserver` watching the nav, hiding items past
+the point they wrap, and rendering them inside a "More" button.
+
+## When to use it (and when not)
+
+Use the breakpoint-plus-drawer pattern for most site headers — it's predictable
+and easy to make accessible. Choose priority-plus when link importance varies and
+you want the top one or two always reachable without opening a menu (common in
+admin toolbars and content-heavy sites).
+
+Skip the machinery if you only have two or three links; they'll fit everywhere
+and a drawer just adds friction. If your information architecture is deep, a
+persistent sidebar may serve users better than a collapsing top bar.
+
+## Pitfalls
+
+- **Inaccessible toggle.** The hamburger needs a real `<button>`, an accessible
+  label, and `aria-expanded` reflecting state. A bare clickable `div` fails
+  keyboard and screen-reader users.
+- **No focus management.** When the drawer opens, move focus into it, trap it,
+  and restore focus to the toggle on close. Also close on `Escape`.
+- **Scroll bleed.** An open full-screen drawer should lock body scroll, or the
+  page scrolls behind it on touch devices.
+- **Priority-plus measuring jank.** Recomputing overflow on every resize without
+  debouncing or a `ResizeObserver` causes flicker; measure off-screen and update
+  in a single pass.

@@ -1,0 +1,198 @@
+---
+slug: product-landing
+title: Product Landing
+pillar: page-templates
+category: marketing-landing
+subcategory: product-landing
+tags: [product, landing, ecommerce, marketing, reviews, cta]
+summary: A landing page for a single physical or digital product with a hero product shot, benefit blocks, a spec table, customer reviews, and a buy call to action.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: product-landing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A focused marketing page built around one product. It pairs a large product image with a short value pitch, then walks the visitor through benefits, technical specs, and social proof before closing on a single buy action. Everything on the page exists to justify one purchase decision.
+whereToUse:
+  - A direct-to-consumer page for a single flagship product
+  - A campaign landing page a paid ad or email links to
+  - A pre-order or new-release page for one SKU
+whenNotToUse:
+  - A multi-product catalog or store homepage
+  - A pure information site with nothing to sell
+  - When the product needs a configurator or many variants to choose first
+related: [pricing-page, signup, contact-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a single-product landing page in React + Tailwind, stacked vertically:
+      a split hero (large product image on one side, eyebrow + headline + one-line
+      pitch + price + a primary "Add to cart" button and a quiet "Learn more" link
+      on the other), a 3-column benefits row with small icons, a two-column spec
+      table, a reviews section with star ratings and short quotes, and a closing
+      buy band with the price repeated. One h1 in the hero, section titles as h2.
+      Make it fully responsive: the hero stacks to a single column on mobile with
+      the image first.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a single-product landing page as composable React + Tailwind sections,
+      one component each: `ProductHero`, `Benefits`, `Specs`, `Reviews`, `BuyBand`,
+      `Footer`.
+      - ProductHero: two-column grid; left = product image with a thumbnail strip,
+        right = eyebrow badge, h1, short pitch, price + compare-at price, an
+        "Add to cart" primary button, and a trust line (free returns).
+      - Benefits: 3 cards, each an icon + benefit-led title + one sentence.
+      - Specs: a clean two-column definition table (label / value rows).
+      - Reviews: average rating header plus 3 review cards (stars, name, quote).
+      - BuyBand: repeat price and the primary CTA so users never scroll to buy.
+      Use consistent section padding (py-20 md:py-28) and a max-w-6xl container.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production single-product landing page in React + TypeScript +
+      Tailwind.
+      - Content-driven: a typed `product` prop (title, pitch, price, images[],
+        benefits[], specs[], reviews[], rating) so the page is reusable per SKU.
+      - Accessibility: one h1, logical h2 order, descriptive alt text on the product
+        image (not "image"), star ratings exposed to screen readers via an
+        aria-label like "4.6 out of 5", visible focus rings, and a labelled
+        "Add to cart" button.
+      - Performance: mark the hero product image fetchpriority high, lazy-load the
+        gallery thumbnails and review avatars, and reserve image dimensions to avoid
+        layout shift.
+      - State the analytics events to fire on add-to-cart and gallery interactions.
+  - tool: v0
+    variant: detailed
+    body: |
+      A premium single-product landing page. Hero is a two-column split: a large,
+      softly shadowed product photo on a pale studio background with a small
+      thumbnail strip beneath it on the left; on the right an eyebrow pill, a bold
+      tracking-tight headline, a one-line pitch, a big price with a struck-through
+      compare price, a full-width gradient "Add to cart" button, and a tiny
+      "Free 30-day returns" note. Below: a three-icon benefits row, a tidy spec
+      table with alternating row tint, a reviews wall with gold stars and rounded
+      avatars, and a final centered buy band. Rounded-2xl cards, generous
+      whitespace, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a single-product landing route to our Next.js + Tailwind app. Create
+      `components/product/` with one file per section (ProductHero, Benefits, Specs,
+      Reviews, BuyBand) and compose them in `app/(marketing)/product/page.tsx`.
+      Drive all data from a typed `product.ts` object. Use next/image with priority
+      on the hero shot and lazy thumbnails. Match our design tokens (spacing,
+      radius, font scale). Add route metadata (title, description, OpenGraph image).
+      Keep sections server-rendered; only the image gallery and add-to-cart button
+      are client components.
+---
+
+## Anatomy
+
+A product landing page is a **single purchase argument**, built top to bottom so each
+section removes one more reason not to buy:
+
+1. **Product hero** — the product image (with thumbnails), headline, one-line pitch,
+   price, and the primary "Add to cart" action.
+2. **Benefits row** — 3 short icon cards answering "what's in it for me?"
+3. **Spec table** — the concrete details (size, materials, what's included) for
+   buyers who need facts.
+4. **Reviews** — average rating plus a few real quotes for social proof.
+5. **Buy band** — the price and CTA repeated so nobody has to scroll back up.
+6. **Footer** — shipping, returns, support, legal.
+
+## How it works
+
+The page is a **stack of independent sections** wrapped in one `main`, with the hero
+owning the only `h1`. The price and CTA appear at the top and again in the buy band so
+the purchase action is never more than a screen away.
+
+```tsx
+export default function ProductLanding({ product }: { product: Product }) {
+  return (
+    <main>
+      <ProductHero product={product} /> {/* the page's only h1 */}
+      <Benefits items={product.benefits} />
+      <Specs rows={product.specs} />
+      <Reviews rating={product.rating} reviews={product.reviews} />
+      <BuyBand price={product.price} />
+    </main>
+  );
+}
+
+function ProductHero({ product }: { product: Product }) {
+  return (
+    <section className="mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-2 md:py-28">
+      <img
+        src={product.images[0]}
+        alt={`${product.title} shown from the front`}
+        className="rounded-2xl bg-slate-50 shadow-lg"
+        width={640}
+        height={640}
+      />
+      <div className="flex flex-col justify-center">
+        <span className="w-fit rounded-full border px-3 py-1 text-xs">New release</span>
+        <h1 className="mt-4 text-4xl font-extrabold tracking-tight">{product.title}</h1>
+        <p className="mt-3 text-lg text-slate-500">{product.pitch}</p>
+        <p className="mt-6 text-3xl font-bold">{product.price}</p>
+        <button className="mt-6 rounded-full bg-indigo-600 px-6 py-3 text-white">
+          Add to cart
+        </button>
+        <p className="mt-3 text-xs text-slate-400">Free 30-day returns</p>
+      </div>
+    </section>
+  );
+}
+```
+
+## Layout & structure
+
+- Cap section width at `max-w-6xl` and center it; keep one rhythm like `py-20 md:py-28`.
+- The hero is a two-column grid on `md+` and a single column on mobile, with the
+  product image first so it leads on small screens.
+- Benefits use a `grid-cols-1 sm:grid-cols-3` layout; the spec table is a simple
+  two-column definition list that never needs horizontal scroll.
+- Make the top buy action and the bottom buy band visually identical so the CTA is
+  unmistakable wherever the user is.
+
+## Content & copy
+
+- **Headline:** name the product plus its single biggest outcome, not a feature list.
+- **Pitch:** one sentence on who it's for and why it's better.
+- **Benefits:** lead with the payoff ("Stays cold for 24 hours"), spec second.
+- **Spec rows:** short label, concrete value — do keep them scannable, don't pad with
+  marketing adjectives.
+- **CTA:** an action verb ("Add to cart" / "Buy now"), never "Submit."
+
+## States & edge cases
+
+- Handle **out of stock**: swap the CTA for "Notify me" and disable add-to-cart.
+- The add-to-cart button needs hover, focus-visible, loading, and success states.
+- With **few reviews** (0–2), hide the average-rating header rather than show "1 review."
+- Gallery must work with a single image (hide the thumbnail strip).
+- Long product names and prices in other currencies must not break the hero grid.
+
+## Accessibility
+
+- Wrap content in `main`; the footer in `footer`; nav in `nav`.
+- Exactly one `h1` (the product name); section titles are `h2`.
+- The product image needs descriptive `alt`; gallery thumbnails get meaningful labels.
+- Expose star ratings to assistive tech with an `aria-label` such as "4.6 out of 5
+  stars" rather than relying on icon shapes alone.
+- The buy button has a clear accessible name; keep visible focus rings on all controls.
+- Guard any image zoom or reveal animation behind `prefers-reduced-motion`.
+
+## Pitfalls
+
+- **Burying the price** — show it in the hero and again in the buy band, never only at checkout.
+- **A single competing layout for two CTAs** — keep one loud buy button; demote everything else to a quiet link.
+- **Fake or stock reviews** — thin but real social proof beats a wall of generic quotes.
+- **A spec table that scrolls sideways on mobile** — use stacked label/value rows instead.
+- **Decorative-only hero art** — show the actual product, not a lifestyle mood board, when the goal is to sell it.
+
+## Variations
+
+- **Single-column centered hero** (image on top, pitch and CTA below) for very visual products.
+- **Sticky buy bar** that pins the price and add-to-cart to the viewport edge on scroll.
+- **Comparison-led page** that adds a "vs. the old way" table before reviews for category-defining products.

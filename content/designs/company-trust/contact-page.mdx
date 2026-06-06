@@ -1,0 +1,154 @@
+---
+slug: contact-page
+title: Contact
+pillar: page-templates
+category: company-trust
+subcategory: contact-page
+tags: [contact, form, map, support, validation]
+summary: A contact page pairing a validated message form with contact details, a map, business hours, and links to support channels.
+difficulty: beginner
+stack: [react, tailwind]
+preview: contact-page
+images:
+  cover: ""
+  gallery: []
+whatItIs: A contact page that combines a validated inquiry form with a panel of contact details, an embedded map, business hours, and links out to support so visitors can reach the company their preferred way.
+whereToUse:
+  - Visitors need to get in touch
+  - Request sales
+  - Find a physical location
+  - On marketing sites
+whenNotToUse:
+  - The only channel is in-app support (link to that instead)
+  - When a single mailto link covers the need without a full form
+related: [about-company, careers, team-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a Contact page in React and Tailwind. A contact form (name, email,
+      message) with inline validation, beside a panel of contact details, a map,
+      and business hours, plus links to support channels. Show success and error
+      states after submit. Label every field and associate error messages with
+      their inputs.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a Contact page with React and Tailwind CSS.
+      Two-column layout:
+        - Left: a form with fields for name, email, subject, and message. Add
+          inline client-side validation (required name, valid email, non-empty
+          message) with error text under each field, a submit button with a
+          loading state, and a success confirmation after sending.
+        - Right: a details panel with address, phone, email, an embedded map,
+          business hours, and links to support channels (chat, help center).
+      Each field needs a visible <label> tied to its input, errors referenced
+      via aria-describedby, and the form should set aria-invalid on bad fields.
+      Make it responsive: columns stack on mobile.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production Contact page in React + TypeScript with Tailwind.
+      Build a validated form (name, email, subject, message) using a schema,
+      with field-level errors, an aria-live status region for submit results,
+      a disabled+spinner submit state, and success/error outcomes. Beside it,
+      render a details panel: address, phone (tel:), email (mailto:), an
+      embedded map with a non-interactive fallback, business hours from typed
+      data, and support links. Accessibility: labels tied to inputs,
+      aria-describedby for errors, aria-invalid on failures, focus moves to the
+      first error on failed submit. Prevent double submits and handle network
+      errors gracefully.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a Contact page. A two-column layout: on the left a clean card with
+      a contact form (name, email, subject, message) showing inline validation
+      and a prominent send button; on the right a details panel with an embedded
+      map at top, then address, phone, email, business hours in a tidy list, and
+      a row of support links. Show a success message replacing the form after
+      submit. Warm, approachable, trustworthy aesthetic; stacks on mobile.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      In this React + Tailwind repo, add a Contact route. Build a validated
+      contact form (name, email, subject, message) with a schema, field-level
+      errors via aria-describedby, aria-invalid on failures, a loading submit
+      state, and success/error handling with an aria-live region. Add a details
+      panel with tel/mailto links, an embedded map plus fallback, typed business
+      hours, and support links. Move focus to the first invalid field on failed
+      submit and block double submits. Write tests: invalid email blocks submit,
+      a valid form calls the handler once, and the success state renders.
+---
+
+## Anatomy
+
+The contact page has two halves: an **action half** (the form) and an **information half** (details, map, hours, support links). The form captures structured inquiries with validation and clear submit feedback. The information panel offers alternatives — a phone number, an email, a physical address with a map, and links to faster channels like chat or a help center.
+
+Together they respect that different visitors prefer different channels: some fill in a form, some call, some just want directions.
+
+## How it works
+
+The form validates against a schema, showing field-level errors tied to inputs via `aria-describedby` and marking failures with `aria-invalid`. On submit it disables the button, shows a spinner, posts the payload, and reports the outcome through an `aria-live` region. On failure, focus moves to the first invalid field. The details panel renders `tel:` and `mailto:` links, an embedded map with a static fallback, and hours from typed data.
+
+```tsx
+function ContactForm({ onSend }: { onSend: (d: FormData) => Promise<void> }) {
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [status, setStatus] = React.useState<"idle" | "sending" | "ok">("idle");
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const next: Record<string, string> = {};
+    if (!data.get("name")) next.name = "Please enter your name.";
+    if (!/^\S+@\S+\.\S+$/.test(String(data.get("email")))) next.email = "Enter a valid email.";
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    setStatus("sending");
+    await onSend(data);
+    setStatus("ok");
+  }
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <label htmlFor="email">Email</label>
+      <input id="email" name="email" aria-invalid={!!errors.email}
+             aria-describedby={errors.email ? "email-err" : undefined} />
+      {errors.email && <p id="email-err" role="alert">{errors.email}</p>}
+      <button disabled={status === "sending"}>Send</button>
+    </form>
+  );
+}
+```
+
+## Layout & structure
+
+A two-column layout places the form on one side and the details panel on the other; on mobile they stack with the form first since it's the primary action. The map sits at the top of the details panel as an anchor, followed by address, phone, email, hours, and support links. Cards or subtle dividers separate the two halves so the page reads as "do" versus "find."
+
+## Content & copy
+
+Keep the form short — every extra field lowers completion. Use placeholder-free labels. Set expectations on response time near the submit button. In the details panel, format hours clearly with the timezone, and label each support link by what it does ("Live chat, fastest response"). The success message should confirm what happens next.
+
+## States & edge cases
+
+Show field-level errors on blur or submit, a loading state during send, and distinct success and error outcomes. Handle network failures with a retry. If the map fails to load, fall back to a static image with an address link. Closed-today and after-hours states for business hours add polish. Guard against double submission.
+
+## Accessibility
+
+Every field needs a visible `label` tied by `for`/`id`. Errors should be referenced with `aria-describedby` and the field marked `aria-invalid`. Announce submit results in an `aria-live` region and move focus to the first invalid field on failure. The embedded map needs a text alternative; `tel:` and `mailto:` links give keyboard users direct channels.
+
+## Pitfalls
+
+- **Validation only on submit with no field association.** Errors must tie to their inputs via aria-describedby or screen-reader users can't find them.
+- **No submit feedback.** Without loading and success states, users resubmit or assume failure.
+- **Map with no fallback.** An iframe that fails or is blocked leaves a blank box; provide a static image and address link.
+- **Too many required fields.** Each extra required field measurably drops completion; ask only what you need.
+- **Hours without a timezone.** "Open 9 to 5" is meaningless across regions; always state the timezone.
+
+## Variations
+
+A sales-focused variant adds qualifying fields (company size, budget) and routes to a CRM. A multi-office variant lists several locations with a selector that swaps the map. A support-first variant leads with help-center and chat links, demoting the form. A minimal variant drops the map for remote-only companies and emphasizes email and scheduling links.

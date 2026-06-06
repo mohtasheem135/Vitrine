@@ -1,0 +1,122 @@
+---
+slug: the-cluster
+title: The Cluster
+pillar: layout-structure
+category: layout-primitives
+subcategory: the-cluster
+tags: [layout, flexbox, wrap, gap, primitive]
+summary: A primitive that lays out a group of items in a row with consistent gaps and wraps gracefully when space runs out.
+difficulty: beginner
+stack: [css, tailwind, react]
+preview: the-cluster
+images:
+  cover: ""
+  gallery: []
+whatItIs: A layout primitive for groups of items of unknown number and size that should sit together with even horizontal and vertical gaps and wrap onto new lines as needed. It is the go-to for tags, chips, button rows and meta lists.
+whereToUse:
+  - Tag and chip lists where the count is unknown
+  - Toolbars and rows of action buttons
+  - Inline metadata such as author, date and category
+whenNotToUse:
+  - When items must form a strict grid with aligned columns
+  - When a single item should stretch to fill remaining space
+related: [the-stack, the-switcher, the-sidebar]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a reusable React + Tailwind Cluster component. Render children in a
+      flex row that wraps, with a space prop controlling the gap between items.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Cluster layout primitive in React + TypeScript + Tailwind.
+      Props: space (gap token, default 2), justify (start, center, between),
+      align (center default), as polymorphic element, className, children.
+      Use flex flex-wrap with gap from the space prop so both row and column gaps
+      stay equal when items wrap. Forward ref. Demo it rendering a list of tags.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a Cluster component (React + TypeScript + Tailwind) for groups of
+      items of arbitrary count that wrap. Use flex-wrap plus gap so wrapped rows
+      keep the same vertical and horizontal spacing without negative-margin hacks.
+      Expose space, justify and align props. Explain why gap replaced the old
+      negative-margin wrapper technique and show a tag list and a button row.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Cluster primitive for a React + TypeScript design
+      system. Use flex-wrap with a gap token, support justify and align props and
+      a polymorphic as prop, and forward refs. Document the API, give Storybook
+      examples for chips, toolbars and inline metadata, and note the legacy
+      negative-margin fallback for browsers without flex gap.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a Cluster component with Tailwind that wraps a list of pills into a
+      tidy group. Flex with flex-wrap, an even gap from a space prop, and centered
+      vertical alignment. Demo with eight colored tag pills.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable Cluster layout component that arranges a variable number of
+      items in a wrapping row with a single space prop for the gap.
+---
+
+## What it is
+
+The Cluster handles groups of items whose number and size you cannot predict — tags, chips, buttons, filter pills — and keeps the spacing between them perfectly even *both* horizontally and when they wrap onto a second line. It is the horizontal counterpart to the Stack: one primitive that owns the gaps so the items themselves stay dumb.
+
+## How it works
+
+Before flexbox `gap` shipped widely, this needed a negative-margin wrapper hack. Today it is just `display: flex` with `flex-wrap: wrap` and a `gap`. The single `gap` value applies to both the row and column axes, so a wrapped item lands the same distance from its neighbors as an un-wrapped one.
+
+```css
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cluster-space, 0.5rem);
+  align-items: center;
+}
+```
+
+The React + Tailwind version exposes the gap and the two alignment choices that actually vary:
+
+```tsx
+type ClusterProps = React.HTMLAttributes<HTMLDivElement> & {
+  space?: 1 | 2 | 3 | 4;
+  justify?: "start" | "center" | "between";
+};
+
+const gapMap = { 1: "gap-1", 2: "gap-2", 3: "gap-3", 4: "gap-4" } as const;
+const justifyMap = {
+  start: "justify-start",
+  center: "justify-center",
+  between: "justify-between",
+} as const;
+
+export function Cluster({
+  space = 2, justify = "start", className = "", ...rest
+}: ClusterProps) {
+  return (
+    <div
+      className={`flex flex-wrap items-center ${gapMap[space]} ${justifyMap[justify]} ${className}`}
+      {...rest}
+    />
+  );
+}
+```
+
+This is intrinsically responsive: there are no media queries. Items wrap when the container gets too narrow, full stop. The same component works in a wide toolbar and a cramped card sidebar.
+
+## When to use it
+
+Reach for the Cluster whenever you have a *bag* of items rather than a structured table: keyword tags, a row of social icons, an action bar, or inline post metadata. If you want a navbar where a logo sits left and links sit right, a Cluster with `justify="between"` does it. For a fixed two-zone layout where one part should grow, prefer the Sidebar.
+
+## Pitfalls
+
+- **Reaching for it when you need a grid.** The Cluster does not align items into columns; wrapped rows are ragged by design. Use a grid if you need a matrix.
+- **Per-item margins.** Margins on children fight the `gap` and break the even rhythm. Let the Cluster own all spacing.
+- **`justify-between` with one wrapped row.** When items wrap, `justify-between` can leave odd gaps on the last line. Prefer `justify-start` for true tag clouds.
+- **Tall mixed items.** If children differ wildly in height, `align-items: center` may look uneven; consider `align-items: baseline` for text-heavy clusters.

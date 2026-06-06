@@ -286,7 +286,7 @@
     {
       "slug": "layout-structure",
       "title": "Layout & Structure",
-      "description": "How the page is composed: grids, scaffolds, and section patterns.",
+      "description": "How the page is composed: grid systems, flexbox patterns, reusable layout primitives, page scaffolds, positioning, responsive strategy, and scroll/overflow.",
       "categories": [
         {
           "slug": "grid-systems",
@@ -311,6 +311,102 @@
             {
               "slug": "asymmetric",
               "title": "Asymmetric"
+            },
+            {
+              "slug": "twelve-column",
+              "title": "12-Column Grid"
+            },
+            {
+              "slug": "subgrid",
+              "title": "Subgrid"
+            },
+            {
+              "slug": "auto-fit-fill",
+              "title": "Auto-Fit vs Auto-Fill"
+            },
+            {
+              "slug": "grid-template-areas",
+              "title": "Grid Template Areas"
+            },
+            {
+              "slug": "ragged-grid",
+              "title": "Ragged / Broken Grid"
+            }
+          ]
+        },
+        {
+          "slug": "flexbox-patterns",
+          "title": "Flexbox Patterns",
+          "subcategories": [
+            {
+              "slug": "flexbox-basics",
+              "title": "Flexbox Basics"
+            },
+            {
+              "slug": "flex-centering",
+              "title": "Centering"
+            },
+            {
+              "slug": "space-distribution",
+              "title": "Space Distribution"
+            },
+            {
+              "slug": "flex-wrap",
+              "title": "Wrapping"
+            },
+            {
+              "slug": "equal-height-columns",
+              "title": "Equal-Height Columns"
+            },
+            {
+              "slug": "sticky-footer",
+              "title": "Sticky Footer"
+            },
+            {
+              "slug": "media-object",
+              "title": "Media Object"
+            }
+          ]
+        },
+        {
+          "slug": "layout-primitives",
+          "title": "Layout Primitives",
+          "subcategories": [
+            {
+              "slug": "the-stack",
+              "title": "The Stack"
+            },
+            {
+              "slug": "the-cluster",
+              "title": "The Cluster"
+            },
+            {
+              "slug": "the-sidebar",
+              "title": "The Sidebar"
+            },
+            {
+              "slug": "the-switcher",
+              "title": "The Switcher"
+            },
+            {
+              "slug": "the-cover",
+              "title": "The Cover"
+            },
+            {
+              "slug": "the-reel",
+              "title": "The Reel"
+            },
+            {
+              "slug": "the-frame",
+              "title": "The Frame"
+            },
+            {
+              "slug": "the-imposter",
+              "title": "The Imposter"
+            },
+            {
+              "slug": "the-center",
+              "title": "The Center"
             }
           ]
         },
@@ -323,54 +419,62 @@
               "title": "Holy Grail"
             },
             {
-              "slug": "sidebar-layouts",
-              "title": "Sidebar Layouts"
+              "slug": "sidebar-layout",
+              "title": "Sidebar Layout"
             },
             {
-              "slug": "split-screen",
-              "title": "Split-screen"
+              "slug": "split-screen-layout",
+              "title": "Split-Screen Layout"
             },
             {
-              "slug": "dashboard-shells",
-              "title": "Dashboard / Admin Shells"
+              "slug": "dashboard-shell",
+              "title": "Dashboard Shell"
+            },
+            {
+              "slug": "app-shell",
+              "title": "App Shell"
+            },
+            {
+              "slug": "three-pane",
+              "title": "Three-Pane"
+            },
+            {
+              "slug": "off-canvas",
+              "title": "Off-Canvas"
+            },
+            {
+              "slug": "sticky-header-footer",
+              "title": "Sticky Header & Footer"
             }
           ]
         },
         {
-          "slug": "landing-sections",
-          "title": "Landing Sections",
+          "slug": "positioning-stacking",
+          "title": "Positioning & Stacking",
           "subcategories": [
             {
-              "slug": "hero",
-              "title": "Hero"
+              "slug": "sticky-positioning",
+              "title": "Sticky Positioning"
             },
             {
-              "slug": "features",
-              "title": "Features"
+              "slug": "fixed-overlay",
+              "title": "Fixed Overlay"
             },
             {
-              "slug": "social-proof",
-              "title": "Social Proof / Logos"
+              "slug": "z-index-layering",
+              "title": "Z-Index Layering"
             },
             {
-              "slug": "testimonials",
-              "title": "Testimonials"
+              "slug": "sticky-sidebar",
+              "title": "Sticky Sidebar"
             },
             {
-              "slug": "pricing",
-              "title": "Pricing"
+              "slug": "sticky-section-header",
+              "title": "Sticky Section Header"
             },
             {
-              "slug": "faq",
-              "title": "FAQ"
-            },
-            {
-              "slug": "cta",
-              "title": "CTA"
-            },
-            {
-              "slug": "footer",
-              "title": "Footer"
+              "slug": "overlap-layout",
+              "title": "Overlapping Layout"
             }
           ]
         },
@@ -380,7 +484,7 @@
           "subcategories": [
             {
               "slug": "mobile-first",
-              "title": "Mobile-first"
+              "title": "Mobile-First"
             },
             {
               "slug": "container-queries",
@@ -389,6 +493,48 @@
             {
               "slug": "adaptive-nav",
               "title": "Adaptive Nav"
+            },
+            {
+              "slug": "fluid-sizing",
+              "title": "Fluid Sizing (clamp)"
+            },
+            {
+              "slug": "intrinsic-grid",
+              "title": "Intrinsic Grid (RAM)"
+            },
+            {
+              "slug": "breakpoint-strategy",
+              "title": "Breakpoint Strategy"
+            },
+            {
+              "slug": "aspect-ratio-box",
+              "title": "Aspect-Ratio Box"
+            },
+            {
+              "slug": "responsive-table",
+              "title": "Responsive Table"
+            }
+          ]
+        },
+        {
+          "slug": "overflow-scroll",
+          "title": "Overflow & Scroll",
+          "subcategories": [
+            {
+              "slug": "scroll-snap",
+              "title": "Scroll Snap"
+            },
+            {
+              "slug": "horizontal-scroll-row",
+              "title": "Horizontal Scroll Row"
+            },
+            {
+              "slug": "overflow-container",
+              "title": "Overflow Container"
+            },
+            {
+              "slug": "scroll-anchoring",
+              "title": "Scroll Anchoring"
             }
           ]
         }
@@ -1841,48 +1987,135 @@
     {
       "slug": "page-templates",
       "title": "Page Templates",
-      "description": "Full page archetypes ready to adapt.",
+      "description": "Full page archetypes — complete page layouts assembled from sections and components. Marketing & landing, pricing & conversion, auth & onboarding, app & dashboard, e-commerce, content & editorial, portfolio, account & settings, company pages, and system/utility screens.",
       "categories": [
         {
-          "slug": "templates",
-          "title": "Templates",
+          "slug": "marketing-landing",
+          "title": "Marketing & Landing",
           "subcategories": [
-            {
-              "slug": "saas-landing",
-              "title": "SaaS Landing"
-            },
-            {
-              "slug": "pricing-page",
-              "title": "Pricing"
-            },
-            {
-              "slug": "auth",
-              "title": "Auth (Login / Signup)"
-            },
-            {
-              "slug": "dashboard",
-              "title": "Dashboard"
-            },
-            {
-              "slug": "blog-article",
-              "title": "Blog / Article"
-            },
-            {
-              "slug": "portfolio",
-              "title": "Portfolio"
-            },
-            {
-              "slug": "ecommerce",
-              "title": "E-commerce (Product / Cart / Checkout)"
-            },
-            {
-              "slug": "settings-profile",
-              "title": "Settings / Profile"
-            },
-            {
-              "slug": "error-404",
-              "title": "404 / Error"
-            }
+            { "slug": "saas-landing", "title": "SaaS Landing" },
+            { "slug": "product-landing", "title": "Product Landing" },
+            { "slug": "mobile-app-landing", "title": "Mobile App Landing" },
+            { "slug": "startup-launch", "title": "Startup / Launch" },
+            { "slug": "agency-landing", "title": "Agency / Studio" },
+            { "slug": "event-conference", "title": "Event / Conference" },
+            { "slug": "webinar-landing", "title": "Webinar / Lead-Gen" }
+          ]
+        },
+        {
+          "slug": "pricing-conversion",
+          "title": "Pricing & Conversion",
+          "subcategories": [
+            { "slug": "pricing-page", "title": "Pricing Page" },
+            { "slug": "plan-comparison", "title": "Plan Comparison" },
+            { "slug": "waitlist", "title": "Waitlist" },
+            { "slug": "coming-soon", "title": "Coming Soon" },
+            { "slug": "link-in-bio", "title": "Link-in-Bio" }
+          ]
+        },
+        {
+          "slug": "auth-onboarding",
+          "title": "Auth & Onboarding",
+          "subcategories": [
+            { "slug": "login", "title": "Login" },
+            { "slug": "signup", "title": "Sign Up" },
+            { "slug": "forgot-password", "title": "Forgot Password" },
+            { "slug": "reset-password", "title": "Reset Password" },
+            { "slug": "otp-verification", "title": "OTP / Verify Email" },
+            { "slug": "two-factor", "title": "Two-Factor" },
+            { "slug": "split-auth", "title": "Split-Screen Auth" },
+            { "slug": "onboarding-wizard", "title": "Onboarding Wizard" },
+            { "slug": "welcome-screen", "title": "Welcome Screen" }
+          ]
+        },
+        {
+          "slug": "app-dashboard",
+          "title": "App & Dashboard",
+          "subcategories": [
+            { "slug": "analytics-dashboard", "title": "Analytics Dashboard" },
+            { "slug": "admin-panel", "title": "Admin Panel" },
+            { "slug": "crm-dashboard", "title": "CRM Dashboard" },
+            { "slug": "kanban-board", "title": "Kanban Board" },
+            { "slug": "inbox-mail", "title": "Inbox / Mail" },
+            { "slug": "chat-messaging", "title": "Chat / Messaging" },
+            { "slug": "calendar-scheduler", "title": "Calendar / Scheduler" },
+            { "slug": "data-table-view", "title": "Data Table View" },
+            { "slug": "file-manager", "title": "File Manager" },
+            { "slug": "social-feed", "title": "Social Feed" }
+          ]
+        },
+        {
+          "slug": "ecommerce",
+          "title": "E-commerce",
+          "subcategories": [
+            { "slug": "storefront-home", "title": "Storefront Home" },
+            { "slug": "product-listing", "title": "Product Listing" },
+            { "slug": "product-detail", "title": "Product Detail" },
+            { "slug": "shopping-cart", "title": "Shopping Cart" },
+            { "slug": "checkout", "title": "Checkout" },
+            { "slug": "order-confirmation", "title": "Order Confirmation" },
+            { "slug": "order-tracking", "title": "Order Tracking" },
+            { "slug": "wishlist", "title": "Wishlist" }
+          ]
+        },
+        {
+          "slug": "content-editorial",
+          "title": "Content & Editorial",
+          "subcategories": [
+            { "slug": "blog-index", "title": "Blog Index" },
+            { "slug": "blog-article", "title": "Blog Article" },
+            { "slug": "documentation", "title": "Documentation" },
+            { "slug": "changelog", "title": "Changelog" },
+            { "slug": "help-center", "title": "Help Center" },
+            { "slug": "news-magazine", "title": "News / Magazine" },
+            { "slug": "search-results", "title": "Search Results" }
+          ]
+        },
+        {
+          "slug": "portfolio-personal",
+          "title": "Portfolio & Personal",
+          "subcategories": [
+            { "slug": "portfolio-home", "title": "Portfolio Home" },
+            { "slug": "case-study", "title": "Case Study" },
+            { "slug": "about-page", "title": "About" },
+            { "slug": "resume-cv", "title": "Resume / CV" },
+            { "slug": "photo-gallery", "title": "Photo Gallery" }
+          ]
+        },
+        {
+          "slug": "account-settings",
+          "title": "Account & Settings",
+          "subcategories": [
+            { "slug": "settings", "title": "Settings" },
+            { "slug": "user-profile", "title": "User Profile" },
+            { "slug": "billing", "title": "Billing" },
+            { "slug": "notification-preferences", "title": "Notification Preferences" },
+            { "slug": "team-members", "title": "Team Members" },
+            { "slug": "api-keys", "title": "API Keys" }
+          ]
+        },
+        {
+          "slug": "company-trust",
+          "title": "Company & Trust",
+          "subcategories": [
+            { "slug": "about-company", "title": "About Us" },
+            { "slug": "contact-page", "title": "Contact" },
+            { "slug": "careers", "title": "Careers" },
+            { "slug": "team-page", "title": "Team" },
+            { "slug": "legal-page", "title": "Legal / Terms" }
+          ]
+        },
+        {
+          "slug": "system-utility",
+          "title": "System & Utility",
+          "subcategories": [
+            { "slug": "error-404", "title": "404 Not Found" },
+            { "slug": "error-500", "title": "500 Server Error" },
+            { "slug": "maintenance", "title": "Maintenance" },
+            { "slug": "access-denied", "title": "Access Denied" },
+            { "slug": "offline", "title": "Offline" },
+            { "slug": "thank-you", "title": "Thank You" },
+            { "slug": "empty-state", "title": "Empty State" }
           ]
         }
       ]

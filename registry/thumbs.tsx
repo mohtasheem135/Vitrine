@@ -12,6 +12,8 @@ import { effectThumbs } from "./effects";
 import { motionThumbs } from "./motion";
 import { sectionThumbs } from "./sections";
 import { archThumbs } from "./architecture";
+import { layoutThumbs } from "./layout";
+import { templateThumbs } from "./templates";
 
 function Frame({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
@@ -213,6 +215,8 @@ export const thumbs: Record<string, React.ComponentType> = {
   ...motionThumbs,
   ...sectionThumbs,
   ...archThumbs,
+  ...layoutThumbs,
+  ...templateThumbs,
 };
 
 export function hasThumb(slug: string): boolean {

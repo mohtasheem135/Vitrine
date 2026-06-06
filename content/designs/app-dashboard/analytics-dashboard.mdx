@@ -1,0 +1,170 @@
+---
+slug: analytics-dashboard
+title: Analytics Dashboard
+pillar: page-templates
+category: app-dashboard
+subcategory: analytics-dashboard
+tags: [dashboard, analytics, charts, kpi, app-shell]
+summary: An app shell with a sidebar and topbar wrapping KPI stat cards, a main chart, a secondary panel, and a recent-activity list.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: analytics-dashboard
+images:
+  cover: ""
+  gallery: []
+whatItIs: The canonical product home screen for a data tool. A persistent sidebar plus topbar frame a content grid of KPI stat cards, one hero chart, a secondary breakdown panel, and a recent-activity feed. It is the page users land on after login and the layout every other dashboard view inherits.
+whereToUse:
+  - The default landing view after signing into a SaaS product
+  - Product, marketing, or revenue analytics overviews
+  - Any data-heavy app that needs a reusable shell for nested views
+whenNotToUse:
+  - A single metric or a marketing one-pager where a full shell is overkill
+  - Read-only public reports that have no navigation
+  - Mobile-first apps where a bottom tab bar beats a sidebar
+related: [crm-dashboard, admin-panel, data-table-view]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an analytics dashboard in React + Tailwind. App shell first: a fixed
+      left sidebar with nav links and a topbar with page title, search, and an
+      avatar. The main area is a content grid: a row of four KPI stat cards
+      (label, big number, delta), one large line chart spanning two columns, a
+      smaller secondary panel beside it, and a recent-activity list below. Use
+      placeholder data. Sidebar collapses to icons under lg.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an Analytics Dashboard as a React + TypeScript page. Break it into
+      regions:
+      - Shell: a collapsible left sidebar (logo, nav group, settings at bottom)
+        in a nav landmark, and a sticky topbar with breadcrumb, global search,
+        and user menu.
+      - Main: a CSS grid. Top row is four StatCard components (label, value,
+        trend delta with up/down color). Then a two-thirds-width ChartPanel with
+        a line chart and a date-range toggle, beside a one-third BreakdownPanel.
+      - Bottom: an ActivityFeed list of recent events.
+      Include loading skeletons for each region and an empty state for the feed.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production analytics dashboard in React + TypeScript + Tailwind.
+      Requirements:
+      - Landmarks: a header topbar, a nav sidebar, a main content region, and an
+        aside for the secondary panel.
+      - Stat cards expose value and trend with text, not color alone.
+      - Charts lazy-load the charting lib and render a skeleton during fetch;
+        long activity lists virtualize so scroll stays smooth at 10k rows.
+      - Keyboard: a skip link to main, focus-visible rings, sidebar collapse
+        toggle reflected with aria-expanded.
+      - Document data-fetching seams and how each region degrades on error.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean modern SaaS analytics dashboard. Left sidebar in a dark panel with
+      a logo and nav icons plus labels, the active item highlighted. Top bar with
+      a page title, a rounded search field, a bell, and an avatar. Content area on
+      a light gray background: four KPI cards in a row with big numbers and small
+      green or red trend pills, a large white card with a smooth line chart and a
+      Day/Week/Month switcher, a smaller donut card beside it, and a recent
+      activity card with avatars below. Rounded-2xl cards, soft shadows, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a /dashboard route to our Next.js + Tailwind app. Reuse our existing
+      AppShell (sidebar + topbar) if present, otherwise create one in
+      components/shell/. Build the dashboard grid: StatCard, ChartPanel,
+      BreakdownPanel, ActivityFeed components in components/dashboard/. Wire each
+      to our data layer with loading skeletons and error boundaries. Use our
+      design tokens and chart library, add route metadata, and make the sidebar
+      collapse persist in localStorage.
+---
+
+## Anatomy
+
+An analytics dashboard is the product's front door, so its shell does double duty as
+the layout every nested view reuses:
+
+1. **Sidebar** — logo, primary nav group, and settings/account pinned to the bottom.
+2. **Topbar** — page title or breadcrumb, global search, notifications, and the user menu.
+3. **KPI row** — four stat cards: a label, one big number, and a trend delta.
+4. **Hero chart** — the main time-series panel with a date-range switcher.
+5. **Secondary panel** — a breakdown (donut, bar, or top-N list) beside the chart.
+6. **Activity feed** — a chronological list of recent events at the bottom.
+
+## How it works
+
+The shell is two fixed regions plus a scrollable main. The content area is a CSS grid
+so the KPI row, the wide chart, the narrow panel, and the feed reflow predictably. Keep
+the shell dumb and let each region own its own data and loading state.
+
+```tsx
+function DashboardShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid min-h-dvh grid-cols-[16rem_1fr] bg-slate-50">
+      <nav className="border-r bg-white p-4" aria-label="Primary">
+        <div className="font-bold">Acme</div>
+        <ul className="mt-6 space-y-1 text-sm">
+          <li className="rounded-lg bg-slate-900 px-3 py-2 text-white">Overview</li>
+          <li className="rounded-lg px-3 py-2 text-slate-600">Reports</li>
+          <li className="rounded-lg px-3 py-2 text-slate-600">Settings</li>
+        </ul>
+      </nav>
+      <div className="flex flex-col">
+        <header className="flex items-center gap-4 border-b bg-white px-6 py-3">
+          <h1 className="text-lg font-semibold">Overview</h1>
+          <input className="ml-auto rounded-lg border px-3 py-1.5 text-sm" placeholder="Search" />
+          <div className="size-8 rounded-full bg-slate-200" />
+        </header>
+        <main className="grid flex-1 gap-4 overflow-auto p-6 lg:grid-cols-3">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+- Desktop is a two-column grid (`grid-cols-[16rem_1fr]`); the content `main` is a 3-col grid.
+- Under `lg`, collapse the sidebar to an icon rail or hide it behind a hamburger drawer.
+- KPI cards go from a 4-up row to 2-up to 1-up as width shrinks.
+- The hero chart drops from `col-span-2` to full width; the secondary panel stacks below it.
+- The activity feed is always full width; on mobile everything is a single scrolling column.
+
+## Content & copy
+
+- Stat labels are nouns ("Active users"), not sentences; the number is the hero.
+- Trend deltas show direction and magnitude ("+12.4% vs last week"), never just a color.
+- Chart titles name the metric and the period; the date toggle restates the range.
+- Activity entries read as "who did what, when" with a relative timestamp.
+
+## States & edge cases
+
+- **Loading:** each region renders its own skeleton — shimmer cards, a chart placeholder, list rows.
+- **Empty:** a fresh account shows "No data yet" with a nudge to connect a source.
+- **Error:** a region fails independently with a retry button; the shell stays usable.
+- **Dense data:** virtualize the activity list; cap chart points and aggregate older buckets.
+
+## Accessibility
+
+- Use real landmarks: a `nav` sidebar, a `header` topbar, a `main` content region, and an `aside` for the secondary panel.
+- Add a skip link that jumps to `main`.
+- The collapse toggle is a `button` with `aria-expanded`; the active nav item has `aria-current="page"`.
+- Charts carry a text summary or an accessible data table; never rely on color alone for trends.
+
+## Pitfalls
+
+- **Color-only trends** — red/green deltas are invisible to many users; pair with a sign and label.
+- **A monolithic page fetch** — one slow query blanks the whole screen; fetch per region.
+- **Sidebar that never collapses** — it eats half a tablet; provide a rail and a drawer.
+- **Vanity KPIs** — four numbers nobody acts on; show metrics tied to a decision.
+- **Unbounded lists** — an unvirtualized feed jank at scale; cap and virtualize.
+
+## Variations
+
+- **Icon-rail shell** — a permanently collapsed sidebar with tooltips for dense apps.
+- **Multi-tab dashboard** — the topbar carries view tabs (Overview / Revenue / Users).
+- **Realtime board** — live-updating tiles with sparklines for ops/monitoring.
+- **Filterable header** — a global date and segment filter that drives every region at once.

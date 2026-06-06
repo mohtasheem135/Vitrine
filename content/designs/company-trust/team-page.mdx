@@ -1,0 +1,140 @@
+---
+slug: team-page
+title: Team
+pillar: page-templates
+category: company-trust
+subcategory: team-page
+tags: [team, people, leadership, grid, social]
+summary: A team grid presenting leadership and members with photos, names, roles, and social links, often split into sections by group.
+difficulty: beginner
+stack: [react, tailwind]
+preview: team-page
+images:
+  cover: ""
+  gallery: []
+whatItIs: A team page that puts faces to the company, showing leadership first and then members in a responsive grid of cards with photos, names, roles, and social or contact links.
+whereToUse:
+  - Build trust on about sections
+  - Agency sites
+  - Startup pages where prospective customers
+  - Partners
+whenNotToUse:
+  - Very large organizations where a full grid is unwieldy (use a directory with search)
+  - When the team prefers anonymity
+related: [about-company, careers, contact-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a Team page in React and Tailwind. A leadership section first, then
+      a grid of member cards, each with a photo, name, role, and social links.
+      Keep photos consistent and the grid responsive. Give each photo meaningful
+      alt text and make social links accessible by name.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a Team page with React and Tailwind CSS.
+      Structure:
+        1. A short intro header about the team.
+        2. A "Leadership" section: larger cards for executives with photo, name,
+           title, a one-line bio, and social links.
+        3. A "Team" section: a responsive grid of smaller member cards with
+           photo, name, role, and icon links to LinkedIn/email.
+      Keep image aspect ratios uniform, provide hover states on cards, and ensure
+      every photo has descriptive alt text. Social icon links must have
+      accessible names (e.g. aria-label "Jane Doe on LinkedIn"). Grid reflows
+      from one column on mobile to three or four on desktop.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production Team page in React + TypeScript with Tailwind.
+      Drive people from typed data grouped by section (leadership, members).
+      Render uniform cards with photo, name, role, optional bio, and social
+      links. Requirements: reserved aspect-ratio image boxes to prevent layout
+      shift, lazy-loaded photos, and an optional department filter. Accessibility:
+      descriptive alt text per photo, aria-labels on social icon links, correct
+      heading hierarchy per section, and visible focus rings. Memoize grouped
+      people and handle missing photos with an initials avatar fallback.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a Team page. A warm intro line at the top. A leadership row of three
+      large cards: rounded photo, name, title, short bio, and social icons. Below,
+      a "Meet the team" heading and a responsive grid of compact cards: square
+      photo, name, role, and two small social icons. Consistent imagery, soft
+      hover lift on cards, plenty of whitespace. Friendly, human, polished
+      aesthetic that builds trust.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      In this React + Tailwind repo, add a Team route. Render people from typed
+      data grouped into leadership and members. Build uniform cards with photo,
+      name, role, optional bio, and social links. Use reserved aspect-ratio image
+      boxes, lazy-loaded photos, and an initials-avatar fallback for missing
+      images. Add aria-labels to social icon links, descriptive alt text, correct
+      per-section headings, and focus-visible styles. Optionally add a department
+      filter. Write a test that each section renders its people and that social
+      links carry accessible names.
+---
+
+## Anatomy
+
+A team page is a set of **person cards** arranged in a **grid**, usually grouped into a prominent **leadership section** and a broader **members section**. Each card carries a **photo**, a **name**, a **role**, and optional **bio** and **social links**. An intro header sets context above the grid.
+
+Consistency is the whole game: uniform photo crops, aligned card heights, and a steady grid make a team look cohesive and credible.
+
+## How it works
+
+People render from typed data grouped by section. Each card uses a reserved aspect-ratio box so lazy-loaded photos don't shift the layout; missing photos fall back to an initials avatar. Social icon links carry accessible names. An optional department filter narrows the members grid.
+
+```tsx
+function PersonCard({ p }: { p: Person }) {
+  return (
+    <li className="text-center">
+      <div className="aspect-square overflow-hidden rounded-full bg-slate-100">
+        {p.photo
+          ? <img src={p.photo} alt={`${p.name}, ${p.role}`} loading="lazy" className="h-full w-full object-cover" />
+          : <span className="grid h-full place-items-center text-2xl">{p.initials}</span>}
+      </div>
+      <h3 className="mt-3 font-medium">{p.name}</h3>
+      <p className="text-sm text-slate-500">{p.role}</p>
+      {p.linkedin && (
+        <a href={p.linkedin} aria-label={`${p.name} on LinkedIn`} className="text-blue-600">in</a>
+      )}
+    </li>
+  );
+}
+```
+
+## Layout & structure
+
+Leadership cards are larger and fewer per row to give executives prominence, often with a bio. The members grid reflows from one column on mobile to three or four on desktop, with equal-height cards and consistent gutters. Photos share one aspect ratio — square or portrait — across the whole page. Section headings separate leadership from the wider team.
+
+## Content & copy
+
+Names and roles should match how people are addressed publicly. Roles use clear titles, not internal level codes. Leadership bios stay to one or two lines focused on responsibility or background. Social links should point to professional profiles; an email link is welcome but consider privacy.
+
+## States & edge cases
+
+Handle missing photos with an initials avatar so the grid stays even. Long names and titles need wrapping rules. People without social links shouldn't leave a gap — omit the icons cleanly. A one-person or two-person company still needs a balanced layout. New hires can carry a subtle badge.
+
+## Accessibility
+
+Every photo needs descriptive alt text that includes the person's name and role; purely decorative framing imagery uses empty alt. Social icon links require accessible names like "Jane Doe on LinkedIn" since the icon alone conveys nothing. Maintain heading order: page `h1`, section `h2`, and optionally card `h3` for names. Keep focus rings visible on links.
+
+## Pitfalls
+
+- **Inconsistent photo crops.** Mixed aspect ratios and zoom levels make the grid look careless; normalize all images.
+- **Icon links without names.** A bare LinkedIn glyph has no accessible name; add aria-label per person.
+- **Layout shift from photos.** Without reserved aspect-ratio boxes, lazy-loaded faces jump the grid as they load.
+- **Missing-photo gaps.** Empty cells break the grid rhythm; use an initials avatar fallback.
+- **Internal title codes.** Showing "IC4" or "M2" instead of human titles confuses outsiders the page is meant to reassure.
+
+## Variations
+
+A directory variant adds search and department filters for large teams. A storytelling variant expands each card into a modal with a longer bio. A hybrid variant mixes employees with advisors or board members in labeled sections. A minimal variant drops bios and shows only photo, name, and role for a tight roster.

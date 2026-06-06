@@ -1,0 +1,129 @@
+---
+slug: sidebar-layout
+title: Sidebar Layout
+pillar: layout-structure
+category: page-scaffolds
+subcategory: sidebar-layout
+tags: [grid, sidebar, layout, scaffold, collapsible]
+summary: A two-column page with a fixed or collapsible sidebar alongside a scrollable main content area.
+difficulty: beginner
+stack: [css, tailwind, react]
+preview: sidebar-layout
+images:
+  cover: ""
+  gallery: []
+whatItIs: The Sidebar Layout pairs a persistent left rail for navigation with a fluid, independently scrolling main region, optionally collapsing the rail to an icon strip or hiding it on small screens.
+whereToUse:
+  - Web apps and admin tools with a primary navigation rail
+  - Docs and settings pages that need a stable in-page menu
+  - Any route where navigation should stay visible while content scrolls
+whenNotToUse:
+  - Content-first pages where the nav belongs in a top bar
+  - Flows that need the full width for the task such as editors or canvases
+related: [holy-grail, dashboard-shell, off-canvas]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a two-column sidebar layout in React and Tailwind. A fixed-width left
+      sidebar and a main area that scrolls independently. Full viewport height.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a collapsible sidebar layout in React + Tailwind with semantic
+      landmarks. Requirements:
+      - Root is a min-h-dvh grid with grid-template-columns of an auto-width rail
+        and minmax(0,1fr) for main.
+      - The sidebar is a nav element; main is the only scroll container.
+      - A collapse toggle narrows the rail from a label width to an icon width via
+        a CSS variable or width class, animated.
+      - Below md the sidebar leaves the flow and becomes an off-canvas drawer.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a sidebar layout component in React and Tailwind CSS. Use CSS Grid
+      with two columns where the sidebar width is a variable that toggles between
+      expanded and collapsed. The main content uses overflow-y-auto and fills the
+      remaining space with minmax(0,1fr). Use a nav for the sidebar and main for
+      content, and keep the layout min-h-dvh.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready collapsible sidebar layout in React + Tailwind +
+      TypeScript. Persist the collapsed state to localStorage, expose an
+      aria-expanded toggle, label the nav, and make main the single
+      overflow-y-auto scroller with overscroll containment. Below the md
+      breakpoint the rail becomes a focus-trapped drawer with a backdrop. Animate
+      width with a CSS variable on the grid column track.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an app layout with a left sidebar and a scrollable content area. The
+      sidebar can collapse to an icon-only rail. Full height, semantic HTML, clean
+      collapse to a mobile drawer.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a full-height two-column layout with a collapsible left sidebar and a
+      scrollable main content area using CSS Grid.
+---
+
+## What it is
+
+The Sidebar Layout is the workhorse of web applications: a persistent left rail beside a content region that scrolls on its own. The rail usually holds primary navigation and stays put while you move through pages; the main area swaps its content per route. The defining trait is that the rail is part of the page shell, not the scroll — it does not slide away when you scroll the content.
+
+## How it works
+
+The shell is a full-height grid with two columns. The rail column is sized to its content (or a fixed/variable width); `main` takes the rest via `minmax(0, 1fr)`. Making the width a CSS variable lets a collapse toggle animate the track between an expanded and an icon-only width.
+
+```css
+.app {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: var(--rail, 16rem) minmax(0, 1fr);
+  transition: grid-template-columns 200ms ease;
+}
+.app[data-collapsed="true"] { --rail: 4rem; }
+
+.sidebar { overflow-y: auto; overscroll-behavior: contain; }
+.content { overflow-y: auto; }
+```
+
+In React + Tailwind, with the rail as a semantic `nav` and `main` as the only content scroller:
+
+```tsx
+export function SidebarLayout({ collapsed }: { collapsed: boolean }) {
+  return (
+    <div
+      className="grid min-h-dvh transition-[grid-template-columns] duration-200"
+      style={{ gridTemplateColumns: `${collapsed ? "4rem" : "16rem"} minmax(0,1fr)` }}
+    >
+      <nav
+        aria-label="Primary"
+        className="hidden md:flex flex-col border-r overflow-y-auto overscroll-contain p-3"
+      >
+        Sidebar
+      </nav>
+
+      <main className="overflow-y-auto p-6">Scrollable content</main>
+    </div>
+  );
+}
+```
+
+Because the grid itself is `min-h-dvh` and only `main` (and the rail) carry `overflow-y-auto`, the page body never scrolls — the rail is locked in place and the content moves under it.
+
+## When to use it (and when not)
+
+Use a sidebar when navigation should stay visible while users work — admin dashboards, settings, docs, and most CRUD apps. Prefer a top navbar instead when the experience is content-first and the menu is short, or when the route needs every pixel of width (a canvas, a code editor, an immersive editor). A half-used rail just steals horizontal space.
+
+## Responsive notes
+
+The collapse has two distinct modes. On desktop, the toggle shrinks the rail from a label-and-icon width (`16rem`) to an icon-only strip (`4rem`) — content stays visible, just denser. Below `md`, the rail leaves the grid flow entirely and becomes an off-canvas drawer that slides over the content with a backdrop, freeing the full width for the main area. Drive the desktop collapse with the grid track width and the mobile drawer with a fixed-position panel plus a transform.
+
+## Pitfalls
+
+- **Full-height with `dvh`.** Use `min-h-dvh` so the rail reaches the bottom on mobile where browser chrome shifts `100vh`.
+- **Scroll the right region.** Keep `overflow-y-auto` on `main` and the rail, not the page, so the rail stays fixed; otherwise the whole shell scrolls and the sidebar disappears.
+- **Clamp the fluid column.** Use `minmax(0, 1fr)` for `main`; a plain `1fr` lets wide content (tables, code blocks) push the layout sideways.
+- **Animate the track, not margins.** Transition `grid-template-columns` (or the rail width variable) rather than nudging `main` with margins — it stays in sync and avoids reflow jank, and remember to label the `nav` and wire `aria-expanded` on the toggle.

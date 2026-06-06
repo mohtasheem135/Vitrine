@@ -100,6 +100,21 @@ container-query font-size caps higher (`18px`) than the thumbnail needs, so the 
 renders larger while the small thumbnail is unaffected. Pure JSX (no hooks). Add a block: add a
 render keyed by the design slug.
 
+The **Layout & Structure** pillar shows each pattern's actual arrangement as a **wireframe
+diagram** — `registry/layout.tsx` (`LAYOUT_SPECS` + `LayoutScene`) renders neutral boxes in the
+real grid/flex/shell/sticky/scroll configuration with the key element accented, plus a label
+(spec `{ kind, title }` per slug). Same cqw+em scaling; the depth is in each entry's CSS/Tailwind
+write-up. (The legacy `landing-sections` category was retired here — composed sections now live in
+the **Sections & Blocks** pillar.)
+
+The **Page Templates** pillar shows each archetype as a **full-page wireframe** framed in a
+small browser window (traffic-light dots + a `vitrine.app/<slug>` URL pill) — `registry/templates.tsx`
+(`TEMPLATE_SPECS` + `TemplateScene`). One render per layout *kind* (landing, dashboard, auth, checkout,
+article, kanban, settings, error…) draws the page's section stack as neutral boxes with the key element
+accented; a spec is just `{ kind, big? }` keyed by slug, so many slugs reuse a kind. Same cqw+em scaling
+fills both the card thumbnail and the larger preview. The depth lives in each entry's MDX body
+(anatomy, layout, content, states, accessibility, pitfalls, variations) and its five tool-specific prompts.
+
 The **Frontend Architecture & Patterns** pillar is *concept* content, so its cards can't show a
 UI. `registry/architecture.tsx` (`ARCH_SPECS` + `ArchScene`) instead renders a clean schematic
 **blueprint diagram** per pattern from a small set of reusable archetypes (pyramid, tree, flow,

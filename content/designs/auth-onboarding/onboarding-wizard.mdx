@@ -1,0 +1,159 @@
+---
+slug: onboarding-wizard
+title: Onboarding Wizard
+pillar: page-templates
+category: auth-onboarding
+subcategory: onboarding-wizard
+tags: [onboarding, wizard, multi-step, stepper, form]
+summary: A multi-step setup flow with a progress stepper, one question per step, back and next controls, and a skip option.
+difficulty: advanced
+stack: [react, tailwind]
+preview: onboarding-wizard
+images:
+  cover: ""
+  gallery: []
+whatItIs: A guided sequence that collects setup details one step at a time, showing progress and letting users move back, forward, or skip.
+whereToUse:
+  - Right after signup to configure a new workspace or profile.
+  - For first-run setup that has several distinct decisions.
+  - When you want to reduce form fatigue by chunking questions.
+whenNotToUse:
+  - When the setup is a single short form better shown at once.
+  - When every field is required and skipping makes no sense.
+  - When users need to see all answers together to decide.
+related: [welcome-screen, split-auth, otp-verification]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an Onboarding Wizard as a React + Tailwind component.
+      Break it into: WizardShell (holds step state), Stepper (progress indicator), StepContent (one question per step), and WizardNav (Back/Next/Skip).
+      Keep an array of steps and a currentStep index; Next advances and persists the step's answer, Back decrements, Skip advances without saving, and the final step's Next reads "Finish".
+      Disable Back on the first step; disable Next until the current step is valid (unless skippable).
+      States: in-progress, validating, submitting on finish, error (role="alert").
+      Persist answers so navigating back shows prior input.
+      Return one self-contained file with typed props and short comments.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an Onboarding Wizard in React with Tailwind.
+      Component breakdown:
+      1. Wizard - owns currentStep, the answers object, and navigation handlers.
+      2. Stepper - shows steps as numbered dots with completed/active/upcoming states and an aria-current marker.
+      3. StepPanel - renders the active step's single question and input.
+      4. NavBar - Back (hidden/disabled on step 1), Skip (only when the step allows it), and Next/Finish.
+      Behavior: validate the active step before advancing, store each answer keyed by step, allow Back to restore values, Skip leaves the answer empty, and Finish submits the whole object. Show a submitting state on Finish and an error region on failure.
+      Provide the full component plus notes on the step-state model.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Onboarding Wizard in React + Tailwind.
+      Requirements:
+      - A progress stepper, one question per step, Back/Next, and a Skip for optional steps; Finish submits the aggregate.
+      - Per-step validation, persisted answers across navigation, and a guard against losing input on back/forward.
+      - Resumability: persist progress (e.g., to localStorage or the server) so a refresh restores the current step.
+      - Accessibility: the stepper conveys position with aria-current="step" and text (not color alone), each step has a heading and an associated input, focus moves to the new step's heading on navigation, errors announce via role="alert", WCAG AA contrast.
+      - States: in-progress, validating, saving, finished, error.
+      Deliver the component, the step model, and notes on resumability and a11y.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a delightful Onboarding Wizard.
+      A centered card on a soft background. Across the top, a horizontal stepper with numbered circles connected by a line that fills as you progress, the active step glowing in the brand color.
+      The body shows one big friendly question at a time with a single input (or a row of selectable cards), plenty of whitespace, and a short helper line.
+      A footer row: a ghost "Back" button on the left, a "Skip for now" text link in the center, and a bold "Continue" button on the right that becomes "Finish" on the last step.
+      Animate steps sliding left/right as you navigate.
+      Tailwind, dark-mode friendly, mobile-first.
+  - tool: cursor
+    variant: production
+    body: |
+      Integrate an Onboarding Wizard into our Next.js (App Router) + Tailwind app.
+      Create app/onboarding/page.tsx as a client component.
+      Define a steps config array (id, title, zod schema, optional skippable flag). Use react-hook-form per step or a single form with a current-step zod refinement.
+      Maintain currentStep state and an answers object; persist answers to localStorage on change for resumability.
+      Stepper renders steps with aria-current="step"; NavBar has Back (disabled on step 0), Skip (only when step.skippable), and Next/Finish.
+      Validate the active step before advancing; on Finish POST the answers to /api/onboarding, show a saving state, on error setError root with role="alert", on success router.push("/welcome").
+      Move focus to the step heading on navigation and match our existing styles.
+---
+
+## Anatomy
+
+The wizard pairs a progress stepper with a single-question step body and a navigation row of Back, Skip, and Next or Finish. A controller holds the current step index and an answers object; each step renders one labeled `<input>` or choice group, and the stepper reflects completed, active, and upcoming positions.
+
+## How it works
+
+State is a current-step index plus an answers map. Next validates the active step, stores the answer, and advances; Back decrements and restores prior values; Skip advances without saving. The final step's Next submits the whole answers object.
+
+```tsx
+const steps = [
+  { id: "name", title: "What should we call you?" },
+  { id: "role", title: "What's your role?" },
+  { id: "team", title: "How big is your team?" },
+];
+
+function Wizard() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const isLast = step === steps.length - 1;
+  const current = steps[step];
+
+  function next(value: string) {
+    setAnswers((a) => ({ ...a, [current.id]: value }));
+    if (isLast) return submit({ ...answers, [current.id]: value });
+    setStep((s) => s + 1);
+  }
+
+  return (
+    <div>
+      <Stepper steps={steps} active={step} />
+      <h2>{current.title}</h2>
+      <StepInput
+        value={answers[current.id] ?? ""}
+        onSubmit={next}
+      />
+      <div>
+        <button disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
+          Back
+        </button>
+        <button onClick={() => setStep((s) => s + 1)}>Skip</button>
+        <button onClick={() => next(answers[current.id] ?? "")}>
+          {isLast ? "Finish" : "Next"}
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+Center a card with the stepper across the top, the single question and its input in the body, and the navigation row pinned at the bottom. Keep the body height stable across steps so the nav row doesn't jump. On mobile, the stepper can shrink to a "Step 2 of 4" label.
+
+## Content & copy
+
+Each step asks one clear question phrased conversationally, like "What should we call you?" with a short helper line if needed. Buttons read "Back", "Skip for now", and "Continue", with the last step's primary action becoming "Finish".
+
+## States & edge cases
+
+- In-progress: navigating between steps with answers preserved.
+- Validating: Next blocked until the current step is valid.
+- Skipping: optional steps advance without an answer.
+- Saving: Finish shows a pending state.
+- Error: a failed submit announces and keeps answers intact.
+- Resume: a refresh restores the saved step and answers.
+
+## Accessibility
+
+Mark the active step with `aria-current="step"` and convey position with text, not color alone. Give each step a heading and move focus to it on navigation so screen readers announce the new question. Label every input, announce errors via `role="alert"`, and ensure controls meet AA contrast.
+
+## Pitfalls
+
+- **Losing answers on Back.** Failing to persist per-step values forces re-entry and erodes trust.
+- **No way to skip.** Forcing optional questions stalls users who can't or won't answer.
+- **Color-only stepper.** Position must be readable without color for accessibility.
+- **Jumping layout.** Variable body height across steps makes the nav buttons move under the cursor.
+- **No resume.** Without persistence, a refresh mid-flow restarts everything.
+
+## Variations
+
+Add a left-rail vertical stepper for longer flows, allow jumping to any completed step by clicking the stepper, or show a final review step that summarizes all answers before the Finish submit.

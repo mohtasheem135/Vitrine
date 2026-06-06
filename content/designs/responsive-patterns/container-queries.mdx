@@ -1,0 +1,134 @@
+---
+slug: container-queries
+title: Container Queries
+pillar: layout-structure
+category: responsive-patterns
+subcategory: container-queries
+tags: [container-queries, responsive, components, tailwind, css]
+summary: Style a component by the width of its container instead of the viewport so it adapts to whatever slot it lands in.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: container-queries
+images:
+  cover: ""
+  gallery: []
+whatItIs: A modern CSS feature where an element declares a containment context and its children respond to that container's size with @container queries rather than viewport media queries.
+whereToUse:
+  - Reusable cards that appear in both wide and narrow regions
+  - Design-system components that must not know the page layout
+  - Sidebars and dashboards where the same widget lives in many slot sizes
+whenNotToUse:
+  - Page-level layout decisions tied to the actual viewport
+  - Supporting very old browsers without a fallback plan
+related: [intrinsic-grid, mobile-first]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a React + Tailwind product card that uses container queries
+      (@container) to switch from stacked to side-by-side when its container is
+      wide, regardless of viewport.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a container-query-driven MediaCard in React + Tailwind. Wrap the card
+      in an element with @container, then use @sm/@md container variants so the
+      image sits on top in a narrow slot and beside the text in a wide slot.
+      Explain why this beats viewport media queries for reusable components and
+      note the fallback for browsers without container query support.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + Tailwind dashboard widget that adapts to its grid cell
+      using container queries. Place the same widget in a narrow column and a
+      wide column to demonstrate that it changes layout based on its container,
+      not the window. Annotate the container-name and @container usage.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready, container-query-based card component in React
+      + TypeScript + Tailwind. Define a named container context, respond at two
+      container breakpoints, and provide a graceful flex-based fallback for
+      engines lacking container query support. Include a note on container-type
+      sizing pitfalls.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind card grid where each card uses @container so it
+      reflows based on the column width it occupies. Show one card in a wide hero
+      slot and several in a narrow sidebar.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show CSS container queries: set container-type on a wrapper, then style a
+      child with @container (min-width …) so it adapts to the wrapper's width.
+---
+
+## What it is
+
+Container queries let a component respond to the size of an ancestor it lives in,
+not the browser window. You mark a wrapper as a *containment context*, then write
+`@container` rules that fire based on that wrapper's width. The same card can be
+stacked in a 320px sidebar and side-by-side in a 720px main column — and it
+figures that out itself.
+
+## How it works
+
+First establish the context with `container-type`, then query it. Naming the
+container is optional but keeps nested contexts unambiguous.
+
+```css
+.card-shell {
+  container-type: inline-size; /* establishes a query context */
+  container-name: card;
+}
+
+.card { display: grid; gap: 1rem; }
+
+@container card (min-width: 28rem) {
+  .card { grid-template-columns: 12rem 1fr; }
+}
+```
+
+Tailwind exposes this through the `@container` utility and `@sm`/`@md` variants —
+note these query the *container*, not the viewport:
+
+```tsx
+<div className="@container">
+  <article className="grid gap-4 @md:grid-cols-[12rem_1fr]">
+    <img src={src} alt="" className="rounded-lg" />
+    <div>
+      <h3 className="font-semibold">{title}</h3>
+      <p className="text-sm text-neutral-600">{blurb}</p>
+    </div>
+  </article>
+</div>
+```
+
+Drop that card into any column and it adapts to the space it's given. The page
+layout no longer has to special-case where the component appears.
+
+## When to use it (and when not)
+
+Reach for container queries when a component is **portable** — a card, a media
+object, a widget that ships in a design system and gets placed in many contexts.
+It decouples the component from the page, so layout teams and component teams stop
+stepping on each other.
+
+Don't use them for genuinely page-level decisions ("show the desktop nav above
+1024px of *viewport*") — that's a `min-width` media query. And confirm your
+support floor: container queries are widely shipped in evergreen browsers, but if
+you must support old engines, author a sensible flex/grid fallback first.
+
+## Pitfalls
+
+- **Forgetting `container-type`.** Without it on the wrapper, `@container` rules
+  never match. `inline-size` (query width only) is the common, safe choice.
+- **Querying the wrong ancestor.** An element can't query *itself*; the context
+  must be a parent. Wrap the component, then query from inside.
+- **`container-type: size` collapses height.** Using `size` (both axes) makes the
+  container depend on its own content for height, which can zero it out. Prefer
+  `inline-size` unless you truly need block-axis queries.
+- **Mixing units carelessly.** Container query lengths like `cqi`/`cqw` are
+  powerful but easy to over-apply; reserve them for cases where you genuinely
+  want sizing relative to the container, not the root.

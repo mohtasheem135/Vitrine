@@ -1,0 +1,123 @@
+---
+slug: space-distribution
+title: Space Distribution
+pillar: layout-structure
+category: flexbox-patterns
+subcategory: space-distribution
+tags: [flexbox, justify-content, spacing, margin-auto, tailwind]
+summary: Distributing free space between flex items with justify-content options and auto margins to push individual items.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: space-distribution
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of techniques for allocating leftover space along the main axis using justify-content keywords and targeted auto margins on individual items.
+whereToUse:
+  - Navbars where a logo sits left and links sit right
+  - Toolbars that push a primary action to the far edge
+  - Evenly spacing tabs or pagination controls
+whenNotToUse:
+  - Wrapping multi-row grids where Grid spacing is more predictable
+  - Fixed pixel gaps that should never change with viewport width
+related: [flexbox-basics, flex-centering]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Show a Tailwind navbar that pushes the last item to the right using
+      ml-auto on that item.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain justify-content options (start, center, between, around, evenly) in
+      CSS and Tailwind, then demonstrate using margin-left auto to push a single
+      item to the opposite edge. Provide a React navbar example.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a React + Tailwind app bar where logo and primary links group on the
+      left and a sign-in button is pushed to the far right with ml-auto. Explain
+      why auto margins beat an empty spacer div.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Toolbar in React + TypeScript that accepts left and right slot
+      children. Use Flexbox with an auto-margin separator so the right group hugs
+      the trailing edge. Keep spacing via gap, not margins.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a pagination control in React + Tailwind using flex justify-between
+      so Prev sits left and Next sits right, with page numbers centered.
+  - tool: generic
+    variant: minimal
+    body: |
+      Give CSS and Tailwind to space three buttons evenly across a row.
+---
+
+## What it is
+
+Once flex items are laid out, any leftover space on the main axis can be
+distributed. `justify-content` spreads that space across all items, while an
+`auto` margin lets a single item absorb it and shove its neighbors aside.
+
+## How it works
+
+`justify-content` accepts `flex-start`, `center`, `flex-end`, `space-between`,
+`space-around`, and `space-evenly`. The space keywords differ in how edge gaps
+compare to inner gaps.
+
+```css
+.bar {
+  display: flex;
+  justify-content: space-between; /* outer items hug edges */
+}
+```
+
+For surgical control, give one item `margin-left: auto`. It eats all free space
+to its left, pushing it to the far right while everything else stays grouped.
+
+```css
+.nav .signin { margin-left: auto; }
+```
+
+```tsx
+<nav className="flex items-center gap-6">
+  <span className="font-bold">Logo</span>
+  <a href="#">Features</a>
+  <a href="#">Pricing</a>
+  <button className="ml-auto">Sign in</button>
+</nav>
+```
+
+Here `ml-auto` pushes the button to the right without an empty spacer element.
+
+## When to use it (and when not)
+
+Use `justify-content` when all items should share spacing equally, such as a
+row of evenly spread tabs. Use `auto` margins when you want most items grouped
+and just one pinned to an edge, which is cleaner than inserting a flex-1 spacer.
+
+When items wrap onto multiple rows and you want consistent column alignment,
+`justify-content` distributes each row independently and can look ragged. CSS
+Grid with defined tracks keeps columns aligned across rows and is the better
+choice there.
+
+## Responsive notes
+
+`space-between` gracefully collapses on narrow screens since gaps shrink first.
+Combine `flex-wrap` with `gap` so items reflow without overlapping. For axis
+changes, remember `justify-content` follows the main axis, so it controls
+vertical spacing once you switch to `flex-col`.
+
+## Pitfalls
+
+- `space-between` puts zero space outside the first and last items. If you want
+  edge padding too, use `space-around` or `space-evenly`, or pad the container.
+- Auto margins consume **all** free space, so two items each with `ml-auto`
+  split it and the second will not reach the edge as expected.
+- Mixing `gap` with `justify-content: space-between` is fine, but the gap sets
+  a minimum; the keyword only distributes whatever remains.
+- On a single item that already fills the row, `justify-content` does nothing
+  because there is no free space to distribute.

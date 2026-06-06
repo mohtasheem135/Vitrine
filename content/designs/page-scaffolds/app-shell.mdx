@@ -1,0 +1,131 @@
+---
+slug: app-shell
+title: App Shell
+pillar: layout-structure
+category: page-scaffolds
+subcategory: app-shell
+tags: [grid, app-shell, layout, scaffold, routing]
+summary: Persistent header and navigation chrome wrapped around routed content where the content area is the only scroller.
+difficulty: intermediate
+stack: [css, tailwind, react]
+preview: app-shell
+images:
+  cover: ""
+  gallery: []
+whatItIs: The App Shell is the persistent chrome — header and primary navigation — that frames routed page content, where only the content slot scrolls so the chrome never moves between routes.
+whereToUse:
+  - Single-page and multi-route apps with stable top or side navigation
+  - PWAs that cache the shell and stream content per route
+  - Products where the header and nav must persist across navigation
+whenNotToUse:
+  - Static content sites where each page is its own full document
+  - Routes that need a fundamentally different frame per page
+related: [dashboard-shell, sidebar-layout, sticky-header-footer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an app shell in React and Tailwind. A persistent header and nav with a
+      routed content outlet that is the only scrolling region. Full viewport
+      height.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement an app shell in React + Tailwind with semantic landmarks.
+      Requirements:
+      - Root is a min-h-dvh grid with rows auto 1fr so the header is fixed height
+        and the content row fills the rest.
+      - The header holds branding and a nav; the content row renders the router
+        outlet and is the single overflow-y-auto scroller.
+      - The page body itself never scrolls so the chrome stays put across routes.
+      - Wrap the outlet content in a max-width container for readability.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an app shell layout in React and Tailwind CSS. Use a min-h-dvh grid
+      with grid-template-rows auto 1fr. The top row is a header containing a nav;
+      the bottom row is a main element that renders children and uses
+      overflow-y-auto so it is the only scroller. Ensure the document body does
+      not scroll and the header is always visible.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready app shell in React + Tailwind + TypeScript. A
+      persistent header with a labeled nav, a main content outlet as the sole
+      overflow-y-auto scroller with overscroll containment, a skip-to-content
+      link, and html/body set to height 100% with overflow hidden so only the
+      outlet scrolls. Reset the outlet scroll position to top on route change and
+      keep the shell mounted across navigations.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an app shell. A persistent top header with logo and navigation,
+      below it a single scrolling content area that swaps per route. Full height,
+      semantic HTML, the chrome never moves when you navigate.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a full-height app shell with a persistent header and nav and a single
+      scrollable content outlet using CSS Grid.
+---
+
+## What it is
+
+The App Shell is the part of the UI that stays mounted no matter where you navigate — typically a header with branding and primary navigation, sometimes a side rail or bottom tab bar. Everything that changes per route renders into a single content slot inside the shell. The defining rule is that the content slot is the only scroller: the chrome is pinned, the document body does not move, and navigating swaps content without the frame flinching.
+
+## How it works
+
+The shell is a full-height grid with `auto 1fr` rows — the header takes its natural height, the content row absorbs the rest. The router renders into `main`, which carries the only `overflow-y-auto`. Locking the body height keeps the page from scrolling underneath the chrome.
+
+```css
+html, body { height: 100%; }
+body { overflow: hidden; } /* the body never scrolls — the shell does */
+
+.shell {
+  display: grid;
+  height: 100dvh;
+  grid-template-rows: auto 1fr;
+}
+.outlet {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+```
+
+In React + Tailwind, the shell wraps the routed `children` and only `main` scrolls:
+
+```tsx
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid h-dvh grid-rows-[auto_1fr]">
+      <header className="flex items-center justify-between border-b px-6 h-14">
+        <span className="font-semibold">Brand</span>
+        <nav aria-label="Primary" className="flex gap-4">
+          {/* links */}
+        </nav>
+      </header>
+
+      <main className="overflow-y-auto overscroll-contain">
+        <div className="mx-auto max-w-5xl p-6">{children}</div>
+      </main>
+    </div>
+  );
+}
+```
+
+Using `h-dvh` (a fixed height, not `min-h`) plus `overflow-y-auto` on `main` is what guarantees the inner scroll: the shell is exactly one viewport tall, the header subtracts its height, and the content row is the bounded box that scrolls.
+
+## When to use it (and when not)
+
+Reach for an app shell whenever navigation should feel instant and the chrome must persist — SPAs, PWAs (where the shell is cached and content streams in), and most logged-in product surfaces. It pairs naturally with client-side routing because the shell stays mounted across route changes. Skip it for static content sites where each page is a full standalone document and a moving, document-level scroll is exactly what readers expect.
+
+## Responsive notes
+
+The header collapses its links into a menu (hamburger or a `details`/`summary` disclosure) below a breakpoint, or the primary nav moves to a bottom tab bar on mobile — a third `auto` row at the end of the grid. The content outlet behavior is unchanged across sizes: it remains the single scroller. If you add a bottom bar, switch the rows to `auto 1fr auto` so the bar pins to the bottom and the outlet fills between.
+
+## Pitfalls
+
+- **Body still scrolls.** If you forget `overflow: hidden` (or a fixed `h-dvh` on the shell), you get a double scrollbar — body and outlet both scroll. Lock the body and make `main` the only scroller.
+- **`100vh` jump on mobile.** Use `h-dvh` so the shell matches the visible viewport as browser chrome shows and hides.
+- **Scroll position persists across routes.** Since the shell stays mounted, the outlet keeps its scrollTop when you navigate; reset it to `0` on route change unless you intend to restore it.
+- **Contain overscroll.** Add `overscroll-contain` on the outlet so a rubber-band at the scroll boundary doesn't pull the (locked) body or trigger pull-to-refresh.

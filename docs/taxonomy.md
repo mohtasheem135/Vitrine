@@ -3,7 +3,7 @@
 > Auto-derived from `content/taxonomy.json`. Regenerate when the JSON changes:
 > `node scripts/gen-taxonomy-doc.js`.
 
-**12 pillars**, 64 categories, 411 subcategories.
+**12 pillars**, 76 categories, 503 subcategories.
 
 ## Design Styles & Aesthetics  
 `design-styles` — The overall visual language and 'look' of an interface.
@@ -28,16 +28,22 @@
   - Geometric `geometric` · Isometric `isometric` · Claymation 3D `claymation-3d`
 
 ## Layout & Structure  
-`layout-structure` — How the page is composed: grids, scaffolds, and section patterns.
+`layout-structure` — How the page is composed: grid systems, flexbox patterns, reusable layout primitives, page scaffolds, positioning, responsive strategy, and scroll/overflow.
 
 - **Grid Systems** `grid-systems`
-  - CSS Grid `css-grid` · Bento `bento` · Masonry `masonry` · Magazine / Editorial `magazine-editorial` · Asymmetric `asymmetric`
+  - CSS Grid `css-grid` · Bento `bento` · Masonry `masonry` · Magazine / Editorial `magazine-editorial` · Asymmetric `asymmetric` · 12-Column Grid `twelve-column` · Subgrid `subgrid` · Auto-Fit vs Auto-Fill `auto-fit-fill` · Grid Template Areas `grid-template-areas` · Ragged / Broken Grid `ragged-grid`
+- **Flexbox Patterns** `flexbox-patterns`
+  - Flexbox Basics `flexbox-basics` · Centering `flex-centering` · Space Distribution `space-distribution` · Wrapping `flex-wrap` · Equal-Height Columns `equal-height-columns` · Sticky Footer `sticky-footer` · Media Object `media-object`
+- **Layout Primitives** `layout-primitives`
+  - The Stack `the-stack` · The Cluster `the-cluster` · The Sidebar `the-sidebar` · The Switcher `the-switcher` · The Cover `the-cover` · The Reel `the-reel` · The Frame `the-frame` · The Imposter `the-imposter` · The Center `the-center`
 - **Page Scaffolds** `page-scaffolds`
-  - Holy Grail `holy-grail` · Sidebar Layouts `sidebar-layouts` · Split-screen `split-screen` · Dashboard / Admin Shells `dashboard-shells`
-- **Landing Sections** `landing-sections`
-  - Hero `hero` · Features `features` · Social Proof / Logos `social-proof` · Testimonials `testimonials` · Pricing `pricing` · FAQ `faq` · CTA `cta` · Footer `footer`
+  - Holy Grail `holy-grail` · Sidebar Layout `sidebar-layout` · Split-Screen Layout `split-screen-layout` · Dashboard Shell `dashboard-shell` · App Shell `app-shell` · Three-Pane `three-pane` · Off-Canvas `off-canvas` · Sticky Header & Footer `sticky-header-footer`
+- **Positioning & Stacking** `positioning-stacking`
+  - Sticky Positioning `sticky-positioning` · Fixed Overlay `fixed-overlay` · Z-Index Layering `z-index-layering` · Sticky Sidebar `sticky-sidebar` · Sticky Section Header `sticky-section-header` · Overlapping Layout `overlap-layout`
 - **Responsive Patterns** `responsive-patterns`
-  - Mobile-first `mobile-first` · Container Queries `container-queries` · Adaptive Nav `adaptive-nav`
+  - Mobile-First `mobile-first` · Container Queries `container-queries` · Adaptive Nav `adaptive-nav` · Fluid Sizing (clamp) `fluid-sizing` · Intrinsic Grid (RAM) `intrinsic-grid` · Breakpoint Strategy `breakpoint-strategy` · Aspect-Ratio Box `aspect-ratio-box` · Responsive Table `responsive-table`
+- **Overflow & Scroll** `overflow-scroll`
+  - Scroll Snap `scroll-snap` · Horizontal Scroll Row `horizontal-scroll-row` · Overflow Container `overflow-container` · Scroll Anchoring `scroll-anchoring`
 
 ## Components  
 `components` — Reusable UI elements — the building blocks of every interface.
@@ -156,10 +162,28 @@
   - Custom Cursors `custom-cursors` · Magnetic Cursor `magnetic-cursor` · Cursor Trails `cursor-trails` · Spotlight Follow `spotlight-follow` · Hover-reveal `hover-reveal` · Drag Interactions `drag-interactions`
 
 ## Page Templates  
-`page-templates` — Full page archetypes ready to adapt.
+`page-templates` — Full page archetypes — complete page layouts assembled from sections and components. Marketing & landing, pricing & conversion, auth & onboarding, app & dashboard, e-commerce, content & editorial, portfolio, account & settings, company pages, and system/utility screens.
 
-- **Templates** `templates`
-  - SaaS Landing `saas-landing` · Pricing `pricing-page` · Auth (Login / Signup) `auth` · Dashboard `dashboard` · Blog / Article `blog-article` · Portfolio `portfolio` · E-commerce (Product / Cart / Checkout) `ecommerce` · Settings / Profile `settings-profile` · 404 / Error `error-404`
+- **Marketing & Landing** `marketing-landing`
+  - SaaS Landing `saas-landing` · Product Landing `product-landing` · Mobile App Landing `mobile-app-landing` · Startup / Launch `startup-launch` · Agency / Studio `agency-landing` · Event / Conference `event-conference` · Webinar / Lead-Gen `webinar-landing`
+- **Pricing & Conversion** `pricing-conversion`
+  - Pricing Page `pricing-page` · Plan Comparison `plan-comparison` · Waitlist `waitlist` · Coming Soon `coming-soon` · Link-in-Bio `link-in-bio`
+- **Auth & Onboarding** `auth-onboarding`
+  - Login `login` · Sign Up `signup` · Forgot Password `forgot-password` · Reset Password `reset-password` · OTP / Verify Email `otp-verification` · Two-Factor `two-factor` · Split-Screen Auth `split-auth` · Onboarding Wizard `onboarding-wizard` · Welcome Screen `welcome-screen`
+- **App & Dashboard** `app-dashboard`
+  - Analytics Dashboard `analytics-dashboard` · Admin Panel `admin-panel` · CRM Dashboard `crm-dashboard` · Kanban Board `kanban-board` · Inbox / Mail `inbox-mail` · Chat / Messaging `chat-messaging` · Calendar / Scheduler `calendar-scheduler` · Data Table View `data-table-view` · File Manager `file-manager` · Social Feed `social-feed`
+- **E-commerce** `ecommerce`
+  - Storefront Home `storefront-home` · Product Listing `product-listing` · Product Detail `product-detail` · Shopping Cart `shopping-cart` · Checkout `checkout` · Order Confirmation `order-confirmation` · Order Tracking `order-tracking` · Wishlist `wishlist`
+- **Content & Editorial** `content-editorial`
+  - Blog Index `blog-index` · Blog Article `blog-article` · Documentation `documentation` · Changelog `changelog` · Help Center `help-center` · News / Magazine `news-magazine` · Search Results `search-results`
+- **Portfolio & Personal** `portfolio-personal`
+  - Portfolio Home `portfolio-home` · Case Study `case-study` · About `about-page` · Resume / CV `resume-cv` · Photo Gallery `photo-gallery`
+- **Account & Settings** `account-settings`
+  - Settings `settings` · User Profile `user-profile` · Billing `billing` · Notification Preferences `notification-preferences` · Team Members `team-members` · API Keys `api-keys`
+- **Company & Trust** `company-trust`
+  - About Us `about-company` · Contact `contact-page` · Careers `careers` · Team `team-page` · Legal / Terms `legal-page`
+- **System & Utility** `system-utility`
+  - 404 Not Found `error-404` · 500 Server Error `error-500` · Maintenance `maintenance` · Access Denied `access-denied` · Offline `offline` · Thank You `thank-you` · Empty State `empty-state`
 
 ## Frontend Architecture & Patterns  
 `frontend-architecture` — How UI code is structured, composed, rendered, themed, and scaled — the patterns and principles behind maintainable frontends, each with code, analogies and real-world examples.

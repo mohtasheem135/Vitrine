@@ -1,0 +1,167 @@
+---
+slug: two-factor
+title: Two-Factor
+pillar: page-templates
+category: auth-onboarding
+subcategory: two-factor
+tags: [auth, 2fa, security, verification, otp]
+summary: A two-factor challenge with authenticator code entry, a use-a-backup-code option, and a trust-this-device choice.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: two-factor
+images:
+  cover: ""
+  gallery: []
+whatItIs: A login challenge shown after the password step where the user enters a time-based authenticator code or a backup code to complete sign-in.
+whereToUse:
+  - As the second step of login for accounts with 2FA enabled.
+  - When stepping up authentication for a sensitive action.
+  - During recovery when an authenticator app is the configured factor.
+whenNotToUse:
+  - When the account has no second factor configured.
+  - When a passkey or hardware key already satisfies the challenge.
+  - When the risk does not justify the extra step for every sign-in.
+related: [otp-verification, split-auth, forgot-password]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Two-Factor challenge screen as a React + Tailwind component.
+      Break it into: PageShell (centered card), CodeEntry (6-digit authenticator code), TrustDeviceCheckbox, BackupCodeLink/BackupCodeForm, and a status region.
+      CodeEntry: numeric, inputMode="numeric", autoComplete="one-time-code", auto-submit when six digits are entered.
+      "Use a backup code" toggles to a single text field that accepts a longer recovery code.
+      A "Trust this device for 30 days" checkbox is included.
+      States: idle, verifying, error (role="alert", clear code), success, locked-out (too many attempts).
+      Return one self-contained file with typed props and short comments.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a Two-Factor authentication challenge in React with Tailwind.
+      Component breakdown:
+      1. TwoFactorPage - centered card with a heading "Two-step verification".
+      2. AuthenticatorCode - six numeric boxes, autoComplete="one-time-code", auto-submit on completion.
+      3. BackupCodeMode - a link that swaps the boxes for a single backup-code input.
+      4. TrustDevice - a checkbox "Trust this device for 30 days".
+      5. Status - verifying/error/locked.
+      Behavior: verify the code against the server; on failure show "Invalid code" and clear entry; after N failures show a lockout/cooldown message. Persist the trust choice so the device skips 2FA next time. Make the mode switch keep the entered value where sensible.
+      Provide the full component plus notes on the backup-code mode and lockout handling.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Two-Factor challenge in React + Tailwind.
+      Requirements:
+      - Authenticator code entry (TOTP, 6 digits) with auto-submit, inputMode="numeric", autoComplete="one-time-code", and paste support.
+      - A "use a backup code" alternative that accepts a longer single-use recovery code.
+      - A "trust this device" option that sets a device token to skip 2FA for a bounded window; make the duration explicit.
+      - Security: enforce attempt limits with a cooldown, never reveal which factor failed, and treat backup codes as single-use.
+      - Accessibility: group the boxes with role="group", announce errors via role="alert"/aria-live, label the checkbox and the mode toggle, maintain focus order, meet WCAG AA contrast.
+      - States: idle, verifying, success, error, locked-out, backup-mode.
+      Deliver the component, the verification flow, and notes on the security and a11y decisions.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a trustworthy Two-Factor challenge screen.
+      A centered card with a shield-check icon and a bold "Two-step verification" heading, subtitle "Enter the 6-digit code from your authenticator app".
+      Six monospace code boxes that glow on focus and fill smoothly.
+      A subtle "Use a backup code instead" link below that swaps the boxes for a single pill-shaped input.
+      A "Trust this device for 30 days" checkbox with a small lock icon.
+      A full-width "Verify" button.
+      On success, a green check badge slides in; on error, the boxes shake red with "Invalid code".
+      Tailwind, dark-mode friendly, calm and secure feeling, mobile-first.
+  - tool: cursor
+    variant: production
+    body: |
+      Integrate a Two-Factor challenge into our Next.js (App Router) + Tailwind app.
+      Create app/login/2fa/page.tsx as a client component.
+      Use react-hook-form with a zod schema toggled by mode: authenticator code (6 digits) or backup code (string).
+      Reuse our OtpInput for the authenticator path with autoComplete="one-time-code"; a "Use a backup code" button switches to a single text input.
+      Add a "Trust this device for 30 days" checkbox registered with the form.
+      onSubmit POSTs { code, mode, trustDevice } to /api/auth/2fa; show isSubmitting; on failure show a role="alert" error and clear the code; after repeated failures render a cooldown state from the API's retry-after; on success route to the dashboard and store the device token.
+      Match our existing input/button/checkbox styles.
+---
+
+## Anatomy
+
+After the password step, this screen presents an authenticator-code field (six boxes), a "use a backup code" switch, a "trust this device" checkbox, and a verify action. The code entry and backup field share one `<form>`; the checkbox influences whether the next login skips the challenge.
+
+## How it works
+
+The default mode verifies a six-digit TOTP code, auto-submitting when complete. A toggle swaps to a single backup-code `<input>`. The trust-this-device checkbox is sent with the request so the server can issue a device token that bypasses 2FA for a set window.
+
+```tsx
+function TwoFactorForm() {
+  const [mode, setMode] = useState<"totp" | "backup">("totp");
+  const [code, setCode] = useState("");
+  const [trust, setTrust] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function verify(value: string) {
+    setError(null);
+    const res = await fetch("/api/auth/2fa", {
+      method: "POST",
+      body: JSON.stringify({ code: value, mode, trustDevice: trust }),
+    });
+    if (!res.ok) {
+      setError("Invalid code. Try again.");
+      setCode("");
+    }
+  }
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); verify(code); }}>
+      {mode === "totp" ? (
+        <OtpInput onComplete={verify} />
+      ) : (
+        <input
+          aria-label="Backup code"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          autoComplete="one-time-code"
+        />
+      )}
+      {error && <p role="alert">{error}</p>}
+      <label>
+        <input type="checkbox" checked={trust}
+               onChange={(e) => setTrust(e.target.checked)} />
+        Trust this device for 30 days
+      </label>
+      <button type="button" onClick={() => setMode(mode === "totp" ? "backup" : "totp")}>
+        {mode === "totp" ? "Use a backup code" : "Use authenticator app"}
+      </button>
+      <button type="submit">Verify</button>
+    </form>
+  );
+}
+```
+
+## Layout & structure
+
+Center a card and stack the icon, heading, subtitle, the code entry, the trust checkbox, the verify button, and the backup-code toggle. When backup mode is active, the six boxes are replaced by a single field in the same slot so the surrounding layout is unchanged.
+
+## Content & copy
+
+Heading: "Two-step verification". Subtitle: "Enter the 6-digit code from your authenticator app". Toggle: "Use a backup code instead". Checkbox: "Trust this device for 30 days". Error: "Invalid code. Try again." Lockout: "Too many attempts. Try again in a few minutes."
+
+## States & edge cases
+
+- Idle: code empty, verify disabled until complete.
+- Verifying: auto-submit on completion; lock input.
+- Backup mode: single field for a recovery code.
+- Error: clear the code, refocus, announce.
+- Locked-out: attempt cap triggers a cooldown message.
+
+## Accessibility
+
+Group the code boxes with `role="group"` and an `aria-label`, and label the backup field, the checkbox, and the mode toggle. Announce verification errors via `role="alert"` with `aria-live`. Keep focus order logical when switching modes, and ensure the checkbox and buttons have clear focus rings and AA contrast.
+
+## Pitfalls
+
+- **Revealing which factor failed.** Generic "invalid code" messaging avoids handing attackers a hint.
+- **Reusable backup codes.** Backup codes must be single-use and removed once consumed.
+- **No attempt limit.** Without a cooldown the challenge is brute-forceable.
+- **Unbounded device trust.** "Trust this device" should expire and be revocable, not permanent.
+- **Hiding the backup path.** If users can't reach a backup code when they lose their phone, they're locked out for good.
+
+## Variations
+
+Offer a passkey or hardware-key option alongside the code, send a push approval as an alternative factor, or add a "send a code by SMS" fallback for users without an authenticator app.

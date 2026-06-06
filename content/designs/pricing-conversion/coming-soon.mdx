@@ -1,0 +1,163 @@
+---
+slug: coming-soon
+title: Coming Soon
+pillar: page-templates
+category: pricing-conversion
+subcategory: coming-soon
+tags: [coming-soon, countdown, teaser, email-capture, pre-launch]
+summary: A minimal teaser page with brand mark, one line of copy, a countdown to launch, a single email capture, and a row of social links.
+difficulty: beginner
+stack: [react, tailwind]
+preview: coming-soon
+images:
+  cover: ""
+  gallery: []
+whatItIs: A minimal pre-launch teaser page centered on a brand mark and one line of copy, a live countdown to the launch moment, a single email capture, and a small row of social links.
+whereToUse:
+  - Brand or domain placeholders held ahead of a launch date.
+  - Short pre-launch windows where a countdown builds anticipation.
+  - Personal projects or campaigns that need a tasteful holding page.
+whenNotToUse:
+  - Products that are already live and need real navigation.
+  - Launches with no fixed date, where a countdown would mislead.
+  - Pages that must explain features or pricing in depth.
+related: [waitlist, saas-landing-hero, signup]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a coming-soon teaser page in React and Tailwind CSS, fully centered. Show
+      a brand mark or wordmark at the top, one line of copy describing what's coming,
+      a live countdown to a target launch date showing days, hours, minutes, and
+      seconds, a single email input with a notify button, and a small row of social
+      links at the bottom. Make it responsive and mobile-first. Add submitting,
+      success, and error states for the email, and label the input and links
+      accessibly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a complete coming-soon page using React and Tailwind CSS, centered
+      single-column. Elements:
+      1. Brand mark or wordmark at the top.
+      2. One line of teaser copy.
+      3. A live countdown to a target date with days, hours, minutes, and seconds
+         updating every second.
+      4. An email-capture form with one input and a Notify me button.
+      5. A row of social links with accessible icon labels.
+      Handle the countdown reaching zero by swapping to a launched message; handle
+      email idle, submitting, success, and error states. Clean up the interval on
+      unmount. Provide the full code with a configurable launch date.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready coming-soon page in React, TypeScript, and Tailwind
+      CSS, centered. Implement a brand mark, one teaser line, a live countdown, an
+      email-capture form, and a social-links row. Requirements: a typed useCountdown
+      hook returning days/hours/minutes/seconds and a done flag, with the interval
+      cleaned up on unmount; controlled email input with validation; a mocked async
+      notify(); aria-live on the countdown's day value at a sensible cadence; WCAG AA
+      contrast; visible focus; reduced-motion support; and a launched state when the
+      target passes. Componentize cleanly.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an elegant coming-soon teaser page, centered and mobile-first. A clean
+      wordmark at top, one evocative line of copy, a large countdown with four
+      blocks (days / hours / minutes / seconds) on a dark gradient, a slim email
+      input with a Notify me button, and a tidy row of social icons at the bottom.
+      Minimal, lots of whitespace, glassy cards for the countdown blocks, subtle
+      glow. Show a success state after submitting the email. Tailwind only.
+  - tool: cursor
+    variant: production
+    body: |
+      In this repo, build a coming-soon page as a React + TypeScript route with
+      Tailwind, centered single column. Create a useCountdown(targetDate) hook that
+      returns { days, hours, minutes, seconds, done } and clears its interval on
+      unmount. Create components: BrandMark, Countdown, NotifyForm, and SocialRow.
+      NotifyForm validates email and manages idle/submitting/success/error states via
+      a stubbed notify() Promise. When done is true, render a launched message
+      instead of the countdown. Add aria-live for the countdown, accessible icon
+      labels on social links, focus-visible rings, and a prefers-reduced-motion
+      guard. Provide the files.
+---
+
+## Anatomy
+
+A coming-soon page is a tasteful placeholder. It carries just enough to establish
+the brand, signal that something is imminent, and capture interest. The brand mark
+and one line of copy set identity and tone. The countdown creates anticipation. A
+single email field captures intent, and the social links offer a place to follow
+along while waiting.
+
+## How it works
+
+A countdown hook computes the remaining time from a target date and ticks every
+second, cleaning up its interval on unmount to avoid leaks. When the target passes,
+the page swaps the countdown for a launched message. The email form posts a single
+address and confirms capture.
+
+```tsx
+function useCountdown(target: Date) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const diff = Math.max(0, target.getTime() - now);
+  const s = Math.floor(diff / 1000);
+  return {
+    days: Math.floor(s / 86400),
+    hours: Math.floor((s % 86400) / 3600),
+    minutes: Math.floor((s % 3600) / 60),
+    seconds: s % 60,
+    done: diff === 0,
+  };
+}
+```
+
+## Layout & structure
+
+Everything sits in a single centered column on a full-height background, mobile-
+first. The brand mark anchors the top, the teaser line and countdown form the
+middle, and the email field and social row close the column. The countdown renders
+as four equal blocks that wrap on narrow screens. Whitespace and a calm background
+carry the premium feel a holding page needs.
+
+## Content & copy
+
+The teaser line should intrigue without overpromising and stay to a single
+sentence. The brand mark may be a logo or a styled wordmark. The notify button
+copy should be gentle, such as "Notify me", not a hard sell. Social link labels
+must name the platform for assistive tech. The launched message should celebrate
+and link forward to the live product.
+
+## States & edge cases
+
+Handle the countdown reaching zero by switching to a launched state. Guard against
+a target date in the past by treating it as already launched. The email form needs
+submitting, success, and error states and should handle duplicate addresses
+gracefully. Ensure the interval is cleared on unmount so the page does not leak
+timers when navigated away.
+
+## Accessibility
+
+Use one H1 for the brand or headline. Avoid announcing every second to screen
+readers; expose the countdown at a coarser cadence or label it as a supplementary
+visual. Give the email input a real label and the social links accessible names.
+Meet WCAG AA contrast on the gradient, keep focus visible, and respect
+`prefers-reduced-motion` for any glow or pulse animation.
+
+## Pitfalls
+
+- **A countdown with no real date.** Faking the target erodes trust the moment it visibly resets. Use a genuine launch time.
+- **Leaking the interval.** Forgetting to clear the timer on unmount causes runaway updates. Always clean up in the effect.
+- **Per-second screen-reader spam.** Announcing every tick floods assistive tech. Announce coarsely or mark it decorative.
+- **Unlabeled social icons.** Icon-only links with no accessible name are meaningless to screen readers. Always label them.
+- **No launched state.** Leaving a stuck zeroed countdown looks broken. Swap to a live message when the date passes.
+
+## Variations
+
+Pair the page with a waitlist to capture position as well as email. Add a subtle
+background video or animated gradient for a richer teaser. Drop the countdown when
+no date is fixed and lead with the email capture, or add a single press or preview
+link for media-driven launches.

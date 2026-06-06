@@ -1,0 +1,125 @@
+---
+slug: about-page
+title: About
+pillar: page-templates
+category: portfolio-personal
+subcategory: about-page
+tags: [about, bio, story, timeline, personal]
+summary: An about page weaving together a bio, a photo, a personal story, stated values, a timeline of milestones, and a closing call to action.
+difficulty: beginner
+stack: [react, tailwind]
+preview: about-page
+images:
+  cover: ""
+  gallery: []
+whatItIs: A narrative page that introduces a person, pairing a portrait with a written bio and origin story, surfacing the values they work by, charting their journey on a timeline, and ending with a prompt to get in touch or view more work.
+whereToUse:
+  - A personal portfolio
+  - As the about section of a freelancer or creator site
+  - As a standalone introduction linked from a resume or social profile
+whenNotToUse:
+  - A one-line bio suffices
+  - When the site is a product rather than a person
+  - When the audience needs credentials and roles best served by a structured resume instead of narrative
+related: [portfolio-home, resume-cv, contact-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a React + Tailwind about page. Sections: a hero with a portrait photo and a short bio, a longer story section, a values list (three to four value cards), a vertical timeline of milestones (year + event), and a closing CTA with Contact me and View work buttons. Use semantic landmarks, alt text on the photo, and a visible focus ring on the buttons.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a responsive personal about page in React with Tailwind CSS.
+      Regions, top to bottom:
+      1. Hero: a portrait photo beside an intro heading and a two-sentence bio.
+      2. Story: a longer first-person narrative in comfortable reading measure.
+      3. Values: a grid of three or four cards, each an icon, a title, and a sentence.
+      4. Timeline: a vertical list of milestones, each with a year, a title, and a short description, alternating sides on desktop.
+      5. CTA: a closing band with a friendly line and two buttons (Get in touch, See my work).
+      States: a reduced-motion-friendly reveal-on-scroll, an image with a blurred placeholder while loading, and graceful wrapping for long milestone text. Use semantic sectioning and explain heading hierarchy and alt text choices in comments.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production personal about page in React + Tailwind. Components: `AboutHero`, `StorySection`, `ValuesGrid`, `Timeline`, `ClosingCTA`.
+      Requirements:
+      - Strict heading hierarchy with one h1 in the hero and h2 per section.
+      - The portrait uses a responsive image with width/height to avoid layout shift and a blur-up placeholder.
+      - The timeline is an ordered list semantically, alternating sides on desktop and single-column on mobile, with reveal-on-scroll that respects prefers-reduced-motion.
+      - Values come from data, rendered as a responsive grid.
+      - CTA buttons are real links with accessible names and visible focus.
+      Provide typed props, no any, content driven by a data file, and notes on testing reduced-motion and image-shift prevention.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a warm personal about page. Hero: a large rounded portrait on one side, a friendly intro heading and short bio on the other. A story section in a narrow comfortable column. A values grid of three or four cards with simple line icons. A clean vertical timeline with a connecting line, year markers, and milestone cards alternating left/right on desktop. A closing CTA band with a soft background, a personable line, and two buttons (Get in touch, See my work). Use generous whitespace, a warm neutral palette with one accent, rounded-2xl cards, and tasteful reveal-on-scroll. Mobile: everything single-column, timeline on one side.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      Add a personal about page to this repo with our React + Tailwind conventions.
+      Compose AboutHero, StorySection, ValuesGrid, Timeline, and ClosingCTA.
+      - Reuse our Section, Card, and Button/Link primitives; drive values and milestones from a data file.
+      - One h1 in the hero, h2 per section; portrait is a responsive image with explicit dimensions and a blur placeholder to prevent layout shift.
+      - Timeline is an ordered list, alternating on desktop, single-column on mobile, with reveal-on-scroll gated behind prefers-reduced-motion.
+      - CTA buttons are real links with accessible names and visible focus.
+      Add tests for reduced-motion handling and image dimension presence, and wire the route into our router.
+---
+
+## Anatomy
+
+An about page is a vertical narrative made of distinct bands. A **hero** pairs a portrait with an intro and short bio. A **story** section carries the longer first-person account. A **values** grid distills principles into a few cards. A **timeline** charts milestones over time. A **closing CTA** turns the reader's interest into an action.
+
+## How it works
+
+The timeline renders from ordered data as a semantic list, alternating sides on wide screens while collapsing to one column on small ones, and only animates when the user has not asked to reduce motion.
+
+```tsx
+function Timeline({ items }: { items: { year: string; title: string; body: string }[] }) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    <ol className="relative border-l border-gray-200">
+      {items.map((it) => (
+        <li key={it.year} className={`ml-6 pb-10 ${reduce ? "" : "animate-fade-in"}`}>
+          <span className="absolute -left-2 h-4 w-4 rounded-full bg-indigo-600" aria-hidden="true" />
+          <p className="text-sm text-gray-500">{it.year}</p>
+          <h3 className="font-medium">{it.title}</h3>
+          <p className="text-gray-600">{it.body}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+```
+
+## Layout & structure
+
+The hero is a two-column split (photo and text) that stacks on mobile. The story sits in a narrow reading column for comfortable line length. Values form a responsive grid of three or four cards. The timeline uses a single connecting line with milestones alternating sides on desktop and aligning to one side on mobile. The CTA is a full-width band with centered content.
+
+## Content & copy
+
+Write the bio in the first person and keep it human, not a list of titles. The intro heading is warm, like Hi, I'm Sam. Values are short phrases with a one-line gloss. Timeline entries pair a year with a concrete milestone. The CTA line invites rather than commands, such as Like what you see? Let's talk, with buttons Get in touch and See my work.
+
+## States & edge cases
+
+Reveal-on-scroll must respect `prefers-reduced-motion` and degrade to no animation. The portrait shows a blur-up placeholder while loading and reserves its dimensions to avoid layout shift. Long milestone descriptions wrap cleanly. With few milestones the timeline still reads well; with many it should remain scannable. The page must be fully usable with images disabled.
+
+## Accessibility
+
+Use one `h1` in the hero and `h2` for each section to keep a clean outline. The portrait has descriptive alt text. The timeline is an ordered list so its sequence is conveyed structurally; decorative dots are `aria-hidden`. CTA buttons are real links with clear names and visible focus. Animations are gated behind the reduced-motion query.
+
+## Pitfalls
+
+- **A bio that's just a job-title list.** An about page should tell a story; save the credential dump for the resume.
+- **Animations that ignore reduced-motion.** Reveal effects must check the user's preference or they cause discomfort.
+- **Images without reserved dimensions.** Omitting width/height shifts the layout as the portrait loads.
+- **Broken heading hierarchy.** Multiple h1s or skipped levels wreck the document outline for assistive tech.
+- **A vague closing.** Ending without a clear next step wastes the reader's interest; always offer a concrete CTA.
+
+## Variations
+
+A minimal variant drops the timeline and values for just hero, story, and CTA. A creative variant adds a photo strip or quote pull. For consultants, swap values for a short services list, and link the CTA straight to a booking or contact page.

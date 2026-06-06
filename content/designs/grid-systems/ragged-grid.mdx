@@ -1,0 +1,135 @@
+---
+slug: ragged-grid
+title: Ragged / Broken Grid
+pillar: layout-structure
+category: grid-systems
+subcategory: ragged-grid
+tags: [broken-grid, ragged, overlap, editorial, layout]
+summary: Intentionally offset and overlapping cells that break the strict grid for an expressive editorial feel.
+difficulty: advanced
+stack: [css, tailwind]
+preview: ragged-grid
+images:
+  cover: ""
+  gallery: []
+whatItIs: A ragged or broken grid keeps an underlying grid but deliberately offsets spans and overlaps cells using line placement and negative margins so the composition feels loose and editorial rather than rigid.
+whereToUse:
+  - Editorial and art-direction heavy pages
+  - Brand and campaign landing sections
+  - Portfolios wanting a distinctive look
+whenNotToUse:
+  - Functional UI and data displays needing alignment
+  - Accessibility-critical reading flows
+related: [asymmetric, magazine-editorial, css-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the broken-grid technique, then build a React + Tailwind section
+      where two cells overlap using grid placement and negative margins.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me the ragged or broken grid technique. Show how to keep a real
+      underlying grid but offset and overlap cells using grid-column line
+      placement, z-index, and negative margins for an editorial feel. Build a
+      React + Tailwind hero where an image and a text card overlap. Show the
+      raw CSS first, then the Tailwind classes.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an editorial broken-grid hero in React + Tailwind where a portrait
+      image and a headline card overlap on a shared grid using col-start and
+      negative margins. Explain how to control stacking with z-index.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production broken-grid feature in React + TypeScript and
+      Tailwind. Use grid line placement and controlled overlap, manage z-index
+      explicitly, and collapse to a clean stacked layout on mobile.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate an art-directed broken-grid section in React + Tailwind with
+      offset overlapping image and text blocks for a magazine feel.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a minimal broken-grid example where two grid cells overlap via line
+      placement and a negative margin, plus the Tailwind equivalent.
+---
+
+## What it is
+
+A ragged or broken grid keeps a real grid underneath but **deliberately violates**
+its tidiness — items are offset, pulled into each other's tracks, and **overlapped**
+so the composition feels loose, layered, and editorial. It is the digital echo of
+art-directed magazine spreads where a photo bleeds under a headline. The trick is
+that the underlying grid still anchors everything, so the result reads as
+intentional rather than accidental.
+
+## How it works
+
+Place items by **grid line** so they share tracks, then create overlap with
+explicit line placement plus negative margins, controlling stacking with
+`z-index`.
+
+```css
+.broken {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 80px;
+  gap: 1rem;
+}
+.image {
+  grid-column: 1 / 5;   /* lines 1 to 5 */
+  grid-row: 1 / 4;
+}
+.card {
+  grid-column: 4 / 7;   /* starts inside the image's columns — overlap */
+  grid-row: 2 / 4;
+  margin-left: -2rem;   /* pull it further over */
+  z-index: 1;           /* sit above the image */
+}
+```
+
+In Tailwind, use line-based column/row utilities with arbitrary values and a
+negative margin:
+
+```tsx
+<section className="grid grid-cols-6 auto-rows-[80px] gap-4">
+  <img className="col-[1/5] row-[1/4]" />
+  <div className="col-[4/7] row-[2/4] -ml-8 z-10">Headline card</div>
+</section>
+```
+
+Because both items live on the same six-column grid, the overlap is precise and
+repeatable, not a pile of absolute positions.
+
+## When to use it (and when not)
+
+Use a broken grid for **art direction** — campaign pages, editorial features,
+distinctive portfolios — where personality outweighs predictability. It is a
+style statement. Avoid it in functional UI, data tables, and forms where users
+rely on alignment, and be careful with content that must be read in order, since
+overlap can obscure text and complicate reading flow.
+
+## Responsive notes
+
+Broken layouts almost never translate to small screens. The standard approach is
+to **collapse to a clean stack** on mobile — remove the overlap, reset negative
+margins, and let items become full-width rows — then reintroduce the offsets at
+`lg:`. Gate every overlap utility behind a breakpoint prefix so phones get a safe,
+readable layout.
+
+## Pitfalls
+
+- **Z-index without position context:** in grid, `z-index` works on grid items
+  directly, but mixing in `position: absolute` children changes stacking — be
+  deliberate about which layer wins.
+- **Overlap hiding content:** an offset card can cover essential text or a focal
+  point of an image; test with real content, not placeholders.
+- **Accessibility:** overlapping interactive elements can trap clicks or confuse
+  focus order — verify keyboard navigation.
+- **No mobile reset:** forgetting to clear negative margins and spans on small
+  screens produces clipped, scrolling, or unreadable layouts.

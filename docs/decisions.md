@@ -99,3 +99,18 @@ live generation needs an API key + serverless backend and would break the static
 model. The same prompt builder can later sit in front of a generation endpoint without changing
 its UI. Learning content is content-as-code under `content/learn/`, read through the
 `lib/learn.ts` seam and validated by Zod (bad data fails the build). See docs/learn-system.md.
+
+### Page Templates: 10 themed categories + full-page wireframe previews
+The pillar shipped as one flat "templates" category with 9 stub entries. Asked to "add all
+possible templates," we restructured it into **10 themed categories / 69 templates** (marketing &
+landing, pricing & conversion, auth & onboarding, app & dashboard, e-commerce, content &
+editorial, portfolio & personal, account & settings, company & trust, system & utility). Each
+template is a detailed, code-backed write-up (anatomy → how it works → layout → content → states →
+a11y → pitfalls → variations) with **five tool-specific prompts** (Claude/ChatGPT/Gemini/v0/Cursor).
+Card/preview visuals reuse the established "one spec → thumbnail + preview" scene system:
+`registry/templates.tsx` renders a full-page **wireframe** inside a browser-window frame, one render
+per layout *kind* keyed by slug (same cqw+em scaling as the layout/section/architecture scenes). This
+keeps Page Templates as the distinct "page" tier above **Sections & Blocks** (organisms) and
+**Components** (atoms). The two legacy entries were migrated (`saas-landing-hero` → marketing-landing,
+`auth-card` → auth-onboarding); the old single category and the `auth`/`ecommerce`/`settings-profile`
+catch-all subcategories were retired in favour of the granular taxonomy.

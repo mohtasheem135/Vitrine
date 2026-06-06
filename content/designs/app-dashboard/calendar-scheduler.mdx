@@ -1,0 +1,138 @@
+---
+slug: calendar-scheduler
+title: Calendar / Scheduler
+pillar: page-templates
+category: app-dashboard
+subcategory: calendar-scheduler
+tags: [calendar, scheduler, events, month-grid, planner]
+summary: A month-grid calendar with placed events, a mini-nav for jumping dates, a view switcher, and a create-event flow inside an app shell.
+difficulty: advanced
+stack: [react, tailwind]
+preview: calendar-scheduler
+images:
+  cover: ""
+  gallery: []
+whatItIs: A scheduling interface centered on a month grid of day cells with events, plus a sidebar mini-calendar, a day/week/month view switcher, and event creation.
+whereToUse:
+  - Planners
+  - Booking tools
+  - Team calendars
+  - Any product where users browse dates and manage time-bound events
+whenNotToUse:
+  - The core task is a flat chronological list of upcoming items; an agenda list is simpler than a full grid
+related: [crm-dashboard, data-table-view, settings]
+prompts:
+  - tool: claude
+    variant: minimal
+    title: Minimal brief
+    body: |
+      Build a Calendar / Scheduler page in React and Tailwind.
+      Center: a month grid (7 columns, weekday headers, day cells showing the date and event chips, today highlighted, out-of-month days dimmed).
+      Sidebar: a mini month calendar for navigation and a list of upcoming events.
+      Header: the current month/year, prev/next/today controls, a Day/Week/Month view switcher, and a New event button.
+      Clicking a day or an event opens a create/edit dialog. On mobile collapse the sidebar and switch the month grid to a scrollable agenda. Add loading skeletons and an empty-day state. Use semantic landmarks and keep it accessible.
+  - tool: chatgpt
+    variant: detailed
+    title: Detailed build
+    body: |
+      Create a responsive Calendar / Scheduler page with React and Tailwind CSS.
+      Header: the focused month and year, previous/next arrows, a Today button, a Day/Week/Month segmented switcher, and a primary New event button.
+      Sidebar: a mini month calendar for quick navigation with the selected day marked, plus an "Upcoming" list of the next events.
+      Main month grid: weekday column headers, a 6-row grid of day cells; each cell shows the day number, up to three event chips with a "+N more" overflow, today highlighted, weekends tinted, and out-of-month days dimmed. Clicking a day opens a create-event dialog prefilled with that date; clicking a chip opens edit.
+      Create-event dialog: title, date, start/end time, all-day toggle, and a color.
+      Responsive: full grid on desktop; on mobile collapse the sidebar to a drawer and offer an agenda view. Provide loading skeletons, an empty-day state, a no-events state, and an error state. Use nav, main, and complementary landmarks, make the grid keyboard navigable with arrow keys, and label all controls.
+  - tool: gemini
+    variant: production
+    title: Production implementation
+    body: |
+      Implement a production-grade Calendar / Scheduler in React with Tailwind CSS.
+      Architecture: pure date utilities for building the month matrix and bucketing events by day; the focused date and view in a store reflected in the URL; events normalized by id.
+      Performance: memoize the month matrix and per-day event buckets so changing one event does not recompute the whole month; lazy-load Day and Week views; virtualize the agenda list; avoid layout shift by reserving cell heights.
+      Interaction: arrow-key navigation across day cells, Enter to create on the focused day, drag-to-move events (with a keyboard alternative), and a "+N more" popover.
+      Responsive: month grid on desktop; sidebar to drawer and an agenda view on mobile.
+      Accessibility: the grid as a table or grid role with row/column semantics, an accessible name announcing the focused date, aria-current on today, focus management when navigating, and a skip link. Provide loading, empty-day, no-events, and error states. Handle timezones and DST in the date math.
+  - tool: v0
+    variant: detailed
+    title: v0 generation
+    body: |
+      Design a Calendar / Scheduler screen with React and Tailwind.
+      Header: a large month and year label, prev/next chevrons, a Today button, a Day/Week/Month segmented control, and a New event button.
+      Left sidebar: a compact mini month calendar with the current day circled, and an Upcoming events list.
+      Main: a clean month grid with weekday headers, square-ish day cells, the date in a corner, colored event chips, today highlighted with an accent ring, weekends subtly tinted, and adjacent-month days dimmed. Show a "+2 more" pill when a day overflows.
+      Use a light surface, crisp gridlines, rounded event chips with category colors, and balanced spacing. On mobile collapse the sidebar and show an agenda. Show skeletons while loading and a tasteful empty state. Keep contrast and focus states strong.
+  - tool: cursor
+    variant: production
+    title: Cursor / Next.js integration
+    body: |
+      Add a Calendar / Scheduler route to this Next.js App Router + Tailwind project.
+      Create app/(app)/calendar/page.tsx reading the focused date and view from search params so the URL is shareable.
+      Build components: CalendarHeader (nav + view switcher + New event), MiniCalendar, UpcomingList, MonthGrid (day cells with event chips and a +N more popover), and an EventDialog. Put month-matrix and event-bucketing logic in lib/calendar with unit tests; handle timezones via the project date lib.
+      Implement arrow-key cell navigation, Enter to create on the focused day, and aria-current on today. Memoize per-day buckets so editing one event does not recompute the month.
+      Follow existing conventions: the cn() helper, design tokens, the Dialog component, and the shared shell. Collapse the sidebar to a Sheet and offer an agenda view on mobile. Add loading.tsx skeletons and an error.tsx boundary, and include a skip link.
+---
+
+## Anatomy
+
+A calendar is an app shell wrapping a navigation header, a mini-nav sidebar, and a month grid of day cells holding events.
+
+- Header: focused month, prev/next/today, view switcher, new-event.
+- Sidebar: mini month calendar and an upcoming list.
+- Month grid: weekday headers and a 6x7 matrix of day cells.
+- Day cell: date number, event chips, a +N more overflow.
+- Event dialog: create and edit a time-bound event.
+
+## How it works
+
+A pure function builds the month matrix from the focused date; events are bucketed by day id once and memoized. The focused date and view live in the URL so a given month and mode are shareable. Arrow keys move a roving focus across cells.
+
+```tsx
+function MonthGrid({ weeks, eventsByDay, today }: MonthGridProps) {
+  return (
+    <div role="grid" aria-label="Month" className="grid grid-cols-7 gap-px">
+      {weeks.flat().map((day) => (
+        <div
+          role="gridcell"
+          key={day.iso}
+          aria-current={day.iso === today ? "date" : undefined}
+          className={cn("min-h-28 p-1", !day.inMonth && "text-muted-foreground/50")}
+        >
+          <span className="text-xs font-medium">{day.label}</span>
+          <ul className="mt-1 space-y-0.5">
+            {eventsByDay[day.iso]?.slice(0, 3).map((e) => (
+              <EventChip key={e.id} event={e} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+A two-track shell pins the sidebar and flexes the grid. The grid is a seven-column layout with weekday headers above a six-row matrix; cells keep a minimum height so chips have room. On mobile the sidebar becomes a drawer and the month grid swaps for a scrollable agenda list.
+
+## Content & copy
+
+The header shows "June 2026" with prev/next and a Today button. Day cells lead with the date number; event chips show a time and a short title. Overflow reads "+2 more". The upcoming list uses relative grouping like "Today" and "Tomorrow". The empty-day state in a popover reads "No events".
+
+## States & edge cases
+
+Loading shows a skeleton grid. Days with no events render empty cleanly. Overflow beyond three chips collapses into a popover. Multi-day events span cells. Today is highlighted and out-of-month days are dimmed. Timezone and DST boundaries are handled in the date math so events land on the correct day.
+
+## Accessibility
+
+Expose the grid with row and column semantics, set `aria-current="date"` on today, and announce the focused date as users arrow between cells. Manage focus when changing months so it does not reset to the top. Label the view switcher and navigation controls, and provide a skip link with visible focus rings.
+
+## Pitfalls
+
+- **Recomputing the whole month on one edit.** Memoize per-day event buckets so a single change is cheap.
+- **Ignoring timezones and DST.** Do date math in a timezone-aware way or events drift across day boundaries.
+- **Unbounded chips per cell.** Cap visible chips with a +N more popover so tall days do not break the grid.
+- **No keyboard grid navigation.** Provide arrow-key movement and Enter-to-create, not just clicks.
+- **State only in component memory.** Reflect month and view in the URL so a calendar link reopens the right place.
+
+## Variations
+
+Offer day and week timeline views with hour rows, drag-to-create and drag-to-resize events, multiple overlaid calendars with color coding, and a resource/scheduling grid for rooms or people. An agenda-only mobile mode and recurring-event support are common extensions.

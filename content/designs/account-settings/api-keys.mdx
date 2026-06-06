@@ -1,0 +1,120 @@
+---
+slug: api-keys
+title: API Keys
+pillar: page-templates
+category: account-settings
+subcategory: api-keys
+tags: [api-keys, developer, secrets, scopes, security]
+summary: A developer settings page listing API keys with a create flow, scope selection, a secret shown only once at creation, and a revoke action.
+difficulty: advanced
+stack: [react, tailwind]
+preview: api-keys
+images:
+  cover: ""
+  gallery: []
+whatItIs: A developer-facing screen where users manage programmatic access credentials, seeing existing keys by name, prefix, and last use, creating new keys with chosen scopes, copying the full secret exactly once at creation time, and revoking keys they no longer trust.
+whereToUse:
+  - Developer or integration settings for any product with a public API
+  - Workspace settings pages that issue service credentials
+  - Anywhere machine-to-machine access tokens are issued and rotated
+whenNotToUse:
+  - OAuth-only flows with no static keys
+  - Products with no programmatic API to authenticate against
+  - When credentials are injected by infrastructure, not managed by users
+related: [settings, team-members, billing]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a React + Tailwind API keys page. A table of existing keys (name, masked prefix like sk_live_abc..., scopes, created, last used, and a Revoke action). A Create key button opens a form taking a name and scope checkboxes. On creation, show the full secret once in a copy-to-clipboard panel with a clear warning that it will not be shown again, and a confirm dialog for revoke. The copy button and revoke must be keyboard accessible and labelled.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a responsive API keys developer settings page in React with Tailwind CSS.
+      Regions:
+      1. Header explaining what keys do, with a Create new key button.
+      2. Keys table: Name, masked key (prefix + dots), Scopes (chips), Created, Last used, and a Revoke action per row.
+      3. Create flow (dialog): name input, scope checkboxes (read, write, admin) with descriptions, and a Create key button.
+      4. A one-time secret reveal: after creation, display the full key in a monospace field with a Copy button and a prominent warning that this is the only time it is shown; the dialog cannot be reopened to see it again.
+      States: copy success feedback, a revoke confirmation dialog requiring the user to acknowledge that integrations will break, empty state when no keys exist, and never re-render the full secret after the reveal dismisses. Detail clipboard accessibility and the copy-once guarantee in comments.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production API keys page in React + Tailwind. Components: `KeyTable`, `CreateKeyDialog`, `SecretRevealDialog`, `RevokeConfirm`, `ScopePicker`.
+      Hard requirements:
+      - The full secret exists only in the create response and lives in component state for the reveal dialog alone; never persist it, never refetch it, and clear it from memory when the dialog closes.
+      - The reveal dialog shows the secret once with Copy (with success state) and an explicit one-time warning; reopening a key only ever shows the masked prefix.
+      - Revoke opens a confirmation dialog warning that dependent integrations will fail, ideally requiring the key name to be typed; revoke is optimistic with rollback.
+      - Scopes are checkboxes with descriptions; at least one required.
+      Provide typed props, no any, and tests for the copy-once guarantee, secret memory cleanup, and the revoke confirmation guard.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a developer API keys page. Header with a short explainer and a Create key button. A table of keys: name, a masked monospace key with a copy-prefix affordance, scope chips, created and last-used dates, and a red Revoke link. Create opens a modal with a name field and scope checkboxes (each with a one-line description). After creating, swap the modal to a success state showing the full secret in a monospace box with a big Copy button and a bold amber warning: you will not be able to see this again. Revoke opens a destructive-red confirm dialog. Use rounded-2xl cards, monospace for keys, scope chips in muted colors, and a clean empty state with a single CTA. Mobile: rows stack into cards.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      Add an API keys developer settings page to this repo with our React + Tailwind conventions.
+      Compose KeyTable, CreateKeyDialog, SecretRevealDialog, RevokeConfirm, ScopePicker.
+      - Reuse our Table, Dialog, Checkbox, Button, and Toast primitives.
+      - Critical: the plaintext secret comes back only from the create call, stays in local state for the reveal dialog, is never persisted or refetched, and is cleared when the dialog closes. Listing a key shows only its masked prefix.
+      - Reveal dialog: copy-to-clipboard with success feedback and a one-time-only warning.
+      - Revoke: a focus-trapped confirm dialog warning that integrations will break, requiring the key name typed to confirm; optimistic with rollback.
+      - Scopes are required checkboxes with descriptions; dialogs trap and restore focus; copy and revoke are labelled.
+      Add tests for the copy-once guarantee, secret cleanup on close, and the revoke type-to-confirm guard, then wire the route.
+---
+
+## Anatomy
+
+The page is a **keys table** plus two purposeful dialogs. Each table row shows a key's **name**, its **masked prefix**, assigned **scopes**, and created/last-used timestamps, with a **revoke** action. The **create dialog** collects a name and scopes. The crucial piece is the **one-time secret reveal**: a dialog that shows the full plaintext key exactly once, paired with a **copy** control and a loud warning.
+
+## How it works
+
+The plaintext secret is returned only by the create request and is held in volatile state for the reveal dialog alone. It is never persisted or refetched, and it is wiped when the dialog closes, so reopening a key can only ever show its masked prefix.
+
+```tsx
+function useCreatedSecret() {
+  const [secret, setSecret] = useState<string | null>(null);
+  // call after the create request returns the plaintext key
+  const reveal = (plaintext: string) => setSecret(plaintext);
+  // wipe on dialog close so it cannot be recovered
+  const clear = () => setSecret(null);
+  const copy = async () => {
+    if (secret) await navigator.clipboard.writeText(secret);
+  };
+  return { secret, reveal, clear, copy };
+}
+```
+
+## Layout & structure
+
+A header with an explainer and the create button sits above a full-width table with a sticky header. The masked key renders in monospace with a copy-prefix affordance; scopes are chips. The create and reveal dialogs are modal overlays; the reveal swaps in as the create dialog's success state rather than as a separate trigger. On mobile, rows collapse into stacked cards and dialogs become full-height sheets.
+
+## Content & copy
+
+The header explains keys grant programmatic access and should be kept secret. The reveal warning is unmissable: Copy your key now. For security, we will not show it again. Revoke confirmation warns Revoking this key immediately breaks any integration using it. Empty state reads No API keys yet with a single Create key CTA. Last used shows Never until first use.
+
+## States & edge cases
+
+After creation the secret shows once; closing the dialog clears it permanently. Copy gives success feedback and a fallback if the clipboard API is blocked. Revoke requires confirmation, ideally typing the key name, and applies optimistically with rollback. Creation requires at least one scope. Handle a long key gracefully in the monospace field, and show an empty state when no keys exist.
+
+## Accessibility
+
+Both dialogs trap focus, are labelled, close on Escape, and restore focus to their trigger. The copy button has an accessible name and announces success via an `aria-live` region. Scope checkboxes are grouped in a `fieldset` with a legend and per-option descriptions. The revoke action names its target, and the destructive confirm clearly distinguishes the cancel and confirm buttons for keyboard order.
+
+## Pitfalls
+
+- **Re-showing or refetching the full secret.** The plaintext must appear once and then be unrecoverable; storing it anywhere defeats the security model.
+- **A weak revoke confirmation.** A one-click revoke invites accidental outages; require explicit confirmation, ideally typing the key name.
+- **No clipboard fallback.** When the clipboard API is unavailable, offer a selectable field so users can still copy.
+- **Forgetting last-used data.** Without a last-used column, users cannot tell which keys are safe to rotate.
+- **Allowing scopeless keys.** Require at least one scope so a key always has a defined, least-privilege boundary.
+
+## Variations
+
+An expiring-keys variant adds an expiry date and a rotation reminder. A service-account variant groups keys under a non-human identity with its own scopes. For higher security, add an IP allowlist per key and a usage log drawer showing recent requests per credential.

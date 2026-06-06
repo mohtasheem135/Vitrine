@@ -1,0 +1,127 @@
+---
+slug: sticky-footer
+title: Sticky Footer
+pillar: layout-structure
+category: flexbox-patterns
+subcategory: sticky-footer
+tags: [flexbox, sticky-footer, layout, flex-grow, tailwind]
+summary: Pinning a footer to the bottom of the viewport when content is short using a flex column with a growing main region.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: sticky-footer
+images:
+  cover: ""
+  gallery: []
+whatItIs: A page-shell pattern where a min-height flex column lets the main content grow to fill leftover space so the footer rests at the bottom on short pages and below content on long ones.
+whereToUse:
+  - App shells and dashboards with a persistent footer
+  - Marketing pages whose content may be shorter than the viewport
+  - Error and empty pages that should still fill the screen
+whenNotToUse:
+  - Footers that must overlap or float over scrolling content
+  - Layouts where position fixed or sticky better suits a docked bar
+related: [flexbox-basics, equal-height-columns]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Show a Tailwind page shell with min-h-screen flex-col where main has
+      flex-1 so the footer sticks to the bottom.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain the Flexbox sticky-footer technique in CSS and React + Tailwind.
+      Use a min-height column with header, a flex-grow main, and a footer that
+      stays at the bottom on short pages but flows below long content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a React + Tailwind layout component with header, main, and footer.
+      The root is min-h-screen flex flex-col and main is flex-1 so the footer
+      never floats up. Explain why flex-grow on main does the work.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a PageShell in React + TypeScript with slots for header, main,
+      and footer. Use a min-h-dvh flex column and flex-1 main. Ensure it behaves
+      correctly with both short and very long content and on mobile browsers.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a full-height app layout in React + Tailwind where the footer pins
+      to the bottom of the viewport when content is short, using flex-col and
+      flex-grow on the content area.
+  - tool: generic
+    variant: minimal
+    body: |
+      Give CSS and Tailwind for a footer that stays at the bottom of the page
+      even when there is little content.
+---
+
+## What it is
+
+A sticky footer rests at the bottom of the viewport when a page has little
+content, then slides down naturally below the content once the page grows
+taller than the screen. Flexbox solves this cleanly: make the whole page a
+vertical flex container with a minimum height of the viewport, then let the
+main region grow.
+
+## How it works
+
+Set the root to `min-height: 100vh`, `display: flex`, and `flex-direction:
+column`. Give the main content `flex: 1` so it absorbs all leftover vertical
+space, pushing the footer to the bottom.
+
+```css
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.shell main {
+  flex: 1; /* grow to fill leftover space */
+}
+```
+
+```tsx
+<div className="flex min-h-dvh flex-col">
+  <header className="border-b p-4">Header</header>
+  <main className="flex-1 p-6">Page content</main>
+  <footer className="border-t p-4 text-center">Footer</footer>
+</div>
+```
+
+On a short page, `main` stretches and the footer sits at the bottom. On a long
+page, `main` is taller than its share, the column exceeds the viewport, and the
+footer simply follows the content as you scroll.
+
+## When to use it (and when not)
+
+Use it for any standard page shell where the footer should feel anchored:
+dashboards, docs, marketing pages, and especially empty or error states that
+would otherwise leave the footer stranded mid-screen.
+
+When the footer must stay visible while content scrolls underneath, that is a
+docked bar, not a sticky footer; use `position: sticky` or `fixed` instead.
+And if you are building a complex shell with header, sidebar, and footer all
+aligned, CSS Grid with named template rows and columns expresses the structure
+more directly than nested flex columns.
+
+## Responsive notes
+
+Prefer `min-h-dvh` over `min-h-screen` so mobile browser chrome that resizes
+the viewport does not cause a jump or a gap below the footer. The pattern needs
+no breakpoint changes since the growing main adapts to any content height. If
+you add a sidebar, nest a horizontal flex inside the growing main rather than
+breaking the outer column.
+
+## Pitfalls
+
+- Putting `min-h-screen` on the body but forgetting `flex-1` on main leaves the
+  footer hugging the content, not the viewport bottom.
+- A child of main with a percentage height needs the chain of heights intact, or
+  it collapses. Use `flex-1` and flex layout down the tree instead.
+- `100vh` on mobile includes the area under the address bar, causing overscroll.
+  `dvh` units track the visible viewport and avoid the gap.
+- Multiple `flex-1` siblings split the leftover space. Only the region you want
+  to expand should grow; give others `flex-none`.

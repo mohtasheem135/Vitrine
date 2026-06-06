@@ -1,0 +1,131 @@
+---
+slug: team-members
+title: Team Members
+pillar: page-templates
+category: account-settings
+subcategory: team-members
+tags: [team, members, roles, invites, management]
+summary: A team-management page with a member table showing roles, an invite flow, a pending-invites list, and a remove action.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: team-members
+images:
+  cover: ""
+  gallery: []
+whatItIs: A workspace administration screen listing current members with their roles, providing a way to invite new people by email, surfacing invitations that have not yet been accepted, and allowing an admin to change roles or remove someone.
+whereToUse:
+  - The settings of any multi-user product
+  - On a workspace or organization admin page
+  - Wherever an owner controls who has access and at what permission level
+whenNotToUse:
+  - Single-user products
+  - For systems where membership is provisioned entirely through an external directory like SCIM
+  - When roles are fixed and no invite or removal is ever possible
+related: [settings, user-profile, api-keys]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a React + Tailwind team members page. A members table with columns Member (avatar + name + email), Role (a dropdown), and an actions column with Remove. Above it an Invite member button that opens a form taking an email and a role. Below the table a Pending invites section listing invited emails with Resend and Cancel. Remove asks for confirmation. Make the table accessible with header cells and the role dropdown keyboard operable.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a responsive team members management page in React with Tailwind CSS.
+      Regions:
+      1. Header with the team name, member count, and an Invite member primary button.
+      2. Members table: columns for Member (avatar, name, email), Role (an editable select: Owner, Admin, Member, Viewer), Last active, and row actions (change role, remove).
+      3. Pending invites: a list of invited emails with their assigned role, sent date, and Resend / Cancel actions.
+      4. An invite dialog: email input (with multi-email support), a role select, and a Send invites button.
+      States: an owner row that cannot be removed, a confirmation dialog before removal, optimistic role changes with rollback, empty states for no pending invites, and validation on the invite email. Detail the dialog focus trap and table semantics in comments.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production team members page in React + Tailwind. Components: `MemberTable`, `RoleSelect`, `InviteDialog`, `PendingInvites`, `RemoveConfirm`.
+      Requirements:
+      - Roles are Owner, Admin, Member, Viewer; only one Owner; the current user cannot remove themselves if last Owner.
+      - Role changes are optimistic with rollback and a permission re-check.
+      - Invite dialog accepts multiple comma-separated emails, validates each, dedupes against existing members, and shows per-email success/error.
+      - Removal opens a confirmation dialog with a focus trap and a typed-name guard for the last admin.
+      - Pending invites support resend (rate-limited) and cancel, with an empty state.
+      Provide typed props, no any, and tests for the last-owner guard, optimistic rollback, and multi-email validation.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a clean team members page. Top bar: team name, member count chip, and a bold Invite member button. Main: a members table with an avatar + name + email cell, a role pill that becomes a select on click, a last-active column, and a kebab menu (Change role, Remove). Below: a Pending invites card listing email, role, sent time, and Resend / Cancel links, with a tidy empty state. Invite opens a modal with an email field (chips for multiple), a role dropdown, and Send. Use rounded-2xl cards, zebra rows, role pills in distinct muted colors, and a destructive-red confirm dialog for removal. Mobile: rows become stacked cards.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      Add a team members page to this repo using our React + Tailwind conventions.
+      Compose MemberTable, RoleSelect, InviteDialog, PendingInvites, and a RemoveConfirm dialog.
+      - Reuse our Table, Select, Dialog, Button, and Badge primitives.
+      - Roles Owner/Admin/Member/Viewer with a single-owner and last-owner guard; self-removal blocked when last owner.
+      - Role changes optimistic with rollback; invite dialog accepts multiple emails, validates and dedupes each with per-email feedback.
+      - Removal confirmation uses a focus-trapped dialog; pending invites support rate-limited resend and cancel with an empty state.
+      - Table uses real header cells; dialogs trap focus and restore it on close; every action has an accessible name.
+      Wire to our team API, add tests for the last-owner guard, optimistic rollback, and multi-email invite, and register the route.
+---
+
+## Anatomy
+
+The page centers on a **members table**: each row is a person with avatar, name, email, an editable **role**, and **row actions**. A **header** carries the team name and the primary **invite** action. Below the table a **pending-invites** list tracks people who have been asked but have not joined. Two overlays complete it: an **invite dialog** and a **remove confirmation**.
+
+## How it works
+
+Role and membership changes are optimistic but guarded. Before applying a destructive or privilege change, the UI checks invariants such as keeping at least one owner, then updates locally and reconciles with the server, rolling back on failure.
+
+```tsx
+function canRemove(member: Member, all: Member[]): boolean {
+  if (member.role !== "owner") return true;
+  const owners = all.filter((m) => m.role === "owner");
+  return owners.length > 1; // never remove the last owner
+}
+
+function RemoveButton({ member, members, onRemove }: {
+  member: Member; members: Member[]; onRemove: (id: string) => void;
+}) {
+  const allowed = canRemove(member, members);
+  return (
+    <button
+      onClick={() => onRemove(member.id)}
+      disabled={!allowed}
+      aria-label={`Remove ${member.name}`}
+      className="text-red-600 disabled:opacity-40 focus-visible:ring-2"
+    >
+      Remove
+    </button>
+  );
+}
+```
+
+## Layout & structure
+
+A header row sits above a full-width table with a sticky header. The Member cell groups avatar, name, and email; Role is a compact select; actions live in a trailing column or kebab menu. The pending-invites list renders as a separate card beneath the table. On mobile the table collapses into stacked member cards, and the invite dialog becomes a full-height sheet.
+
+## Content & copy
+
+Roles read as Owner, Admin, Member, Viewer with a tooltip describing each. The primary action is Invite member. Pending rows show Invited 2 days ago and offer Resend and Cancel. The removal dialog asks Remove Jane from this team? and warns the action revokes access immediately. Empty pending state reads No pending invitations.
+
+## States & edge cases
+
+The last owner cannot be removed or demoted, and self-removal is blocked when it would leave no owner. Role changes apply optimistically and roll back on error. The invite dialog validates each email, dedupes against existing members, and shows per-email results. Resend is rate-limited. Show skeletons while loading and empty states for both the table and pending list.
+
+## Accessibility
+
+The members table uses real header cells with scope. Both the invite and remove dialogs trap focus, are labelled, close on Escape, and restore focus to their trigger. Destructive actions carry names like Remove Jane. The role select is keyboard operable and announces the current value. Per-email validation messages are tied to their inputs with `aria-describedby`.
+
+## Pitfalls
+
+- **Allowing removal of the last owner.** Always guard role and membership invariants before applying a change, on both client and server.
+- **Dialogs that lose focus.** A confirm dialog without a focus trap and return-focus strands keyboard users.
+- **No per-email feedback on bulk invites.** When one of several emails is invalid, show which one, not a single generic error.
+- **Optimistic changes with no rollback.** A failed role update that sticks visually misrepresents real permissions.
+- **Unthrottled resend.** Letting users spam resend invites annoys recipients and can trip spam filters; rate-limit it.
+
+## Variations
+
+A seat-limit variant shows used vs available seats and blocks invites past the cap with an upgrade nudge. A groups/teams variant nests members under sub-teams. For SCIM-provisioned orgs, render roles as read-only with a Managed by directory badge and hide manual invite and remove.

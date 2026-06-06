@@ -1,0 +1,133 @@
+---
+slug: the-frame
+title: The Frame
+pillar: layout-structure
+category: layout-primitives
+subcategory: the-frame
+tags: [layout, aspect-ratio, media, object-fit, primitive]
+summary: A primitive that holds media at a fixed aspect ratio and crops the content to fill it with object-fit.
+difficulty: beginner
+stack: [css, tailwind, react]
+preview: the-frame
+images:
+  cover: ""
+  gallery: []
+whatItIs: A media container locked to a chosen aspect ratio that crops whatever image or video sits inside it so the box stays the same shape regardless of the media's native dimensions. It prevents layout shift and keeps grids of media tidy.
+whereToUse:
+  - Card thumbnails and cover images of mixed sizes
+  - Video and iframe embeds that must keep a ratio
+  - Avatar and gallery tiles in a grid
+whenNotToUse:
+  - When cropping would hide important parts of the image
+  - When the media should display at its full intrinsic size
+related: [the-reel, the-imposter, the-cover]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a reusable React + Tailwind Frame component. It locks media to a given
+      aspect ratio and uses object-cover so the image fills and crops the box. Take
+      a ratio prop like 16/9.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Frame layout primitive in React + TypeScript + Tailwind.
+      Props: ratio (default 16/9), fit (cover or contain, default cover),
+      position (object-position, default center), and children for the media.
+      Use the aspect-ratio CSS property on the wrapper, overflow hidden, and make
+      the child img or video fill it with object-fit. Show a 16/9 thumbnail and a
+      1/1 avatar.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a Frame component (React + TypeScript + Tailwind) from Every
+      Layout. Lock the box to an aspect ratio, hide overflow, and stretch the inner
+      media to 100 percent width and height with object-fit cover so it crops
+      cleanly. Explain aspect-ratio vs the old padding-top hack, object-position
+      control, and accessibility of alt text. Demo cards with mixed-size images.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Frame primitive for a React + TypeScript design
+      system. Use the aspect-ratio property with overflow hidden and object-fit on
+      the media. Support ratio, fit and position props, prevent layout shift,
+      document the API, and give Storybook examples for a 16/9 cover, a square
+      avatar and a video embed with a padding fallback note.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a Frame component with Tailwind. A 16/9 box using aspect-[16/9],
+      overflow-hidden, with an image set to h-full w-full object-cover so it crops
+      to fill. Demo with three differently sized images in a row.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable Frame layout component that locks media to a fixed aspect
+      ratio and crops it to fill the box with object-fit.
+---
+
+## What it is
+
+The Frame keeps media at a consistent shape. You give it a ratio — `16/9`, `1/1`, `4/3` — and whatever image or video goes inside is cropped to fill that box exactly. This stops mismatched source dimensions from making a grid of cards look ragged, and it reserves space ahead of time so images do not cause layout shift while they load.
+
+## How it works
+
+The wrapper uses the `aspect-ratio` property to fix its shape and `overflow: hidden` to clip the overflow. The media inside is stretched to `100%` of the box on both axes, and `object-fit: cover` scales it to fill while cropping the excess. `object-position` lets you steer which part survives the crop.
+
+```css
+.frame {
+  aspect-ratio: var(--ratio, 16 / 9);
+  overflow: hidden;
+}
+.frame > img,
+.frame > video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;            /* fill + crop */
+  object-position: center;
+}
+```
+
+Before `aspect-ratio` shipped, this required the "padding-top percentage" hack (a wrapper with `padding-top: 56.25%` for 16:9 and an absolutely positioned child). `aspect-ratio` makes it a one-liner — keep the padding hack only as a fallback for very old browsers.
+
+```tsx
+type FrameProps = {
+  ratio?: string;                  // "16 / 9", "1 / 1"
+  fit?: "cover" | "contain";
+  position?: string;               // object-position
+  children: React.ReactNode;       // an <img> or <video>
+};
+
+export function Frame({
+  ratio = "16 / 9", fit = "cover", position = "center", children,
+}: FrameProps) {
+  return (
+    <div
+      className="overflow-hidden [&>img]:h-full [&>img]:w-full [&>video]:h-full [&>video]:w-full"
+      style={{
+        aspectRatio: ratio,
+      }}
+    >
+      <div
+        className="h-full w-full"
+        style={{ objectFit: fit, objectPosition: position } as React.CSSProperties}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+```
+
+In practice you often just style the `<img>` directly with Tailwind: `className="aspect-[16/9] w-full object-cover"`. The Frame wrapper earns its keep when the child is a video, iframe, or component you do not control.
+
+## When to use it
+
+Use the Frame for any grid or list of media where uniform shape matters: card cover images, avatars, gallery tiles, video embeds. It pairs naturally with the Reel for thumbnail strips and with card layouts where every tile must match. If preserving the whole image matters more than a tidy shape, switch `fit` to `contain` (and accept letterboxing).
+
+## Pitfalls
+
+- **Cropping faces or text.** `cover` hides edges; important subjects can be cut off. Use `object-position` to bias the crop, or art-direct the source.
+- **Missing dimensions on `<img>`.** Even with `aspect-ratio`, set `width`/`height` attributes so the browser reserves space and avoids shift before CSS loads.
+- **`contain` plus a background.** With `contain`, the box shows empty bands; give the Frame a background color so letterboxing looks intentional.
+- **Iframes ignore `object-fit`.** `object-fit` only affects replaced elements like `img`/`video`; for iframes, size the iframe to fill the box directly.

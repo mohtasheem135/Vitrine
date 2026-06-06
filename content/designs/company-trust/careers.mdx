@@ -1,0 +1,144 @@
+---
+slug: careers
+title: Careers
+pillar: page-templates
+category: company-trust
+subcategory: careers
+tags: [careers, jobs, hiring, culture, perks]
+summary: A careers page with a culture hero, a perks section, a filterable list of open roles, and a closing call to action to apply or stay in touch.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: careers
+images:
+  cover: ""
+  gallery: []
+whatItIs: A careers landing page that sells the culture with a hero, presents perks and benefits, lists open roles with filters by team and location, and closes with a call to action for candidates.
+whereToUse:
+  - Recruit
+  - On a company site's jobs section
+  - To communicate mission and benefits
+  - To route candidates to specific role applications
+whenNotToUse:
+  - There are no open roles and no talent pipeline to build
+  - When hiring runs entirely through a third-party board with no on-site content
+related: [about-company, team-page, contact-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a Careers page in React and Tailwind. A culture hero with mission
+      copy and an image, a perks/benefits grid, a filterable list of open roles
+      (by team and location), and a closing CTA to apply or join a talent pool.
+      Make the role filters and list keyboard-accessible and show an empty state
+      when filters match nothing.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a Careers page with React and Tailwind CSS.
+      Sections, top to bottom:
+        1. A culture hero: headline, mission statement, supporting image, and a
+           "See open roles" button that scrolls to the list.
+        2. A perks grid: cards for benefits (health, remote, learning budget,
+           time off) each with an icon and short description.
+        3. An open-roles section: filter controls for team and location plus a
+           search box, and a list of roles showing title, team, location, and
+           type, each linking to its application.
+        4. A closing CTA inviting candidates to apply or submit a general profile.
+      Provide a no-results state when filters exclude everything. Ensure filters
+      are labeled, the role list updates accessibly, and headings nest correctly.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production Careers page in React + TypeScript with Tailwind.
+      Drive perks and roles from typed data. Build a culture hero, a perks grid,
+      and a filterable roles list with team/location/search filters synced to
+      URL params and live result counts. Each role row links to its posting.
+      Include a no-results state and a CTA to submit a general application.
+      Accessibility: labeled filter controls, an aria-live count, focusable role
+      links, and correct heading hierarchy. Lazy-load the hero image with a
+      reserved aspect ratio and memoize the filtered role list.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a Careers page. Start with a vibrant culture hero: a bold headline,
+      a short mission paragraph, a team photo, and a button to view roles. Next a
+      perks grid of friendly icon cards. Then an open-roles section with a filter
+      bar (team dropdown, location dropdown, search) and a clean list of role
+      rows showing title, team, location, and a chevron. End with an inviting CTA
+      band. Energetic, human, brand-forward aesthetic.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      In this React + Tailwind repo, add a Careers route. Render a culture hero,
+      a perks grid from typed data, and a filterable roles list (team, location,
+      search) with filters synced to URL params and an aria-live result count.
+      Each role links to its application. Add a no-results state and a general
+      application CTA. Ensure labeled filter controls, focus-visible styles, and
+      correct heading order. Write tests: selecting a team filter narrows the
+      list, the no-results state renders when empty, and role links resolve.
+---
+
+## Anatomy
+
+A careers page has four movements: the **culture hero** that conveys mission and tone, the **perks section** that answers "what's in it for me," the **open-roles list** with filters that lets candidates self-select, and the **closing CTA** that captures intent even when no current role fits.
+
+The hero sells; the perks reassure; the roles convert; the CTA catches the rest. Each region targets a different stage of a candidate's decision.
+
+## How it works
+
+Perks and roles render from typed data. The roles list supports filtering by team, location, and free-text search, with selections synced to the URL and a live count announced via `aria-live`. Each role links to its application. When filters exclude everything, a no-results state offers to clear filters or submit a general application.
+
+```tsx
+function RoleList({ roles, team }: { roles: Role[]; team: string }) {
+  const shown = team === "all" ? roles : roles.filter((r) => r.team === team);
+  return (
+    <>
+      <p aria-live="polite" className="text-sm text-slate-500">{shown.length} open roles</p>
+      <ul className="divide-y">
+        {shown.map((r) => (
+          <li key={r.id}>
+            <a href={r.url} className="flex justify-between py-4 hover:bg-slate-50">
+              <span className="font-medium">{r.title}</span>
+              <span className="text-sm text-slate-500">{r.team} · {r.location}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {shown.length === 0 && <ClearFiltersEmptyState />}
+    </>
+  );
+}
+```
+
+## Layout & structure
+
+The hero spans full width with copy and imagery. The perks grid flexes from one to three or four columns. The roles list sits in a contained width with a filter bar above it — dropdowns and search on desktop, a collapsible filter sheet on mobile. The CTA band anchors the bottom on a contrasting background to stand out.
+
+## Content & copy
+
+Hero copy should state the mission and what makes the team distinctive, not generic platitudes. Perk descriptions need specifics ("$1,500 annual learning budget" beats "growth opportunities"). Role rows should show title, team, location, and type at a glance. The CTA copy should welcome speculative applications warmly.
+
+## States & edge cases
+
+Show a no-results state when filters match nothing, distinct from a genuinely empty board. When there are zero open roles, replace the list with a "no openings right now, join our talent pool" message. Handle long role titles with wrapping. Remote roles need a clear location label. Recently posted roles can carry a "new" badge.
+
+## Accessibility
+
+Label every filter control and tie search to a `label`. Announce the filtered count via `aria-live`. Keep role links focusable with visible focus rings. Maintain heading order from the hero `h1` through section `h2`s. The "see open roles" button should move focus or scroll predictably to the list region.
+
+## Pitfalls
+
+- **Generic culture copy.** Vague mission statements read as filler; candidates want specifics about how the team works.
+- **Vague perks.** "Competitive benefits" tells candidates nothing; quantify them.
+- **No empty-board fallback.** A careers page with zero roles and no talent-pool CTA wastes interested visitors.
+- **Filters not announced.** Updating the list without an aria-live count leaves screen-reader users unsure anything changed.
+- **Buried apply path.** If role rows don't clearly link to applications, motivated candidates drop off.
+
+## Variations
+
+A team-scoped variant filters the whole page to one department's roles. A location-led variant groups roles by office or region. A storytelling variant interleaves employee testimonials between sections. A minimal variant drops the perks grid and leads straight into roles for high-volume hiring.

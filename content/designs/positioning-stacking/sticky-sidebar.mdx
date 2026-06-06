@@ -1,0 +1,122 @@
+---
+slug: sticky-sidebar
+title: Sticky Sidebar
+pillar: layout-structure
+category: positioning-stacking
+subcategory: sticky-sidebar
+tags: [sticky, sidebar, layout, scroll, overflow]
+summary: A sidebar that scrolls with the page until it reaches a top offset then stays pinned within its own column.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: A sticky sidebar pins a column of secondary content (a table of contents, filters, or an ad rail) to the viewport while the longer main column keeps scrolling, releasing when its column ends.
+preview: sticky-sidebar
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Table of contents alongside long articles
+  - Filter or facet panels next to product grids
+  - Summary or buy-box rails on detail pages
+whenNotToUse:
+  - When the sidebar is taller than the viewport and must scroll itself
+  - In layouts where the sidebar column is shorter than the main content
+  - On narrow mobile screens where columns stack vertically
+related: [sticky-positioning, sticky-section-header, fixed-overlay]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a React + Tailwind two-column layout where the left sidebar is sticky top-4
+      and the right column has long scrolling content.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind article layout with a sticky table-of-contents sidebar.
+      - Grid with a narrow aside and a wide main column.
+      - The aside content uses sticky top-6 self-start so it pins while main scrolls.
+      - Add a comment that sticky needs self-start in flex/grid so the item is not
+        stretched to full column height, and that overflow on the wrapper breaks it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a sticky filter sidebar in React with Tailwind beside a product grid.
+      Use a CSS grid with two columns, sticky top-4 on the sidebar, and explain why an
+      ancestor overflow-hidden disables sticky and why the sidebar releases once its
+      grid column runs out of height.
+  - tool: gemini
+    variant: production
+    body: |
+      Create a production docs layout in React and TypeScript with Tailwind: a sticky
+      nav rail, a sticky table-of-contents, and a scrolling content column. Handle the
+      case where a rail is taller than the viewport using sticky top-0 with an inner
+      max-h-screen overflow-y-auto, and document the self-start requirement.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a React + Tailwind blog layout with a sticky sidebar that holds author info
+      and a table of contents. Use a two-column grid, sticky top-8, and tall main content
+      so the sticky behavior is visible.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a sticky sidebar using CSS position sticky inside a two-column grid and note
+      the overflow and self-stretch gotchas.
+---
+
+## What it is
+
+A sticky sidebar keeps a secondary column visible while the primary column scrolls.
+Think of an article's table of contents or a product page's filter panel: it scrolls
+up with the page until it hits a top offset, then pins to the viewport, and finally
+detaches when its own column comes to an end. It is just `position: sticky` applied
+inside a multi-column layout.
+
+## How it works
+
+The key detail in flex and grid layouts: items stretch to fill the row by default,
+so a sticky child fills the whole column height and has no room to travel. Use
+`self-start` (or `align-self: start`) so the sticky element keeps its natural size.
+
+```tsx
+<div className="grid grid-cols-[220px_1fr] gap-8">
+  <aside className="self-start sticky top-6">
+    <nav>{/* table of contents */}</nav>
+  </aside>
+  <main className="space-y-6">{/* long, scrolling article */}</main>
+</div>
+```
+
+If the sidebar itself can be taller than the screen, let it scroll internally while
+the sticky shell stays pinned:
+
+```css
+.sidebar {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;     /* bound it to the viewport */
+  overflow-y: auto;      /* its own scroll for overflow */
+}
+```
+
+## When to use it (and when not)
+
+Use a sticky sidebar when the rail is shorter than the main content and you want it
+in view as the reader scrolls. It is ideal for tables of contents, filters, and
+buy-boxes. Avoid it when the sidebar is the *longer* column — there is nothing for
+it to stick against — and skip it on mobile, where the columns collapse into a
+single scroll and a pinned rail just blocks content.
+
+## Pitfalls
+
+- **Flex/grid stretch defeats it.** Without `self-start`, the sticky item is
+  stretched to the full column height, leaving zero travel distance, so it never
+  appears to stick. This is the most common sticky-sidebar bug.
+- **An overflow on any ancestor breaks it.** As with all sticky elements,
+  `overflow: hidden/auto/scroll` on a wrapper re-targets the scroll container and
+  silently disables sticking.
+- **A tall sidebar gets clipped instead of pinned.** If the sidebar exceeds the
+  viewport height with a plain `top: 0`, its bottom is unreachable. Give it
+  `max-height: 100vh` and `overflow-y: auto` so its overflow scrolls on its own.
+- **It releases at the end of its column, not the page.** Sticky cannot travel past
+  its containing block, so a short sidebar column means the rail unpins early. Make
+  the columns share a parent that spans the full content height.

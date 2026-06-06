@@ -1,0 +1,124 @@
+---
+slug: overlap-layout
+title: Overlapping Layout
+pillar: layout-structure
+category: positioning-stacking
+subcategory: overlap-layout
+tags: [overlap, grid-area, negative-margin, z-index, layering]
+summary: Intentionally overlapping elements using grid-area overlap or negative margins with z-index to control depth.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: An overlapping layout places elements on top of each other on purpose, using a single grid cell shared by multiple children or negative margins, then orders them with z-index for editorial, layered compositions.
+preview: overlap-layout
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Editorial hero sections with an image behind text
+  - Cards that break out over an image edge
+  - Avatar stacks and overlapping badge clusters
+whenNotToUse:
+  - When content must reflow cleanly on every screen size
+  - When overlap would hide important text or controls
+  - Simple flow layouts where overlap adds no meaning
+related: [z-index-layering, fixed-overlay, sticky-positioning]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a React + Tailwind hero where a heading overlaps an image using a CSS grid
+      with both children in the same cell and z-index to layer the text on top.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind editorial card that overlaps an image.
+      - Use a single-cell grid where image and text both sit in grid-area 1/1.
+      - Layer text above the image with relative z-10 and add a gradient scrim.
+      - Add a comment that placing both children in the same grid cell is more robust
+        than absolute positioning because the cell still defines a height.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an avatar stack in React with Tailwind where avatars overlap using
+      negative left margins, plus a feature card that pulls up over a banner using a
+      negative top margin. Explain how z-index controls which overlapping element wins
+      and why each overlapped element needs position relative for z-index to apply.
+  - tool: gemini
+    variant: production
+    body: |
+      Create a production hero composition in React and TypeScript with Tailwind where a
+      content card overlaps a full-bleed image. Use CSS grid stacking with grid-area
+      overlap, a defined z-index order, and ensure the layout reflows to a stacked
+      column on small screens without losing readability.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a React + Tailwind pricing card that breaks out above an image using a
+      negative margin and a shadow, layered with z-index, plus a subtle scrim so the
+      text stays readable over the image.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show two overlapping elements using a single CSS grid cell and z-index, and note
+      that z-index needs positioned elements.
+---
+
+## What it is
+
+An overlapping layout deliberately stacks elements on the same space — text over an
+image, a card breaking out over a banner, avatars piled on each other. Two reliable
+techniques drive it: putting multiple children in a *single grid cell* so they
+overlap, or pulling an element with a *negative margin*. In both cases `z-index`
+decides which layer sits in front.
+
+## How it works
+
+The grid approach is the most robust because the shared cell still establishes a
+real height — unlike absolute positioning, which removes children from flow.
+
+```tsx
+{/* Both children occupy the same cell, so they overlap */}
+<div className="grid">
+  <img src="/hero.jpg" className="col-start-1 row-start-1 h-72 w-full object-cover" />
+  <div className="col-start-1 row-start-1 z-10 self-end bg-gradient-to-t from-black/60 p-6">
+    <h2 className="text-white text-2xl font-bold">Overlapping headline</h2>
+  </div>
+</div>
+```
+
+Negative margins are handy for smaller breakouts and stacks:
+
+```tsx
+{/* Avatar stack: each avatar slides left over the previous one */}
+<div className="flex">
+  {avatars.map((a, i) => (
+    <img key={a} src={a}
+      className={`relative h-10 w-10 rounded-full ring-2 ring-white ${i ? "-ml-3" : ""}`}
+      style={{ zIndex: avatars.length - i }} />
+  ))}
+</div>
+```
+
+## When to use it (and when not)
+
+Use overlap for editorial impact — heroes, breakout cards, avatar clusters — where
+the layered composition is the point. Avoid it when content must reflow cleanly and
+unpredictably across screen sizes, since overlap can collide on narrow viewports.
+And never let overlap obscure essential text or interactive controls; decorative
+layering is fine, hidden buttons are not.
+
+## Pitfalls
+
+- **`z-index` needs positioned elements.** On static boxes it is ignored, so give
+  overlapping items `position: relative` (Tailwind `relative`) before reaching for
+  `z-10`. Grid items are an exception — they accept `z-index` directly.
+- **Negative margins do not always lift the layer.** A negative margin moves the box
+  but the source order still decides paint order until you set `z-index`. Overlapped
+  earlier siblings can win without it.
+- **Absolute positioning collapses the parent's height.** Overlapping with
+  `absolute` removes children from flow, so the container may collapse to zero
+  height. The shared-grid-cell method keeps a natural height and is safer.
+- **Overlap breaks on small screens.** Fixed offsets and negative margins that look
+  right on desktop can clip or collide when columns stack. Reset the overlap at
+  mobile breakpoints (for example drop the negative margin) and re-stack into a
+  column.

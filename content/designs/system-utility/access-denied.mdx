@@ -1,0 +1,161 @@
+---
+slug: access-denied
+title: Access Denied
+pillar: page-templates
+category: system-utility
+subcategory: access-denied
+tags: ["403", forbidden, access, auth, template]
+summary: A 403 access-denied page that explains why entry is blocked and offers a path forward — sign in or request access.
+difficulty: beginner
+stack: [react, tailwind]
+preview: access-denied
+images:
+  cover: ""
+  gallery: []
+whatItIs: An access-denied page is the 403 screen shown when a user is recognized but not permitted to see a resource. It explains the block in plain language without scolding, then offers the right next step — sign in with a different account, or request access from an owner — so a permission wall becomes a doorway rather than a dead stop.
+whereToUse:
+  - Gated pages a signed-in user lacks the role to view
+  - Team or workspace resources requiring an invite
+  - Admin-only areas reached by a non-admin account
+whenNotToUse:
+  - When the page does not exist at all (use a 404 page)
+  - When the server errored (use a 500 error page)
+  - When the user simply is not signed in yet (redirect to login)
+related: [error-404, error-500, thank-you]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an Access Denied (403) page in React + Tailwind, centered in the
+      viewport. Show a lock icon, a heading like "You do not have access", one calm
+      line explaining the account lacks permission, a primary "Request access"
+      button, and a secondary "Sign in with another account" link. Keep the tone
+      calm and non-blaming. Use a real heading element.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a 403 Access Denied page as a React + TypeScript component, centered in
+      a single column.
+      - A lock or shield icon (aria-hidden).
+      - An h1 reading "Access denied" as the accessible title.
+      - One sentence explaining the current account does not have permission.
+      - A primary action that depends on context: "Request access" when signed in,
+        or "Sign in" when not.
+      - A secondary "Switch account" link and a support hint.
+      Explain how 403 differs from 401 and from a 404.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production 403 Access Denied page for a Next.js + TypeScript app.
+      - The response should carry an HTTP 403 Forbidden status (distinct from 401
+        Unauthorized, which means not authenticated).
+      - Render a main landmark with one h1 and calm subtext.
+      - Show context-aware actions: "Sign in" if anonymous, "Request access" if
+        authenticated but unauthorized.
+      - Move focus to the h1, keep visible focus rings, and use descriptive links.
+      - Do not reveal whether the protected resource exists, to avoid leaking info.
+  - tool: v0
+    variant: detailed
+    body: |
+      A calm, modern 403 access-denied page. Centered single column on a muted
+      background. A subtle padlock illustration at top, a heading "You need
+      permission", soft gray subtext, a solid dark "Request access" button beside
+      an outline "Switch account" button, and a small "Contact the owner" email
+      line underneath. Restrained colors, lots of whitespace, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add an access-denied page to our Next.js app at app/forbidden/page.tsx (and
+      call it from middleware on 403). Build a centered <AccessDenied> layout using
+      our tokens: an h1, calm subtext, and context-aware actions reading our auth
+      session — "Request access" (posts to our access-request API) when signed in,
+      or a Link to /login when anonymous. Move focus to the heading, match spacing.
+---
+
+## Anatomy
+
+A 403 page is a polite "not for you, yet." Its parts:
+
+1. **Lock icon** — a quiet signal that this is a permission wall (decorative).
+2. **Heading** — "Access denied" or "You need permission" as the real title.
+3. **Explanation** — one calm line: the account lacks the right permission.
+4. **Primary action** — context-aware: "Request access" or "Sign in."
+5. **Switch account** — a secondary link for the wrong-account case.
+6. **Support hint** — who to contact to be granted entry.
+
+## How it works
+
+The key decision is **context**: a 403 means the user is recognized but lacks
+permission. If they are not signed in at all that is a 401 — send them to login. If
+they are signed in but unauthorized, offer "Request access." The page reads the auth
+session to pick the right primary action, and the response carries a 403 status.
+
+```tsx
+export default function AccessDenied({ isAuthenticated }: { isAuthenticated: boolean }) {
+  return (
+    <main className="grid min-h-dvh place-items-center px-6 text-center">
+      <div className="max-w-md">
+        <span aria-hidden className="text-5xl">🔒</span>
+        <h1 className="mt-4 text-2xl font-bold">You do not have access</h1>
+        <p className="mt-2 text-slate-500">
+          Your account does not have permission to view this page.
+        </p>
+        <div className="mt-6 flex justify-center gap-3">
+          {isAuthenticated ? (
+            <a href="/request-access" className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white">
+              Request access
+            </a>
+          ) : (
+            <a href="/login" className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white">
+              Sign in
+            </a>
+          )}
+          <a href="/switch-account" className="rounded-lg border px-4 py-2">Switch account</a>
+        </div>
+      </div>
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+- Center on both axes; single column capped at `max-w-md`.
+- Stack: icon, heading, explanation, actions, support line.
+- Keep the lock icon small so it informs without intimidating.
+- Let the buttons wrap on mobile with comfortable tap targets.
+
+## Content & copy
+
+- Explain, do not scold: "Your account does not have permission to view this page."
+- Avoid accusatory words like "forbidden" or "unauthorized" in the visible copy.
+- Make the path forward obvious — request access or switch accounts.
+- Name who can grant access ("Ask the workspace owner") when you can.
+
+## States & edge cases
+
+- **Signed in, wrong role:** show "Request access" as primary.
+- **Not signed in:** show "Sign in" as primary (this is really a 401 case).
+- **Wrong account:** "Switch account" must clearly sign out and re-auth.
+- **Already requested:** show "Request pending" instead of a duplicate button.
+
+## Accessibility
+
+- One `h1` carries the message; the lock icon is `aria-hidden`.
+- Move focus to the heading on mount so the block is announced.
+- Wrap in a `main` landmark; keep visible `focus-visible` rings on actions.
+- Use descriptive link text ("Request access"), never "click here."
+
+## Pitfalls
+
+- **Confusing 403 with 404** — leaking existence vs hiding it is a real security choice.
+- **Treating 401 as 403** — an anonymous user needs login, not a request-access button.
+- **Blaming the user** — "You are not allowed" reads as hostile; explain the why.
+- **No path forward** — a wall with no request/switch option strands the user.
+- **Revealing the resource** — detailed copy can leak that a private page exists.
+
+## Variations
+
+- **Request flow** — an inline form that emails the owner with one click.
+- **Role explainer** — a short note on which role is required and why.
+- **Workspace switcher** — list the user's other workspaces inline.

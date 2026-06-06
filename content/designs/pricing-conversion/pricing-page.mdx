@@ -1,0 +1,205 @@
+---
+slug: pricing-page
+title: Pricing Page
+pillar: page-templates
+category: pricing-conversion
+subcategory: pricing-page
+tags: [pricing, conversion, saas, billing, toggle, tiers]
+summary: A complete pricing page — nav, heading, a monthly/annual billing toggle, three tier cards with one highlighted, a per-plan feature list, an FAQ, and a closing CTA.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: pricing-page
+images:
+  cover: ""
+  gallery: []
+whatItIs: A full standalone pricing page that helps a visitor pick a plan and check out. It pairs a billing-period toggle with three comparable tier cards (one visually promoted), a clear per-plan feature list, an FAQ that handles objections, and a final call to action.
+whereToUse:
+  - The dedicated /pricing route of a SaaS or subscription product
+  - The destination of a "See pricing" or "Upgrade" link from the app
+  - Conversion campaigns where price and plan choice are the decision
+whenNotToUse:
+  - Single-price or free products where a toggle and tiers add noise
+  - Enterprise-only sales motions that route everyone to "Contact us"
+  - Usage-based pricing better served by an interactive calculator
+related: [plan-comparison, saas-landing-hero, signup]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a pricing page in React + Tailwind, broken into components.
+      Sections top to bottom: a sticky `nav` (logo, links, "Sign in"), a centered
+      heading + subhead, a monthly/annual billing toggle, a 3-column row of tier
+      cards (Starter, Pro, Team) where the middle card is highlighted with a
+      "Most popular" badge, a per-plan feature list with checkmarks, an FAQ list,
+      and a closing CTA band.
+      The toggle must lift state to the parent and switch every card's price between
+      a monthly and an annual (discounted) figure. Show focus rings and make it
+      responsive: cards stack to one column on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a complete pricing page as composable React + Tailwind components, one
+      per file: `Nav`, `PricingHeader`, `BillingToggle`, `PlanCard`, `PlanGrid`,
+      `Faq`, `CtaBand`.
+      - BillingToggle: a two-option switch (Monthly / Annual) implemented as a
+        radiogroup; lift the selected period to the page so it drives every price.
+      - PlanCard: name, price (animated number swap when the period changes),
+        billed-yearly note, a primary CTA, and a feature list with check icons.
+        Accept an `isFeatured` prop that adds a ring, a raised shadow, and a
+        "Most popular" badge.
+      - PlanGrid: three cards, equal height, the featured one slightly larger.
+      - Faq: accessible disclosure items (button toggles a panel).
+      Use one `h1`, section titles as `h2`, py-20 md:py-28 rhythm, and stack the
+      cards to a single column under md.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production pricing page in React + TypeScript + Tailwind.
+      Requirements:
+      - Data-driven: a typed `plans[]` array (name, monthlyPrice, annualPrice,
+        features[], featured) renders the grid; a `period` state ("monthly" |
+        "annual") drives prices and the discount note.
+      - Billing toggle is a real radiogroup with roving focus, arrow-key support,
+        and an aria-label; switching it updates prices with a prefers-reduced-motion
+        guard on the number transition.
+      - Accessibility: one h1, logical heading order, visible focus-visible rings,
+        each plan CTA has an accessible name like "Choose Pro", FAQ uses
+        button-controlled disclosures with aria-expanded and aria-controls.
+      - Performance: no layout shift when prices change (reserve width), defer
+        below-the-fold FAQ, and avoid re-rendering unaffected cards.
+      - Document the analytics event fired on each plan CTA and the toggle.
+  - tool: v0
+    variant: detailed
+    body: |
+      A polished SaaS pricing page. Sticky translucent nav up top. Centered heading
+      "Simple, transparent pricing" with muted subcopy. Below it a pill-shaped
+      Monthly / Annual toggle with a "Save 20%" tag on Annual. Then three rounded-2xl
+      plan cards side by side: Starter, Pro, Team. The middle Pro card is lifted —
+      a colored ring, a soft shadow, and a small "Most popular" badge on top. Each
+      card shows a big price, a "/mo" suffix, a full-width gradient CTA button, and a
+      checkmark feature list. Flipping the toggle smoothly swaps every price to the
+      annual number. Below the cards, a clean FAQ accordion and a final gradient CTA
+      band. Lots of whitespace, cards stack on mobile.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a pricing route to our existing Next.js + Tailwind app. Create
+      `components/pricing/` with `BillingToggle.tsx`, `PlanCard.tsx`, `PlanGrid.tsx`,
+      `Faq.tsx`, and compose them in `app/(marketing)/pricing/page.tsx`. Keep the
+      page a server component; mark only `BillingToggle`/`PlanGrid` "use client"
+      since the toggle holds period state and drives prices. Drive plans and FAQ
+      from a typed `pricing.config.ts`. Reuse our design tokens (radius, spacing,
+      font scale) and Button component. Add route metadata (title, description,
+      OpenGraph). Wire the toggle and each plan CTA to our analytics helper.
+---
+
+## Anatomy
+
+A pricing page is a **decision surface** stacked top to bottom so the visitor can
+compare, choose, and act without scrolling back up:
+
+1. **Nav** — logo, a couple of links, and a quiet "Sign in." Keep it sticky so the
+   plan CTAs are always one click from the rest of the site.
+2. **Pricing header** — the page `h1` ("Simple, transparent pricing") and a one-line
+   subhead that frames value, not cost.
+3. **Billing toggle** — a Monthly / Annual switch with a "Save 20%" tag that drives
+   every price below it.
+4. **Plan grid** — three comparable tier cards (e.g. Starter, Pro, Team) with the
+   middle one promoted by a "Most popular" badge and a ring.
+5. **Per-plan feature list** — a checkmark list inside each card so differences are
+   scannable in place.
+6. **FAQ** — disclosure items that defuse the common objections (billing, refunds,
+   seats, cancellation).
+7. **Closing CTA** — a focused band ("Still deciding? Start free") for visitors who
+   reached the bottom unconvinced.
+
+## How it works
+
+The page owns one piece of state — the **billing period** — and passes it down so the
+toggle and every card stay in sync. The plans are data; the cards are a `map`. Only the
+featured card differs, via an `isFeatured` flag.
+
+```tsx
+type Period = "monthly" | "annual";
+
+export default function PricingPage() {
+  const [period, setPeriod] = useState<Period>("monthly");
+
+  return (
+    <main>
+      <section className="mx-auto max-w-3xl px-6 py-20 text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight">Simple, transparent pricing</h1>
+        <p className="mt-3 text-slate-500">Switch plans or cancel anytime.</p>
+        <BillingToggle value={period} onChange={setPeriod} />
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-6 px-6 md:grid-cols-3">
+        {plans.map((plan) => (
+          <PlanCard key={plan.name} plan={plan} period={period} featured={plan.featured} />
+        ))}
+      </section>
+    </main>
+  );
+}
+
+function PlanCard({ plan, period, featured }: PlanCardProps) {
+  const price = period === "annual" ? plan.annualPrice : plan.monthlyPrice;
+  return (
+    <article className={featured ? "rounded-2xl ring-2 ring-indigo-500 shadow-xl" : "rounded-2xl border"}>
+      {featured && <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs text-white">Most popular</span>}
+      <h2 className="text-lg font-semibold">{plan.name}</h2>
+      <p className="mt-2 text-4xl font-bold">${price}<span className="text-base text-slate-400">/mo</span></p>
+      <button className="mt-6 w-full rounded-full bg-indigo-600 py-3 text-white">Choose {plan.name}</button>
+      <ul className="mt-6 space-y-2">{plan.features.map((f) => <li key={f}>✓ {f}</li>)}</ul>
+    </article>
+  );
+}
+```
+
+## Layout & structure
+
+- Cap the grid at `max-w-6xl` and the header copy at `max-w-3xl`; center both.
+- Three equal-height cards on desktop (`md:grid-cols-3`); stack to one column on mobile.
+- Let the featured card read as raised — a ring, a deeper shadow, optionally a hair taller.
+- Keep the toggle directly above the grid so the cause/effect of switching is obvious.
+- Use one vertical rhythm (`py-20 md:py-28`) across the header, grid, FAQ, and CTA.
+
+## Content & copy
+
+- **Header:** sell the value, not the dollars ("Everything to ship faster").
+- **Toggle:** label the saving on Annual explicitly ("Save 20%"), not just "Annual."
+- **Plan names:** short and ordered by ascending value (Starter → Pro → Team).
+- **Feature lists:** lead with what each tier *adds*; avoid repeating shared features verbatim.
+- **CTAs:** name the plan ("Choose Pro") so the button is meaningful out of context.
+
+## States & edge cases
+
+- **Period switch:** prices and the "billed yearly" note must update together; keep the
+  card width stable so nothing shifts.
+- **CTA states:** hover, focus-visible, and loading (if the click starts checkout).
+- **Current plan:** if the user is signed in, mark their plan ("Your plan") and disable its CTA.
+- **Contact-sales tier:** a tier may show "Custom" instead of a number and a "Talk to us" CTA.
+- **Long feature lists:** cards must keep equal height — let the list area grow, not the price block.
+
+## Accessibility
+
+- Exactly **one `h1`** (the pricing header); plan names and the FAQ title are `h2`.
+- The billing toggle is a `radiogroup` (or labelled switch) operable by keyboard with arrow keys.
+- Each plan CTA has an accessible name that includes the plan; "Most popular" is real text, not only color.
+- FAQ items are buttons with `aria-expanded`/`aria-controls` driving each panel.
+- Respect `prefers-reduced-motion` for the price-number transition.
+
+## Pitfalls
+
+- **A toggle that only changes one card** — lift the period to the page so every price reacts.
+- **Layout shift on switch** — reserve the price width; don't let "$9" vs "$90" reflow the card.
+- **Color-only "Most popular"** — convey the recommendation with a text badge too.
+- **Burying the annual saving** — state the discount on the toggle, not in fine print.
+- **Three identical-looking cards** — without a visual anchor, visitors stall; promote one tier.
+
+## Variations
+
+- **Four tiers** with a "Contact sales" column for enterprise.
+- **Per-seat pricing** with a seat stepper that multiplies the displayed price.
+- **Toggle-as-slider** for usage tiers (requests, seats) instead of a binary period.
+- **Comparison-first**, where the cards link down to a full feature matrix (see Plan Comparison).

@@ -1,0 +1,163 @@
+---
+slug: order-tracking
+title: Order Tracking
+pillar: page-templates
+category: ecommerce
+subcategory: order-tracking
+tags: [ecommerce, tracking, timeline, shipment, status]
+summary: An order status page that shows fulfilment progress as a timeline alongside an items table and shipment details so a shopper can see where an order is and when it arrives.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: order-tracking
+images:
+  cover: ""
+  gallery: []
+whatItIs: An order tracking page is the status screen a shopper returns to after buying to see where their order is. A status timeline marks the stages from ordered through shipped to delivered with the current step highlighted; an items table lists what is in the shipment; and a shipment details block holds the carrier, tracking number, and delivery address. It answers the question "where is my stuff" without a support ticket.
+whereToUse:
+  - A "track order" destination linked from confirmation or order history
+  - A shipment status view for orders with carrier tracking
+  - A guest order-lookup page reached by order number and email
+whenNotToUse:
+  - Digital goods delivered instantly with nothing to ship
+  - Before an order is placed, where a cart or checkout belongs
+  - Failed or cancelled orders that need a refund or recovery flow instead
+related: [order-confirmation, checkout, shopping-cart]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an order tracking page in React + Tailwind. At the top show the order
+      number and a current-status line. Below it, a horizontal status timeline with
+      steps — Ordered, Processing, Shipped, Out for delivery, Delivered — with
+      completed steps checked and the current step highlighted. Then a table of items
+      (thumbnail, name, quantity, price) and a shipment-details card (carrier, tracking
+      number with a copy link, estimated delivery, shipping address). Stack the
+      timeline vertically on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an Order Tracking page as a React + TypeScript component.
+      - A `StatusTimeline` with ordered steps; mark each as complete, current, or
+        upcoming, and show the timestamp on completed steps.
+      - An `ItemsTable` listing each line: thumbnail, name, variant, quantity, price.
+      - A `ShipmentDetails` panel: carrier, tracking number (copyable, linking to the
+        carrier), estimated delivery window, and the destination address.
+      Take the order as a prop; derive the current step from the order status; show how
+      a delayed or partially shipped order changes the timeline.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production order tracking page for a Next.js + TypeScript app.
+      - Fetch the order server-side and authorize it to its owner (or validate an
+        order-number + email lookup for guests); never expose another user's shipment.
+      - Accessibility: render the timeline as an ordered list with aria-current on the
+        active step and a non-color status label on each; the items table uses proper
+        th scope; status updates announce in an aria-live region when polled.
+      - Poll or subscribe to carrier updates and reconcile the timeline; handle a
+        delayed, split, or returned shipment.
+      - States: loading skeleton, no-tracking-yet, multiple shipments, and an order
+        that cannot be found.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern order tracking page. Top: the order number and a bold current
+      status like "Out for delivery — arriving today". A horizontal stepper with five
+      nodes (Ordered, Processing, Shipped, Out for delivery, Delivered), completed
+      nodes filled green with checks, the current node pulsing, upcoming nodes gray, a
+      connecting progress line, and small timestamps under completed steps. Below, a
+      neat items table with thumbnails, names, quantities, and prices, and beside it a
+      shipment-details card with the carrier logo, a copyable tracking number, an
+      estimated delivery date, and the address. Soft borders, generous spacing,
+      timeline goes vertical on mobile.
+  - tool: cursor
+    variant: production
+    body: |
+      Add an `/order/[id]/tracking` page to our Next.js app. Await `params`, fetch the
+      order server-side, and authorize that the session owns it. Render
+      `StatusTimeline`, `ItemsTable`, and `ShipmentDetails` from our component library.
+      Derive the active step from the order's fulfilment status, poll our shipment API
+      for carrier updates and reconcile the timeline, and link the tracking number to
+      the carrier. Use an ordered list with aria-current for the timeline, a table with
+      th scope for items, and add loading, no-tracking-yet, and not-found states.
+---
+
+## Anatomy
+
+An order tracking page is a status story told in three parts:
+
+1. **Header** — the order number and a plain-language current status.
+2. **Status timeline** — ordered, processing, shipped, out for delivery, delivered.
+3. **Items table** — each line with thumbnail, name, quantity, and price.
+4. **Shipment details** — carrier, tracking number, delivery estimate, and address.
+
+## How it works
+
+The order's fulfilment status maps to a step in a fixed sequence; steps before it are complete, the matching one is current, and later steps are upcoming. Carrier updates are polled or pushed and reconciled into the timeline, so the page reflects the latest known position. The order is fetched by id and authorized to its owner so shipments are not exposed to strangers.
+
+```tsx
+const STEPS = ["Ordered", "Processing", "Shipped", "Out for delivery", "Delivered"] as const;
+
+export function StatusTimeline({ status }: { status: (typeof STEPS)[number] }) {
+  const current = STEPS.indexOf(status);
+  return (
+    <ol className="flex gap-4">
+      {STEPS.map((step, i) => {
+        const state = i < current ? "done" : i === current ? "current" : "upcoming";
+        return (
+          <li key={step} aria-current={state === "current" ? "step" : undefined} className="flex-1 text-center">
+            <span aria-hidden className={state === "done" ? "text-green-600" : state === "current" ? "text-slate-900" : "text-slate-300"}>●</span>
+            <span className="block text-sm">{step}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+```
+
+## Layout & structure
+
+- A header row carries the order number and the current status as a headline.
+- The timeline runs horizontally on desktop with a connecting progress line, vertically on mobile.
+- Items and shipment details sit side by side on wide screens (`lg:grid-cols-2`), stacked on small ones.
+- Completed steps show timestamps; the current step is visually emphasized.
+- The items list is a real `table` with aligned numeric columns.
+
+## Content & copy
+
+- The current status is plain and specific ("Out for delivery — arriving today").
+- Each timeline step has a non-color label and a timestamp once reached.
+- The tracking number is copyable and links to the carrier's own tracking.
+- The delivery estimate is a date or range, with the destination address shown.
+- Delays are stated honestly with a new estimate, not hidden.
+
+## States & edge cases
+
+- **No tracking yet:** show "Preparing your order" until the carrier hands back a number.
+- **Multiple shipments:** repeat the timeline and details per package.
+- **Delayed:** flag the delay on the timeline and update the estimate.
+- **Delivered:** mark the final step done with the delivery time, and offer "Report a problem."
+- **Returned or cancelled:** branch the timeline to a return/refund path.
+- **Not found:** a calm fallback for an invalid order or failed lookup.
+
+## Accessibility
+
+- The timeline is an ordered list with `aria-current="step"` on the active step.
+- Each step carries a text status label so meaning is not color-only.
+- The items table uses `th` with `scope` so screen readers associate cells correctly.
+- Polled status changes announce in an `aria-live="polite"` region.
+- The copy-tracking action has an accessible name and confirms the copy.
+
+## Pitfalls
+
+- **Color-only step states** — distinguishing steps by hue alone fails colorblind shoppers; add labels and icons.
+- **Exposing other orders** — skipping authorization on the order id leaks shipment and address data.
+- **A stale timeline** — never reconciling carrier updates leaves the page lying about where the package is.
+- **Hiding delays** — a stuck "Shipped" with no honest update breeds support tickets and distrust.
+- **A non-semantic items list** — divs styled as a table strand assistive-tech users; use a real `table`.
+
+## Variations
+
+- **Map view** — plot the shipment's last-known location on a map.
+- **Per-package tabs** — switch between multiple shipments in one order.
+- **Live ETA** — a countdown or narrowing window for out-for-delivery orders.

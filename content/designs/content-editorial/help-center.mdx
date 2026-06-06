@@ -1,0 +1,148 @@
+---
+slug: help-center
+title: Help Center
+pillar: page-templates
+category: content-editorial
+subcategory: help-center
+tags: [help-center, support, search, knowledge-base, faq]
+summary: A support hub landing page with a prominent search bar, browsable category cards, a list of popular articles, and a clear path to contact support.
+difficulty: beginner
+stack: [react, tailwind]
+preview: help-center
+images:
+  cover: ""
+  gallery: []
+whatItIs: A help center home that orients users with a hero search field, a grid of topic category cards, a shortlist of popular articles, and a contact-support fallback for unresolved questions.
+whereToUse:
+  - The front door to a knowledge base or support portal
+  - Where users either search for an answer
+  - Browse by topic
+  - Escalate to a human
+whenNotToUse:
+  - A single FAQ or a handful of articles where a flat list is simpler
+  - When support is purely ticket-based with no self-serve content
+related: [documentation, changelog, blog-index]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a Help Center home in React and Tailwind. A hero with a big
+      search bar, a grid of category cards (icon, title, count), a "Popular
+      articles" list, and a contact-support card at the bottom. Keep it calm
+      and scannable. Make the search input keyboard-accessible with a clear
+      label and ensure cards are reachable by tab.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a Help Center landing page with React and Tailwind CSS.
+      Regions, top to bottom:
+        1. A hero band with a heading, a subtitle, and a large search input
+           with a leading magnifier icon and submit button.
+        2. A responsive grid of category cards; each card has an icon, a
+           topic title, a one-line description, and an article count.
+        3. A "Popular articles" section as a simple linked list with titles
+           and short excerpts.
+        4. A contact card inviting users to reach support, with a link.
+      Center content within a comfortable max width. Provide hover and focus
+      states for cards and links, and make the search submit on Enter. Add a
+      visually hidden label for the search field.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production Help Center home in React + TypeScript with
+      Tailwind. Drive categories and popular articles from typed data.
+      Features: a search form posting to /search with debounced typeahead
+      suggestions, a category grid that is keyboard-navigable, and a popular
+      articles list ordered by view count. The contact card should expose a
+      mailto and a "open a ticket" link. Accessibility: search input has an
+      associated <label>, suggestion list uses combobox semantics, focus rings
+      are visible, and the grid uses a single tab stop per card. Handle a
+      "no suggestions" state and ensure the hero search is the primary action.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a Help Center home page. A friendly hero with a centered headline
+      and a wide search bar. Under it, a grid of rounded category cards each
+      with a soft icon, a title, and a small article count. Then a "Popular
+      articles" column of clean list items with title and snippet. Finish with
+      a contact-support card on a tinted background and a button. Use a
+      welcoming, trustworthy aesthetic with generous whitespace.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      In this React + Tailwind project, add a Help Center route. Build a hero
+      search form (labeled input + submit) wired to a /search handler with
+      debounced suggestions and combobox a11y. Render a category card grid and
+      a popular-articles list from typed data modules. Add a contact card with
+      mailto and ticket links. Include focus-visible styles, a hidden label for
+      search, and a no-suggestions state. Write a test that submitting the
+      search navigates with the query and that category cards link correctly.
+---
+
+## Anatomy
+
+The help center home has four working parts: a **search hero** that dominates the top of the page, a **category grid** for browsing by topic, a **popular articles** list for the common questions, and a **contact path** for when self-serve fails. Together they support the three ways people seek help: search, browse, or escalate.
+
+The search bar is the primary action and should be visually unmistakable. Category cards offer structure for users who don't know exactly what to search. The popular list short-circuits the most frequent needs.
+
+## How it works
+
+The hero search is a form that submits a query to a results page; optionally it offers debounced typeahead suggestions using combobox semantics. Category cards and popular articles render from typed data, ordered by relevance or view count. The contact card provides a deliberate fallback so no user dead-ends.
+
+```tsx
+function HelpSearch({ onSubmit }: { onSubmit: (q: string) => void }) {
+  const [q, setQ] = React.useState("");
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => { e.preventDefault(); onSubmit(q); }}
+      className="mx-auto flex max-w-2xl gap-2"
+    >
+      <label htmlFor="help-q" className="sr-only">Search the help center</label>
+      <input
+        id="help-q"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search articles…"
+        className="w-full rounded-lg border px-4 py-3"
+      />
+      <button className="rounded-lg bg-slate-900 px-5 text-white">Search</button>
+    </form>
+  );
+}
+```
+
+## Layout & structure
+
+Center the hero and constrain its width so the search bar reads as the focal point. The category grid flexes from one column on mobile to three or four on desktop, with equal-height cards. Popular articles sit in a narrower column to feel like reading content. The contact card anchors the bottom on a tinted background to signal a change in purpose.
+
+Keep vertical spacing rhythmic so each region is distinct without dividers everywhere.
+
+## Content & copy
+
+The hero heading should name the product and reassure: "How can we help?" works because it invites. Category titles must match how users describe problems, not internal team names. Popular article titles should be question-shaped where possible. The contact card copy should set response expectations and offer the lowest-friction channel first.
+
+## States & edge cases
+
+Show a no-suggestions state in the typeahead when nothing matches. If a category has zero published articles, hide it rather than showing an empty count. Handle very long article titles with truncation. On slow connections, the search should still submit by Enter without waiting for suggestions to load.
+
+## Accessibility
+
+Wrap the search in a `form` with `role="search"` and give the input an associated `label` (visually hidden is fine). Typeahead suggestions should use combobox/listbox roles with arrow-key navigation. Category cards should be a single tab stop each with a clear focus ring. Ensure color contrast on the tinted contact card meets AA.
+
+## Pitfalls
+
+- **Burying the search bar.** If search isn't the obvious focal point, users browse aimlessly. Make it large and central.
+- **Internal jargon in categories.** Naming topics after teams or systems confuses users who think in problems, not org charts.
+- **No escalation path.** Without a visible contact option, users who can't self-serve get stuck and frustrated.
+- **Empty category counts.** Showing "0 articles" signals neglect; suppress empty categories instead.
+- **Inaccessible typeahead.** A suggestion list that only works with a mouse excludes keyboard and screen-reader users.
+
+## Variations
+
+A community-flavored variant adds a forum or discussions link beside articles. A multi-product variant puts a product switcher above the grid. A logged-in variant personalizes popular articles by the user's plan. A minimal variant drops the grid and leads purely with search plus a short popular list for small knowledge bases.

@@ -9,6 +9,8 @@ import { effectPreviews } from "./effects";
 import { motionPreviews } from "./motion";
 import { sectionPreviews } from "./sections";
 import { archPreviews } from "./architecture";
+import { layoutPreviews } from "./layout";
+import { templatePreviews } from "./templates";
 
 /**
  * REGISTRY OF LIVE PREVIEWS.
@@ -334,6 +336,8 @@ export const previews: Record<string, React.ComponentType> = {
   ...motionPreviews,
   ...sectionPreviews,
   ...archPreviews,
+  ...layoutPreviews,
+  ...templatePreviews,
 };
 
 export function hasPreview(id?: string): boolean {

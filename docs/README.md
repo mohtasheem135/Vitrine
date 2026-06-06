@@ -16,6 +16,18 @@ Lovable, and a generic one-shot** (variants: minimal / detailed / production / r
 **Content-as-code, no database, no backend.** Designs are MDX files; the taxonomy is
 JSON; previews and thumbnails are React components. Everything is statically generated.
 
+There is a **Guide** page (`/guide`, `app/(site)/guide/page.tsx`) — a single clean index of
+the whole library plus an end-to-end playbook for building complete websites with an AI agent. It
+has a sticky scroll-spy table of contents (`components/guide-toc.tsx`) and covers: a quick-start
+TL;DR, the mental model (six tiers), the build workflow, the anatomy of a precise prompt (with
+keyword reasoning), a grab-and-go **keyword cheat-sheet**, **ten complete page-by-page website
+builds** (e-commerce, clinic, hospital, analytics dashboard, SaaS, restaurant, real estate, course
+platform, portfolio, blog) — each a whole site: a foundation prompt (design system + shell) plus a
+prompt for **every page** in build order, with keyword reasoning. The build content lives in the
+data module `app/(site)/guide/examples.ts` (`BUILDS`), rendered by the page. How to iterate on
+output, and how to set up `CLAUDE.md` / `AGENTS.md` / `docs/` for your own project. Prompts
+auto-highlight a curated keyword vocabulary and have copy buttons.
+
 There is also a **Learn / Prompt Craft** area (`/learn`) — an interactive prompt
 **Playground** (compose & mix prompts from the library's patterns), step-by-step **build
 walkthroughs** (take a section from blank page to shipped, prompt by prompt), written
@@ -26,9 +38,13 @@ copy into your AI tool, it does not call an LLM.
 
 ## Current scale
 
-- **12 pillars**, 64 categories, ~411 subcategories. (Run `node scripts/gen-taxonomy-doc.js`
+- **12 pillars**, 76 categories, ~503 subcategories. (Run `node scripts/gen-taxonomy-doc.js`
   to refresh [taxonomy.md](./taxonomy.md) after editing the taxonomy.)
-- **328 design entries.** Five pillars are built out deepest:
+- **446 design entries.** Seven pillars are built out deepest:
+  - **Layout & Structure** — 52 layout techniques across 7 categories (grid systems, flexbox
+    patterns, layout primitives à la *Every Layout*, page scaffolds, positioning & stacking,
+    responsive patterns, overflow & scroll). Practical CSS/Tailwind write-ups; card visuals are
+    wireframe **layout diagrams** (`registry/layout.tsx`).
   - **Design Styles & Aesthetics** — 55 aesthetics, each with ~9 tool/surface-specific prompts.
   - **Visual Effects & Backgrounds** — 58 effects across 9 categories (surfaces, gradients,
     glow, shadows, borders, backgrounds, patterns, image treatments, blend/filter), each
@@ -36,7 +52,7 @@ copy into your AI tool, it does not call an LLM.
   - **Motion & Animation** — 59 patterns across 10 categories (micro-interactions, scroll,
     transitions, text, physics/gesture, loading, entrance, attention loops, SVG, 3D), each
     with a self-running animated preview + 6 prompts.
-  - **Sections & Blocks** — 97 complete, composed page sections across 12 categories (heroes,
+  - **Sections & Blocks** — 98 complete, composed page sections across 12 categories (heroes,
     feature sections, pricing, social proof, CTAs, content cards, **animated cards**,
     navbars/headers, footers, FAQs, content sections, scroll sections). This is the "organism"
     tier between atomic Components and full Page Templates; each has a fluid live preview + 6
@@ -50,6 +66,14 @@ copy into your AI tool, it does not call an LLM.
     has a long-form write-up with code, an analogy, named design principles, real-world
     examples, and pitfalls. Card/preview visuals are schematic **blueprint diagrams**
     (`registry/architecture.tsx`).
+  - **Page Templates** — 69 full-page archetypes across 10 categories (marketing &
+    landing, pricing & conversion, auth & onboarding, app & dashboard, e-commerce,
+    content & editorial, portfolio & personal, account & settings, company & trust,
+    system & utility). These are the "page" tier above Sections & Blocks: each entry
+    is a detailed, code-backed write-up (anatomy, layout, content, states, a11y,
+    pitfalls, variations) with 5 tool-specific prompts (Claude/ChatGPT/Gemini/v0/Cursor).
+    Card/preview visuals are full-page **wireframe diagrams** framed in a browser window
+    (`registry/templates.tsx`).
 
   Remaining pillars have a seed set and are the next to deepen.
 
@@ -76,7 +100,7 @@ npm run start    # serve the production build
 
 ## The 60-second mental model
 
-1. `content/taxonomy.json` defines the navigation tree (11 pillars → categories → subcategories).
+1. `content/taxonomy.json` defines the navigation tree (12 pillars → categories → subcategories).
 2. `content/designs/<category>/<slug>.mdx` is one design entry (frontmatter + write-up + prompts).
 3. **Previews & thumbnails** live in `registry/`:
    - `registry/previews.tsx` (+ `previews-more.tsx`) map a design's `preview` id → a full live React demo (shown in an iframe on the detail page).

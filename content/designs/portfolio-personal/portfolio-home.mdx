@@ -1,0 +1,137 @@
+---
+slug: portfolio-home
+title: Portfolio Home
+pillar: page-templates
+category: portfolio-personal
+subcategory: portfolio-home
+tags: [portfolio, hero, projects, landing, personal]
+summary: A personal portfolio landing page that opens with a hero intro, surfaces selected projects in a grid, and ends with an about teaser and contact.
+difficulty: beginner
+stack: [react, tailwind]
+preview: portfolio-home
+images:
+  cover: ""
+  gallery: []
+whatItIs: A portfolio home is the front door to a personal or creative practice. It pairs a confident hero introduction with a curated grid of selected projects, then nudges visitors toward an about teaser and a contact action. The goal is to communicate identity and competence in a single scroll.
+whereToUse:
+  - Designers, developers, photographers, or writers presenting a body of work
+  - Freelancers who need a memorable single-page pitch with deep links to case studies
+  - Students or job seekers consolidating projects in one self-hosted place
+whenNotToUse:
+  - A large agency site with dozens of services that needs a multi-level information architecture
+  - A content-heavy blog where chronological writing is the main product
+related: [case-study, about-page, resume-cv]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Break down a personal Portfolio Home page before writing code.
+      Sections in order: a hero with name, role, and one-line value statement plus a primary call to action; a selected-projects grid of 4 to 6 cards each with thumbnail, title, and tags; an about teaser paragraph with a link to the full about page; a contact band with email and social links.
+      List the React component tree, the props each component needs, and the responsive grid breakpoints. Then implement it with React and Tailwind in a single page component.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Act as a senior front-end engineer. Plan and then build a Portfolio Home page.
+      Requirements:
+      - Hero: large name heading, role subhead, short intro sentence, and a primary button linking to projects plus a secondary link to a resume.
+      - Selected Projects: a responsive card grid, 1 column on mobile, 2 on tablet, 3 on desktop. Each card shows an image, title, short blurb, and tag chips, and links to a case study.
+      - About teaser: two sentences and a Read more link.
+      - Contact: email link and three social icons.
+      Explain your component breakdown and state choices first, then output the React and Tailwind code. Keep copy placeholder but realistic.
+  - tool: gemini
+    variant: production
+    body: |
+      Build a production-ready Portfolio Home page in React and Tailwind.
+      Sections: hero intro, selected-projects grid, about teaser, contact band.
+      Accessibility: one h1 in the hero, logical heading order, focus-visible rings on all links and buttons, alt text on every project thumbnail, and skip-to-content support.
+      Performance: lazy-load project images below the fold, use responsive srcset, and avoid layout shift by reserving image aspect ratios.
+      Provide semantic landmarks for the banner, main, and contentinfo regions. Output clean, typed components.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a striking personal Portfolio Home.
+      Top: a full-width hero with a big serif name, a muted role line, an intro sentence, and a bold pill button.
+      Middle: a Selected Projects section titled with a small kicker label, then a 3-column card grid with hover lift and image zoom on hover.
+      Lower: an About teaser with a portrait on the left and copy on the right, plus a Read more arrow link.
+      Bottom: a calm contact band with email and social icons.
+      Use generous whitespace, a refined neutral palette with one accent color, and tasteful motion.
+  - tool: cursor
+    variant: production
+    body: |
+      Integrate a Portfolio Home page into this Next.js App Router and Tailwind project.
+      Create app/page.tsx composed of Hero, SelectedProjects, AboutTeaser, and ContactBand components under components/portfolio.
+      Drive the projects grid from a typed projects array in lib/projects.ts; each project links to /work/[slug].
+      Use next/image for thumbnails with width, height, and sizes set. Ensure a single h1, keyboard-focusable cards, and metadata exported from the page. Match the existing design tokens already defined in tailwind.config.
+---
+
+## Anatomy
+
+A portfolio home is four stacked regions read top to bottom. The hero carries identity: a name, a role, a single value sentence, and a primary action. Below it, the selected-projects grid is the proof, a curated set of cards rather than an exhaustive dump. The about teaser humanizes the work with a short paragraph and a link onward. The contact band closes the page with an email and social links so an interested visitor never has to scroll back up to act.
+
+- Hero: name, role, intro sentence, primary and secondary actions
+- Selected projects: 4 to 6 cards with thumbnail, title, tags, link
+- About teaser: portrait, two sentences, read-more link
+- Contact band: email link, social icons, optional availability note
+
+## How it works
+
+The page is a single composed route. Projects are data, not markup, so the grid is a map over a typed array. Each card is a link to its case study. Below-the-fold images lazy load to keep the first paint light.
+
+```tsx
+type Project = {
+  slug: string
+  title: string
+  blurb: string
+  tags: string[]
+  cover: string
+}
+
+function SelectedProjects({ projects }: { projects: Project[] }) {
+  return (
+    <section aria-labelledby="work-heading" className="mx-auto max-w-6xl px-6 py-20">
+      <h2 id="work-heading" className="text-sm uppercase tracking-widest text-neutral-500">
+        Selected work
+      </h2>
+      <ul className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map((p) => (
+          <li key={p.slug}>
+            <a href={`/work/${p.slug}`} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <img src={p.cover} alt={p.title} loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover transition group-hover:scale-[1.02]" />
+              <h3 className="mt-4 text-lg font-medium">{p.title}</h3>
+              <p className="text-sm text-neutral-600">{p.blurb}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+```
+
+## Layout & structure
+
+The hero spans the viewport width with constrained text, usually left-aligned for editorial feel or centered for a calmer statement. The projects grid uses a one, two, three column progression across mobile, tablet, and desktop, with consistent gap and card aspect ratios to avoid a ragged grid. The about teaser is a two-column split, portrait beside copy, collapsing to stacked on small screens. The contact band is full width with centered or left-aligned links. Keep vertical rhythm consistent: a shared section padding scale ties the regions together.
+
+## Content & copy
+
+The hero sentence should answer who you are and what you make in plain language, not jargon. Project blurbs are one line each, describing outcome over feature. The about teaser is a hook, not a biography, ending in a link to the full page. Contact copy is direct: an email address that is itself the link, plus a short availability note such as open to freelance work if relevant. Avoid filler like welcome to my website.
+
+## States & edge cases
+
+Project thumbnails should reserve their aspect ratio so the grid does not jump while images decode; show a neutral placeholder background until each loads. If the selected-projects list is empty, render a quiet fallback such as Projects coming soon rather than an empty grid. On hover and focus, cards lift or zoom, but the same affordance must be reachable by keyboard via a visible focus ring. Long project titles should clamp to two lines so card heights stay even.
+
+## Accessibility
+
+Use exactly one h1 in the hero and section headings in order beneath it. Every project image needs descriptive alt text, not the filename. Make whole cards keyboard-focusable with a clear focus-visible style and ensure the link target is the most descriptive text. Provide landmark roles through `<header>`, `<main>`, and `<footer>`, and add a skip-to-content link. Check that the accent color used for buttons and focus rings meets contrast against its background.
+
+## Pitfalls
+
+- **Dumping every project.** A home grid is a highlight reel; six strong pieces beat twenty mediocre ones and keep the page scannable.
+- **A hero with no value statement.** A name and a pretty gradient say nothing; state what you do and for whom in one sentence.
+- **Images that shift the layout.** Failing to reserve aspect ratios causes the grid to jump as thumbnails load, hurting both feel and Core Web Vitals.
+- **Hover-only affordances.** Effects bound to hover alone exclude keyboard and touch users; mirror them on focus and keep targets large.
+- **Burying contact.** If the only way to reach you is a tiny footer link, motivated visitors give up; repeat a clear contact action near the end.
+
+## Variations
+
+A minimalist variant drops the about teaser and lets the hero plus grid carry the page. A reel variant replaces static thumbnails with looping muted video previews for motion-heavy disciplines. A two-column hero pairs the intro with a portrait for a more personal tone. For prolific makers, a filterable grid adds category chips above the cards. A dark editorial theme with a single accent suits photographers and motion designers.

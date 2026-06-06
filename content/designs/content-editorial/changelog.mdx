@@ -1,0 +1,150 @@
+---
+slug: changelog
+title: Changelog
+pillar: page-templates
+category: content-editorial
+subcategory: changelog
+tags: [changelog, release-notes, versioning, timeline, product]
+summary: A reverse-chronological release log with versioned entries, dates, tags, and grouped item lists so users can track what shipped over time.
+difficulty: beginner
+stack: [react, tailwind]
+preview: changelog
+images:
+  cover: ""
+  gallery: []
+whatItIs: A changelog page that lists product releases newest-first, each entry carrying a version number, a date, category tags, and bulleted lists of additions, fixes, and breaking changes.
+whereToUse:
+  - Product release notes
+  - API version histories
+  - Design-system updates
+  - Any page where users need to scan recent changes quickly and link to a specific version
+whenNotToUse:
+  - Changes are rare or marketing-driven (use a blog instead)
+  - When each release needs deep narrative explanation rather than scannable bullets
+related: [blog-index, documentation, news-magazine]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a Changelog page in React and Tailwind. Reverse-chronological
+      list of release entries; each entry shows a version, a date, a couple
+      of tags, and grouped bullet lists (Added, Fixed, Changed). Sticky
+      version markers down the left, readable single column. Include an
+      empty state and keyboard-focusable anchor links per version.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a Changelog page using React and Tailwind CSS.
+      Layout: a centered single column capped near 70ch with a left rail of
+      version anchors on wide screens that collapse above the content on mobile.
+      Each release entry contains:
+        - a heading with the semantic version and a permalink anchor
+        - a date formatted like "Jun 6, 2026" and a relative hint
+        - inline category tags (Feature, Fix, Breaking, Security)
+        - grouped lists under subheadings Added, Changed, Fixed, Removed
+      Order entries newest-first. Add a filter bar to toggle by tag and a
+      "Subscribe to updates" link. Show a friendly empty state when no entries
+      match the active filter. Ensure each entry is reachable by deep link and
+      that headings nest correctly for screen readers.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production Changelog template in React + TypeScript with
+      Tailwind. Source entries from a typed array (version, isoDate, tags[],
+      sections: { added, changed, fixed, removed }). Render newest-first.
+      Requirements: deep-linkable version anchors with copy-link buttons,
+      tag-based client filtering with URL sync, RSS/Atom feed link, and a
+      relative-time component that hydrates without layout shift. Constrain the
+      reading measure to ~70ch. Provide empty and filtered-empty states.
+      Accessibility: ordered time structure with <time> elements, visible focus
+      rings, and a "skip to latest release" link. Keep entries memoized.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a Changelog page. A page header with title and a tag filter row.
+      Below, a vertical timeline: each release is a card with a version badge,
+      a date, tag chips, and three columns or stacked groups for Added / Fixed /
+      Changed bullets. Newest at top. Sticky left version rail on desktop.
+      Include a filtered no-results message and a subscribe CTA at the bottom.
+      Use a calm, documentation-like aesthetic with generous vertical rhythm.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      In this React + Tailwind repo, add a Changelog route. Define a
+      ChangelogEntry type and render a reverse-chronological feed from data.
+      Each entry: version heading with id anchor and copy-link affordance,
+      a <time dateTime> element, tag chips, and grouped <ul> lists by change
+      kind. Add tag filtering driven by query params, an Atom feed <link> in
+      the head, and empty + filtered-empty states. Cap content at 70ch, add
+      a "skip to latest" link, ensure focus-visible styling, and write a unit
+      test asserting entries render newest-first and filters narrow the list.
+---
+
+## Anatomy
+
+A changelog is a vertical feed of release entries. Each entry combines a **version identifier**, a **publish date**, a set of **category tags**, and one or more **grouped item lists** (Added, Changed, Fixed, Removed). A page header sits above the feed, often with a tag filter and a subscribe link, and a left version rail gives quick navigation on wide screens.
+
+The core regions are: the page header, an optional filter bar, the entry feed itself, and per-entry anchors that make any release directly linkable.
+
+## How it works
+
+Entries come from a typed array sorted newest-first. Each release renders its version as a heading with a stable `id` so it can be deep-linked, a machine-readable date inside a `time` element, tag chips, and a list per change kind. Filtering hides entries whose tags don't match the active selection, and the URL stays in sync so a filtered view is shareable.
+
+```tsx
+type Change = { added?: string[]; changed?: string[]; fixed?: string[] };
+type Entry = { version: string; isoDate: string; tags: string[]; changes: Change };
+
+function ChangelogFeed({ entries }: { entries: Entry[] }) {
+  const sorted = [...entries].sort((a, b) => b.isoDate.localeCompare(a.isoDate));
+  return (
+    <ol className="mx-auto max-w-[70ch] space-y-12">
+      {sorted.map((e) => (
+        <li key={e.version} id={`v${e.version}`} className="scroll-mt-24">
+          <h2 className="text-xl font-semibold">v{e.version}</h2>
+          <time dateTime={e.isoDate} className="text-sm text-slate-500">
+            {new Date(e.isoDate).toLocaleDateString()}
+          </time>
+          <ul className="mt-3 list-disc pl-5">
+            {e.changes.added?.map((c) => <li key={c}>{c}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  );
+}
+```
+
+## Layout & structure
+
+A single readable column capped near 70ch keeps bullet lists scannable. On desktop, a sticky left rail lists version anchors so users can jump between releases without scrolling endlessly; on mobile the rail collapses into a simple jump-to-latest control. Vertical rhythm between entries should be generous so each release reads as a distinct block.
+
+Within an entry, group changes under labeled subheadings rather than mixing kinds in one list. A small badge for the version and muted styling for the date keep the visual hierarchy clear.
+
+## Content & copy
+
+Write each bullet as a complete, user-facing outcome: "Added dark mode to the dashboard" beats "dark mode." Lead breaking changes explicitly and put them first within an entry. Keep version numbers consistent with semantic versioning, and format dates the same way everywhere. The subscribe link should set expectations about cadence.
+
+## States & edge cases
+
+Handle the empty state (no releases yet) with a friendly placeholder. Handle the filtered-empty state separately so users understand their filter, not the product, produced zero results. Long entries with dozens of bullets should remain readable; consider collapsing very old releases. Pre-release or yanked versions need clear labeling.
+
+## Accessibility
+
+Use an ordered list for the feed since order is meaningful. Each version heading should carry an `id` and nest correctly under the page heading. Dates belong in `time` elements with `dateTime`. Provide a visible focus ring on anchor and copy-link controls, and a "skip to latest release" link for keyboard users.
+
+## Pitfalls
+
+- **Mixing change kinds in one list.** Readers can't tell a fix from a breaking change. Group bullets under Added / Changed / Fixed / Removed.
+- **Unlinkable versions.** Without stable `id` anchors and copy-link buttons, users can't reference a specific release in support threads.
+- **Inconsistent dates and versions.** Switching date formats or version schemes mid-feed erodes trust and breaks scanning.
+- **Conflating empty and filtered-empty.** A blank feed after filtering looks like a broken page unless the message explains the active filter.
+- **Vague bullets.** "Various improvements" tells users nothing; write concrete, outcome-oriented items.
+
+## Variations
+
+A compact density variant shows only headlines with expandable details. A multi-product changelog adds a product selector above the feed. An API-version variant pairs each entry with a migration guide link. A marketing-flavored variant promotes major releases to rich cards with screenshots while keeping minor ones as plain bullets.

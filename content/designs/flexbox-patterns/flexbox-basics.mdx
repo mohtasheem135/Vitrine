@@ -1,0 +1,130 @@
+---
+slug: flexbox-basics
+title: Flexbox Basics
+pillar: layout-structure
+category: flexbox-patterns
+subcategory: flexbox-basics
+tags: [flexbox, layout, css, tailwind, one-dimensional]
+summary: The one-dimensional flex model covering main and cross axes plus the split between container and item properties.
+difficulty: beginner
+stack: [css, tailwind]
+preview: flexbox-basics
+images:
+  cover: ""
+  gallery: []
+whatItIs: Flexbox is a one-dimensional layout model that arranges items in a single row or column, distributing space along a main axis and aligning along a cross axis.
+whereToUse:
+  - Toolbars and navigation rows with a few aligned items
+  - Stacking form fields or buttons in a column
+  - Any single-axis arrangement where item sizing should flex
+whenNotToUse:
+  - Two-dimensional layouts needing aligned rows and columns at once
+  - Complex page grids where CSS Grid expresses intent more clearly
+related: [flex-centering, space-distribution]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the Flexbox main axis vs cross axis, then show a React + Tailwind
+      toolbar using flex, items-center, and gap-4.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me Flexbox fundamentals with React + Tailwind and the raw CSS.
+      Cover which properties live on the container (display, flex-direction,
+      justify-content, align-items, gap) versus the items (flex-grow,
+      flex-shrink, flex-basis). Show a row that switches to a column on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Walk through Flexbox step by step in plain CSS and the Tailwind equivalent.
+      Build a header with a logo on the left and links on the right, explaining
+      how the main axis direction changes when flex-direction is column.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a reusable React + TypeScript Toolbar component using Flexbox.
+      Accept children, an align prop mapped to a static Tailwind lookup, and
+      ensure gap-based spacing. Document the container vs item property split.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a responsive action bar in React + Tailwind. Use flex with
+      items-center and justify-between, flex-col on small screens, and a flexible
+      middle element using flex-1.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a basic Flexbox row in CSS and Tailwind that centers items vertically
+      and spaces them with gap.
+---
+
+## What it is
+
+Flexbox lays out children along a single axis. You pick a direction with
+`flex-direction` and the browser distributes free space along that **main axis**
+while aligning items on the perpendicular **cross axis**. With `flex-direction:
+row` the main axis runs left to right and the cross axis runs top to bottom;
+with `column` they swap. Internalizing this axis flip is the key to reading
+every other flex property.
+
+## How it works
+
+Properties divide into two groups. **Container** properties (`display`,
+`flex-direction`, `justify-content`, `align-items`, `gap`, `flex-wrap`) control
+the layout as a whole. **Item** properties (`flex-grow`, `flex-shrink`,
+`flex-basis`, and the `flex` shorthand) control how each child sizes itself.
+
+```css
+.toolbar {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between; /* main axis */
+  align-items: center;           /* cross axis */
+  gap: 1rem;
+}
+.toolbar .spacer {
+  flex: 1 1 auto; /* grow shrink basis */
+}
+```
+
+```tsx
+<div className="flex flex-row items-center justify-between gap-4">
+  <span>Logo</span>
+  <div className="flex-1" />
+  <button>Action</button>
+</div>
+```
+
+`justify-content` moves items along the main axis; `align-items` along the
+cross axis. The `flex: 1 1 auto` shorthand means grow to fill, shrink if
+needed, start from auto basis.
+
+## When to use it (and when not)
+
+Reach for flex whenever content lives on one axis: a nav row, a button group,
+a vertical stack of fields. It shines when item sizes are content-driven or
+need to flex to fill leftover space.
+
+When you need rows **and** columns to line up together — a card grid, a page
+shell with header, sidebar, and main — CSS Grid is the better tool. Grid is
+two-dimensional and lets you place tracks explicitly instead of nesting many
+flex containers.
+
+## Responsive notes
+
+Switch the axis at breakpoints: `flex-col md:flex-row` stacks on mobile and
+rows out on larger screens. Remember the main and cross axes swap when you do
+this, so `items-center` now centers horizontally in the column. Prefer `gap`
+over margins so spacing survives the direction change cleanly.
+
+## Pitfalls
+
+- Forgetting that `align-items` and `justify-content` swap meaning when
+  `flex-direction` changes. Always ask which axis is the main axis first.
+- Children shrink by default (`flex-shrink: 1`), so text or images can squash
+  unexpectedly. Set `flex-shrink-0` on items that must keep their size.
+- Using `margin` between items breaks when wrapping or reversing direction.
+  Use `gap` instead for consistent spacing.
+- Setting a `width` on a flex item is only a hint. The real starting size is
+  `flex-basis`, and grow/shrink can override it.

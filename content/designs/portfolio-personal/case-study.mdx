@@ -1,0 +1,145 @@
+---
+slug: case-study
+title: Case Study
+pillar: page-templates
+category: portfolio-personal
+subcategory: case-study
+tags: [case-study, project, process, portfolio, deep-dive]
+summary: A project deep-dive page that walks through overview, role, problem, process, and outcome with supporting visuals.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: case-study
+images:
+  cover: ""
+  gallery: []
+whatItIs: A case study is the long-form companion to a portfolio thumbnail. It tells the full story of one project through clear sections — overview, your role, the problem, the process, and the measurable outcome — punctuated with visuals. It is where you prove judgment, not just taste.
+whereToUse:
+  - Designers and engineers documenting a project from brief to result
+  - Freelancers and agencies showing problem-solving and impact to win work
+  - Portfolios that link each grid card to a detailed write-up
+whenNotToUse:
+  - Quick visual showcases where a single image and caption suffice
+  - Work under NDA where you cannot disclose the problem or outcome
+related: [portfolio-home, about-page, photo-gallery]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Break down a Case Study page before coding.
+      Sections in order: a title hero with project name, client, year, and role; an overview summary; a problem statement; a process section with numbered steps and inline images; an outcome section with results and metrics; a visuals gallery; and a next-project link.
+      List the component tree, the data shape for a single case study, and where images sit within the process narrative. Then build it with React and Tailwind.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Act as a senior product designer and engineer. Plan and build a Case Study template.
+      Structure:
+      - Hero: project title, one-line summary, and a metadata row for role, timeline, and tools.
+      - Overview: two-paragraph context.
+      - Problem: the user or business problem being solved.
+      - Process: numbered phases, each with a heading, body, and a figure.
+      - Outcome: a results paragraph plus three metric stat blocks.
+      - Visuals: a small gallery grid.
+      - Footer: previous and next project navigation.
+      Describe your component breakdown first, then output the React and Tailwind code with realistic placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Build a production-ready Case Study page in React and Tailwind.
+      Sections: title hero, overview, problem, process with figures, outcome with metrics, visuals gallery, next-project nav.
+      Accessibility: a single h1 for the project title, ordered headings per section, figures using figure and figcaption with descriptive alt text, and focus-visible styles on all navigation links.
+      Performance: lazy-load process and gallery images, set explicit aspect ratios to prevent shift, and serve responsive image sources.
+      Add semantic landmarks and a back-to-work link. Output typed, well-structured components.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an elegant Case Study page.
+      Open with a full-bleed hero image, the project title overlaid, and a thin metadata bar beneath for role, year, and tools.
+      Then an overview block with comfortable reading width.
+      A Problem section in a tinted panel.
+      A Process section as alternating image-and-text rows that zigzag down the page.
+      An Outcome section with three large stat numbers.
+      A closing visuals grid and a big Next project link.
+      Use editorial typography, generous whitespace, and one accent color.
+  - tool: cursor
+    variant: production
+    body: |
+      Integrate a Case Study template into this Next.js App Router and Tailwind project.
+      Create app/work/[slug]/page.tsx that reads a typed CaseStudy object from lib/case-studies.ts and renders Hero, Overview, Problem, Process, Outcome, Visuals, and NextProject components under components/case-study.
+      Use next/image for all media with width, height, and sizes. Render process steps and figures from data, expose generateStaticParams and generateMetadata, and keep one h1. Reuse existing tokens from tailwind.config.
+---
+
+## Anatomy
+
+A case study is a narrative arc rendered as stacked sections. The hero sets the scene with the project name and key metadata. The overview gives context fast. The problem frames the stakes. The process is the heart of the page, the sequence of decisions and the work that backs them, illustrated with figures. The outcome closes the loop with results, ideally quantified. A visuals gallery and a next-project link round it off so the reader keeps moving.
+
+- Hero: project title, summary line, metadata row (role, timeline, tools)
+- Overview: short context paragraphs
+- Problem: the challenge and constraints
+- Process: numbered phases with figures
+- Outcome: results paragraph plus metric stats
+- Visuals and next-project navigation
+
+## How it works
+
+A single case study is one data object rendered by a template. Process steps and figures live in the data so the layout stays consistent across projects. Metrics render as stat blocks, and figures pair an image with a caption.
+
+```tsx
+type Phase = { title: string; body: string; image: string; caption: string }
+type CaseStudy = {
+  title: string
+  summary: string
+  role: string
+  timeline: string
+  process: Phase[]
+}
+
+function Process({ phases }: { phases: Phase[] }) {
+  return (
+    <section aria-labelledby="process-heading" className="mx-auto max-w-3xl px-6 py-16">
+      <h2 id="process-heading" className="text-2xl font-semibold">Process</h2>
+      <ol className="mt-8 space-y-16">
+        {phases.map((phase, i) => (
+          <li key={phase.title}>
+            <h3 className="text-lg font-medium">
+              <span className="text-neutral-400">{String(i + 1).padStart(2, "0")}</span> {phase.title}
+            </h3>
+            <p className="mt-2 text-neutral-700">{phase.body}</p>
+            <figure className="mt-4">
+              <img src={phase.image} alt={phase.caption} loading="lazy" className="aspect-video w-full rounded-lg object-cover" />
+              <figcaption className="mt-2 text-sm text-neutral-500">{phase.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+```
+
+## Layout & structure
+
+Most case studies use a narrow reading column for prose, around 65 characters wide, with figures allowed to break wider for impact. The hero can be full-bleed; the metadata row sits in a thin band under it. The process section often alternates image-left and image-right rows on desktop to create rhythm, collapsing to a single stacked column on mobile. Outcome metrics sit in a three-up stat row. Keep a consistent vertical scale between sections so the long page reads as one document.
+
+## Content & copy
+
+Lead with outcome in the summary so a skimmer gets the point immediately. The problem section should be concrete and honest about constraints. Process copy explains why, not just what; show the decision behind each artifact. Outcome metrics need context, a percentage means little without a baseline. Captions should add information rather than restate the heading. Keep paragraphs short and let figures carry detail.
+
+## States & edge cases
+
+If a project lacks hard metrics, replace the stat row with qualitative outcomes such as testimonials rather than inventing numbers. Process figures should reserve aspect ratios and lazy load so the long page stays smooth. When a case study is the last in the list, the next-project link should wrap to the first or hide gracefully rather than 404. Long metadata values should wrap rather than overflow the band. If images are missing, render the captioned figure with a neutral placeholder.
+
+## Accessibility
+
+Use one h1 for the project title and h2 per major section with h3 for process phases. Wrap every image in `<figure>` with a `<figcaption>` and provide alt text that describes the content, not the role in the page. Ensure the previous and next links have descriptive accessible names like Next project, Redesign of Acme. Stat numbers should be readable by screen readers with their labels, so pair the value and label in the markup. Keep focus order matching the visual reading order.
+
+## Pitfalls
+
+- **Pretty pictures, no story.** A wall of mockups without the problem or reasoning reads as decoration; reviewers hire for judgment, so show it.
+- **Unverifiable metrics.** Big numbers with no baseline or source erode trust; give context or use honest qualitative outcomes.
+- **Burying your role.** On team projects, failing to state exactly what you did leaves the reader unsure what to credit you with.
+- **Endless scroll.** Cramming every artifact bloats the page; curate to the decisions that mattered and cut the rest.
+- **Inconsistent figures.** Mixed aspect ratios and uncaptioned images make the process section feel sloppy and cause layout shift.
+
+## Variations
+
+A scrollytelling variant pins visuals while text scrolls past for a guided narrative. A compact variant collapses process into a single annotated diagram for quick reads. A before-and-after variant centers on a comparison slider. A metrics-forward variant leads with the outcome dashboard for results-driven audiences. For engineering case studies, swap mockups for architecture diagrams and code snippets while keeping the same problem-to-outcome spine.

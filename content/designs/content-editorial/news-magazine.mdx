@@ -1,0 +1,142 @@
+---
+slug: news-magazine
+title: News / Magazine
+pillar: page-templates
+category: content-editorial
+subcategory: news-magazine
+tags: [news, magazine, editorial, homepage, grid]
+summary: An editorial homepage that leads with a hero story, arranges sections in grids of mixed densities, and runs a sidebar of trending and latest items.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: news-magazine
+images:
+  cover: ""
+  gallery: []
+whatItIs: A magazine-style front page with a dominant lead story, secondary section grids of cards at varying densities, and a sidebar carrying trending, latest, and most-read lists.
+whereToUse:
+  - News sites
+  - Online magazines
+  - Publisher homepages
+  - Content-heavy blogs that need to surface many stories with a clear hierarchy
+whenNotToUse:
+  - A small blog with few posts (a simple index suffices) or for single-topic landing pages where one focused message beats a busy grid
+related: [blog-index, blog-article, help-center]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a News/Magazine homepage in React and Tailwind. A large lead
+      story at the top, then section grids of article cards at mixed sizes,
+      plus a sidebar with "Trending" and "Latest" lists. Establish clear
+      visual hierarchy and keep headings semantically ordered. Make every
+      card a single accessible link.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create an editorial magazine homepage with React and Tailwind CSS.
+      Structure:
+        1. A lead-story hero: large image, kicker, headline, dek, byline.
+        2. Below it, a two-column layout: main content and a sidebar.
+        3. In main, several themed sections (e.g. World, Tech, Culture), each
+           a heading plus a grid of cards mixing one large card with smaller ones.
+        4. The sidebar holds "Trending", "Latest", and "Most read" lists with
+           numbered or timestamped items.
+      Use varied card densities to create rhythm. Ensure headings nest h1 → h2 →
+      h3 correctly, images have alt text, and each card is one focusable link.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production news/magazine homepage in React + TypeScript with
+      Tailwind. Drive sections and the sidebar from typed content data.
+      Requirements: a lead story region, configurable section blocks each with a
+      density (featured | standard | compact) controlling card layout, and a
+      sticky sidebar with trending/latest/most-read. Lazy-load below-fold
+      images, reserve aspect-ratio boxes to avoid layout shift, and support a
+      "breaking" ribbon on the lead. Accessibility: proper heading hierarchy,
+      descriptive alt text, full-card links with accessible names, and visible
+      focus. Keep section rendering data-driven and memoized.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a magazine homepage. A bold lead story spanning the top with a big
+      photo, a kicker label, a large headline, and a byline. Underneath, a main
+      column of editorial sections — each section a title bar and a grid that
+      mixes one hero card with a row of smaller cards — beside a slim sidebar
+      listing Trending and Latest with small thumbnails and timestamps. Use an
+      elegant, contrast-rich editorial aesthetic with strong typography.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      In this React + Tailwind repo, add a magazine homepage route. Define
+      Story and Section types; render a lead story plus data-driven sections
+      with a density prop (featured/standard/compact) that switches grid
+      templates. Add a sticky sidebar with Trending, Latest, and Most-read
+      lists. Implement lazy-loaded images with reserved aspect ratios, a
+      breaking-news ribbon on the lead, correct h1→h3 heading order, full-card
+      anchor links with aria-labels, and focus-visible styles. Add a test that
+      a compact section renders the expected number of cards.
+---
+
+## Anatomy
+
+A magazine homepage is built from a **lead story**, a series of **section blocks**, and a **sidebar**. The lead establishes the day's biggest item. Section blocks group related coverage and vary their **density** — featured, standard, or compact — to create visual rhythm. The sidebar surfaces trending, latest, and most-read lists for readers scanning for what's hot.
+
+Mixed densities are the defining trait: a page of identical cards feels flat, while alternating a large hero card with rows of smaller ones guides the eye and signals editorial priority.
+
+## How it works
+
+Sections render from typed data, each carrying a density that selects a grid template. The lead story occupies a wide hero. The sidebar lists are ordered by recency or popularity. Below-fold images lazy-load inside reserved aspect-ratio boxes so the layout never jumps as content arrives.
+
+```tsx
+type Density = "featured" | "standard" | "compact";
+
+const gridFor: Record<Density, string> = {
+  featured: "grid-cols-1 lg:grid-cols-3 [&>*:first-child]:lg:col-span-2",
+  standard: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+  compact: "grid-cols-2 lg:grid-cols-4",
+};
+
+function Section({ title, density, cards }: { title: string; density: Density; cards: Card[] }) {
+  return (
+    <section aria-labelledby={`s-${title}`}>
+      <h2 id={`s-${title}`} className="mb-4 text-lg font-bold uppercase tracking-wide">{title}</h2>
+      <div className={`grid gap-6 ${gridFor[density]}`}>
+        {cards.map((c) => <ArticleCard key={c.id} {...c} />)}
+      </div>
+    </section>
+  );
+}
+```
+
+## Layout & structure
+
+The page is typically a wide main column beside a narrower sidebar that becomes sticky on desktop and stacks below on mobile. The lead story spans the full content width above this split. Section grids reflow from one or two columns on small screens to three or four on large ones. Consistent gutters and a shared baseline keep the busy grid feeling intentional rather than chaotic.
+
+## Content & copy
+
+Editorial copy carries the hierarchy: kickers categorize, headlines hook, deks summarize. Keep headlines tight and active. Section titles should be short, recognizable categories. Sidebar lists benefit from timestamps ("2h ago") and ranking numbers for most-read. Bylines and dates build trust.
+
+## States & edge cases
+
+Handle a missing lead image with a typographic fallback. Sections with too few items should fall back to a lower density rather than leaving gaps. Breaking news needs a ribbon or accent treatment. Very long headlines must clamp gracefully. The sidebar lists should cap length and link to full archives.
+
+## Accessibility
+
+Maintain a single `h1` (the lead headline or page title) and nest section titles as `h2` and card titles as `h3`. Each card should be one focusable link with an accessible name. Images need descriptive alt text, decorative ones empty alt. The sticky sidebar must not trap focus, and focus rings stay visible against varied backgrounds.
+
+## Pitfalls
+
+- **Uniform card density.** Identical cards everywhere flatten hierarchy; mix featured, standard, and compact to guide attention.
+- **Layout shift from images.** Without reserved aspect ratios, lazy-loaded photos shove content around as they arrive.
+- **Broken heading order.** Jumping from h1 to h4 or repeating h1 confuses assistive tech and SEO.
+- **Overstuffed sidebar.** Endless trending lists dilute focus; cap each list and link to archives.
+- **Multiple links per card.** Separate image, title, and "read more" links create redundant tab stops; make the whole card one link.
+
+## Variations
+
+A live-blog variant pins a continuously updating section at the top. A topic-front variant scopes the whole page to one section. A subscription variant interleaves a paywall or membership card between sections. A visual-first variant enlarges imagery and minimizes text for photo-led publications.

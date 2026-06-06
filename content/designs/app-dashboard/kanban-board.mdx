@@ -1,0 +1,147 @@
+---
+slug: kanban-board
+title: Kanban Board
+pillar: page-templates
+category: app-dashboard
+subcategory: kanban-board
+tags: [kanban, board, drag-drop, tasks, columns]
+summary: A board of draggable cards organized into To do, In progress, and Done columns, with a sidebar shell and an add-card affordance per column.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: kanban-board
+images:
+  cover: ""
+  gallery: []
+whatItIs: A column-based task board where work items are cards that move between status columns via drag-and-drop, framed by an app sidebar and board header.
+whereToUse:
+  - Project management
+  - Issue tracking
+  - Editorial pipelines
+  - Any workflow where items progress through a small fixed set of stages
+whenNotToUse:
+  - Items have many attributes to compare at once or when the workflow is non-linear with dozens of states; a data table fits better
+related: [data-table-view, crm-dashboard, settings]
+prompts:
+  - tool: claude
+    variant: minimal
+    title: Minimal brief
+    body: |
+      Build a Kanban board page in React and Tailwind.
+      App shell: left sidebar (logo, nav: Boards, Members, Settings) and a board header with the board title and a filter.
+      Board: three columns (To do, In progress, Done), each a vertical list of draggable cards plus an "Add card" button at the bottom.
+      Each card shows a title, optional labels, an assignee avatar, and a due date.
+      Support drag-and-drop between columns with keyboard fallback. Columns scroll horizontally on small screens; sidebar collapses to a drawer on mobile. Add loading skeletons and empty-column states. Use semantic landmarks and keep it accessible.
+  - tool: chatgpt
+    variant: detailed
+    title: Detailed build
+    body: |
+      Create a responsive Kanban Board page with React and Tailwind CSS.
+      Shell:
+      - A left sidebar with brand, nav (Boards, Members, Settings), and a collapse toggle.
+      - A board header with the board name, a member-avatars cluster, a filter control, and a "New card" button.
+      Board area:
+      - Three columns titled To do, In progress, Done. Each column has a header with the title, a count badge, and a column menu.
+      - Cards are draggable within and across columns; show a drop placeholder where the card will land.
+      - Each card: title, color labels, assignee avatar, due date, and a small comment/attachment count.
+      - An "Add card" inline composer at the bottom of each column.
+      Responsive: columns scroll horizontally on narrow viewports; the sidebar collapses to an icon rail then an off-canvas drawer.
+      Provide drag-and-drop with a keyboard alternative (pick up, move with arrows, drop), live-region announcements, loading skeletons, empty-column copy, and an error state.
+      Use nav, main, and section landmarks and ensure full keyboard operability.
+  - tool: gemini
+    variant: production
+    title: Production implementation
+    body: |
+      Implement a production-grade Kanban Board in React with Tailwind CSS.
+      Architecture: a Board component owning column and card state with optimistic reordering; cards keyed stably; column membership derived from an items map for O(1) moves.
+      Drag-and-drop: pointer and keyboard sensors, a drop placeholder, and an aria-live region announcing pick up, move, and drop. Persist order changes optimistically and roll back on failure.
+      Performance: virtualize long columns, memoize card components to avoid re-rendering the whole board on a single move, and batch state updates during drag. Avoid layout thrash by transforming with CSS instead of reflowing.
+      Responsive: horizontal column scroll on mobile with snap, sidebar to icon rail then off-canvas drawer with focus trap.
+      Accessibility: roles for the board and columns, an accessible name per column, focus management when cards move, and skip-to-content. Provide loading skeletons and empty-column states.
+  - tool: v0
+    variant: detailed
+    title: v0 generation
+    body: |
+      Design a Kanban Board screen with React and Tailwind.
+      Shell: a slim left sidebar (brand, nav) and a board header with the board title, member avatars, a filter, and a New card button.
+      Board: three columns (To do, In progress, Done), each with a header, count badge, a stack of cards, and an inline Add card button.
+      Cards: title, colored label chips, assignee avatar, due date. Make cards look draggable with a subtle lift and shadow on hover, and show a dashed drop placeholder.
+      Use a calm neutral board background, rounded cards, soft borders, and clear column gaps. Columns scroll horizontally on mobile. Show skeleton cards while loading and a friendly empty-column message. Keep focus states visible and contrast strong.
+  - tool: cursor
+    variant: production
+    title: Cursor / Next.js integration
+    body: |
+      Add a Kanban Board route to this Next.js App Router + Tailwind project.
+      Create app/(app)/boards/[id]/page.tsx using the shared app shell (Sidebar + header) with the board as the main region.
+      Build components: Board, Column, Card, AddCardComposer. Use @dnd-kit for pointer and keyboard drag-and-drop with a drop placeholder and an aria-live announcer. Manage state locally with optimistic moves and persist via a server action, rolling back on error.
+      Follow existing conventions: the cn() helper, design tokens in tailwind.config, and the icon set already imported. Make columns scroll horizontally with snap on mobile and collapse the sidebar to a Sheet drawer.
+      Add loading.tsx with skeleton columns and an error.tsx boundary. Keep landmarks semantic and include a skip link and focus management when cards relocate.
+---
+
+## Anatomy
+
+A Kanban board is an app shell wrapping a horizontal track of status columns. Each column is a titled, scrollable list of cards plus an inline composer to add more.
+
+- Sidebar: brand and primary nav.
+- Board header: title, members, filter, new-card action.
+- Columns: To do, In progress, Done, each with a header and count.
+- Cards: title, labels, assignee, due date, meta counts.
+- Add-card composer: inline at the foot of each column.
+
+## How it works
+
+State lives in an items map plus an ordered list of card ids per column, so moving a card is a cheap splice rather than a deep clone. Drag-and-drop uses pointer and keyboard sensors; a placeholder shows the landing slot and a live region announces every step.
+
+```tsx
+function Board({ columns }: { columns: Column[] }) {
+  return (
+    <main id="content" className="flex h-full gap-4 overflow-x-auto p-4">
+      {columns.map((col) => (
+        <section
+          key={col.id}
+          aria-label={col.title}
+          className="flex w-72 shrink-0 flex-col rounded-xl bg-muted/40"
+        >
+          <header className="flex items-center justify-between p-3">
+            <h2 className="text-sm font-medium">{col.title}</h2>
+            <span className="text-xs text-muted-foreground">{col.cards.length}</span>
+          </header>
+          <ul className="flex-1 space-y-2 overflow-y-auto px-3 pb-3">
+            {col.cards.map((c) => (
+              <CardItem key={c.id} card={c} />
+            ))}
+          </ul>
+          <AddCardComposer columnId={col.id} />
+        </section>
+      ))}
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+The board is a flex row that scrolls horizontally; each column is a fixed-width flex column with a scrollable card list so column headers stay put. On mobile, scroll snapping aligns one column at a time. The sidebar collapses to an icon rail at `lg` and an off-canvas drawer below `md`.
+
+## Content & copy
+
+Card titles are concise and action-oriented. Labels are short category chips. Column headers carry a count badge. The add-card button reads "Add card"; when active it becomes a small composer with a text field and a confirm button. Empty columns read "Nothing here yet, drag a card or add one".
+
+## States & edge cases
+
+Loading shows skeleton cards. Dragging shows a lifted card and a dashed placeholder. Dropping outside a valid target returns the card to origin. Empty columns still accept drops. Optimistic moves roll back with a toast on failure. Very long titles wrap to two lines then truncate.
+
+## Accessibility
+
+Expose the board and columns with names, and provide a keyboard path: focus a card, press space to pick up, arrow to move, space to drop, escape to cancel. Announce each transition via `aria-live`. Manage focus so it follows the moved card. Provide a skip link and visible focus rings throughout.
+
+## Pitfalls
+
+- **Drag-only with no keyboard path.** Always offer pick-up/move/drop via keyboard and announce it; mouse-only DnD excludes many users.
+- **Re-rendering the entire board on one move.** Memoize cards and update only affected columns or every drag will stutter.
+- **No drop placeholder.** Without a visible landing slot users cannot predict where the card lands.
+- **Losing focus after a move.** Return focus to the relocated card so keyboard users are not dumped at the top.
+- **Unbounded columns.** Virtualize long lists or scrolling and dragging degrade badly.
+
+## Variations
+
+Add a swimlane axis to group cards by assignee or epic, support WIP limits with a warning when a column overflows, or add a per-card cover image. A compact mode shrinks cards to title-only, and a "Done" column can auto-archive after a delay.

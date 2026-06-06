@@ -1,0 +1,134 @@
+---
+slug: scroll-anchoring
+title: Scroll Anchoring
+pillar: layout-structure
+category: overflow-scroll
+subcategory: scroll-anchoring
+tags: [overflow-anchor, scroll-margin, anchor-links, sticky-header, layout-shift]
+summary: Keep the viewport stable when content loads above and align anchor jumps below a sticky header.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: scroll-anchoring
+images:
+  cover: ""
+  gallery: []
+whatItIs: Two related techniques where overflow-anchor preserves scroll position when content is inserted above the viewport, and scroll-margin-top offsets in-page anchor jumps so targets are not hidden under a sticky header.
+whereToUse:
+  - Feeds and chat logs that prepend older content while you read
+  - Pages with a sticky header and in-page anchor or table-of-contents links
+  - Async layouts where ads, banners, or images settle in above the fold
+whenNotToUse:
+  - Static pages with no dynamic insertion and no fixed header
+  - Cases where you intentionally want the view to follow newly added content
+related: [overflow-container, scroll-snap, horizontal-scroll-row]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      In a React + Tailwind page with a sticky header, make anchor links land
+      below the header by adding scroll-margin-top to each heading equal to the
+      header height. Also keep scroll position stable when content prepends, using
+      overflow-anchor.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement scroll anchoring in React + TypeScript with Tailwind.
+      Requirements:
+      - Sticky header of a known height. Each linkable heading has an id and
+        scroll-margin-top equal to that height plus a small gap, so anchor jumps
+        and the URL hash do not hide the target under the header.
+      - A list that can prepend items. Rely on the browser default overflow-anchor
+        auto to keep the reading position stable, and explain when to set
+        overflow-anchor none.
+      - Use scroll-padding-top on the scroll container as the alternative when you
+        cannot edit each target.
+      - Accessibility: anchor links move focus to the target heading (tabIndex -1)
+        so keyboard and screen-reader users follow the jump.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + Tailwind docs page with a sticky header and a table of
+      contents. Give each section heading an id and scroll-margin-top so clicking
+      a TOC link does not bury the heading under the header. Explain overflow-anchor
+      and how the browser preserves scroll position when content is inserted above.
+      On anchor activation, move focus to the heading for accessibility.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind. Sticky header; every anchor target
+      has scroll-margin-top derived from a --header-h variable, and the scroll
+      container has scroll-padding-top as a fallback. Preserve reading position on
+      prepend via overflow-anchor auto, and document when to disable it with
+      overflow-anchor none (e.g. virtualized lists). Anchor clicks set focus to the
+      target heading (tabIndex -1, focus-visible ring) and respect
+      prefers-reduced-motion for smooth scroll. SSR-safe.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind article layout with a sticky top header and a
+      sidebar table of contents. Headings get ids and scroll-margin-top so anchor
+      links stop just below the header. Keep the reading position steady when an
+      image or banner loads above the fold using overflow-anchor. Move focus to
+      the heading on click.
+  - tool: generic
+    variant: minimal
+    body: |
+      Offset anchor jumps below a sticky header with scroll-margin-top on each
+      target (or scroll-padding-top on the scroll container), and keep the
+      viewport steady when content is inserted above by leaving overflow-anchor at
+      its default auto.
+---
+
+## What it is
+
+Scroll anchoring covers two everyday problems caused by content moving. First, `overflow-anchor` keeps your reading position fixed when something is inserted above the viewport — a prepended chat message, a late-loading image, an ad slot — so the page does not jump under your eyes. Second, `scroll-margin-top` (or `scroll-padding-top` on the container) offsets in-page anchor jumps so a heading lands below a sticky header instead of hiding behind it.
+
+## How it works
+
+Anchor offsets are the most common fix. Put the offset on each target heading:
+
+```css
+:root { --header-h: 4rem; }
+
+.sticky-header { position: sticky; top: 0; height: var(--header-h); }
+
+h2[id], h3[id] {
+  scroll-margin-top: calc(var(--header-h) + 0.5rem);
+}
+
+/* Fallback when you cannot edit every target */
+html { scroll-padding-top: calc(var(--header-h) + 0.5rem); }
+```
+
+`scroll-margin-top` adds breathing room only when the browser scrolls to that element via a hash link or `scrollIntoView`. `scroll-padding-top` does the same job from the scroll container side. In Tailwind these are `scroll-mt-20` on the heading and `scroll-pt-20` on `html`.
+
+For the insertion problem, the browser already preserves position by default — `overflow-anchor: auto`. It picks an on-screen element as the anchor and adjusts `scrollTop` when content above it changes height. You usually only touch it to opt out:
+
+```css
+.virtual-list {
+  overflow-anchor: none; /* you manage scrollTop yourself */
+}
+```
+
+Make anchor jumps accessible by moving focus to the target, not just the viewport:
+
+```tsx
+function goTo(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.setAttribute("tabindex", "-1");
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.focus({ preventScroll: true });
+}
+```
+
+## When to use it (and when not)
+
+Use `scroll-margin-top` on any page with a sticky header and in-page links — docs, long articles, anything with a table of contents — otherwise every jump buries its target. Lean on default `overflow-anchor` for feeds, comment threads, and chat logs where older content loads above the fold. Skip both on static pages with no fixed chrome and no dynamic insertion, and disable `overflow-anchor` when you deliberately want the view to follow newly appended content, like a live log pinned to the bottom.
+
+## Pitfalls
+
+- A hard-coded `scroll-margin-top` drifts out of sync when the header height changes responsively; derive it from a `--header-h` variable so both stay aligned.
+- Setting `overflow-anchor: none` to fix one quirk re-introduces the jumpy-feed problem everywhere it cascades; scope it tightly to the element that needs it.
+- Scrolling to an anchor moves the viewport but not focus, so keyboard and screen-reader users are left behind; set `tabIndex={-1}` on the target and call `focus`.
+- Smooth `scrollIntoView` ignores user motion preferences unless you branch on `prefers-reduced-motion` and fall back to an instant jump.

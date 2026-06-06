@@ -1,0 +1,130 @@
+---
+slug: inbox-mail
+title: Inbox / Mail
+pillar: page-templates
+category: app-dashboard
+subcategory: inbox-mail
+tags: [mail, inbox, email, three-pane, list-detail]
+summary: A multi-pane mail client with a folders rail, a scannable message list, and a reading pane, framed by an application shell.
+difficulty: advanced
+stack: [react, tailwind]
+preview: inbox-mail
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two or three pane email interface combining folder navigation, a message list with sender and subject previews, and a reading pane for the selected thread.
+whereToUse:
+  - Email clients
+  - Support inboxes
+  - Internal messaging
+  - Any list-detail workflow where users triage many items and read one at a time
+whenNotToUse:
+  - Each item needs a full dedicated page or rich editing; a list-to-route pattern beats cramming everything into a narrow pane
+related: [data-table-view, crm-dashboard, settings]
+prompts:
+  - tool: claude
+    variant: minimal
+    title: Minimal brief
+    body: |
+      Build an Inbox / Mail page in React and Tailwind.
+      Three panes: a folders rail (Inbox, Starred, Sent, Drafts, Trash with counts), a message list (sender, subject, snippet, time, unread dot), and a reading pane (subject, sender, body, reply bar).
+      Wrap it in an app shell with a topbar (search, compose, avatar).
+      Selecting a message loads it into the reading pane. On tablet show two panes; on mobile show one pane at a time with back navigation. Add loading skeletons, an empty-inbox state, and a no-message-selected state. Use semantic landmarks and keep it accessible.
+  - tool: chatgpt
+    variant: detailed
+    title: Detailed build
+    body: |
+      Create a responsive three-pane Inbox / Mail page with React and Tailwind CSS.
+      Layout:
+      - Pane 1, folders rail: Inbox, Starred, Sent, Drafts, Spam, Trash, each with an unread count; labels below.
+      - Pane 2, message list: each row has an avatar or initials, sender, subject, a one-line snippet, a timestamp, an unread indicator, and star and select affordances. Support multi-select with a bulk action bar (archive, delete, mark read).
+      - Pane 3, reading pane: subject, sender and recipients, date, the message body, and a reply/forward action bar.
+      Topbar: search with scope, a Compose button, and an avatar menu.
+      Responsive: three panes on desktop, list + reading on tablet, single pane with back navigation on mobile.
+      Provide loading skeletons per pane, an empty-folder state, a no-selection placeholder in the reading pane, and an error state. Use nav, main, and complementary landmarks, label controls, and ensure list rows are keyboard navigable with arrow keys.
+  - tool: gemini
+    variant: production
+    title: Production implementation
+    body: |
+      Implement a production-grade three-pane Inbox / Mail client in React with Tailwind CSS.
+      Architecture: a resizable three-pane layout; folders, list, and reading pane as independent components driven by typed props; selection state in a store so deep links to a message work.
+      Performance: virtualize the message list for thousands of rows, prefetch the selected message body on hover, debounce search, and lazy-load heavy reading-pane content like images and quoted history. Avoid layout shift by reserving row heights in skeletons.
+      Responsive: three panes -> list+reading -> single pane with history-based back navigation; remember the last folder.
+      Accessibility: a roving tabindex over list rows with arrow-key navigation, aria-selected on the active row, an accessible name on each pane, live announcements for bulk actions, and a skip link. Provide loading, empty-folder, no-selection, and error states.
+  - tool: v0
+    variant: detailed
+    title: v0 generation
+    body: |
+      Design an Inbox / Mail screen with React and Tailwind.
+      Three panes: a narrow folders rail with icons, counts, and labels; a message list with sender, bold subject for unread, a gray snippet, a right-aligned time, and a star; and a clean reading pane with the subject as a heading, sender block, body, and a reply bar pinned to the bottom.
+      Topbar: a wide search field, a primary Compose button, and an avatar.
+      Use a light surface, subtle row separators, an accent on the selected row, and comfortable spacing. Collapse to list + reading on tablet and a single pane on mobile. Show skeleton rows while loading and a tasteful empty state. Keep contrast strong and focus states visible.
+  - tool: cursor
+    variant: production
+    title: Cursor / Next.js integration
+    body: |
+      Add an Inbox / Mail route to this Next.js App Router + Tailwind project.
+      Create app/(app)/mail/page.tsx and app/(app)/mail/[id]/page.tsx so selecting a message updates the URL and the reading pane.
+      Build components: FoldersRail, MessageList (virtualized with @tanstack/react-virtual), MessageRow, ReadingPane, ComposeButton. Fetch the folder and list in a Server Component; stream the message body with Suspense.
+      Follow existing conventions: the cn() helper, design tokens in tailwind.config, and the shared topbar. Implement arrow-key navigation with a roving tabindex and aria-selected, multi-select with a bulk action bar, and remember the last folder.
+      Make it three panes on desktop, list+reading on tablet, single pane with back nav on mobile. Add loading.tsx skeletons and an error.tsx boundary. Keep landmarks semantic and include a skip link.
+---
+
+## Anatomy
+
+An inbox is a list-detail pattern scaled to three panes inside an app shell. Navigation narrows the scope, the list lets users triage at a glance, and the reading pane shows one item in full.
+
+- Folders rail: scopes (Inbox, Sent, Drafts) with unread counts.
+- Message list: sender, subject, snippet, time, unread and star.
+- Reading pane: subject, headers, body, reply bar.
+- Topbar: search, compose, avatar.
+
+## How it works
+
+Selection state, not just DOM, drives the layout: choosing a row sets a selected id that the reading pane reads, and that id is reflected in the URL so a message is linkable. The list virtualizes for large folders and bodies are fetched on demand.
+
+```tsx
+function MailLayout({ folders, messages, selectedId }: MailProps) {
+  return (
+    <div className="grid h-full grid-cols-1 md:grid-cols-[14rem_1fr] xl:grid-cols-[14rem_22rem_1fr]">
+      <nav aria-label="Folders" className="hidden md:block border-r">
+        <FoldersRail folders={folders} />
+      </nav>
+      <section aria-label="Messages" className="border-r overflow-y-auto">
+        <MessageList messages={messages} selectedId={selectedId} />
+      </section>
+      <main id="content" aria-label="Reading pane" className="overflow-y-auto">
+        {selectedId ? <ReadingPane id={selectedId} /> : <NoSelection />}
+      </main>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+A three-track grid pins the folders rail and list at fixed widths and lets the reading pane flex. At `md` the rail moves to a drawer leaving list + reading; below `md` only one pane shows and a back control returns from a message to the list. Each pane scrolls independently.
+
+## Content & copy
+
+List rows lead with the sender, then a subject (bold when unread) and a muted snippet, with a right-aligned relative time. Counts in the rail show unread. The reading pane heads with the subject, a sender/recipients block, and a date. The no-selection placeholder reads "Select a message to read".
+
+## States & edge cases
+
+Per-pane skeletons load independently. An empty folder shows "Nothing in Inbox". The reading pane shows a no-selection placeholder until a row is chosen. Bulk select swaps the list header for an action bar. Failed body loads show a retry. Long subjects and snippets truncate to one line.
+
+## Accessibility
+
+Give each pane an accessible name, use a roving tabindex with arrow-key navigation across rows, and set `aria-selected` on the active row. Announce bulk actions and new mail via a live region. Provide a skip link, visible focus, and ensure the reply bar and folder links are fully keyboard operable.
+
+## Pitfalls
+
+- **Selection only in component state.** Reflect the selected message in the URL so threads are linkable and survive refresh.
+- **Rendering thousands of rows.** Virtualize the list or scroll performance collapses in large folders.
+- **No mobile back path.** Single-pane mobile needs explicit back navigation from a message to the list.
+- **Tab-trapping the long list.** Use a roving tabindex so Tab does not stop on every row.
+- **Loading the full body eagerly.** Defer heavy bodies and images until the message is opened.
+
+## Variations
+
+Collapse to a two-pane layout with a slide-over reading view, add conversation threading that groups replies, or add a preview-on-hover popover. A focused/other split, snooze actions, and a right-side details panel for attachments are common extensions.

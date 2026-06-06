@@ -1,0 +1,133 @@
+---
+slug: css-grid
+title: CSS Grid
+pillar: layout-structure
+category: grid-systems
+subcategory: css-grid
+tags: [grid, layout, fr, gap, tracks]
+summary: The fundamentals of CSS Grid covering tracks, lines, gaps, and placing items in a true two-dimensional layout engine.
+difficulty: beginner
+stack: [css, tailwind]
+preview: css-grid
+images:
+  cover: ""
+  gallery: []
+whatItIs: CSS Grid is a two-dimensional layout system that arranges items into rows and columns defined as tracks, letting you place and size content along both axes at once.
+whereToUse:
+  - Page-level layouts with rows and columns
+  - Card galleries and dashboards
+  - Any layout needing precise two-axis control
+whenNotToUse:
+  - Simple one-dimensional rows or stacks where flexbox is lighter
+  - Content whose count and shape are fully unknown and purely linear
+related: [twelve-column, auto-fit-fill, grid-template-areas]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain CSS Grid tracks and the fr unit, then build a 3-column React
+      component with Tailwind that uses grid grid-cols-3 gap-4.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me CSS Grid from scratch in a React + Tailwind component. Cover
+      grid-template-columns with the fr unit, gap, and placing an item with
+      grid-column. Show the raw CSS first, then the Tailwind equivalent, and
+      annotate which property maps to which utility class.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a responsive gallery using CSS Grid in React + Tailwind. Define a
+      base grid of equal fr columns, add gap, and let one item span two columns
+      with col-span-2. Explain how grid lines are numbered and how span works.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production gallery grid in React + TypeScript and Tailwind.
+      Accept an items array, render a grid grid-cols-1 sm:grid-cols-2
+      lg:grid-cols-3 with gap-6, and ensure focus order matches visual order.
+      Avoid dynamic class strings; use a static span lookup.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a CSS Grid demo page that visualises tracks and gaps. Use a
+      grid with three fr columns, a visible gap, and one featured cell spanning
+      two columns. React plus Tailwind.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a minimal CSS Grid example with grid-template-columns repeat(3, 1fr)
+      and gap, plus its Tailwind class equivalent.
+---
+
+## What it is
+
+CSS Grid is the browser's native two-dimensional layout engine. Unlike flexbox,
+which lays out items along a single axis, Grid controls **rows and columns
+simultaneously**. You declare a set of **tracks** (the columns and rows) on a
+container, and child items either flow into them automatically or are placed
+explicitly using **grid lines**.
+
+## How it works
+
+You turn an element into a grid with `display: grid`, then size its columns with
+`grid-template-columns`. The `fr` unit represents a fraction of the leftover free
+space, so `1fr 1fr 1fr` gives three equal columns. `gap` adds gutters between
+tracks without margins.
+
+```css
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+/* Place an item explicitly using line numbers (lines, not columns) */
+.featured {
+  grid-column: 1 / 3; /* start at line 1, end at line 3 — spans 2 columns */
+}
+```
+
+Tailwind maps these directly: `grid` for `display: grid`, `grid-cols-3` for three
+equal columns, `gap-4` for the gutter, and `col-span-2` for spanning.
+
+```tsx
+<div className="grid grid-cols-3 gap-4">
+  <div className="col-span-2">Featured</div>
+  <div>Item</div>
+  <div>Item</div>
+  <div>Item</div>
+</div>
+```
+
+Remember that grid lines are numbered starting at `1` on the left/top, with `-1`
+referring to the last line — so `grid-column: 1 / -1` always spans the full width
+regardless of column count.
+
+## When to use it (and when not)
+
+Reach for Grid whenever a layout has structure on **both axes** — galleries,
+dashboards, page shells, and editorial compositions. Use it when you want items
+to align across rows as well as columns. Prefer **flexbox** for genuinely
+one-dimensional cases like a toolbar or a single row of buttons, where Grid's row
+machinery is overhead you do not need.
+
+## Responsive notes
+
+Grids adapt cleanly at breakpoints by swapping the column count. Start with a
+single column on mobile and add columns as space allows:
+`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`. For content-driven responsiveness
+without media queries, use `repeat(auto-fit, minmax(min, 1fr))` so the grid
+reflows on its own. Keep `gap` consistent so the rhythm survives reflow.
+
+## Pitfalls
+
+- **Lines vs columns:** `grid-column: 1 / 3` spans two columns because it counts
+  lines, not columns. Off-by-one errors here are extremely common.
+- **`fr` and content overflow:** an `fr` track can shrink below its content's
+  intrinsic size. Use `minmax(0, 1fr)` to prevent long words or images from
+  blowing out the track.
+- **Dynamic Tailwind classes:** building strings like `grid-cols-${n}` means the
+  class is never emitted by the compiler. Use a static lookup map instead.
+- **`gap` is not margin:** `gap` only sits between tracks, not on the outer edges,
+  so do not rely on it for outer padding.

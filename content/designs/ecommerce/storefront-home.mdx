@@ -1,0 +1,172 @@
+---
+slug: storefront-home
+title: Storefront Home
+pillar: page-templates
+category: ecommerce
+subcategory: storefront-home
+tags: [ecommerce, storefront, hero, grid, homepage]
+summary: An online-store landing page that stacks a hero banner, category tiles, a featured-products grid, a promo strip, and a footer into one scannable shopping entry point.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: storefront-home
+images:
+  cover: ""
+  gallery: []
+whatItIs: The top-of-funnel page for an online store. It pairs a single dominant hero banner with shortcut tiles into categories, a curated grid of featured or best-selling products, a promotional strip, and a trust-laden footer. The goal is to route a first-time visitor into a category or a product within one scroll.
+whereToUse:
+  - Direct-to-consumer brand and retail homepages
+  - Seasonal or campaign landing pages for a catalog
+  - The default route of a Shopify-style or headless storefront
+whenNotToUse:
+  - Single-product stores (use a long-form product detail page)
+  - Marketplaces that should open directly on search results
+  - Catalogs small enough to show the full listing immediately
+related: [product-listing, product-detail, shopping-cart]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a storefront home page in React + Tailwind. Stack, top to bottom:
+      a full-width hero banner with a headline, subtext, and a "Shop now" button;
+      a row of 4 category tiles (image + label); a "Featured products" grid of
+      8 product cards (image, name, price, add-to-cart); a slim promo strip
+      ("Free shipping over $50"); and a footer with link columns. Make the grid
+      responsive and keep one clear primary CTA in the hero.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Storefront Home page as a React + TypeScript component composed of
+      sections:
+      - Hero: full-bleed image, overlaid headline + subcopy, one primary CTA.
+      - CategoryTiles: a responsive row of 4-6 linked tiles (image, label, hover lift).
+      - FeaturedGrid: a `ProductCard` grid (image, title, price, sale badge, an
+        add-to-cart button) — 2 cols mobile, 4 cols desktop.
+      - PromoStrip: a single-line banner for shipping or discount messaging.
+      - Footer: 3-4 link columns, newsletter input, payment-method icons.
+      Show how data flows in as props and note where each section gets its content.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production storefront home page in React + TypeScript + Tailwind.
+      Requirements:
+      - Sections as separate components: Hero, CategoryTiles, FeaturedGrid, PromoStrip, Footer.
+      - Accessibility: one `h1` in the hero, section landmarks, descriptive `alt`
+        on every product and category image, focus-visible rings on tiles/cards.
+      - Performance: prioritize the hero image (eager + high priority), lazy-load
+        below-the-fold product images, and define explicit width/height to avoid CLS.
+      - Add-to-cart from a card shows an optimistic state and an `aria-live` toast.
+      - Document the content model for categories and featured products.
+  - tool: v0
+    variant: detailed
+    body: |
+      A modern, premium D2C storefront homepage. Edge-to-edge hero with a large
+      lifestyle photo, bold headline, muted subtext, and a dark pill "Shop now"
+      button. Below it, four rounded category tiles with image backgrounds and
+      labels that lift on hover. Then a "Featured" section: a clean 4-up product
+      grid with rounded cards, soft shadows, price, a small sale badge, and a
+      subtle add-to-cart on hover. A thin promo strip in an accent color, then a
+      tidy multi-column footer with newsletter signup. Generous whitespace, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add the `/` storefront home route to our Next.js app. Compose it from
+      `components/store/` sections (Hero, CategoryTiles, FeaturedGrid, PromoStrip,
+      Footer). Fetch categories and featured products through our existing data
+      layer, render `ProductCard` from our component library, and wire add-to-cart
+      to our cart store with an optimistic update. Use next/image for the hero and
+      product thumbnails, match our design tokens, and add page metadata.
+---
+
+## Anatomy
+
+A storefront home is a stack of self-contained merchandising sections, each routing the shopper deeper:
+
+1. **Hero banner** — one image, one headline, one primary CTA.
+2. **Category tiles** — visual shortcuts into the main departments.
+3. **Featured grid** — curated or best-selling products with add-to-cart.
+4. **Promo strip** — a single line of shipping/discount reassurance.
+5. **Footer** — link columns, newsletter, payment and trust marks.
+
+## How it works
+
+The page is a vertical composition of independent sections fed by content data. The hero carries the single `h1` and the dominant call to action; everything below is a shortcut into the catalog. Each product surfaces through a reusable card so the grid, listing page, and wishlist all share one component.
+
+```tsx
+export function StorefrontHome({ categories, featured }: HomeData) {
+  return (
+    <main>
+      <section className="relative grid min-h-[60vh] place-items-center">
+        <img src="/hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="relative text-center text-white">
+          <h1 className="text-4xl font-bold">New season, new staples</h1>
+          <p className="mt-2 text-white/80">Curated essentials for everyday wear</p>
+          <a href="/shop" className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-medium text-slate-900">
+            Shop now
+          </a>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl grid-cols-2 gap-4 p-6 md:grid-cols-4">
+        {categories.map((c) => (
+          <a key={c.slug} href={`/c/${c.slug}`} className="group relative overflow-hidden rounded-2xl">
+            <img src={c.image} alt={c.name} className="aspect-square w-full object-cover transition group-hover:scale-105" />
+            <span className="absolute bottom-3 left-3 font-medium text-white">{c.name}</span>
+          </a>
+        ))}
+      </section>
+
+      <section className="mx-auto max-w-6xl p-6">
+        <h2 className="mb-4 text-2xl font-semibold">Featured</h2>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {featured.map((p) => <ProductCard key={p.id} product={p} />)}
+        </div>
+      </section>
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+- Hero is full-bleed; constrain all content sections to a centered `max-w-6xl` track.
+- Category tiles go 2-up on mobile, 4-6-up on desktop with square aspect ratios.
+- Featured grid scales 2 to 4 columns; cards keep a consistent image aspect to avoid a ragged baseline.
+- The promo strip is a full-width single line; let it wrap rather than truncate on narrow screens.
+- The footer collapses its columns into stacked accordions or a single column on mobile.
+
+## Content & copy
+
+- Hero headline sells a feeling or season, not a SKU; subtext adds one concrete benefit.
+- Category labels match the names used in navigation — no clever synonyms.
+- Promo strip states the exact threshold ("Free shipping over $50"), never a vague "great deals."
+- Footer groups links by intent: Shop, Help, Company, Legal.
+
+## States & edge cases
+
+- **Loading:** skeleton tiles and card placeholders that hold the same aspect ratio to prevent layout shift.
+- **Empty featured list:** fall back to best-sellers or hide the section entirely rather than show an empty grid.
+- **Out of stock:** card shows a "Sold out" badge and a disabled add-to-cart.
+- **Add-to-cart success:** optimistic cart-count bump plus a dismissible toast.
+- **Image failure:** a neutral placeholder keeps the grid aligned.
+
+## Accessibility
+
+- Exactly one `h1` (the hero); section titles are `h2`.
+- Decorative hero imagery uses empty `alt`; product and category images get descriptive `alt`.
+- Wrap regions in landmarks (`main`, `nav`, `footer`) and give the featured grid a labelled `section`.
+- Tiles and cards are real links/buttons with visible `focus-visible` rings and a sane tab order.
+- The cart-update toast posts to an `aria-live="polite"` region.
+
+## Pitfalls
+
+- **Hero with three CTAs** — competing buttons dilute the path; keep one primary action.
+- **Mismatched card aspect ratios** — uneven images make the grid look broken; lock the thumbnail ratio.
+- **Carousel-only featured products** — auto-rotating heroes hide products and hurt conversion; prefer a static grid.
+- **No layout reservation for images** — undefined dimensions cause cumulative layout shift as photos load.
+- **Promo strip that truncates** — clipping the shipping threshold defeats its purpose; let it wrap.
+
+## Variations
+
+- **Editorial hero** — a split layout with copy on one side, product on the other.
+- **Shop-the-look** — a lifestyle image with hotspot pins linking to products.
+- **Collection rails** — horizontally scrollable product rows by category instead of one grid.

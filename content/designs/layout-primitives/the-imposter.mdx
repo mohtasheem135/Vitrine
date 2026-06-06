@@ -1,0 +1,129 @@
+---
+slug: the-imposter
+title: The Imposter
+pillar: layout-structure
+category: layout-primitives
+subcategory: the-imposter
+tags: [layout, position, centering, overlay, primitive]
+summary: A primitive that absolutely centers an element over or within another, such as a modal, badge or overlay.
+difficulty: intermediate
+stack: [css, tailwind, react]
+preview: the-imposter
+images:
+  cover: ""
+  gallery: []
+whatItIs: An element positioned absolutely and centered over a containing element, breaking out of the normal flow so it sits on top of other content. It is the foundation for modals, centered overlays, notification badges and hero captions.
+whereToUse:
+  - Centering a modal or dialog over a backdrop
+  - Overlaying a caption or play button on media
+  - Pinning a notification badge to a corner of an icon
+whenNotToUse:
+  - When the element should affect the layout of its siblings
+  - When the overlay could grow taller than its container and clip
+related: [the-frame, the-cover, the-center]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a reusable React + Tailwind Imposter component. It absolutely centers
+      its child over the nearest positioned ancestor using top-left 50 percent and
+      a translate. Accept a fixed prop for viewport centering.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an Imposter layout primitive in React + TypeScript + Tailwind.
+      Props: fixed (center over the viewport instead of the parent), margin (gutter
+      so it never touches edges), and children. Use position absolute (or fixed),
+      inset-block-start and inset-inline-start at 50 percent with translate -50
+      percent on both axes. Cap size with max-inline-size and max-block-size minus
+      the margin, and add overflow auto. Note the parent needs position relative.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an Imposter component (React + TypeScript + Tailwind) from Every
+      Layout. It centers a child over a positioned ancestor with absolute
+      positioning and a translate transform. Explain the containing-block
+      requirement, the margin and max-size guard so it never overflows, and the
+      fixed variant for modals. Demo a centered badge on an avatar and a modal.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Imposter primitive for a React + TypeScript design
+      system. Center a child absolutely over its container (or fixed over the
+      viewport) with a translate, a margin gutter and max-size plus overflow guards.
+      Support fixed and margin props, note the relative-parent requirement and
+      focus trapping for modals, document the API, and give Storybook examples.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create an Imposter component with Tailwind. Absolutely centered with
+      absolute inset-0 grid place-items-center, or top-1/2 left-1/2 with
+      -translate-x-1/2 -translate-y-1/2. Demo a centered badge over an image and a
+      centered modal card.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable Imposter layout component that absolutely centers its child
+      over a containing element, suitable for modals and badges.
+---
+
+## What it is
+
+The Imposter places an element dead center over (or within) another element, lifted out of normal flow so it overlaps whatever is beneath it. It is the primitive behind modals, centered media captions, "play" buttons over thumbnails, and corner notification badges — anything that needs to float on top rather than push siblings around.
+
+## How it works
+
+The element is `position: absolute` (relative to the nearest positioned ancestor) and centered with the classic `top: 50%; left: 50%` plus a `translate(-50%, -50%)` that pulls it back by half its own size. A `margin` gutter combined with `max-inline-size`/`max-block-size` keeps it from touching or overflowing the container edges, and `overflow: auto` lets oversized content scroll instead of spilling.
+
+```css
+.imposter {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+
+  /* never touch the edges, never overflow */
+  max-inline-size: calc(100% - (var(--margin, 1rem) * 2));
+  max-block-size: calc(100% - (var(--margin, 1rem) * 2));
+  overflow: auto;
+}
+/* the container must establish a containing block */
+.imposter-parent { position: relative; }
+```
+
+For a modal centered over the whole page, swap `position: absolute` for `position: fixed`, which centers against the viewport regardless of ancestors.
+
+```tsx
+type ImposterProps = {
+  fixed?: boolean;
+  margin?: string;   // gutter, e.g. "1rem"
+  children: React.ReactNode;
+};
+
+export function Imposter({ fixed = false, margin = "1rem", children }: ImposterProps) {
+  return (
+    <div
+      className={`${fixed ? "fixed" : "absolute"} left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-auto`}
+      style={{
+        maxInlineSize: `calc(100% - (${margin} * 2))`,
+        maxBlockSize: `calc(100% - (${margin} * 2))`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+```
+
+A modern alternative for the "center within" case is wrapping with `absolute inset-0 grid place-items-center`, which avoids the translate math entirely when you control the parent.
+
+## When to use it
+
+Use the Imposter whenever something must sit *on top of* other content rather than in line with it: dialogs, centered overlays on images (with the Frame underneath), hero captions, and badges pinned to corners (adjust the inset values away from center for corners). For centering that *does* participate in flow, the Cover or Center are better fits.
+
+## Pitfalls
+
+- **No positioned ancestor.** With `absolute`, if no ancestor is `position: relative` the imposter centers against an unexpected element (often the page). Always position the parent.
+- **Overflow clipping.** Without `max-block-size` and `overflow`, tall content (a long modal) overflows the container and gets cut off. Keep the size guards.
+- **Accessibility for modals.** A centered modal needs `role="dialog"`, `aria-modal`, focus trapping and an Escape handler — positioning alone is not a dialog.
+- **Stacking context.** Overlaps can be hidden by sibling `z-index` or `transform` contexts; give the imposter (and its backdrop) an explicit `z-index`.

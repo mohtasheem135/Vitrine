@@ -1,0 +1,131 @@
+---
+slug: subgrid
+title: Subgrid
+pillar: layout-structure
+category: grid-systems
+subcategory: subgrid
+tags: [subgrid, grid, alignment, nested, layout]
+summary: Aligning nested grid children to their parent's tracks using grid-template-columns subgrid for consistent cross-item alignment.
+difficulty: advanced
+stack: [css, tailwind]
+preview: subgrid
+images:
+  cover: ""
+  gallery: []
+whatItIs: Subgrid lets a nested grid adopt the track sizing of its parent so children of separate items align to the same column or row lines instead of each item defining its own independent tracks.
+whereToUse:
+  - Card rows where titles bodies and footers must align
+  - Forms with label and field columns across rows
+  - Any nested content needing parent-level alignment
+whenNotToUse:
+  - Simple single-level grids with no nested alignment need
+  - Targets that must support very old browsers without fallback
+related: [css-grid, twelve-column, grid-template-areas]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain CSS subgrid briefly, then build a React + Tailwind card row where
+      each card uses grid-rows-subgrid so titles and footers align.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me CSS subgrid. Explain how a nested grid with
+      grid-template-rows subgrid inherits the parent rows so card titles,
+      bodies, and footers line up across cards of different content lengths.
+      Show the raw CSS first, then the Tailwind grid-rows-subgrid equivalent,
+      and mention browser support.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a row of pricing cards in React + Tailwind that use subgrid so the
+      header, feature list, and CTA align across all cards regardless of text
+      length. Explain how subgrid differs from each card having its own grid.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production card grid in React + TypeScript and Tailwind using
+      subgrid for internal row alignment. Provide a graceful fallback for
+      browsers without subgrid support and keep DOM order accessible.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a feature-card row in React + Tailwind where each card spans the
+      parent rows via subgrid so icons, titles, and buttons align perfectly.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a minimal subgrid example with a child grid using
+      grid-template-columns subgrid, plus the Tailwind grid-cols-subgrid class.
+---
+
+## What it is
+
+Subgrid solves a long-standing CSS limitation: a nested grid normally creates its
+**own independent tracks**, so children of one card never line up with children
+of a sibling card. With `subgrid`, a nested grid **inherits the parent's track
+lines**, letting elements across separate items align to the same columns or rows
+— perfect for card rows where titles, bodies, and footers must sit on shared
+baselines.
+
+## How it works
+
+Set the value of `grid-template-columns` or `grid-template-rows` to `subgrid` on
+the child. The child must first **span** the parent tracks it wants to inherit.
+
+```css
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto 1fr auto; /* header, body, footer */
+  gap: 1.5rem;
+}
+.card {
+  display: grid;
+  grid-row: span 3;            /* span the parent's three rows */
+  grid-template-rows: subgrid; /* adopt those rows, not new ones */
+}
+```
+
+Now every card's header sits in the parent's first row, every body in the second,
+and every footer in the third — so they align even when text lengths differ.
+Tailwind exposes this as `grid-rows-subgrid` and `grid-cols-subgrid`.
+
+```tsx
+<div className="grid grid-cols-3 grid-rows-[auto_1fr_auto] gap-6">
+  <article className="row-span-3 grid grid-rows-subgrid gap-4">
+    <h3>Title</h3>
+    <p>Body of varying length</p>
+    <button>Action</button>
+  </article>
+  {/* more cards — footers all align */}
+</div>
+```
+
+## When to use it (and when not)
+
+Use subgrid whenever **sibling items must align internally** — pricing tables,
+feature cards, and label/field form rows are the canonical cases. It removes the
+old hacks of fixed heights and manual measurement. Avoid it for flat single-level
+grids that have nothing nested to align, and be cautious targeting very old
+browsers without a fallback, since subgrid landed in browsers relatively
+recently.
+
+## Responsive notes
+
+Subgrid composes naturally with breakpoints: change the parent's
+`grid-template-columns` per breakpoint and the children follow, because they
+inherit whatever the parent currently defines. On mobile you often drop to a
+single column, where each card simply stacks — subgrid still keeps internal rows
+aligned within each card.
+
+## Pitfalls
+
+- **Must span first:** a child needs `grid-row: span N` (or `grid-column`) before
+  `subgrid` has tracks to inherit — without the span there is nothing to adopt.
+- **Browser support:** subgrid is widely but not universally available; provide a
+  fallback (e.g. fixed-height sections) for older targets.
+- **Gap inheritance:** the subgrid uses the parent's track lines but you can still
+  set its own `gap`; mismatched gaps can break the visual alignment.
+- **Confusing axes:** `grid-template-rows: subgrid` only inherits rows — you must
+  opt into columns separately with `grid-template-columns: subgrid`.

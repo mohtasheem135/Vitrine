@@ -1,0 +1,164 @@
+---
+slug: thank-you
+title: Thank You
+pillar: page-templates
+category: system-utility
+subcategory: thank-you
+tags: [thank-you, success, confirmation, post-submit, template]
+summary: A generic post-submit success page that confirms an action completed, tells the user what happens next, and offers a clear call to action so a form submission ends on a calm, reassuring note.
+difficulty: beginner
+stack: [react, tailwind]
+preview: thank-you
+images:
+  cover: ""
+  gallery: []
+whatItIs: A thank-you page is the reusable success screen shown after a form is submitted, whether a contact request, a newsletter signup, or a demo booking. A success mark and headline confirm the action landed; a short line sets expectations for what happens next; and a primary call to action points the user onward. It closes the loop calmly so the user is never left wondering whether their submission worked.
+whereToUse:
+  - After a contact, signup, or lead form submits successfully
+  - As the confirmation step of a multi-step flow that has no receipt
+  - Any non-purchase action that needs a clear, reassuring acknowledgement
+whenNotToUse:
+  - After a purchase, where an order-confirmation receipt fits better
+  - When the submission failed, which needs an error and retry path
+  - For inline forms where a small toast or inline message is enough
+related: [empty-state, error-404, maintenance]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a generic Thank You page in React + Tailwind, centered in the viewport.
+      Show a success checkmark, a heading like "Thanks, we got it", one calm line
+      telling the user what happens next (for example, we will reply within one
+      business day), and a primary button such as "Back to home". Keep the tone warm
+      and reassuring, never robotic. Use a real heading element and move focus to it
+      on load.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a generic Thank You / post-submit success page as a React + TypeScript
+      component, centered in a single column.
+      - A `SuccessMark` (checkmark, aria-hidden) above the content.
+      - An h1 confirming the action ("Thank you" or "You are all set").
+      - A short subtext that sets expectations for what happens next and when.
+      - A primary CTA ("Back to home" or "View your dashboard") and an optional
+        secondary link ("Submit another response").
+      Accept the confirmation message and CTA as props so the page is reusable across
+      different forms. Keep the tone calm and non-robotic, and avoid implying any error.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready generic Thank You page for a Next.js + TypeScript
+      app, reusable across forms.
+      - This is a success page: return a 200 status and use calm, affirming language;
+        never borrow error styling or alarming color.
+      - Render a main landmark with a single h1 and move focus to it on mount so the
+        success is announced to screen readers.
+      - Set expectations clearly (what happens next, expected timing) and provide one
+        descriptive primary CTA plus an optional secondary action.
+      - Keep the checkmark aria-hidden, maintain visible focus rings, and ensure the
+        page reads correctly when reached directly via URL (no dependence on flash
+        state that may be gone on refresh).
+  - tool: v0
+    variant: detailed
+    body: |
+      A warm, modern thank-you page. Centered single column on a soft light
+      background. A gentle green circle with a white checkmark at the top, a friendly
+      "Thank you!" heading, and a calm line of subtext like "We have received your
+      message and will get back to you within one business day." A solid dark "Back to
+      home" button, and a small "Submit another response" text link beneath it. Plenty
+      of whitespace, soft and reassuring, responsive, with an optional subtle confetti
+      accent.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a reusable thank-you page to our Next.js app. If it confirms a specific form,
+      place it at the route that form redirects to (for example app/contact/thank-you/
+      page.tsx); otherwise make a shared `<ThankYou>` component in our UI library taking
+      a message and CTA. Build a centered layout with our tokens: success mark, an h1,
+      expectation-setting subtext, and a primary Link plus optional secondary action.
+      Return a 200, move focus to the heading on mount, keep the checkmark aria-hidden,
+      and make sure it renders correctly on a direct visit without relying on transient
+      state.
+---
+
+## Anatomy
+
+A thank-you page is a small, calm acknowledgement:
+
+1. **Success mark** — a checkmark signalling the action landed (decorative).
+2. **Headline** — the real title confirming success ("Thank you").
+3. **Expectation subtext** — one line on what happens next and when.
+4. **Primary CTA** — the obvious next step ("Back to home").
+5. **Secondary action** — an optional "submit another" or related link.
+
+## How it works
+
+The page is the redirect target after a successful submission, so it should return a normal 200 status and render correctly even on a direct visit, without depending on flash state that vanishes on refresh. Focus moves to the headline on mount so assistive tech announces the success, and the copy stays affirming so the moment feels finished rather than uncertain.
+
+```tsx
+export function ThankYou({
+  message = "We have received your message and will reply within one business day.",
+  cta = { href: "/", label: "Back to home" },
+}: ThankYouProps) {
+  const h1 = useRef<HTMLHeadingElement>(null);
+  useEffect(() => h1.current?.focus(), []);
+
+  return (
+    <main className="grid min-h-dvh place-items-center px-6 text-center">
+      <div className="max-w-md">
+        <span aria-hidden className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-green-100 text-3xl text-green-700">✓</span>
+        <h1 ref={h1} tabIndex={-1} className="mt-6 text-2xl font-bold">Thank you</h1>
+        <p className="mt-2 text-slate-500">{message}</p>
+        <a href={cta.href} className="mt-6 inline-block rounded-lg bg-slate-900 px-4 py-2 font-medium text-white">
+          {cta.label}
+        </a>
+      </div>
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+- Center on both axes; single column capped at `max-w-md`.
+- Stack: success mark, headline, subtext, primary CTA, optional secondary link.
+- Keep the success mark modest so it reassures without shouting.
+- Let the actions wrap on mobile with comfortable tap targets.
+- Match the surrounding product's tone and spacing so it feels native, not bolted on.
+
+## Content & copy
+
+- Confirm plainly that it worked ("Thanks, we got it" or "You are all set").
+- Set expectations: what happens next and roughly when.
+- Keep it warm and human, not robotic or terse.
+- The CTA points somewhere useful, not a generic dead end.
+- Avoid any wording or color that reads like an error or warning.
+
+## States & edge cases
+
+- **Direct visit / refresh:** still renders sensibly without transient submission state.
+- **Known vs anonymous user:** tailor the CTA ("Go to dashboard" vs "Back to home").
+- **Submit another:** offer a quick path back to the form when repeat use is likely.
+- **Follow-up required:** if the user must check email, say so explicitly.
+
+## Accessibility
+
+- One `h1` carries the confirmation; focus moves to it on load so it is announced.
+- The success checkmark is `aria-hidden`; meaning lives in the heading text.
+- Wrap in a `main` landmark; use descriptive link text, never "click here."
+- Success is signalled by the mark and copy together, not color alone.
+- Keep visible `focus-visible` rings on the CTA and any secondary link.
+
+## Pitfalls
+
+- **Borrowing error styling** — red banners or alarm icons on a success page send the wrong signal; keep the tone calm and affirming.
+- **No next step** — a thank-you with no CTA strands the user at a dead end.
+- **Vague expectations** — failing to say what happens next leaves users unsure the action truly worked.
+- **Depending on flash state** — a page that breaks on refresh because it relies on transient data confuses anyone who reloads.
+- **Robotic copy** — a terse "Submission received" wastes a chance to reassure and sound human.
+
+## Variations
+
+- **Email-verification prompt** — tell the user to check their inbox to finish.
+- **Onboarding nudge** — point newly converted users to a first useful action.
+- **Resource offer** — surface a relevant guide or next read alongside the CTA.

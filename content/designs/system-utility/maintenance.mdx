@@ -1,0 +1,155 @@
+---
+slug: maintenance
+title: Maintenance
+pillar: page-templates
+category: system-utility
+subcategory: maintenance
+tags: [maintenance, downtime, status, eta, template]
+summary: A maintenance page that says we will be back, shows an ETA, points to status updates, and offers a way to reach support.
+difficulty: beginner
+stack: [react, tailwind]
+preview: maintenance
+images:
+  cover: ""
+  gallery: []
+whatItIs: A maintenance page is shown during planned downtime, when the product is intentionally offline for an upgrade. It reassures users with a clear "we will be back" message, sets expectations with an ETA, links to a status page or social feed for live updates, and offers a contact route — all served with a 503 status so crawlers know it is temporary.
+whereToUse:
+  - Scheduled deploys, migrations, and infrastructure upgrades
+  - Planned downtime windows announced in advance
+  - A global kill-switch fallback for the whole site
+whenNotToUse:
+  - When something broke unexpectedly (use a 500 error page)
+  - When only one feature is degraded (use an inline banner instead)
+  - When the route is missing (use a 404 page)
+related: [error-500, error-404, thank-you]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Maintenance page in React + Tailwind, centered in the viewport.
+      Show a small illustration, a heading like "We will be right back", one calm
+      line explaining we are doing scheduled maintenance, an ETA line ("Back around
+      3:00 PM UTC"), a "Check status" link, and a support email. Keep the tone calm
+      and reassuring. Use a real heading element.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Maintenance page as a React + TypeScript component, centered in a
+      single column.
+      - A light illustration (aria-hidden).
+      - An h1 reading "We will be back shortly" as the accessible title.
+      - One sentence explaining planned maintenance, no alarm.
+      - An ETA shown with a real time element and a friendly relative phrase.
+      - A "Status updates" link and a support contact line.
+      Explain how this differs from a 500 and why an ETA matters most here.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Maintenance page for a Next.js + TypeScript app.
+      - The response must carry an HTTP 503 Service Unavailable status with a
+        Retry-After header so crawlers treat it as temporary, not permanent.
+      - Render a main landmark with one h1 and calm subtext.
+      - Show the ETA in a time element with a machine-readable datetime attribute.
+      - Provide a status-page link with descriptive text; move focus to the h1.
+      - Document how to toggle the maintenance flag and how to set Retry-After.
+  - tool: v0
+    variant: detailed
+    body: |
+      A calm, modern maintenance page. Centered single column on a soft gradient.
+      A friendly wrench-and-gear or tools illustration at top, a heading "Down for
+      a quick tune-up", muted subtext, a highlighted ETA pill ("Estimated back:
+      3:00 PM UTC"), a "Follow status" outline button, and a small support email
+      line underneath. Generous whitespace, gentle colors, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a maintenance mode to our Next.js app. Build a centered <Maintenance>
+      page using our tokens with an h1, calm subtext, an ETA time element, and a
+      Link to our status page. Wire it behind a MAINTENANCE_MODE env flag in
+      middleware that rewrites all routes to it and returns a 503 with a
+      Retry-After header. Move focus to the heading and match our spacing.
+---
+
+## Anatomy
+
+A maintenance page trades surprise for reassurance. Its parts:
+
+1. **Illustration** — a small tools/gears graphic signaling intentional work.
+2. **Heading** — "We will be right back" as the real title.
+3. **Explanation** — one calm line: scheduled maintenance, on purpose.
+4. **ETA** — when to expect service back, in a `time` element.
+5. **Status link** — where live updates live (status page or social).
+6. **Contact** — a support email for anyone who is truly stuck.
+
+## How it works
+
+The defining feature is the **HTTP 503** status with a `Retry-After` header — this
+tells search engines and monitors that downtime is temporary, preserving rankings
+and avoiding false outage alerts. The page itself is static; only the ETA is
+dynamic. In Next.js, middleware can rewrite every route to this page behind a flag.
+
+```tsx
+export default function Maintenance() {
+  const eta = new Date("2026-06-06T15:00:00Z");
+  return (
+    <main className="grid min-h-dvh place-items-center px-6 text-center">
+      <div className="max-w-md">
+        <img src="/illustrations/tools.svg" alt="" aria-hidden className="mx-auto h-28" />
+        <h1 className="mt-4 text-2xl font-bold">We will be right back</h1>
+        <p className="mt-2 text-slate-500">
+          We are doing some scheduled maintenance to improve things.
+        </p>
+        <p className="mt-4 inline-block rounded-full bg-slate-100 px-4 py-1 text-sm">
+          Estimated back:{" "}
+          <time dateTime={eta.toISOString()}>{eta.toUTCString()}</time>
+        </p>
+        <div className="mt-6">
+          <a href="/status" className="rounded-lg border px-4 py-2">Check status</a>
+        </div>
+      </div>
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+- Center on both axes; single column capped at `max-w-md`.
+- Stack: illustration, heading, explanation, ETA, status link, contact.
+- The ETA gets visual emphasis (a pill) because it answers the top question.
+- Keep it light — this is a planned, friendly pause.
+
+## Content & copy
+
+- Reassure first: "We will be right back" beats "Service unavailable."
+- Frame it as deliberate: "scheduled maintenance to improve things."
+- Give a concrete ETA when possible; vague "soon" erodes trust.
+- Avoid technical detail about what is being upgraded unless it helps.
+
+## States & edge cases
+
+- **ETA passed:** swap to "Wrapping up — thanks for your patience" rather than a stale time.
+- **No firm ETA:** point to the status page instead of guessing.
+- **Partial maintenance:** prefer an inline banner over a full takeover page.
+- **Returning user mid-session:** explain why their session paused.
+
+## Accessibility
+
+- One `h1` carries the message; the illustration is `alt=""` and `aria-hidden`.
+- The ETA uses a `time` element with a machine-readable `dateTime`.
+- Wrap in a `main` landmark and move focus to the heading on mount.
+- Use descriptive link text ("Check status"), never "click here."
+
+## Pitfalls
+
+- **Returning a 200 status** — crawlers may index the maintenance page as your content.
+- **Omitting Retry-After** — search engines do not know when to come back.
+- **No ETA at all** — users refresh endlessly with no sense of how long.
+- **Sounding broken** — alarming copy makes planned work feel like an outage.
+- **Forgetting to turn it off** — leave the flag obvious and easy to disable.
+
+## Variations
+
+- **Countdown** — a live timer ticking down to the ETA.
+- **Email capture** — "Notify me when we are back" with a single field.
+- **Status-embedded** — show the latest status updates inline on the page.

@@ -1,0 +1,158 @@
+---
+slug: auth-card
+title: Login Page (Auth Card)
+pillar: page-templates
+category: auth-onboarding
+subcategory: login
+tags: [auth, login, signin, form, template]
+summary: A focused, centered sign-in page — heading, email/password fields, primary action, SSO option, and the supporting links users expect.
+difficulty: beginner
+stack: [react, tailwind]
+preview: auth-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A login screen built around one centered card with the minimum fields, a dominant primary CTA, a single SSO alternative, and the conventional "forgot password" / "create account" links — a real <form> that works with password managers.
+whereToUse:
+  - Login / sign-in screens for apps and dashboards
+  - Modal auth flows and gated entry points
+  - Any product where returning users authenticate
+whenNotToUse:
+  - Multi-step enterprise onboarding (use a wizard)
+  - SSO-only policies (drop the password fields entirely)
+  - Passwordless-first products (lead with magic link / OTP)
+related: [signup, forgot-password, split-auth]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a centered login page in React + Tailwind: a card on a plain
+      background with a heading, subtext, email + password inputs (with labels),
+      a primary "Sign in" button, a "Forgot password?" link, an "or" divider, a
+      "Continue with Google" outline button, and a "Create account" link at the
+      bottom. Use a real <form> with correct input types.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Login page as a React + TypeScript component centered in the viewport.
+      - A card (max-w-sm) with heading + subtext.
+      - A <form> containing: email field (type=email, autoComplete=email),
+        password field (type=password, autoComplete=current-password) with a
+        show/hide toggle, a "Remember me" checkbox, and a "Forgot password?" link.
+      - A full-width primary "Sign in" button, an "or" divider, and a Google SSO button.
+      - Inline validation: error ring + message tied to each field via aria-describedby.
+      - A "Don't have an account? Sign up" link in the footer.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Login screen in React + TypeScript. Requirements:
+      - Semantic <form> with associated <label>s (placeholders are not labels).
+      - autoComplete tokens (email, current-password) so password managers work.
+      - Show/hide password toggle with an accessible label and aria-pressed.
+      - A submitting state: disable the button, show a spinner, and prevent
+        double-submit; surface server errors in an aria-live region.
+      - Clear primary vs secondary (SSO) hierarchy; visible focus-visible rings.
+      - Document how to wire it to an auth provider and where to handle redirects.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern login page. Centered card with rounded-2xl corners and a
+      soft shadow on a subtle gray background. Logo at top, "Welcome back" heading,
+      muted subtext. Email and password fields with floating-style labels, a
+      show/hide eye icon on the password, "Remember me" + "Forgot password?" on one
+      row, a full-width dark "Sign in" button, an "or continue with" divider, and
+      Google + GitHub SSO buttons side by side. Footer link to sign up. Responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a /login route to our Next.js app. Build an <AuthCard> in
+      `components/auth/` using our form library (react-hook-form + zod) with a
+      schema validating email + min-length password. Wire submit to our existing
+      auth client, handle loading/error states, and redirect to the
+      `?next=` param on success (default `/dashboard`). Match our design tokens,
+      add metadata, and keep the SSO buttons behind our configured providers.
+---
+
+## Anatomy
+
+A login page is deceptively simple — its job is to get a returning user in with the
+fewest possible obstacles:
+
+1. **Brand mark** — a small logo for orientation and trust.
+2. **Heading + subtext** — "Welcome back" / "Sign in to continue."
+3. **The form** — email, password, "remember me," and a "forgot password?" link.
+4. **Primary action** — one dominant "Sign in" button.
+5. **SSO alternative** — an "or" divider and one or two providers.
+6. **Switch link** — "Don't have an account? Sign up."
+
+## How it works
+
+Keep it a real `<form>` with the **minimum** fields and correct input types so
+browsers and password managers do their job. One action is visually primary; SSO is
+secondary.
+
+```tsx
+<form className="mx-auto w-80 rounded-2xl border bg-white p-6 shadow-xl">
+  <h3 className="text-lg font-bold">Welcome back</h3>
+  <p className="text-sm text-slate-500">Sign in to continue</p>
+  <div className="mt-5 space-y-3">
+    <label className="block text-sm">
+      Email
+      <input type="email" autoComplete="email" required
+        className="mt-1 w-full rounded-lg border px-3 py-2" />
+    </label>
+    <label className="block text-sm">
+      Password
+      <input type="password" autoComplete="current-password" required
+        className="mt-1 w-full rounded-lg border px-3 py-2" />
+    </label>
+    <button className="w-full rounded-lg bg-slate-900 py-2 font-medium text-white">
+      Sign in
+    </button>
+  </div>
+  <div className="my-4 flex items-center gap-3 text-xs text-slate-400">
+    <span className="h-px flex-1 bg-slate-200" /> or <span className="h-px flex-1 bg-slate-200" />
+  </div>
+  <button type="button" className="w-full rounded-lg border py-2">Continue with Google</button>
+</form>
+```
+
+## Layout & structure
+
+- Center the card both axes (`min-h-dvh grid place-items-center`).
+- Cap card width (`max-w-sm`) so fields don't stretch on desktop.
+- On mobile the card can go edge-to-edge with comfortable padding.
+- Consider a **split-screen** variant: form on one side, brand imagery on the other.
+
+## Content & copy
+
+- Heading should reassure ("Welcome back"), not interrogate.
+- Button says the action ("Sign in"), never "Submit."
+- Keep error copy specific and kind: "That email or password didn't match."
+
+## States & edge cases
+
+- **Validation:** inline error ring + message per field, wired with `aria-describedby`.
+- **Submitting:** disable the button, show a spinner, prevent double-submit.
+- **Server error:** surface in an `aria-live="polite"` region above the form.
+- **Caps-lock / wrong password:** a single, non-enumerating error (don't reveal which field).
+
+## Accessibility
+
+- Associate every `<label>` with its input; placeholders are not labels.
+- Set `autoComplete` (`email`, `current-password`) for managers and autofill.
+- The show/hide password toggle is a real `<button>` with an `aria-label` and `aria-pressed`.
+- Maintain a logical tab order and visible `focus-visible` rings.
+
+## Pitfalls
+
+- **Placeholder-as-label** — disappears on focus and fails accessibility.
+- **Two competing buttons** — SSO must read as secondary, not a rival primary.
+- **Enumerating accounts** — "no user with that email" leaks who has accounts.
+- **No loading state** — users double-submit and create duplicate sessions.
+
+## Variations
+
+- **Split-screen auth** — form + a branded image/testimonial panel.
+- **Passwordless** — email field + "Send magic link," no password at all.
+- **OTP step** — after email, a 6-box code entry screen.
