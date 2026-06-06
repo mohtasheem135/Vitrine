@@ -1,0 +1,161 @@
+---
+slug: otp-verification
+title: OTP / Verify Email
+pillar: page-templates
+category: auth-onboarding
+subcategory: otp-verification
+tags: [auth, otp, verification, email, two-factor]
+summary: A 6-digit code entry screen with individual boxed inputs, a resend timer, and full paste support.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: otp-verification
+images:
+  cover: ""
+  gallery: []
+whatItIs: A screen where the user enters a one-time code sent by email or SMS, split across six boxes, to confirm their identity or address.
+whereToUse:
+  - To verify an email address right after signup.
+  - As a second factor during a login challenge.
+  - To confirm sensitive actions such as changing a payout method.
+whenNotToUse:
+  - When a magic link is a better fit than a typed code.
+  - When the code length varies and fixed boxes would mislead users.
+  - When the action does not warrant the friction of step-up verification.
+related: [two-factor, forgot-password, onboarding-wizard]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an OTP verification screen as a React + Tailwind component.
+      Break it into: PageShell (centered card), OtpInput (six boxed single-character fields), ResendTimer, and a status region.
+      OtpInput: each box accepts one digit, auto-advances on entry, backspace moves to the previous box, arrow keys navigate, and pasting a 6-digit code fills all boxes.
+      Each box uses inputMode="numeric" and autoComplete="one-time-code" on the first.
+      ResendTimer: a 30s countdown, then a "Resend code" button.
+      States: idle, verifying (auto-submit when all six are filled), error (clear boxes, focus first, role="alert"), success.
+      Return one self-contained file with typed props and short comments.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an OTP / verify-email screen in React with Tailwind.
+      Component breakdown:
+      1. VerifyPage - centered card with a heading and the masked destination ("Sent to j***@mail.com").
+      2. OtpInput - six controlled boxes; manage a string[] of length 6; auto-focus next on input, handle Backspace, ArrowLeft/Right, and a paste that distributes digits across boxes.
+      3. ResendTimer - counts down from 30s then enables a resend link.
+      4. Status - shows verifying/error/success.
+      Behavior: restrict input to digits, auto-submit once all six are entered, on an invalid code clear the boxes and refocus the first with an error message. inputMode="numeric" and autoComplete="one-time-code" so mobile autofills SMS codes.
+      Provide the full component plus notes on the paste handling and auto-submit.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready OTP verification screen in React + Tailwind.
+      Requirements:
+      - Six segmented inputs that behave as one field: auto-advance, backspace-to-previous, arrow navigation, and a paste handler that fills all boxes from a clipboard string.
+      - inputMode="numeric", pattern enforcement to digits only, and autoComplete="one-time-code" for SMS autofill.
+      - Resend flow with a countdown timer and a 429 rate-limit message; cap resends.
+      - Accessibility: group the boxes with role="group" and an aria-label, expose errors with role="alert" and aria-live, keep the whole group reachable, and meet WCAG AA contrast.
+      - States: idle, verifying (auto-submit), success, error (clear + refocus), resend-cooldown.
+      Deliver the component, the input-distribution logic, and notes on the a11y and security decisions.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a crisp OTP verification screen.
+      A centered card with an envelope icon, a bold "Verify your email" heading, and a subtitle "Enter the 6-digit code we sent to j***@mail.com".
+      Six evenly spaced square input boxes with large monospace digits, a soft border that turns brand-colored on focus, and a filled box that gently scales.
+      Below: "Didn't get it? Resend in 0:30" that becomes a tappable "Resend code" when the timer ends.
+      On success, the boxes flash green and a checkmark badge slides in with "Verified".
+      On error, the boxes shake briefly and turn red.
+      Tailwind, dark-mode friendly, mobile-first with comfortable tap targets.
+  - tool: cursor
+    variant: production
+    body: |
+      Integrate an OTP verification screen into our Next.js (App Router) + Tailwind app.
+      Create app/verify/page.tsx as a client component.
+      Build an OtpInput component holding an array of 6 refs and a string[] state; implement onChange (digit only, auto-advance), onKeyDown (Backspace/Arrow), and onPaste (split and distribute a clipboard string across boxes).
+      Use inputMode="numeric" and autoComplete="one-time-code".
+      Auto-submit when all six are filled: POST { code } to /api/auth/verify; show a verifying state; on failure clear the boxes, focus index 0, and show a role="alert" error; on success route to the dashboard.
+      Add a ResendTimer (30s) that POSTs to /api/auth/resend and handles a 429 cooldown.
+      Match our existing card and input styling.
+---
+
+## Anatomy
+
+Six single-character boxes act as one logical field, with a heading, a masked destination, and a resend control beneath. Each box is an `<input>` that holds one digit; together they form an `<input>` group that auto-advances, accepts a pasted code, and auto-submits when full.
+
+## How it works
+
+State is a six-slot array. Typing a digit writes the slot and focuses the next box, backspace clears and steps back, and a paste handler splits the clipboard string across all boxes. When every slot is filled the screen submits automatically.
+
+```tsx
+function OtpInput({ onComplete }: { onComplete: (code: string) => void }) {
+  const [vals, setVals] = useState<string[]>(Array(6).fill(""));
+  const refs = useRef<(HTMLInputElement | null)[]>([]);
+
+  function setAt(i: number, v: string) {
+    const next = [...vals];
+    next[i] = v.slice(-1);
+    setVals(next);
+    if (v && i < 5) refs.current[i + 1]?.focus();
+    if (next.every((d) => d !== "")) onComplete(next.join(""));
+  }
+
+  function onPaste(e: React.ClipboardEvent) {
+    const digits = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!digits) return;
+    e.preventDefault();
+    const next = digits.split("").concat(Array(6).fill("")).slice(0, 6);
+    setVals(next);
+    if (digits.length === 6) onComplete(digits);
+  }
+
+  return (
+    <div role="group" aria-label="Verification code" onPaste={onPaste}>
+      {vals.map((v, i) => (
+        <input
+          key={i}
+          ref={(el) => (refs.current[i] = el)}
+          value={v}
+          inputMode="numeric"
+          autoComplete={i === 0 ? "one-time-code" : "off"}
+          maxLength={1}
+          onChange={(e) => setAt(i, e.target.value.replace(/\D/g, ""))}
+          onKeyDown={(e) => {
+            if (e.key === "Backspace" && !v && i > 0) refs.current[i - 1]?.focus();
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+Center a card and stack the icon, heading, masked-destination subtitle, the row of six boxes, and the resend line. Keep equal gaps between boxes and large enough tap targets for mobile. Reserve space for the error so the layout stays stable when it appears.
+
+## Content & copy
+
+Heading: "Verify your email". Subtitle names the destination with masking: "Enter the 6-digit code we sent to j***@mail.com". Resend reads "Resend in 0:30" then "Resend code". Error: "That code didn't match. Try again." Success: "Verified".
+
+## States & edge cases
+
+- Idle: empty boxes, focus on the first.
+- Verifying: auto-submit when all six are filled; lock input.
+- Success: confirmation and redirect.
+- Error: clear boxes, refocus the first, announce the error.
+- Resend cooldown: countdown disables resend; a 429 extends it.
+
+## Accessibility
+
+Wrap the boxes in `role="group"` with a descriptive `aria-label` so they read as one field. Use `inputMode="numeric"` and `autoComplete="one-time-code"` for SMS autofill. Announce errors via `role="alert"` and `aria-live`, keep focus management predictable, and ensure boxes meet contrast and focus-ring requirements.
+
+## Pitfalls
+
+- **Breaking paste.** Many users paste codes from email or SMS; without a paste handler the boxes only catch the first digit.
+- **No auto-submit but no submit button either.** Decide on one and make it obvious; silent dead-ends confuse users.
+- **Losing focus after an error.** Failing to clear and refocus the first box forces manual cleanup.
+- **Missing one-time-code autofill.** Omitting `autoComplete="one-time-code"` skips mobile's automatic code entry.
+- **Unbounded resends.** No cooldown or cap turns the resend button into an abuse vector.
+
+## Variations
+
+Support a 4-digit variant for shorter codes, add a "use a different method" link to switch from SMS to email, or merge this into a two-factor challenge with a backup-code fallback.

@@ -1,0 +1,172 @@
+---
+slug: offline
+title: Offline
+pillar: page-templates
+category: system-utility
+subcategory: offline
+tags: [offline, pwa, network, retry, template]
+summary: An offline screen for PWAs that explains the lost connection, offers a retry, and notes any cached content still available.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: offline
+images:
+  cover: ""
+  gallery: []
+whatItIs: An offline page is the fallback a service worker serves when the device loses its network connection. It calmly explains that the connection dropped, offers a retry that re-checks the network, and reminds the user which already-cached content they can still reach — turning a hard browser error into a graceful, branded experience.
+whereToUse:
+  - Progressive web apps with a service worker fallback
+  - Mobile-first products used on flaky connections
+  - Offline-capable apps that cache key routes
+whenNotToUse:
+  - When the server is up but errored (use a 500 error page)
+  - When the page is missing (use a 404 page)
+  - For sites with no offline caching strategy at all
+related: [error-500, error-404, empty-state]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an Offline page in React + Tailwind, centered in the viewport. Show a
+      no-signal icon, a heading like "You are offline", one calm line explaining the
+      connection was lost, a primary "Try again" button that reloads, and a small
+      note that some recently viewed pages are still available. Keep the tone calm
+      and reassuring. Use a real heading element.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an Offline fallback page as a React + TypeScript component, centered in
+      a single column.
+      - A no-connection icon (aria-hidden).
+      - An h1 reading "No internet connection" as the accessible title.
+      - One calm sentence explaining the device is offline.
+      - A primary "Retry" button that checks navigator.onLine and reloads.
+      - A note listing cached pages the user can still open.
+      Explain how a service worker serves this page and how online/offline events
+      can auto-recover the UI.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Offline page for a PWA in React + TypeScript.
+      - The page is served by a service worker as the offline fallback (cache-first
+        for navigations that fail). No HTTP status applies since it is served from
+        cache, so make the offline state explicit in the UI instead.
+      - Render a main landmark with one h1 and calm subtext.
+      - Listen to window online/offline events and auto-update the message; the
+        Retry button should attempt a reload only when back online.
+      - Move focus to the heading, use an aria-live region for status changes.
+  - tool: v0
+    variant: detailed
+    body: |
+      A calm, modern offline screen. Centered single column on a soft neutral
+      background. A friendly disconnected-cloud or no-wifi illustration at top, a
+      heading "You are offline", muted subtext, a solid dark "Try again" button, and
+      a small card listing "Available offline" links underneath with little
+      checkmarks. Gentle colors, lots of whitespace, mobile-first, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add an offline fallback to our PWA. Create a static offline page our service
+      worker precaches and serves when a navigation request fails. Build a centered
+      <Offline> component using our tokens: an h1, calm subtext, a "Try again"
+      button, and a list of precached routes. Hook window online/offline events to
+      update an aria-live status region and auto-reload when the connection returns.
+---
+
+## Anatomy
+
+An offline page replaces the browser's blank error with something calm and useful:
+
+1. **No-signal icon** — a quiet visual cue of a dropped connection (decorative).
+2. **Heading** — "You are offline" as the real title.
+3. **Explanation** — one calm line: the device lost its connection.
+4. **Retry** — a primary button that re-checks the network and reloads.
+5. **Cached content note** — which pages still work without a connection.
+6. **Live status** — an `aria-live` region that updates when the network returns.
+
+## How it works
+
+This page is served by the **service worker** when a navigation request fails, not
+by the server — so there is no HTTP status to set; the offline state must be explicit
+in the UI. Listening to the `online` / `offline` events lets the page auto-recover:
+when the connection returns, update the message and re-enable retry.
+
+```tsx
+"use client";
+import { useEffect, useState } from "react";
+
+export default function Offline() {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  return (
+    <main className="grid min-h-dvh place-items-center px-6 text-center">
+      <div className="max-w-md">
+        <span aria-hidden className="text-5xl">📡</span>
+        <h1 className="mt-4 text-2xl font-bold">You are offline</h1>
+        <p className="mt-2 text-slate-500">Check your connection and try again.</p>
+        <p aria-live="polite" className="sr-only">
+          {online ? "Connection restored" : "No connection"}
+        </p>
+        <button
+          onClick={() => location.reload()}
+          disabled={!online}
+          className="mt-6 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50"
+        >
+          Try again
+        </button>
+      </div>
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+- Center on both axes; single column capped at `max-w-md`.
+- Stack: icon, heading, explanation, retry, cached-content note.
+- Keep it lightweight — this asset is precached and must load instantly.
+- Mobile-first, since offline states are most common on phones.
+
+## Content & copy
+
+- Stay calm and practical: "Check your connection and try again."
+- Reassure with what still works: "Recently viewed pages are available offline."
+- Do not blame the device or the user for the dropped signal.
+- The button reads "Try again," and is disabled until the network is back.
+
+## States & edge cases
+
+- **Still offline:** retry stays disabled; the status note remains "No connection."
+- **Reconnected:** the `online` event flips state, enabling retry automatically.
+- **Partial cache:** only list routes that are genuinely precached.
+- **Flaky connection:** debounce the online/offline toggling to avoid flicker.
+
+## Accessibility
+
+- One `h1` carries the message; the icon is `aria-hidden`.
+- Announce connectivity changes through an `aria-live="polite"` region.
+- Move focus to the heading on mount; keep visible `focus-visible` rings.
+- Use descriptive labels and disable retry rather than letting it silently fail.
+
+## Pitfalls
+
+- **A heavy offline asset** — if it is not tiny and precached, it cannot load offline.
+- **Listing uncached pages** — promising offline content that is not there frustrates users.
+- **No auto-recovery** — ignoring the `online` event makes users reload manually.
+- **Treating it like a 500** — there is no server failure here, only lost connectivity.
+- **Blocking retry forever** — without the online check the button just reloads to the same error.
+
+## Variations
+
+- **Cached library** — a richer list of articles or items available offline.
+- **Queued actions** — show edits that will sync once back online.
+- **Auto-reload** — silently reload the original route the moment connection returns.

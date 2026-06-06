@@ -1,0 +1,128 @@
+---
+slug: intrinsic-grid
+title: Intrinsic Grid (RAM)
+pillar: layout-structure
+category: responsive-patterns
+subcategory: intrinsic-grid
+tags: [grid, auto-fit, minmax, responsive, css]
+summary: Use repeat auto-fit with minmax so a grid reflows its column count automatically with no media queries.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: intrinsic-grid
+images:
+  cover: ""
+  gallery: []
+whatItIs: A CSS Grid pattern (the RAM technique — Repeat, Auto, Minmax) that lets the browser decide how many columns fit based on a minimum track width, reflowing automatically as the container resizes.
+whereToUse:
+  - Card galleries, product listings, and logo walls
+  - Image grids and media libraries with many similar items
+  - Any collection that should pack as many columns as comfortably fit
+whenNotToUse:
+  - Layouts needing precise, hand-tuned column counts per breakpoint
+  - Asymmetric compositions where items span varied amounts
+related: [container-queries, breakpoint-strategy]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a React + Tailwind card grid using grid-template-columns:
+      repeat(auto-fit, minmax(16rem, 1fr)) so it reflows with no media queries.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an intrinsic card grid in React + Tailwind using the RAM technique:
+      repeat(auto-fit, minmax(16rem, 1fr)). Explain auto-fit vs auto-fill, why the
+      1fr lets tracks grow to fill the row, and how this removes the need for
+      sm/md/lg column overrides. Add a gap and equal-height cards.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a responsive product grid in React + Tailwind that uses
+      repeat(auto-fit, minmax(min(100%, 18rem), 1fr)) so single items don't
+      overflow on tiny screens. Annotate the min() guard and the auto-fit choice.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production gallery grid in React + TypeScript + Tailwind using
+      the RAM pattern. Use min(100%, 16rem) as the minimum track to avoid overflow
+      on narrow viewports, keep consistent gaps, and ensure focus order matches
+      visual order. Note the auto-fit vs auto-fill difference for sparse rows.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind image grid that auto-reflows columns with
+      repeat(auto-fit, minmax(14rem, 1fr)) and square aspect-ratio thumbnails. No
+      breakpoint utilities.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show the RAM grid: grid-template-columns: repeat(auto-fit, minmax(16rem,
+      1fr)). Explain how it reflows columns without media queries.
+---
+
+## What it is
+
+The **RAM** technique — **R**epeat, **A**uto-fit, **M**inmax — is a one-line CSS
+Grid recipe that makes a grid responsive on its own. You tell the browser the
+minimum comfortable track width, and it figures out how many columns fit, growing
+them to fill the row. No breakpoints, no column-count overrides.
+
+## How it works
+
+The whole thing lives in `grid-template-columns`:
+
+```css
+.grid {
+  display: grid;
+  gap: 1rem;
+  /* as many ~16rem columns as fit; each grows to fill leftover space */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+```
+
+`auto-fit` collapses empty tracks so existing items stretch to fill the row;
+`auto-fill` would keep phantom empty columns. The `minmax(16rem, 1fr)` says "never
+narrower than 16rem, but expand to share the row." The `min(100%, 16rem)` guard
+prevents a single item from overflowing a container narrower than 16rem.
+
+In Tailwind, use an arbitrary value (underscores for spaces):
+
+```tsx
+<ul className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
+  {products.map((p) => (
+    <li key={p.id} className="rounded-xl border p-4">
+      <div className="aspect-square rounded-lg bg-neutral-100" />
+      <h3 className="mt-3 font-medium">{p.name}</h3>
+    </li>
+  ))}
+</ul>
+```
+
+Resize the container and the column count changes itself. The same markup serves
+phone, tablet, and desktop.
+
+## When to use it (and when not)
+
+RAM is ideal for collections of *similar* items — card decks, product grids, logo
+walls, photo galleries. It's the lowest-maintenance responsive grid available:
+content drives the layout, so adding items or changing container width "just
+works." It also composes beautifully inside container queries.
+
+It's the wrong tool when you need deliberate, designed column counts at specific
+breakpoints (e.g., "exactly 2 up on tablet, 4 on desktop") or asymmetric layouts
+where items span different track counts — reach for explicit grid lines or a
+bento approach there.
+
+## Pitfalls
+
+- **Overflow on tiny screens.** A bare `minmax(16rem, 1fr)` forces a 16rem track
+  even at 320px, causing horizontal scroll. Guard with `min(100%, 16rem)`.
+- **auto-fit vs auto-fill confusion.** With few items, `auto-fill` leaves empty
+  columns (items stay narrow); `auto-fit` stretches items to fill the row. Pick
+  intentionally.
+- **Uneven last row.** With `1fr`, the final row's items can be much wider than
+  earlier rows. If that bothers you, cap with `minmax(16rem, 24rem)` or center the
+  track set.
+- **Ragged card heights.** Grid rows size to the tallest item by default; if cards
+  must match, ensure inner content stretches (`h-full`, flex columns) rather than
+  relying on the grid alone.

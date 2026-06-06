@@ -1,0 +1,128 @@
+---
+slug: photo-gallery
+title: Photo Gallery
+pillar: page-templates
+category: portfolio-personal
+subcategory: photo-gallery
+tags: [gallery, masonry, lightbox, images, lazy-loading]
+summary: A masonry image gallery with a filterable grid, an accessible lightbox for full-size viewing, and lazy loading for performance.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: photo-gallery
+images:
+  cover: ""
+  gallery: []
+whatItIs: A visual showcase that arranges images of varying heights into a masonry grid, lets visitors filter by category, opens any image in a focus-trapped lightbox with keyboard navigation, and defers off-screen images so the page loads fast.
+whereToUse:
+  - A photographer or designer portfolio
+  - As a project image showcase
+  - Anywhere a large set of visual work needs an attractive
+  - Browsable presentation
+whenNotToUse:
+  - A handful of images better shown inline
+  - For uniform thumbnails where a simple grid reads cleaner
+  - When images carry critical detail that demands a dedicated full-page view rather than a lightbox
+related: [portfolio-home, case-study, about-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a React + Tailwind masonry photo gallery. A filter bar of category chips above a masonry grid of images with varying heights. Images lazy-load. Clicking an image opens a lightbox overlay showing the full image with next/previous controls and a close button. The lightbox traps focus, closes on Escape, navigates with arrow keys, and every image has alt text.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a responsive masonry photo gallery in React with Tailwind CSS.
+      Regions:
+      1. Filter bar: category chips (All, Travel, Portrait, Street) that filter the grid; the active chip is visually marked and announced.
+      2. Masonry grid: images of varying aspect ratios laid out in balanced columns (CSS columns or a grid masonry technique), each lazy-loaded with a blurred placeholder and explicit dimensions to prevent layout shift.
+      3. Lightbox: clicking an image opens a modal showing the full-size image, a caption, next/previous arrows, a counter (3 of 24), and a close button.
+      Lightbox behavior: focus trap, Escape to close, Left/Right arrows to navigate, return focus to the triggering thumbnail on close, and a backdrop click to dismiss. Detail lazy-loading and focus management in comments.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production masonry photo gallery in React + Tailwind. Components: `FilterBar`, `MasonryGrid`, `GalleryItem`, `Lightbox`.
+      Requirements:
+      - Masonry via CSS columns or grid-row-span; each image has width/height to avoid CLS, loading="lazy", and a blur-up placeholder.
+      - Filtering by category is derived state; the active filter is reflected in the URL and announced via an aria-live region with a result count.
+      - The lightbox is a dialog: focus trap, Escape to close, Left/Right and Home/End navigation, a live counter, preloading of adjacent images, backdrop dismissal, and return focus to the originating thumbnail.
+      - Respect prefers-reduced-motion for transitions.
+      Provide typed props, no any, and tests for filter result counts, focus return, and keyboard navigation in the lightbox.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design an elegant masonry photo gallery. A pill-style filter bar at the top (All, Travel, Portrait, Street) with the active pill filled. Below, a masonry layout where images of different heights pack into balanced columns with small consistent gaps; images fade in as they lazy-load. Clicking an image opens a sleek lightbox: dimmed backdrop, the photo centered and large, a caption beneath, left/right arrows, a close X, and a 3 / 24 counter. Smooth but reduced-motion-aware transitions. Use a dark lightbox, light gallery, rounded thumbnails, and subtle hover zoom. Mobile: two columns, swipeable lightbox, arrows become larger tap targets.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      Add a masonry photo gallery to this repo with our React + Tailwind conventions.
+      Compose FilterBar, MasonryGrid, GalleryItem, and a Lightbox dialog.
+      - Reuse our Dialog/Chip primitives; masonry via CSS columns or grid-row-span.
+      - Every image has explicit width/height, loading="lazy", a blur placeholder, and alt text to prevent layout shift.
+      - Filtering is derived state reflected in the URL, with an aria-live result count.
+      - The lightbox traps focus, closes on Escape, navigates with Left/Right and Home/End, preloads adjacent images, dismisses on backdrop click, and returns focus to the originating thumbnail; transitions respect prefers-reduced-motion.
+      Add tests for filter counts, focus return on close, and lightbox keyboard navigation, then wire the route.
+---
+
+## Anatomy
+
+The gallery has three working parts. A **filter bar** of category chips narrows what's shown. The **masonry grid** packs images of uneven heights into balanced columns with consistent gaps. Each **gallery item** is a lazy-loaded thumbnail. Opening one reveals the **lightbox**: a focus-trapped overlay with the full image, a caption, navigation, and a counter.
+
+## How it works
+
+The lightbox is a modal dialog that traps focus, responds to keyboard navigation, and restores focus to the thumbnail that opened it. Arrow keys move between images and Escape dismisses.
+
+```tsx
+function Lightbox({ images, index, onClose, onMove }: {
+  images: Photo[]; index: number; onClose: () => void; onMove: (next: number) => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onMove((index + 1) % images.length);
+      if (e.key === "ArrowLeft") onMove((index - 1 + images.length) % images.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [index, images.length, onClose, onMove]);
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Image viewer" className="fixed inset-0 bg-black/90">
+      <img src={images[index].full} alt={images[index].alt} className="mx-auto max-h-screen" />
+      <p className="text-center text-white">{index + 1} of {images.length}</p>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+The filter bar pins above the grid. Masonry is achieved with CSS columns or a grid-row-span technique so images of varied aspect ratios pack tightly without cropping. Consistent small gaps keep it tidy. The lightbox overlays the full viewport with a dimmed backdrop, the image centered, a caption below, arrows on the sides, and close plus counter at the top. On mobile the grid drops to two columns and the lightbox supports swipe with larger tap targets.
+
+## Content & copy
+
+Filter chips are short nouns: All, Travel, Portrait, Street. Captions are optional but add context, such as place and year. The counter reads 3 of 24. Empty filter results say No photos in this category yet. Alt text describes the image content meaningfully, not Image 1.
+
+## States & edge cases
+
+Off-screen images lazy-load with a blur-up placeholder and reserved dimensions to prevent layout shift. An empty filter result shows a friendly message. The lightbox wraps from last to first image and preloads neighbors for snappy navigation. Transitions respect `prefers-reduced-motion`. Handle a single-image set by hiding the arrows, and broken image sources with a fallback.
+
+## Accessibility
+
+The lightbox is a `dialog` with `aria-modal`, a label, a focus trap, Escape to close, and focus returning to the originating thumbnail. Arrow and Home/End keys navigate. Every image carries descriptive alt text. The active filter and result count are announced through an `aria-live` region. Decorative gaps and chrome are hidden from assistive tech.
+
+## Pitfalls
+
+- **A lightbox with no focus trap.** Focus leaking to the page behind the overlay strands keyboard and screen-reader users.
+- **Not returning focus on close.** Dismissing the lightbox should send focus back to the thumbnail that opened it.
+- **Images without dimensions.** Lazy-loaded images that don't reserve space cause jarring layout shift as they arrive.
+- **Generic or missing alt text.** Photos in a portfolio need meaningful descriptions, not Image 1.
+- **Ignoring reduced-motion.** Heavy fade and zoom transitions must scale back when the user prefers reduced motion.
+
+## Variations
+
+An infinite-scroll variant loads more as you reach the bottom instead of paging. A captioned variant overlays titles on hover. For e-commerce, swap the lightbox for a product zoom with a thumbnail strip; for events, group images into albums each opening its own gallery.

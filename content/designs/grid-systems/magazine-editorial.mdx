@@ -1,0 +1,126 @@
+---
+slug: magazine-editorial
+title: Magazine / Editorial
+pillar: layout-structure
+category: grid-systems
+subcategory: magazine-editorial
+tags: [editorial, magazine, grid, layout, featured]
+summary: A grid layout with mixed column spans and a featured lead item that creates editorial rhythm like a printed magazine spread.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: magazine-editorial
+images:
+  cover: ""
+  gallery: []
+whatItIs: An editorial grid uses a multi-column base where a lead story spans several columns and rows while supporting items occupy smaller cells, mimicking the hierarchy of a magazine page.
+whereToUse:
+  - News and blog landing pages
+  - Featured-article sections
+  - Content hubs with a clear lead story
+whenNotToUse:
+  - Uniform feeds where every item has equal weight
+  - Single-column reading flows like an article body
+related: [twelve-column, asymmetric, css-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain editorial grid hierarchy, then build a React + Tailwind layout
+      with one large lead card spanning two columns and two rows beside smaller
+      story cards.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me how magazine layouts use a grid to set hierarchy. Build a React +
+      Tailwind editorial section on a 12-column base where the lead story spans
+      multiple columns and rows, with secondary and tertiary stories filling
+      remaining cells. Show the raw CSS grid-column and grid-row first, then the
+      Tailwind classes.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an editorial homepage grid in React + Tailwind. One hero article
+      uses col-span-2 row-span-2, three medium articles below, and a column of
+      headlines on the right. Explain how spans establish visual hierarchy.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a data-driven editorial grid in React + TypeScript and Tailwind.
+      Accept articles with a weight field that maps to span classes via a static
+      lookup. Ensure the lead article is the first in DOM order for accessibility.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a magazine-style news grid in React + Tailwind with a dominant
+      lead story, mixed-size secondary cards, and clear typographic hierarchy.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a minimal editorial grid where a lead item spans two columns and two
+      rows, with the Tailwind col-span-2 row-span-2 equivalent.
+---
+
+## What it is
+
+An editorial or magazine grid borrows the visual hierarchy of print. Instead of
+identical cells, a **lead item** dominates by spanning multiple columns and rows,
+while secondary and tertiary stories occupy smaller cells around it. The varied
+spans create **editorial rhythm** — a clear path for the eye from the headline
+story down to the supporting items.
+
+## How it works
+
+Start with a multi-column grid and a fixed-height auto-row, then assign spans by
+importance. The lead spans both columns and rows; supporting stories fill the
+gaps.
+
+```css
+.editorial {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 200px;
+  gap: 1.5rem;
+}
+.lead   { grid-column: span 2; grid-row: span 2; }
+.medium { grid-column: span 2; }
+.brief  { grid-column: span 1; }
+```
+
+The Tailwind equivalent uses span utilities on a fixed `auto-rows` base.
+
+```tsx
+<div className="grid auto-rows-[200px] grid-cols-2 gap-6 lg:grid-cols-4">
+  <article className="col-span-2 row-span-2">Lead story</article>
+  <article className="col-span-2">Secondary</article>
+  <article>Brief</article>
+  <article>Brief</article>
+</div>
+```
+
+The key is **contrast in size**: one item must be clearly larger than the rest so
+hierarchy reads instantly.
+
+## When to use it (and when not)
+
+Use editorial grids on news sites, blog indexes, and content hubs where a single
+story deserves prominence. They thrive when content has natural ranking. Avoid
+them when items are genuinely equal — forcing a lead onto an even feed creates a
+false hierarchy and wastes the largest cell on arbitrary content.
+
+## Responsive notes
+
+Editorial layouts must simplify on small screens. Collapse to a single column on
+mobile so the lead simply becomes the first, tallest card:
+`grid-cols-1 md:grid-cols-2 lg:grid-cols-4`. Drop multi-row spans at narrow
+widths (apply `row-span-2` only at `lg:`) so cells do not become awkwardly tall.
+
+## Pitfalls
+
+- **Span overflow:** if spans exceed the column count at a breakpoint, items
+  spill or create implicit rows. Gate large spans behind `lg:` prefixes.
+- **No clear lead:** without a dominant item the layout reads as a plain grid and
+  loses its editorial feel.
+- **DOM order vs visual order:** placing the lead late in the DOM for layout
+  reasons hurts screen-reader and keyboard order — keep it first.
+- **Tall empty cells:** fixed `auto-rows` plus short content leaves dead space;
+  let smaller cards size to content or use `auto-rows-min` where appropriate.

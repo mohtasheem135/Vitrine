@@ -1,0 +1,163 @@
+---
+slug: empty-state
+title: Empty State
+pillar: page-templates
+category: system-utility
+subcategory: empty-state
+tags: [empty-state, zero-data, onboarding, illustration, template]
+summary: A reusable empty-state page with an illustration, a headline, helpful subtext, and a primary action that turns a no-data screen into a calm, guiding first step rather than a blank dead end.
+difficulty: beginner
+stack: [react, tailwind]
+preview: empty-state
+images:
+  cover: ""
+  gallery: []
+whatItIs: An empty state is the screen shown when a list, search, or section has nothing to display yet. An illustration sets a friendly tone, a headline names the situation without blame, helpful subtext explains why it is empty and what to do, and a primary action gives the user one clear next step. It reframes the absence of data as an invitation rather than an error.
+whereToUse:
+  - A first-run list or dashboard before any data exists
+  - Search or filter results that match nothing
+  - A cleared, archived, or completed view with nothing left to show
+whenNotToUse:
+  - When data failed to load, which is an error state, not an empty one
+  - While content is still loading, where a skeleton or spinner belongs
+  - When a non-blocking inline hint would serve better than a full-page state
+related: [thank-you, error-404, maintenance]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a reusable empty-state page in React + Tailwind, centered in its
+      container. Show a simple illustration or icon, a headline like "Nothing here
+      yet", a short helpful line explaining why it is empty and what to do, and a
+      primary button such as "Create your first project". Keep the tone calm and
+      encouraging, never blaming. Use a real heading element and accept the headline,
+      subtext, and action as props so it is reusable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable Empty State as a React + TypeScript component, centered in a
+      single column.
+      - An `Illustration` slot (decorative, aria-hidden) at the top.
+      - An h2 or h1 headline naming the situation in a friendly, non-blaming way.
+      - Helpful subtext explaining why it is empty and the next step.
+      - A primary action button and an optional secondary link.
+      Accept illustration, title, description, and actions as props so the same
+      component serves first-run, no-search-results, and cleared-list cases. Show how
+      copy and action differ between a first-run empty state and a no-results state.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production reusable empty-state component for a Next.js + TypeScript
+      app.
+      - Distinguish empty from error and from loading: this renders only when a request
+        succeeded but returned no items, never as a fallback for a failed fetch.
+      - Use calm, non-blaming language and a 200-level context; never style it like an
+        error.
+      - Accessibility: the illustration is aria-hidden with meaning carried by the
+        heading and text; use a proper heading level for the surrounding context; the
+        primary action is a real button or link with a visible focus ring.
+      - Vary copy and action by reason (first-run, no-results, filtered-to-nothing,
+        cleared) via props, and keep it composable inside cards, tables, and full pages.
+  - tool: v0
+    variant: detailed
+    body: |
+      A friendly, modern empty-state page. Centered single column with lots of
+      whitespace. A soft, simple line illustration (an open box or empty folder) at the
+      top, a clear headline like "No projects yet", a gentle gray line of subtext such
+      as "Create your first project to get started", and a solid dark "Create project"
+      button with a plus icon. An optional muted secondary link like "Import existing"
+      underneath. Calm, encouraging, restrained colors, responsive, and equally at home
+      inside a card or as a full page.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a reusable `<EmptyState>` component to our UI library and use it where lists
+      render zero items. It should take an illustration, title, description, and one or
+      two actions, centered with our tokens. Render it only when a query succeeds with
+      no results, keeping loading (skeleton) and error (error state) paths separate.
+      Use the correct heading level for the context, keep the illustration aria-hidden,
+      and wire the primary action to the relevant create/clear-filters handler. Vary the
+      copy by reason (first-run vs no-results) and add a visible focus ring on actions.
+---
+
+## Anatomy
+
+An empty state turns absence into direction:
+
+1. **Illustration** — a friendly visual that sets a calm tone (decorative).
+2. **Headline** — names the situation without blame ("No projects yet").
+3. **Helpful subtext** — why it is empty and what to do about it.
+4. **Primary action** — the one clear next step ("Create your first project").
+5. **Secondary action** — an optional alternate path (import, learn more, clear filters).
+
+## How it works
+
+An empty state renders only when a request succeeded but returned nothing, which is distinct from a failed load (an error) or a pending one (a skeleton). Confusing these is the most common mistake. Because it is a success-with-no-data, it stays calm and uses normal styling, with copy and action varying by the reason it is empty.
+
+```tsx
+export function EmptyState({ illustration, title, description, action, secondary }: EmptyStateProps) {
+  return (
+    <div className="grid place-items-center px-6 py-16 text-center">
+      <div className="max-w-sm">
+        <div aria-hidden className="mx-auto mb-6 text-slate-300">{illustration}</div>
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <p className="mt-1 text-sm text-slate-500">{description}</p>
+        <div className="mt-6 flex justify-center gap-3">
+          {action && (
+            <button onClick={action.onClick} className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white">
+              {action.label}
+            </button>
+          )}
+          {secondary && <a href={secondary.href} className="rounded-lg border px-4 py-2">{secondary.label}</a>}
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+- Center the content in its container, whether a full page or a card body.
+- Stack: illustration, headline, subtext, primary action, optional secondary.
+- Cap the text width (`max-w-sm`) so the subtext stays readable.
+- Keep the illustration modest so it guides without dominating.
+- Make it composable so the same shape fits a table, a panel, or a whole route.
+
+## Content & copy
+
+- Name the situation plainly and kindly ("No results", "Nothing here yet").
+- Explain why it is empty and exactly what to do next.
+- Tailor copy to the reason: first-run invites creation, no-results suggests adjusting filters.
+- Keep it encouraging, never blaming the user for the emptiness.
+- The action label is concrete ("Create your first project", "Clear filters").
+
+## States & edge cases
+
+- **First-run:** invite the user to create their first item.
+- **No search results:** suggest broadening or clearing filters, echoing the query.
+- **Filtered to nothing:** offer a one-tap "Clear filters" reset.
+- **Cleared or completed:** acknowledge the done state ("All caught up").
+- **Permission-limited:** explain that items may exist but are not visible here.
+
+## Accessibility
+
+- The illustration is `aria-hidden`; meaning lives in the heading and subtext.
+- Use a heading level that fits the surrounding context, not an orphaned `h1` inside a card.
+- The primary action is a real button or link with a visible focus ring.
+- Keep contrast adequate even though the visuals are intentionally soft.
+- Announce the empty result when it appears dynamically after a search.
+
+## Pitfalls
+
+- **Confusing empty with error** — showing an empty state when a fetch actually failed hides a real problem; keep the paths separate.
+- **Blaming the user** — copy like "You have not done anything" reads as hostile; describe the situation neutrally.
+- **No next step** — a blank screen with no action is a dead end instead of an on-ramp.
+- **Same copy everywhere** — reusing one generic message for first-run and no-results misses the chance to guide.
+- **Showing it during loading** — flashing an empty state before data arrives makes a working list look broken.
+
+## Variations
+
+- **Inline / card empty state** — a compact version inside a panel or table body.
+- **Onboarding checklist** — pair the empty state with first-run setup steps.
+- **No-results with suggestions** — show related or popular items instead of pure emptiness.

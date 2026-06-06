@@ -1,0 +1,118 @@
+---
+slug: the-stack
+title: The Stack
+pillar: layout-structure
+category: layout-primitives
+subcategory: the-stack
+tags: [layout, spacing, flexbox, vertical-rhythm, primitive]
+summary: A primitive that injects consistent vertical space between flow elements through a single space knob.
+difficulty: beginner
+stack: [css, tailwind, react]
+preview: the-stack
+images:
+  cover: ""
+  gallery: []
+whatItIs: A layout primitive that adds even vertical spacing between stacked elements without touching the margins of the first or last child. It owns the white space between siblings so individual components stay margin-free.
+whereToUse:
+  - Spacing paragraphs, headings and media inside article or prose blocks
+  - Stacking form fields, labels and buttons with one rhythm
+  - Any vertical list of cards or sections that needs even gaps
+whenNotToUse:
+  - When items should sit on a horizontal axis instead of stacking
+  - When each child needs a different, hand-tuned gap
+related: [the-cluster, the-center, the-sidebar]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a reusable React + Tailwind Stack component. It renders children in a
+      vertical flex column and accepts a space prop that controls the gap between
+      them. No margin on first or last child.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Stack layout primitive in React + TypeScript + Tailwind.
+      Props: space (gap token, default 4), as (polymorphic element, default div),
+      className, children. Render a flex flex-col container and apply gap from the
+      space prop. Only the space between siblings should change, never outer
+      margins. Forward ref and spread the rest of the props. Show usage spacing a
+      heading, paragraph and button.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a Stack component (React + TypeScript + Tailwind) that solves
+      vertical spacing once. It puts children in a column and exposes a single
+      space prop mapping to a Tailwind gap scale. Explain why owning the gap beats
+      sprinkling mb-* on children, and show how nested Stacks compose. Include a
+      recursive variant where a splitAfter index pushes everything after it to the
+      bottom using margin-block-start auto.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Stack primitive for a React + TypeScript design
+      system. Use flex column with gap driven by a space token, support a
+      polymorphic as prop, forward refs, and keep first and last children
+      margin-free. Document the API, give Storybook examples for prose, forms and
+      card lists, and note the recursive owl-selector CSS alternative for
+      non-flex contexts.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a Stack component with Tailwind. It stacks children vertically with a
+      configurable space prop (gap scale). First and last child have no extra
+      margin. Demo it spacing a card with a title, body text and a CTA button.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable Stack layout component that arranges children in a vertical
+      column and exposes one space prop to control the gap between them.
+---
+
+## What it is
+
+The Stack solves a single, deceptively annoying problem: even vertical spacing between elements in a flow. Instead of scattering `margin-bottom` across every component (and fighting the collapsing, doubling and last-child overrides that follow), the Stack becomes the one place that owns the white space between its children.
+
+## How it works
+
+The classic Every Layout recipe uses the "owl" selector — `* + *` — which targets every child that follows another child, so the first child stays margin-free and only the *gaps between* siblings get spacing.
+
+```css
+.stack > * {
+  margin-block: 0;
+}
+.stack > * + * {
+  margin-block-start: var(--stack-space, 1.5rem);
+}
+```
+
+The modern equivalent is even simpler: a flex column with `gap`. `gap` only applies *between* items, so there is no leading or trailing margin to undo.
+
+```tsx
+type StackProps = React.HTMLAttributes<HTMLDivElement> & {
+  space?: 1 | 2 | 4 | 6 | 8 | 12;
+};
+
+const gapMap = {
+  1: "gap-1", 2: "gap-2", 4: "gap-4",
+  6: "gap-6", 8: "gap-8", 12: "gap-12",
+} as const;
+
+export function Stack({ space = 4, className = "", ...rest }: StackProps) {
+  return (
+    <div className={`flex flex-col ${gapMap[space]} ${className}`} {...rest} />
+  );
+}
+```
+
+Now `space` is the only knob. `<Stack space={8}>` spaces a hero; `<Stack space={2}>` spaces a label and input. Because `gap` ignores the edges, individual children never carry their own vertical margins — they stay portable.
+
+## When to use it
+
+Reach for the Stack any time elements share a vertical axis and need a consistent rhythm: prose, form rows, stacked cards, settings groups. It composes beautifully — nest a tight `Stack` inside a loose one, and each level keeps its own rhythm. It also pairs naturally with the Center for measured, readable columns of text.
+
+## Pitfalls
+
+- **Mixing `gap` and child margins.** If children still carry `mb-*`, you get double spacing. Strip margins from anything you drop into a Stack.
+- **The flex version needs flex.** `gap` only works on a flex or grid container — a plain `block` Stack must fall back to the `* + *` owl selector.
+- **`gap` versus margin-collapsing semantics.** Flex `gap` never collapses, so adjacent Stacks separated only by margins can behave differently than you expect; let the Stack own all the spacing.
+- **One axis only.** The Stack is vertical by definition. If items should flow and wrap horizontally, that is the Cluster's job, not the Stack's.

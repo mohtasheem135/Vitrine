@@ -1,0 +1,144 @@
+---
+slug: welcome-screen
+title: Welcome Screen
+pillar: page-templates
+category: auth-onboarding
+subcategory: welcome-screen
+tags: [onboarding, welcome, first-run, illustration, cta]
+summary: A first-run welcome screen with a personalized greeting, a few get-started actions, and a friendly illustration.
+difficulty: beginner
+stack: [react, tailwind]
+preview: welcome-screen
+images:
+  cover: ""
+  gallery: []
+whatItIs: The first screen a user sees after signing up, greeting them and offering a small set of next actions to get started.
+whereToUse:
+  - Immediately after account creation or first login.
+  - As the landing destination once an onboarding wizard finishes.
+  - To surface a few high-value first actions for empty accounts.
+whenNotToUse:
+  - For returning users who should land on their working dashboard.
+  - When there is real data to show and a greeting would just delay it.
+  - When setup still requires mandatory steps before any action.
+related: [onboarding-wizard, split-auth, otp-verification]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a first-run Welcome Screen as a React + Tailwind component.
+      Break it into: WelcomePage (centered layout), Greeting (personalized heading), Illustration, ActionList (2-4 get-started cards), and a footer "Skip to dashboard" link.
+      Greeting uses the user's name with a sensible fallback ("Welcome aboard").
+      Each action card has an icon, a title, a one-line description, and is a button/link that routes to that task.
+      States: default, and a loading skeleton while the user/profile loads.
+      Make action cards keyboard-focusable with clear focus rings.
+      Return one self-contained file with typed props and short comments.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a first-run Welcome Screen in React with Tailwind.
+      Component breakdown:
+      1. WelcomePage - centers content with a friendly illustration up top.
+      2. Greeting - "Welcome, {name}" with a one-line subtitle setting expectations.
+      3. ActionCards - a grid of 2 to 4 cards, each with an icon, title, short description, and a clear call to action.
+      4. Footer - a subtle "I'll explore on my own" link to the dashboard.
+      Behavior: personalize the greeting from the user profile with a fallback when the name is missing; each card navigates to its task; show a skeleton while the profile loads. Keep the page lightweight and skippable.
+      Provide the full component plus notes on the action data shape.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready first-run Welcome Screen in React + Tailwind.
+      Requirements:
+      - Personalized greeting with a safe fallback, a short subtitle, an illustration, and 2-4 get-started action cards that route to key tasks.
+      - A clear, always-available skip link to the dashboard so the screen never traps the user.
+      - Accessibility: the illustration is decorative (empty alt), each action card is a single focusable control with an accessible name from its title, headings are properly leveled, focus order is logical, and contrast meets WCAG AA.
+      - States: loading skeleton, default, empty (no recommended actions fallback).
+      Deliver the component, the action-config model, and notes on the a11y and personalization choices.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a warm first-run Welcome Screen.
+      A centered layout on a soft gradient. At the top, a cheerful illustration (or animated blob). Below it, a large "Welcome aboard, Sam!" heading and a friendly subtitle "Let's get your workspace set up."
+      Then a responsive grid of three get-started cards, each with a rounded icon chip, a bold title, a one-line description, and a subtle arrow, hovering with a gentle lift.
+      At the bottom, a muted "Skip for now" link.
+      Use plenty of whitespace, rounded-2xl cards, soft shadows.
+      Tailwind, dark-mode friendly, mobile-first, joyful.
+  - tool: cursor
+    variant: production
+    body: |
+      Integrate a first-run Welcome Screen into our Next.js (App Router) + Tailwind app.
+      Create app/welcome/page.tsx; fetch the user via our session/profile helper (server component for the shell, client island only if needed).
+      Render a Greeting using user.firstName with a "there" fallback, a decorative illustration (next/image, alt=""), and an actions config array mapped to focusable Link cards (icon, title, description, href).
+      Include a "Skip to dashboard" Link to /app.
+      Show a loading skeleton via loading.tsx or Suspense while the profile resolves.
+      Use semantic headings, keyboard-focusable cards with focus rings, and match our existing card/typography styles.
+---
+
+## Anatomy
+
+The welcome screen is a centered layout with a decorative illustration, a personalized greeting heading, a short subtitle, a small grid of get-started action cards, and a skip link. Each card is a single focusable control that routes to a setup task; the greeting and illustration set a friendly tone without blocking the user.
+
+## How it works
+
+On mount the screen reads the user's profile to personalize the greeting, falling back gracefully when the name is missing. A config array drives the action cards, each rendering an icon, title, description, and a link to its task, while a persistent skip link routes straight to the dashboard.
+
+```tsx
+const actions = [
+  { id: "profile", title: "Complete your profile", desc: "Add a photo and bio", href: "/settings/profile" },
+  { id: "invite", title: "Invite your team", desc: "Bring colleagues in", href: "/team/invite" },
+  { id: "tour", title: "Take a quick tour", desc: "See the basics in 2 min", href: "/tour" },
+];
+
+function WelcomeScreen({ name }: { name?: string }) {
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-16 text-center">
+      <img src="/welcome.svg" alt="" className="mx-auto mb-8 h-40" />
+      <h1 className="text-3xl font-bold">Welcome aboard, {name ?? "there"}!</h1>
+      <p className="mt-2 text-gray-500">Let's get your workspace set up.</p>
+      <ul className="mt-10 grid gap-4 sm:grid-cols-3">
+        {actions.map((a) => (
+          <li key={a.id}>
+            <a href={a.href} className="block rounded-2xl border p-5 text-left hover:shadow-md focus:outline-none focus:ring-2">
+              <span className="font-semibold">{a.title}</span>
+              <span className="mt-1 block text-sm text-gray-500">{a.desc}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href="/app" className="mt-8 inline-block text-sm text-gray-400">Skip for now</a>
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+Center a constrained column. Stack the illustration, heading, subtitle, the action-card grid, and the skip link with generous spacing. The grid is two-to-three columns on larger screens and a single column on mobile. Keep cards equal height so the grid stays tidy.
+
+## Content & copy
+
+Greet by name with a warm fallback, like "Welcome aboard, Sam!" or "Welcome aboard!". The subtitle frames the moment: "Let's get your workspace set up." Each card pairs an action verb title ("Invite your team") with a short benefit-focused description. The skip link reads "Skip for now".
+
+## States & edge cases
+
+- Loading: a skeleton stands in while the profile resolves.
+- Default: personalized greeting and full action grid.
+- Missing name: greeting uses the neutral fallback.
+- Empty: if no actions are recommended, show a single primary CTA.
+- Returning user: this screen should not appear; route them onward.
+
+## Accessibility
+
+Treat the illustration as decorative with empty `alt`. Use a single top-level heading for the greeting and ensure each action card is one focusable control whose accessible name comes from its title. Keep a logical focus order, provide visible focus rings, and meet AA contrast for text over the background.
+
+## Pitfalls
+
+- **Too many actions.** A long list of choices causes paralysis; keep it to two to four high-value tasks.
+- **No escape hatch.** Without a skip link, eager users feel trapped on a non-essential screen.
+- **Showing it to returning users.** A first-run greeting that reappears every login feels broken.
+- **Personalization that breaks.** A missing name rendering "Welcome aboard, undefined!" looks careless; always provide a fallback.
+- **Decorative image with real alt text.** Announcing a purely decorative illustration adds noise for screen reader users.
+
+## Variations
+
+Add a progress hint showing how complete the account setup is, replace static cards with a checklist that ticks off as tasks finish, or embed a short product tour trigger as the primary action.

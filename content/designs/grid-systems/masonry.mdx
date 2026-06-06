@@ -1,0 +1,135 @@
+---
+slug: masonry
+title: Masonry
+pillar: layout-structure
+category: grid-systems
+subcategory: masonry
+tags: [masonry, grid, columns, gallery, layout]
+summary: A staggered layout of variable-height items packed into columns like a brick wall, with CSS columns, native grid masonry, and JS approaches.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: masonry
+images:
+  cover: ""
+  gallery: []
+whatItIs: Masonry packs items of differing heights into columns so each item sits directly beneath the previous one in its column, removing the ragged bottom edge of a fixed-row grid.
+whereToUse:
+  - Image galleries with mixed aspect ratios
+  - Pinboards and moodboards
+  - Card feeds where height varies per item
+whenNotToUse:
+  - Layouts that must preserve strict left-to-right reading order
+  - Grids where every item is the same height anyway
+related: [css-grid, ragged-grid, auto-fit-fill]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain CSS columns masonry briefly, then build a React + Tailwind gallery
+      using columns-3 gap-4 with break-inside-avoid on each card.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach the three ways to build masonry: CSS multi-column (columns), the
+      native grid-template-rows masonry value, and a JS column-balancing
+      approach. Show CSS for each, note browser support for the native value,
+      and recommend a default. Implement the CSS columns version in React +
+      Tailwind.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a masonry image gallery in React + Tailwind using CSS columns.
+      Use columns-2 md:columns-3 lg:columns-4, gap, and break-inside-avoid so
+      images do not split across columns. Explain why reading order goes top to
+      bottom per column.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production masonry gallery in React + TypeScript and Tailwind.
+      Use CSS columns for the layout, add mb-4 spacing per item, w-full images,
+      and lazy loading. Provide a fallback note for the native masonry value.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Pinterest-style masonry board in React + Tailwind using the
+      CSS columns technique with variable-height cards and rounded corners.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a minimal masonry layout using CSS columns with break-inside-avoid,
+      plus the Tailwind columns-3 equivalent.
+---
+
+## What it is
+
+Masonry is a layout where items of **unequal heights** stack into columns so that
+each item begins where the one above it in the same column ends — like bricks in
+a wall. The result has a tidy top edge but a deliberately uneven, organic flow,
+ideal for image galleries with mixed aspect ratios.
+
+## How it works
+
+There are three real approaches. The most widely supported today is **CSS
+multi-column layout**, where the browser flows children into balanced columns.
+
+```css
+.masonry {
+  columns: 3;          /* three columns */
+  column-gap: 1rem;
+}
+.masonry > * {
+  break-inside: avoid; /* keep a card from splitting across columns */
+  margin-bottom: 1rem;
+}
+```
+
+In Tailwind this is `columns-3 gap-4` with `break-inside-avoid mb-4` on each item.
+
+```tsx
+<div className="columns-2 gap-4 md:columns-3 lg:columns-4">
+  {items.map((src) => (
+    <img key={src} src={src} className="mb-4 w-full break-inside-avoid rounded-lg" />
+  ))}
+</div>
+```
+
+The second approach is **native Grid masonry**, declared on a grid container:
+
+```css
+.masonry {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: masonry; /* limited browser support — check before shipping */
+  gap: 1rem;
+}
+```
+
+This keeps Grid's alignment power but `grid-template-rows: masonry` is still
+limited in support, so treat it as progressive enhancement. The third approach is
+a **JavaScript library** (or hand-rolled measuring) that absolutely positions
+items; use it only when you need true shortest-column packing.
+
+## When to use it (and when not)
+
+Use masonry for galleries, pinboards, and feeds where item heights genuinely
+vary. Avoid it when reading order matters — CSS columns flow **down then across**,
+so item 2 appears below item 1, not to its right. If sequence is meaningful, a
+normal grid reads more predictably.
+
+## Responsive notes
+
+With CSS columns, simply change the column count per breakpoint:
+`columns-1 sm:columns-2 lg:columns-4`. The browser rebalances automatically; you
+do not manage spans. Keep `column-gap` and item `margin-bottom` equal so the
+gutters look symmetric.
+
+## Pitfalls
+
+- **Reading order is vertical:** CSS columns place item N+1 below item N, which
+  can confuse keyboard and screen-reader users if order is semantic.
+- **Forgetting `break-inside: avoid`:** without it, a card can be sliced in half
+  at a column boundary.
+- **Native `masonry` support:** `grid-template-rows: masonry` is not universally
+  supported — never ship it without a columns or JS fallback.
+- **Gap vs margin mixing:** with CSS columns, vertical spacing comes from item
+  margins, not `gap`, so a forgotten `margin-bottom` collapses the rows.

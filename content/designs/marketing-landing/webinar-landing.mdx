@@ -1,0 +1,182 @@
+---
+slug: webinar-landing
+title: Webinar / Lead-Gen
+pillar: page-templates
+category: marketing-landing
+subcategory: webinar-landing
+tags: [webinar, lead-gen, registration, form, ebook]
+summary: A focused lead-capture page for a webinar or ebook with a centered value hero, an inline registration form, a what-you'll-learn list, and a credible host bio.
+difficulty: beginner
+stack: [react, tailwind]
+preview: webinar-landing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A conversion-first lead-capture page for a webinar or downloadable ebook, built around a centered value hero with an inline registration form, a concise what-you'll-learn list, and a host bio that establishes credibility.
+whereToUse:
+  - Live or on-demand webinars that gate access behind a registration form.
+  - Ebook, whitepaper, or template downloads used for lead generation.
+  - Top-of-funnel campaigns where capturing an email is the primary goal.
+whenNotToUse:
+  - Pages where the content should be ungated and freely indexable.
+  - Multi-product marketing sites needing broad navigation and depth.
+  - Flows that require account creation rather than a simple lead capture.
+related: [signup, contact-page, saas-landing-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a webinar lead-capture landing page in React and Tailwind CSS. Layout:
+      a centered value hero with the webinar title, a one-line benefit, and an
+      inline registration form (name and email) beside or below the headline; a
+      what-you'll-learn list of three to five bullet points; and a host bio with a
+      photo, name, and short credential. Make it responsive, with the form stacking
+      under the hero on mobile. Add form validation and success and error states,
+      and label every field accessibly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a complete webinar / ebook lead-generation page using React and
+      Tailwind CSS. Sections in order:
+      1. Value hero, centered: a compelling title, a one-sentence benefit, the date
+         and time (for a webinar) or format (for an ebook), and an inline
+         registration form with name and email fields and a submit button.
+      2. What you'll learn: a list of three to five concrete takeaways with check
+         icons.
+      3. Host bio: photo, name, role, and a short credibility statement.
+      Handle idle, submitting, success, and error states; show inline validation for
+      email; and on success replace the form with a confirmation message. Use
+      accessible labels and an aria-live status region. Provide the full code.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready webinar lead-gen landing page in React, TypeScript,
+      and Tailwind CSS. Implement a centered value hero with an inline registration
+      form, a what-you'll-learn list, and a host bio. Requirements: typed form state,
+      controlled inputs, client-side validation with inline error messages, a mocked
+      async submit with success and failure branches, an aria-live status region,
+      WCAG AA contrast, full keyboard operability, and reduced-motion support.
+      Split into Hero, RegistrationForm, Learnings, and HostBio components and keep
+      the submit handler testable.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished webinar registration landing page. A centered value hero
+      with a bold title, a short benefit line, and an inline registration card
+      (name + email + Register button) on a soft gradient. Below: a what-you'll-learn
+      list with check icons, and a friendly host-bio card with a circular photo,
+      name, and credential. Mobile-first, generous whitespace, rounded-2xl card,
+      soft shadow. Show a success state that swaps the form for a thank-you message.
+      Tailwind only.
+  - tool: cursor
+    variant: production
+    body: |
+      In this repo, build a webinar lead-gen page as a React + TypeScript route with
+      Tailwind. Create components: ValueHero, RegistrationForm, Learnings, and
+      HostBio. RegistrationForm has name and email fields, validates email, manages
+      idle/submitting/success/error states, and calls a stubbed registerLead()
+      Promise. On success, replace the form with a confirmation panel. Add labels,
+      aria-live for status, focus-visible rings, and a prefers-reduced-motion guard.
+      Keep components pure and pass content via props. Provide the files and sample
+      copy.
+---
+
+## Anatomy
+
+A webinar or ebook lead page exists to capture an email with minimum friction. The
+centered value hero pairs a benefit-driven headline with the registration form so
+the ask is immediate. The what-you'll-learn list justifies the trade by listing
+concrete takeaways. The host bio supplies credibility so visitors trust the source.
+Everything else is omitted on purpose.
+
+## How it works
+
+The form is the page's engine. It validates input before submitting, reflects each
+status to the user, and on success swaps itself for a confirmation so visitors know
+the registration landed. Keeping the form inline with the hero means the
+conversion action never requires a scroll.
+
+```tsx
+function RegistrationForm() {
+  const [form, setForm] = useState({ name: "", email: "" });
+  const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) return setStatus("error");
+    setStatus("submitting");
+    try {
+      await registerLead(form);
+      setStatus("done");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  if (status === "done")
+    return <p role="status" className="rounded-xl bg-green-50 p-4 text-green-800">You're registered — check your inbox.</p>;
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-3">
+      <label className="block">
+        <span className="sr-only">Full name</span>
+        <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
+               placeholder="Full name" className="w-full rounded-lg border px-4 py-2" />
+      </label>
+      <label className="block">
+        <span className="sr-only">Email address</span>
+        <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
+               placeholder="Work email" className="w-full rounded-lg border px-4 py-2" />
+      </label>
+      <button disabled={status === "submitting"} className="w-full rounded-lg bg-indigo-600 py-2 text-white">
+        {status === "submitting" ? "Registering…" : "Register free"}
+      </button>
+    </form>
+  );
+}
+```
+
+## Layout & structure
+
+A centered, narrow container keeps focus on the offer. On desktop the hero copy
+and the registration form can sit side by side; on mobile the form stacks beneath
+the headline. The what-you'll-learn list follows in a single readable column, and
+the host bio closes the page as a compact card. Whitespace does the visual work so
+the form always reads as the priority.
+
+## Content & copy
+
+The headline names the outcome the attendee gains, not the topic alone. The
+benefit line adds one sentence of proof or specificity. For webinars, show the
+date, time, and time zone. Learnings should be concrete and verb-led, such as
+"Build a retention dashboard". The host bio needs a credential the audience cares
+about, kept to two sentences.
+
+## States & edge cases
+
+The form needs idle, submitting, success, and error states, with success replacing
+the form entirely. Handle already-registered emails gracefully and invalid emails
+inline. For a past live webinar, switch the CTA to an on-demand recording. If the
+host photo is missing, fall back to initials rather than a broken image.
+
+## Accessibility
+
+Use one H1 in the hero. Label every field, even when the label is visually hidden,
+and tie validation messages to their inputs. Announce status changes with an
+aria-live region and use role status on the success panel. Meet WCAG AA contrast,
+keep focus visible, and respect `prefers-reduced-motion` for any entrance effects.
+
+## Pitfalls
+
+- **Too many form fields.** Each extra field lowers completion. Ask only for what the follow-up genuinely needs.
+- **Topic-only headline.** A title that describes the subject but not the benefit underperforms. Lead with what the attendee gains.
+- **Silent submit.** Without submitting and success feedback, users resubmit or assume failure. Reflect every state.
+- **Missing time zone.** A webinar time with no zone confuses a global audience. Always state the zone or localize it.
+- **Unverifiable host claims.** Vague authority without a concrete credential rings hollow. Name a specific, checkable qualification.
+
+## Variations
+
+Swap the webinar date for a download format to turn the page into an ebook lead
+magnet. Add a short social-proof line with an attendee count above the form. Offer
+a calendar-add button on the success state, or include a brief agenda list for
+longer multi-session webinars.

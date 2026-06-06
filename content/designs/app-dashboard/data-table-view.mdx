@@ -1,0 +1,147 @@
+---
+slug: data-table-view
+title: Data Table View
+pillar: page-templates
+category: app-dashboard
+subcategory: data-table-view
+tags: [data-table, filters, sorting, pagination, bulk-select]
+summary: A dense data-table page with search, filters, sortable columns, pagination, and bulk selection inside an application shell.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: data-table-view
+images:
+  cover: ""
+  gallery: []
+whatItIs: A records-management screen built around a dense table with a toolbar for search and filters, sortable headers, row selection with bulk actions, and pagination.
+whereToUse:
+  - Admin records
+  - Orders
+  - Users
+  - Inventory
+whenNotToUse:
+  - Items are visual or card-like
+  - When there are only a handful of records; a list or gallery reads better
+related: [admin-panel, crm-dashboard, settings]
+prompts:
+  - tool: claude
+    variant: minimal
+    title: Minimal brief
+    body: |
+      Build a Data Table View page in React and Tailwind.
+      App shell with a sidebar and topbar. Main area:
+      - A toolbar with a search field, filter chips/dropdowns, a column-visibility menu, and a primary action button.
+      - A dense table: a header row with sortable columns (asc/desc indicators), a select-all checkbox, body rows with a per-row checkbox and a row actions menu.
+      - A bulk action bar that appears when rows are selected (count, delete, export, clear).
+      - Pagination with page size and prev/next.
+      Add loading skeleton rows, an empty state, and a no-results-after-filter state. Make the table horizontally scrollable on mobile with a sticky first column. Use semantic table markup and keep it accessible.
+  - tool: chatgpt
+    variant: detailed
+    title: Detailed build
+    body: |
+      Create a responsive Data Table View page with React and Tailwind CSS.
+      Shell: a left sidebar and a topbar with search and avatar.
+      Toolbar above the table: a scoped search input, filter controls (status dropdown, date range), an active-filter chip row with clear, a column-visibility toggle, density toggle, and a primary New button.
+      Table: semantic markup with a sticky header; sortable columns toggling asc/desc/none with clear indicators; a select-all checkbox in the header and per-row checkboxes; zebra or bordered rows; a trailing actions menu per row.
+      Bulk bar: appears on selection showing the selected count and actions (delete, export, assign, clear selection).
+      Pagination: page size selector, current range ("1-25 of 240"), and prev/next or numbered pages.
+      Responsive: horizontal scroll with a sticky first column on mobile, or collapse rows to stacked cards.
+      Provide loading skeleton rows, an empty state, a no-results-after-filter state with a clear-filters action, and an error state. Use table, thead, tbody, th scope, aria-sort, and accessible row selection, and label all controls.
+  - tool: gemini
+    variant: production
+    title: Production implementation
+    body: |
+      Implement a production-grade Data Table View in React with Tailwind CSS.
+      Architecture: a headless table model (columns, sorting, filtering, selection, pagination) separate from presentation; query state (search, filters, sort, page) synced to the URL so views are shareable; server-side sorting/filtering/pagination when datasets are large.
+      Performance: virtualize rows for large pages, memoize cell renderers, debounce search, and avoid re-rendering unselected rows when selection changes. Reserve row heights in skeletons to prevent layout shift.
+      Interaction: sortable headers cycling asc/desc/none, multi-select with shift-click ranges and select-all-across-pages, a bulk action bar, and a column-visibility menu.
+      Responsive: horizontal scroll with a sticky first column, or a stacked-card fallback on mobile.
+      Accessibility: semantic table with th scope, aria-sort on sorted headers, accessible names on checkboxes, a live region announcing result counts and bulk actions, and keyboard operability for sorting and selection. Provide loading, empty, no-results, and error states.
+  - tool: v0
+    variant: detailed
+    title: v0 generation
+    body: |
+      Design a Data Table View screen with React and Tailwind.
+      Shell: a sidebar and topbar. Above the table, a toolbar with a search field, filter dropdowns, an active-filter chip row, a columns button, and a primary New button on the right.
+      Table: a clean dense table with a subtle header, sortable column labels with up/down carets, a select-all checkbox, per-row checkboxes, status badges in a status column, and a three-dot actions menu at the end of each row. Show a slim selection bar above the table when rows are checked.
+      Footer: a page-size selector, a "1-25 of 240" range, and prev/next buttons.
+      Use crisp borders, comfortable but compact row height, monospace-friendly numeric alignment, and clear hover and selected-row states. Make it horizontally scrollable on mobile with a sticky first column. Show skeleton rows while loading and a friendly empty state. Keep contrast and focus states strong.
+  - tool: cursor
+    variant: production
+    title: Cursor / Next.js integration
+    body: |
+      Add a Data Table View route to this Next.js App Router + Tailwind project.
+      Create app/(app)/records/page.tsx using the shared shell. Read search, filters, sort, and page from search params and do filtering/sorting/pagination server-side in the Server Component.
+      Build with @tanstack/react-table for the headless model and render with the project table primitives. Components: TableToolbar (search, filters, columns menu, New), DataTable, BulkActionBar, TablePagination. Debounce search updates to the URL.
+      Implement aria-sort on sorted headers, accessible row selection with shift-click ranges, a live region announcing counts and bulk actions, and a sticky first column with horizontal scroll on mobile.
+      Follow existing conventions: the cn() helper, design tokens, and the Checkbox/DropdownMenu primitives. Add loading.tsx with skeleton rows and an error.tsx boundary, plus a no-results-after-filter state with a clear-filters action. Include a skip link and keep table markup semantic.
+---
+
+## Anatomy
+
+A data table view is an app shell wrapping a toolbar, a dense table, and pagination. The toolbar narrows the data, the table presents and acts on it, and pagination bounds it.
+
+- Toolbar: search, filters, active-filter chips, columns menu, primary action.
+- Table header: sortable columns and a select-all checkbox.
+- Rows: per-row checkbox, cells, a trailing actions menu.
+- Bulk bar: appears on selection with count and actions.
+- Pagination: page size, range, prev/next.
+
+## How it works
+
+Query state, search, filters, sort, and page live in the URL and feed a single fetch; the table is a headless model that maps that state to columns, sorted/filtered rows, and selection. Large datasets sort and paginate on the server, and rows virtualize.
+
+```tsx
+function DataTable({ columns, rows, sort, onSort }: DataTableProps) {
+  return (
+    <table className="w-full text-sm">
+      <thead className="sticky top-0 bg-background">
+        <tr>
+          <th scope="col"><SelectAllCheckbox /></th>
+          {columns.map((col) => (
+            <th
+              key={col.id}
+              scope="col"
+              aria-sort={sort.id === col.id ? sort.dir : "none"}
+            >
+              <button onClick={() => onSort(col.id)}>{col.label}</button>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <Row key={row.id} row={row} />
+        ))}
+      </tbody>
+    </table>
+  );
+}
+```
+
+## Layout & structure
+
+The toolbar sits above a horizontally scrollable table region; the header row is sticky and the first column can pin so identity stays visible while scrolling wide tables. Below sits the pagination bar. On mobile the table scrolls horizontally with the sticky first column, or rows collapse to stacked cards.
+
+## Content & copy
+
+Column labels are short nouns. The primary button is verb-first ("New record"). Active filters render as removable chips. Pagination reads "1-25 of 240". Empty states distinguish "No records yet" from "No results match your filters" (the latter offering Clear filters). The bulk bar reads "3 selected".
+
+## States & edge cases
+
+Loading shows skeleton rows sized to the real layout. Sorting cycles asc, desc, none. Selection persists assumptions clearly when it spans pages. Filtered-to-nothing shows a distinct no-results state. Numeric columns right-align; long text truncates with a title. Errors show a retry without losing toolbar state.
+
+## Accessibility
+
+Use real `table`, `thead`, `tbody`, and `th scope` markup, set `aria-sort` on the sorted header, and make sort controls buttons. Give checkboxes accessible names tied to the row, and announce result counts and bulk actions via a live region. Ensure keyboard operability for sorting, selection, and the actions menu, and provide a skip link.
+
+## Pitfalls
+
+- **Client-side sort/filter on huge datasets.** Push these to the server and paginate, or the page will choke.
+- **Selection state in the DOM only.** Track selected ids in the model so it survives sort, filter, and pagination.
+- **No distinction between empty and no-results.** Filtered-to-nothing needs its own copy and a clear-filters action.
+- **Missing aria-sort and th scope.** Without them screen readers cannot convey sort state or column headers.
+- **Layout shift from skeletons.** Size skeleton rows to the real rows so the table does not jump on load.
+
+## Variations
+
+Add inline editing, expandable row detail, grouped or pinned rows, saved views, and column resizing/reordering. A server-driven query bar with advanced operators, CSV export, and a density toggle for compact vs comfortable rows are common extensions.

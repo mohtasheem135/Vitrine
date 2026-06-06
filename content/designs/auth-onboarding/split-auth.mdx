@@ -1,0 +1,138 @@
+---
+slug: split-auth
+title: Split-Screen Auth
+pillar: page-templates
+category: auth-onboarding
+subcategory: split-auth
+tags: [auth, layout, login, branding, responsive]
+summary: A two-pane authentication layout with the form on one side and brand imagery or a testimonial on the other.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: split-auth
+images:
+  cover: ""
+  gallery: []
+whatItIs: A full-height layout that pairs an auth form on one half of the screen with brand visuals or social proof on the other.
+whereToUse:
+  - For login and signup on brand-forward marketing-adjacent products.
+  - When you want to show a testimonial or value prop beside the form.
+  - On desktop-heavy SaaS where the extra width can carry imagery.
+whenNotToUse:
+  - On predominantly mobile experiences where one pane collapses anyway.
+  - When the brand has no imagery worth showing beside the form.
+  - When a focused single-column card better suits the flow.
+related: [onboarding-wizard, two-factor, forgot-password]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Split-Screen Auth layout as a React + Tailwind component.
+      Break it into: AuthLayout (two-pane grid), FormPane (left), and BrandPane (right).
+      FormPane holds a heading, an email field (autoComplete="email"), a password field (autoComplete="current-password") with a show/hide toggle, a submit button, and a link to the alternate flow.
+      BrandPane shows a full-bleed image or gradient with a logo and a short testimonial quote.
+      Responsive: two columns on lg and up; the BrandPane hides below lg, leaving a single centered form.
+      States: idle, submitting ("Signing in..."), error (role="alert" above the form).
+      Return one self-contained file with typed props and short comments.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a Split-Screen Auth page in React with Tailwind.
+      Component breakdown:
+      1. AuthLayout - a two-column grid (lg:grid-cols-2) that fills the viewport height.
+      2. FormPane - vertically centered form with email/password fields, autoComplete tokens, a remember-me checkbox, and a submit button.
+      3. BrandPane - an image or gradient panel with a logo and a rotating testimonial.
+      Behavior: validate the fields, show a submitting state on the button, render a form-level error region on failure. Below lg, hide the BrandPane and center the FormPane full-width.
+      Provide the full component plus notes on the responsive collapse and where the testimonial data comes from.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Split-Screen Auth layout in React + Tailwind.
+      Requirements:
+      - Two panes: a form pane (email + password, autoComplete="email"/"current-password", show/hide toggle, remember-me) and a brand pane (image/gradient, logo, testimonial).
+      - Responsive: two columns on large screens; collapse to a single centered form on small screens with the brand pane hidden (and not loaded as a heavy image).
+      - Accessibility: the form must be reachable first in the DOM, decorative imagery uses empty alt, errors announce via role="alert"/aria-live, every control is labeled, focus order is logical, WCAG AA contrast over the imagery.
+      - States: idle, submitting, error, success.
+      Deliver the layout, the responsive strategy, and notes on the a11y and performance choices.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished Split-Screen Auth page.
+      Left half: a clean white (or dark) form pane, vertically centered, with a logo at top, a bold "Welcome back" heading, an email and password field with floating labels, a show/hide eye toggle, a "Remember me" checkbox and a "Forgot password?" link on one row, and a full-width primary "Sign in" button. Below it a muted "New here? Create an account" link.
+      Right half: a full-bleed gradient or photograph with a frosted-glass card holding a customer testimonial, an avatar, and a name/role.
+      On screens below lg, the right half disappears and the form centers.
+      Tailwind, dark-mode friendly, smooth and premium.
+  - tool: cursor
+    variant: production
+    body: |
+      Integrate a Split-Screen Auth layout into our Next.js (App Router) + Tailwind app.
+      Create app/login/page.tsx using a two-column layout (lg:grid-cols-2, min-h-screen).
+      Left: a client form using react-hook-form + zod { email: z.string().email(), password: z.string().min(1) } with autoComplete="email"/"current-password", a show/hide toggle, a remember-me checkbox, and a "Forgot password?" Link to /forgot-password.
+      Right: a brand pane with next/image (priority, fill) and an overlaid testimonial; hidden below lg via hidden lg:block.
+      onSubmit calls our signIn action; show isSubmitting; on error setError("root") and render it with role="alert"; on success router.push the callback URL.
+      Match our existing input/button styles and ensure the form is first in the DOM.
+---
+
+## Anatomy
+
+The screen is a full-height two-column grid. One column is the auth `<form>` with its fields and actions; the other is a brand pane carrying a logo, imagery, and a testimonial. On small screens the brand pane drops away and the form takes the full width.
+
+## How it works
+
+A responsive grid places the form and brand panes side by side on large viewports and collapses to a single column below the breakpoint. The form column comes first in the DOM so keyboard and screen-reader users reach it immediately, while the brand pane is decorative.
+
+```tsx
+function SplitAuthLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <main className="flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-sm">{children}</div>
+      </main>
+      <aside className="hidden lg:block relative">
+        <img
+          src="/brand.jpg"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <figure className="absolute bottom-10 left-10 right-10 rounded-xl bg-white/10 p-6 backdrop-blur">
+          <blockquote className="text-white">
+            "This is the cleanest onboarding we've used."
+          </blockquote>
+          <figcaption className="mt-3 text-white/80">Dana Lee, Head of Ops</figcaption>
+        </figure>
+      </aside>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+Use `min-h-screen` with `lg:grid-cols-2`. The form pane centers its content within a constrained width; the brand pane fills its half with a cover image or gradient and overlays the logo and testimonial. Below `lg`, hide the brand pane and let the form pane span the full width.
+
+## Content & copy
+
+The form pane carries the action-specific heading ("Welcome back" for login, "Create your account" for signup) and the usual fields and links. The brand pane should reinforce value with a short, credible testimonial and a name and role, not a wall of marketing text.
+
+## States & edge cases
+
+- Idle: both panes rendered on large screens.
+- Submitting: the form button shows a pending label.
+- Error: a form-level region announces the failure.
+- Small screen: brand pane hidden, form centered.
+- Slow image: the brand pane shows a gradient placeholder before the photo loads.
+
+## Accessibility
+
+Place the form first in the DOM so it is reached before decorative content. Give the brand image an empty `alt` when decorative, ensure any text over imagery meets AA contrast, label all fields, and announce form errors via `role="alert"`. Keep a logical focus order across the single-column collapse.
+
+## Pitfalls
+
+- **Loading a heavy brand image on mobile.** If the pane is hidden below `lg`, don't ship its large image to phones.
+- **Form last in the DOM.** Putting the brand pane first forces keyboard users to tab past it every time.
+- **Low contrast over photos.** Text on imagery without an overlay fails contrast and becomes unreadable.
+- **Testimonial overload.** Long marketing copy distracts from the actual task of signing in.
+- **No mobile fallback.** Forgetting to collapse the grid leaves a cramped, unusable two-column layout on phones.
+
+## Variations
+
+Swap the testimonial for a product screenshot or a feature list, animate a rotating set of quotes, or mirror the layout so the brand pane sits on the left for a different visual rhythm.

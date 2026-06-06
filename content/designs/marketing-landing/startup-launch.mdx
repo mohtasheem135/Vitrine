@@ -1,0 +1,180 @@
+---
+slug: startup-launch
+title: Startup / Launch
+pillar: page-templates
+category: marketing-landing
+subcategory: startup-launch
+tags: [landing, launch, startup, hero, waitlist]
+summary: A punchy single-message launch page built around one bold claim, a problem/solution arc, early traction proof, and a focused waitlist signup.
+difficulty: beginner
+stack: [react, tailwind]
+preview: startup-launch
+images:
+  cover: ""
+  gallery: []
+whatItIs: A focused single-message launch page that leads with a bold centered hero, frames the problem and solution, surfaces early traction, and converts visitors with a low-friction waitlist or signup form.
+whereToUse:
+  - Pre-launch or just-launched products that need one clear call to action.
+  - Indie or seed-stage startups validating demand before a full marketing site.
+  - Product Hunt or launch-day pages where a single message must land fast.
+whenNotToUse:
+  - Mature products with many feature areas that need deep navigation.
+  - Pages that must compare multiple plans or pricing tiers in detail.
+  - Content-heavy sites where SEO depth matters more than conversion focus.
+related: [saas-landing-hero, signup, contact-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a single-page startup launch landing page in React and Tailwind CSS.
+      Structure top to bottom: a bold centered hero with one headline, a short
+      subhead, and a primary CTA button; a problem/solution two-part section; an
+      early-traction strip with a few metrics; and a waitlist signup form with a
+      single email input and submit button. Make it responsive (stacked on mobile,
+      centered max-width container on desktop). Include loading, success, and error
+      states for the form, and label the input accessibly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a complete startup launch landing page using React function components
+      and Tailwind CSS. Sections in order:
+      1. Bold centered hero: one strong headline (max 8 words), a one-sentence
+         subhead, and a primary CTA that scrolls to the waitlist.
+      2. Problem/solution: two adjacent blocks, the problem on the left and the
+         solution on the right, stacking vertically under 768px.
+      3. Early traction: a horizontal strip of three metrics (signups, partners,
+         waitlist count) with large numbers and small labels.
+      4. Waitlist signup: a centered card with an email field and a submit button.
+      Handle idle, submitting, success, and error states with visible feedback.
+      Use semantic landmarks, focus-visible rings, and accessible labels. Provide
+      the full component code with mock data.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready startup launch landing page in React, TypeScript,
+      and Tailwind CSS. Implement a centered hero, a problem/solution section, an
+      early-traction metrics strip, and a waitlist form. Requirements: typed props
+      and form state, client-side email validation with inline error messages,
+      a controlled input, optimistic success UI with a fallback error path, and a
+      mocked async submit. Ensure WCAG AA contrast, keyboard operability, reduced-
+      motion support for any entrance animations, and a single H1 in the hero.
+      Split into small composable components and include unit-test-friendly handlers.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a high-conversion startup launch landing page. One screen-filling
+      centered hero with a bold headline, subhead, and a glowing primary CTA on a
+      subtle gradient background. Below: a problem block contrasted with a solution
+      block side by side, an early-traction row of three big metric counters, and a
+      clean waitlist signup card with an email input and button. Mobile-first,
+      generous whitespace, rounded-2xl cards, soft shadows. Show success and error
+      toasts for the form. Tailwind only, polished and modern.
+  - tool: cursor
+    variant: production
+    body: |
+      In this repo, scaffold a startup launch landing page as a React + TypeScript
+      route using Tailwind. Create components: Hero, ProblemSolution, TractionStrip,
+      and WaitlistForm. Hero is centered with one H1, subhead, and CTA. WaitlistForm
+      manages idle/submitting/success/error states, validates email, and calls a
+      stubbed submitWaitlist() returning a Promise. Wire the hero CTA to focus the
+      email input. Add aria-live for form status, focus-visible styles, and a
+      prefers-reduced-motion guard. Keep components pure and colocate styles with
+      Tailwind classes. Provide the files and a short usage note.
+---
+
+## Anatomy
+
+A startup launch page is deliberately minimal. It carries one message and one
+conversion goal. The core parts are a centered hero that states the single
+promise, a problem/solution pair that justifies the promise, an early-traction
+strip that supplies social proof, and a waitlist form that captures intent. Each
+section earns its place by moving the visitor one step closer to signing up.
+
+## How it works
+
+The page mounts as a stack of sections inside a centered container. The hero CTA
+scrolls or focuses the waitlist input, and the form owns its own submission state
+so the rest of the page stays static. A single source of truth tracks the form
+status across idle, submitting, success, and error.
+
+```tsx
+function WaitlistForm() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "submitting" | "ok" | "error">("idle");
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setStatus("error");
+    setStatus("submitting");
+    try {
+      await submitWaitlist(email);
+      setStatus("ok");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="mx-auto flex max-w-md gap-2">
+      <label htmlFor="email" className="sr-only">Email address</label>
+      <input
+        id="email"
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        className="flex-1 rounded-lg border px-4 py-2"
+      />
+      <button disabled={status === "submitting"} className="rounded-lg bg-black px-5 py-2 text-white">
+        {status === "submitting" ? "Joining…" : "Join"}
+      </button>
+      <p aria-live="polite" className="sr-only">{status === "ok" ? "You're on the list" : ""}</p>
+    </form>
+  );
+}
+```
+
+## Layout & structure
+
+The container is centered with a constrained max width and generous vertical
+rhythm between sections. The hero centers its text on both axes for impact. The
+problem/solution pair sits side by side on wide screens and stacks under the
+mobile breakpoint. The traction strip is a single row of metrics that wraps
+gracefully, and the form anchors the bottom of the page as the final action.
+
+## Content & copy
+
+Lead with one headline of eight words or fewer that names the outcome, not the
+mechanism. The subhead adds one sentence of context. The problem copy should feel
+familiar and specific, and the solution copy should resolve it in plain language.
+Traction numbers must be real and recent. The CTA verb should be active, such as
+"Join the waitlist" rather than "Submit".
+
+## States & edge cases
+
+The form must show a submitting state to prevent double posts, a success state
+that replaces or augments the form, and an inline error for invalid or failed
+submissions. Handle the already-subscribed case gracefully. If traction numbers
+are unavailable, hide the strip rather than show zeros. Empty email submissions
+should be blocked before any network call.
+
+## Accessibility
+
+Use a single H1 in the hero and step heading levels down through the page. Give
+the email input a real label, even if visually hidden, and announce status
+changes through an `aria-live` region. Ensure CTA and input contrast meet WCAG AA,
+keep focus visible, and respect `prefers-reduced-motion` for any entrance effects.
+
+## Pitfalls
+
+- **Burying the CTA.** If the hero asks visitors to scroll before they can act, conversion drops. Keep the primary action visible early.
+- **Vague headlines.** A clever tagline that hides the value proposition leaves visitors guessing. State the outcome plainly.
+- **Fake or stale traction.** Invented metrics erode trust the moment they are doubted. Only show numbers you can defend.
+- **No form feedback.** A silent submit makes users click repeatedly and assume failure. Always reflect submitting and success states.
+- **Too many asks.** Adding a newsletter, a demo, and a waitlist at once dilutes the single message. Pick one conversion goal.
+
+## Variations
+
+Swap the waitlist for a direct signup when the product is already live. Add a
+short founder note for trust-building on indie launches. Replace the traction
+strip with press logos for a media-driven launch, or add a tiny FAQ accordion
+above the form when the offer needs clarification.

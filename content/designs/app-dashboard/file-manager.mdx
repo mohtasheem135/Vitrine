@@ -1,0 +1,141 @@
+---
+slug: file-manager
+title: File Manager
+pillar: page-templates
+category: app-dashboard
+subcategory: file-manager
+tags: [files, folders, browser, tree, breadcrumb]
+summary: A files and folders browser with a sidebar tree, a grid or list of items, a breadcrumb trail, and contextual actions inside an app shell.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: file-manager
+images:
+  cover: ""
+  gallery: []
+whatItIs: A storage-browsing interface combining a folder tree, a switchable grid/list of files and folders, a path breadcrumb, and item actions like rename, move, and delete.
+whereToUse:
+  - Cloud storage
+  - Document management
+  - Asset libraries
+  - Any product where users navigate a folder hierarchy and act on files
+whenNotToUse:
+  - Content is a flat searchable collection with no hierarchy; a gallery or table with filters serves better
+related: [data-table-view, settings, admin-panel]
+prompts:
+  - tool: claude
+    variant: minimal
+    title: Minimal brief
+    body: |
+      Build a File Manager page in React and Tailwind.
+      App shell with a topbar (search, upload, avatar). Layout:
+      - A left sidebar folder tree (expandable nodes, the current folder highlighted) plus storage usage at the bottom.
+      - A main area with a breadcrumb path, a view toggle (grid/list), a sort control, and the items as folders and files (icon/thumbnail, name, size, modified date).
+      - Item actions: select, a context menu (open, rename, move, download, delete), and a multi-select bulk bar.
+      Support keyboard navigation and drag-to-move. Collapse the tree to a drawer on mobile. Add loading skeletons and an empty-folder state. Use semantic landmarks and keep it accessible.
+  - tool: chatgpt
+    variant: detailed
+    title: Detailed build
+    body: |
+      Create a responsive File Manager page with React and Tailwind CSS.
+      Shell: a topbar with a search field, an Upload button, and an avatar.
+      Sidebar: an expandable folder tree with disclosure triangles, the active folder highlighted, quick links (Recent, Shared, Trash), and a storage-usage meter at the bottom.
+      Main area:
+      - A breadcrumb showing the path with clickable segments and an overflow menu when deep.
+      - A header row with a grid/list view toggle, a sort dropdown (name, size, modified), and a New folder button.
+      - Items rendered as folders and files; grid shows thumbnails/icons with names, list shows name, size, owner, and modified columns.
+      - Selection with click and shift/ctrl ranges, a context menu (open, rename, move, copy, download, delete, share), and a bulk action bar on multi-select.
+      Support drag-to-move onto folders and the tree, with a keyboard alternative.
+      Responsive: tree collapses to a drawer; grid reflows columns; list scrolls horizontally.
+      Provide loading skeletons, an empty-folder state, an upload progress state, and an error state. Use nav, main, and tree/treeitem roles, label controls, and ensure keyboard navigation throughout.
+  - tool: gemini
+    variant: production
+    title: Production implementation
+    body: |
+      Implement a production-grade File Manager in React with Tailwind CSS.
+      Architecture: a folder tree and item grid as independent components; the current path in the URL; items normalized by id; the tree lazy-loads children on expand.
+      Performance: virtualize the item grid/list for folders with thousands of entries, lazy-load thumbnails with an intersection observer and placeholders, debounce search, and memoize sort. Avoid layout shift by reserving tile/row sizes.
+      Interaction: roving-tabindex keyboard navigation across items, shift/ctrl multi-select, drag-to-move with a drop indicator onto folders and tree nodes (plus a keyboard move dialog), and chunked uploads with per-file progress and retry.
+      Responsive: tree to drawer; grid reflows; list horizontal scroll.
+      Accessibility: tree/treeitem roles with aria-expanded, an accessible name per region, aria-selected on items, a live region for upload and bulk-action status, and a skip link. Provide loading, empty-folder, upload-progress, and error states.
+  - tool: v0
+    variant: detailed
+    title: v0 generation
+    body: |
+      Design a File Manager screen with React and Tailwind.
+      Topbar: search field, an Upload button, and an avatar.
+      Left sidebar: a folder tree with disclosure triangles and the active folder highlighted, quick links (Recent, Shared, Trash), and a storage usage bar at the bottom.
+      Main: a breadcrumb path, a grid/list view toggle, a sort dropdown, and a New folder button on the right. Show folders first as soft folder tiles, then file tiles with thumbnails or type icons, a name, and a small size/date line. In list view show clean columns.
+      Use a light surface, rounded tiles, gentle hover lift, an accent ring on selected items, and comfortable spacing. Collapse the tree to a drawer on mobile and reflow the grid. Show skeleton tiles while loading and a friendly empty-folder state with an upload prompt. Keep contrast and focus states strong.
+  - tool: cursor
+    variant: production
+    title: Cursor / Next.js integration
+    body: |
+      Add a File Manager route to this Next.js App Router + Tailwind project.
+      Create app/(app)/files/[[...path]]/page.tsx so the folder path lives in the URL. Fetch the folder listing in a Server Component; lazy-load tree children via a route handler on expand.
+      Build components: FolderTree (tree/treeitem roles, lazy children), Breadcrumb, ViewToolbar (grid/list toggle, sort, New folder), ItemGrid (virtualized) and ItemList, ContextMenu, BulkActionBar, UploadDropzone with per-file progress.
+      Implement roving-tabindex keyboard navigation, shift/ctrl multi-select, and drag-to-move with a drop indicator plus a keyboard move dialog. Lazy-load thumbnails with an intersection observer.
+      Follow existing conventions: the cn() helper, design tokens, and the DropdownMenu/Dialog primitives. Collapse the tree to a Sheet on mobile. Add loading.tsx skeletons and an error.tsx boundary, a live region for upload status, and a skip link. Keep landmarks semantic.
+---
+
+## Anatomy
+
+A file manager is an app shell wrapping a folder tree and an item browser. The tree navigates the hierarchy, the breadcrumb shows where you are, and the item area presents and acts on contents.
+
+- Sidebar tree: expandable folders, quick links, storage meter.
+- Breadcrumb: the current path with clickable segments.
+- View toolbar: grid/list toggle, sort, new-folder.
+- Items: folders and files as tiles or rows.
+- Actions: context menu and a bulk action bar.
+
+## How it works
+
+The current folder path lives in the URL, so navigation is linkable and back/forward works. The tree lazy-loads children on expand, while the item area fetches the active folder's listing, virtualizes it, and lazy-loads thumbnails as tiles scroll into view.
+
+```tsx
+function FileManager({ path, items }: { path: Segment[]; items: Item[] }) {
+  return (
+    <div className="grid h-full grid-cols-1 md:grid-cols-[16rem_1fr]">
+      <nav aria-label="Folders" className="border-r overflow-y-auto">
+        <FolderTree />
+      </nav>
+      <main id="content" className="flex flex-col overflow-hidden">
+        <Breadcrumb segments={path} />
+        <ViewToolbar />
+        <ul className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-3 overflow-y-auto p-4">
+          {items.map((it) => (
+            <ItemTile key={it.id} item={it} />
+          ))}
+        </ul>
+      </main>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+A two-track shell pins the tree and flexes the browser. The browser is a flex column: breadcrumb, toolbar, then a scrollable item region that reflows tile columns in grid mode or shows aligned columns in list mode. On mobile the tree becomes a drawer and the grid reflows to fewer columns.
+
+## Content & copy
+
+Item names sit under or beside an icon or thumbnail, with a muted size and modified line. Folders sort before files by default. The breadcrumb reads "Home / Projects / 2026". The new action reads "New folder"; uploads show "Uploading 3 files". The empty state reads "This folder is empty, drag files here or upload".
+
+## States & edge cases
+
+Loading shows skeleton tiles. Empty folders invite an upload. Uploads show per-file progress with retry on failure. Selection supports single, range, and toggle. Drag-to-move shows a drop indicator on valid folders. Long names truncate with a title; broken thumbnails fall back to a type icon.
+
+## Accessibility
+
+Use `tree` and `treeitem` roles with `aria-expanded` on folders, a roving tabindex across items with `aria-selected`, and accessible names on every region. Announce upload progress and bulk actions via a live region, provide a keyboard move dialog as a drag alternative, and include a skip link with visible focus.
+
+## Pitfalls
+
+- **Eagerly loading the whole tree.** Lazy-load children on expand or deep hierarchies will stall on first paint.
+- **Loading all thumbnails at once.** Lazy-load with an observer and placeholders, or a large folder hammers the network.
+- **Drag-to-move with no keyboard path.** Provide a move dialog so the action is reachable without a pointer.
+- **Path only in state.** Keep the folder path in the URL so navigation is linkable and history works.
+- **No empty vs error distinction.** An empty folder and a failed load need different copy and recovery.
+
+## Variations
+
+Add a right-side details/preview panel, inline rename, file versioning, shared-with badges, and a trash with restore. A search-scoped-to-folder mode, a column-configurable list, and a recents/favorites surface are common extensions.

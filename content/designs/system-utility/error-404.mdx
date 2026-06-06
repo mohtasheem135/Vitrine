@@ -1,0 +1,162 @@
+---
+slug: error-404
+title: 404 Not Found
+pillar: page-templates
+category: system-utility
+subcategory: error-404
+tags: ["404", error, not-found, template, navigation]
+summary: A friendly 404 page built around a big code, a calm message, and a clear way back — home, search, and a few helpful links.
+difficulty: beginner
+stack: [react, tailwind]
+preview: error-404
+images:
+  cover: ""
+  gallery: []
+whatItIs: A 404 page is the screen a user lands on when a URL points to nothing. It pairs a recognizable "404" with a calm, non-blaming message and a short set of recovery actions — a home button, a search box, and a handful of popular links — so a dead end becomes a soft redirect instead of a wall.
+whereToUse:
+  - Any route that resolves to a missing or deleted resource
+  - Marketing sites and docs where old links rot over time
+  - Apps where users may type or share stale URLs
+whenNotToUse:
+  - When the user lacks permission (use a 403 access-denied page)
+  - When the server itself failed (use a 500 error page)
+  - When a list is simply empty but the route is valid (use an empty state)
+related: [error-500, access-denied, empty-state]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a 404 Not Found page in React + Tailwind, centered in the viewport.
+      Show a large "404", a short heading like "Page not found", one calm line of
+      subtext, a primary "Back to home" button, and a secondary "Search" link.
+      Below that add a small list of 3 helpful links. Keep the tone friendly and
+      non-blaming, and use a real heading element for the message.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a 404 page as a React + TypeScript component, vertically and
+      horizontally centered in a single column.
+      - A large decorative "404" treated as presentational (aria-hidden).
+      - An h1 reading "We can not find that page" as the real accessible title.
+      - One sentence of calm subtext that does not blame the user.
+      - A primary "Go to homepage" button and a secondary "Search the site" link.
+      - A short "Popular pages" list with 3-4 descriptive links.
+      Explain the anatomy and why focus should move to the heading on mount.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production 404 page for a Next.js + TypeScript app.
+      - In the App Router this is the not-found.tsx special file; it must render
+        with an HTTP 404 status (App Router handles this for not-found).
+      - Use a semantic landmark: a main element with one h1 as the page title.
+      - Provide a primary "Back to home" link and a search field with a label.
+      - Move keyboard focus to the h1 on mount and keep visible focus rings.
+      - Ensure link text is descriptive (no "click here"); document the status code.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern 404 page. Centered single column on a soft gradient
+      background. A huge, lightly styled "404" with a tiny illustration of an
+      unplugged cable above it. Friendly heading "Lost in space?", muted subtext,
+      a dark pill "Back home" button next to an outline "Search" button, and three
+      quiet text links to popular pages underneath. Generous whitespace, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a global not-found page to our Next.js App Router app at
+      app/not-found.tsx. Build a centered <NotFound> layout using our design
+      tokens: an h1 title, calm subtext, a primary Link to "/" and a search input
+      wired to our /search route. Include a small list of curated links from our
+      nav config. Add metadata, ensure focus moves to the heading, and keep it a
+      Server Component where possible.
+---
+
+## Anatomy
+
+A 404 page turns a dead end into a soft off-ramp. Its parts are deliberately few:
+
+1. **The code** — a large "404" for instant recognition (decorative, not the title).
+2. **Heading** — the real accessible message: "Page not found."
+3. **Subtext** — one calm sentence that does not blame the user.
+4. **Primary action** — a dominant "Back to home" button.
+5. **Search** — a field so users can find what they wanted.
+6. **Helpful links** — 3-4 popular destinations as an escape hatch.
+
+## How it works
+
+The page is mostly static, but two things matter: the visible "404" is
+**presentational** (so screen readers announce the heading, not the digits), and
+keyboard focus should land on the heading when the page mounts so a non-sighted
+user immediately hears why they are here. In Next.js App Router, the `not-found.tsx`
+special file renders with a real 404 status.
+
+```tsx
+import { useEffect, useRef } from "react";
+
+export default function NotFound() {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headingRef.current?.focus(), []);
+
+  return (
+    <main className="grid min-h-dvh place-items-center px-6 text-center">
+      <div className="max-w-md">
+        <p aria-hidden className="text-7xl font-black text-slate-200">404</p>
+        <h1 ref={headingRef} tabIndex={-1} className="mt-2 text-2xl font-bold outline-none">
+          We can not find that page
+        </h1>
+        <p className="mt-2 text-slate-500">
+          The link may be broken, or the page may have moved.
+        </p>
+        <div className="mt-6 flex justify-center gap-3">
+          <a href="/" className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white">
+            Back to home
+          </a>
+          <a href="/search" className="rounded-lg border px-4 py-2">Search the site</a>
+        </div>
+      </div>
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+- Center the content on both axes (`min-h-dvh grid place-items-center`).
+- Constrain the text column (`max-w-md`) and center-align it.
+- Stack vertically: code, heading, subtext, actions, then links.
+- On mobile let the buttons wrap; keep tap targets comfortable.
+
+## Content & copy
+
+- The heading states the fact plainly: "Page not found" — not "Error!"
+- Subtext stays calm and non-blaming: "The link may be broken, or the page may have moved."
+- Avoid jargon and finger-pointing; never imply the user mistyped.
+- Button copy names the destination ("Back to home"), not "OK" or "Submit."
+
+## States & edge cases
+
+- **From a typo:** the search field lets the user recover their intent quickly.
+- **From a deleted page:** offer the closest live section in the helpful links.
+- **Deep-linked asset (image, file):** keep the same page but ensure it still 404s.
+- **Logged-in vs guest:** consider linking to the dashboard instead of marketing home.
+
+## Accessibility
+
+- Render exactly one `h1` with the human message; mark the giant "404" `aria-hidden`.
+- Move focus to the heading on mount with `tabIndex={-1}` so the context is announced.
+- Wrap content in a `main` landmark and keep visible `focus-visible` rings.
+- Use descriptive link text ("Back to home"), never "click here."
+
+## Pitfalls
+
+- **Treating "404" as the heading** — screen readers announce a number with no meaning.
+- **Blaming the user** — copy like "You broke it" or "Invalid URL" reads as hostile.
+- **Returning a 200 status** — soft 404s confuse crawlers; let the framework set 404.
+- **No way out** — a page with no home link, search, or links is still a dead end.
+- **Over-the-top humor** — a frustrated user wants escape routes, not a comedy bit.
+
+## Variations
+
+- **Search-led** — make the search field the hero, with links secondary.
+- **Illustrated** — add a small, friendly graphic above the code.
+- **Contextual** — for app routes, suggest the most likely intended page.

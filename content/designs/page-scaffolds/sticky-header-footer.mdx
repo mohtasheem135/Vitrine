@@ -1,0 +1,127 @@
+---
+slug: sticky-header-footer
+title: Sticky Header & Footer
+pillar: layout-structure
+category: page-scaffolds
+subcategory: sticky-header-footer
+tags: [grid, sticky, layout, scaffold, full-height]
+summary: A header and footer that stay fixed at the top and bottom while only the main area between them scrolls.
+difficulty: beginner
+stack: [css, tailwind, react]
+preview: sticky-header-footer
+images:
+  cover: ""
+  gallery: []
+whatItIs: The Sticky Header and Footer scaffold pins a header to the top and a footer to the bottom of the viewport, leaving the central main region as the sole scroll area between them.
+whereToUse:
+  - Apps with a persistent action bar or toolbar footer
+  - Chat and messaging views with a fixed composer at the bottom
+  - Editors and tools where header controls must stay reachable while content scrolls
+whenNotToUse:
+  - Long marketing or article pages where the footer belongs at the document end
+  - Layouts where a docked footer would crowd small mobile viewports
+related: [app-shell, holy-grail, dashboard-shell]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a layout in React and Tailwind with a header pinned to the top and a
+      footer pinned to the bottom while only the main area scrolls. Full viewport
+      height.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a sticky header and footer page scaffold in React + Tailwind with
+      semantic landmarks. Requirements:
+      - Root is a grid that is h-dvh with grid-template-rows auto 1fr auto.
+      - The header and footer take their natural height; main fills the middle and
+        is the only overflow-y-auto scroller.
+      - The body itself does not scroll so the header and footer never move.
+      - Add overscroll containment on main and keep a content max-width inside it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a layout component in React and Tailwind CSS with a fixed header and
+      footer and a scrollable main region. Use a CSS Grid that is h-dvh with
+      grid-template-rows auto 1fr auto. Put header, main, and footer in the three
+      rows and make only main use overflow-y-auto. Ensure the document body does
+      not scroll.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready sticky header and footer scaffold in React +
+      Tailwind + TypeScript. A grid h-dvh with rows auto 1fr auto, semantic
+      landmarks, main as the single overflow-y-auto scroller with overscroll
+      containment, a skip-to-content link, a header with a subtle shadow on
+      scroll, and a footer composer that respects safe-area-inset-bottom on mobile.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a layout with a pinned top header toolbar and a pinned bottom footer
+      bar, with a scrolling content area between them. Full viewport height,
+      semantic HTML, only the middle scrolls.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a full-height layout where the header and footer stay fixed and only
+      the main area scrolls, using CSS Grid rows auto 1fr auto.
+---
+
+## What it is
+
+This scaffold pins a `header` to the top and a `footer` to the bottom of the viewport and lets only the `main` region between them scroll. It is what you want when both bars carry controls that must always be reachable — a toolbar up top, a composer or action bar at the bottom — like a chat window where the message list scrolls between a fixed title bar and a fixed input. Unlike a normal page where the footer lives at the end of a long document, here the footer is docked to the viewport.
+
+## How it works
+
+A grid that is exactly one viewport tall with rows `auto 1fr auto`: the header and footer hug their content, and the `1fr` middle row is the bounded box that scrolls. Because the grid height is fixed (not `min-h`), `main` has a definite height to overflow against.
+
+```css
+.layout {
+  display: grid;
+  height: 100dvh;
+  grid-template-rows: auto 1fr auto;
+}
+.layout > main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* keep the page body from scrolling behind the docked bars */
+body { overflow: hidden; }
+```
+
+In React + Tailwind, with semantic landmarks and `main` as the only scroller:
+
+```tsx
+export function StickyShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid h-dvh grid-rows-[auto_1fr_auto]">
+      <header className="border-b px-6 h-14 flex items-center">Header</header>
+
+      <main className="overflow-y-auto overscroll-contain">
+        <div className="mx-auto max-w-3xl p-6">{children}</div>
+      </main>
+
+      <footer className="border-t px-6 h-14 flex items-center pb-[env(safe-area-inset-bottom)]">
+        Footer
+      </footer>
+    </div>
+  );
+}
+```
+
+The key choice is `h-dvh` (a fixed height) rather than `min-h-dvh`: it bounds the grid to one viewport so the middle row can't grow past it, which is precisely what makes `overflow-y-auto` on `main` produce an inner scroll while the bars stay pinned.
+
+## When to use it (and when not)
+
+Use it when both bars hold persistent UI that must not scroll away — app toolbars, chat composers, editor controls, wizard action bars. Avoid it for content-led pages and articles: readers expect the footer at the bottom of the document, not glued to the viewport, and a docked footer steals precious vertical space on short mobile screens. For those, a normal flowing page with a sticky-on-scroll header is friendlier.
+
+## Responsive notes
+
+On mobile the docked footer is both the biggest win (a thumb-reachable action bar) and the biggest risk (it eats limited height). Keep the bars compact, and respect `env(safe-area-inset-bottom)` so a bottom bar clears the home indicator on notched devices. If the footer hosts an input, the on-screen keyboard will shrink the visual viewport — `dvh` adapts, but test that the composer stays visible above the keyboard.
+
+## Pitfalls
+
+- **`h-dvh`, not `h-screen`/`100vh`.** Mobile browser chrome makes `100vh` taller than the visible area, pushing the footer off-screen. The dynamic viewport unit `dvh` tracks the visible height.
+- **Fixed height, not `min-height`.** With `min-h-dvh` the middle row can grow past the viewport and the whole shell scrolls; use a definite `h-dvh` so `main` is bounded and scrolls internally.
+- **Lock the body.** Set `overflow: hidden` on the body (or ensure the shell is the only full-height element) or you get a double scrollbar with bars that drift.
+- **Safe areas and keyboard.** Pad the footer with `safe-area-inset-bottom`, and verify a footer input isn't covered by the mobile keyboard; add `overscroll-contain` so reaching the scroll end doesn't trigger pull-to-refresh.

@@ -1,0 +1,193 @@
+---
+slug: mobile-app-landing
+title: Mobile App Landing
+pillar: page-templates
+category: marketing-landing
+subcategory: mobile-app-landing
+tags: [mobile, app, landing, marketing, app-store, carousel]
+summary: An app marketing page with a centered hero around a phone mockup, App Store and Play Store badges, feature highlights, and a screenshots carousel.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: mobile-app-landing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A marketing page that sells a mobile app rather than a web product. Its hero centers on a phone mockup with official store-download badges as the primary action, then highlights a few standout features and shows the app in action through a screenshots carousel. The whole page is tuned to drive an install.
+whereToUse:
+  - The marketing site for an iOS or Android app
+  - A campaign page that funnels ad traffic to store downloads
+  - A pre-launch page collecting interest before an app ships
+whenNotToUse:
+  - A web-only SaaS product with no native app
+  - An internal or enterprise app distributed outside public stores
+  - When the primary action is signup, not a store download
+related: [signup, saas-landing-hero, pricing-page]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a mobile app landing page in React + Tailwind, centered layout, stacked
+      vertically: a hero with an eyebrow pill, big headline, one-line subcopy, two
+      store badges (App Store and Google Play) as the primary action, and a phone
+      mockup beneath showing the app; then a 3-column feature highlights row with
+      icons; then a horizontal screenshots carousel of phone frames; and a closing
+      download band repeating the badges. One h1 in the hero, section titles as h2.
+      Fully responsive: the carousel scrolls horizontally on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a mobile app landing page as composable React + Tailwind sections, one
+      component each: `AppHero`, `StoreBadges`, `FeatureHighlights`, `Screenshots`,
+      `DownloadBand`, `Footer`.
+      - AppHero: centered eyebrow badge, h1, subcopy, a StoreBadges row, then a
+        framed phone mockup with a soft gradient glow behind it.
+      - StoreBadges: two anchor links wrapping the official App Store and Play
+        badges, each with an accessible name like "Download on the App Store."
+      - FeatureHighlights: 3 cards (icon, benefit-led title, one sentence).
+      - Screenshots: a horizontal scroll-snap carousel of phone frames with
+        previous/next controls and visible focus.
+      Use max-w-5xl container and consistent py-20 md:py-28 section padding.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production mobile app landing page in React + TypeScript +
+      Tailwind.
+      - Content-driven: typed props for headline, subcopy, storeLinks (ios, android),
+        features[], and screenshots[].
+      - Accessibility: one h1, ordered h2 headings, store badges as links with
+        descriptive accessible names (image alt must not be empty), a keyboard-
+        operable carousel (arrow keys + buttons) with aria-roledescription, visible
+        focus rings, and a prefers-reduced-motion guard on auto-advance.
+      - Performance: prioritize the hero phone image fetchpriority high, lazy-load
+        carousel screenshots, use scroll-snap for the carousel, and reserve image
+        dimensions so the phone frame causes no layout shift.
+      - List the analytics events to fire on each store-badge click.
+  - tool: v0
+    variant: detailed
+    body: |
+      A sleek mobile app landing page, centered and airy. Hero: a small eyebrow pill
+      ("Now on iOS & Android"), a large tracking-tight headline, a muted one-line
+      subcopy, then a row of two crisp store badges, and below them a glossy phone
+      mockup tilted slightly with a soft radial gradient glow behind it. Next, a
+      three-icon feature row, then a horizontal carousel of phone screenshots that
+      snap as you swipe, each in a rounded device frame with a thin bezel. End with
+      a gradient download band repeating the badges. Lots of whitespace, rounded-3xl
+      shapes, subtle shadows, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a mobile app landing route to our Next.js + Tailwind app. Create
+      `components/app-landing/` with one file per section (AppHero, StoreBadges,
+      FeatureHighlights, Screenshots, DownloadBand) and compose them in
+      `app/(marketing)/app/page.tsx`. Drive copy and store URLs from a typed
+      `app.config.ts`. Use next/image with priority on the hero phone mockup and
+      lazy-load carousel frames. Build the carousel as a client component using
+      scroll-snap with keyboard controls; keep other sections server-rendered.
+      Match our design tokens and add route metadata (title, description, OG image).
+---
+
+## Anatomy
+
+A mobile app landing page is a **download funnel** centered on the app itself:
+
+1. **App hero** — centered eyebrow, headline, subcopy, the store badges (primary
+   action), and a phone mockup showing the live app.
+2. **Store badges** — official App Store / Google Play buttons, treated as the main CTA.
+3. **Feature highlights** — 3 icon cards naming the standout reasons to install.
+4. **Screenshots carousel** — a horizontal, swipeable strip of phone frames proving
+   the experience.
+5. **Download band** — the badges repeated near the bottom so installing is one tap away.
+6. **Footer** — support, privacy, links.
+
+## How it works
+
+The page is **centered and stacked**, with the phone mockup as the visual anchor and the
+store badges doing the conversion work. The carousel is the one interactive piece; the
+rest is static and server-renderable.
+
+```tsx
+export default function AppLanding({ data }: { data: AppContent }) {
+  return (
+    <main className="text-center">
+      <section className="mx-auto max-w-3xl px-6 py-24">
+        <span className="rounded-full border px-3 py-1 text-xs">Now on iOS & Android</span>
+        <h1 className="mt-6 text-5xl font-extrabold tracking-tight">{data.headline}</h1>
+        <p className="mt-4 text-lg text-slate-500">{data.subcopy}</p>
+        <StoreBadges links={data.storeLinks} />
+        <img
+          src={data.heroPhone}
+          alt={`The ${data.name} app open to the home screen`}
+          className="mx-auto mt-12 w-64"
+          width={256}
+          height={520}
+        />
+      </section>
+      <FeatureHighlights items={data.features} />
+      <Screenshots shots={data.screenshots} />
+      <DownloadBand links={data.storeLinks} />
+    </main>
+  );
+}
+
+function StoreBadges({ links }: { links: StoreLinks }) {
+  return (
+    <div className="mt-8 flex justify-center gap-4">
+      <a href={links.ios} aria-label="Download on the App Store">
+        <img src="/badges/app-store.svg" alt="" width={140} height={42} />
+      </a>
+      <a href={links.android} aria-label="Get it on Google Play">
+        <img src="/badges/google-play.svg" alt="" width={140} height={42} />
+      </a>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+- Center everything; cap copy at `max-w-3xl` and sections at `max-w-5xl`.
+- The hero stacks badges above the phone mockup; on `md+` you can place a second phone
+  to the side, but keep the centered axis as the default.
+- The screenshots carousel uses `overflow-x-auto` with `scroll-snap-type: x mandatory`
+  and `snap-center` frames so it works on touch without JavaScript.
+- Repeat the store badges in the closing band; keep one consistent `py-20 md:py-28` rhythm.
+
+## Content & copy
+
+- **Headline:** the outcome the app delivers, not "Our app."
+- **Subcopy:** one line on who it's for and the core job it does.
+- **Feature cards:** benefit-led titles ("Track habits in two taps"), one supporting sentence.
+- **Badges:** use the official store assets at their required sizes; do not restyle or
+  recolor them — don't replace them with generic "Download" buttons.
+
+## States & edge cases
+
+- **One platform only:** show a single badge and a "coming soon to Android" note rather
+  than a dead button.
+- **Pre-launch:** swap badges for a waitlist email field until the app ships.
+- The carousel must handle a single screenshot (hide the prev/next controls).
+- Phone mockups must not overflow on narrow screens — constrain width and let height follow.
+
+## Accessibility
+
+- Wrap content in `main` and the footer in `footer`; one `h1` (hero), section titles `h2`.
+- Store badges are links with descriptive accessible names; if the badge image carries
+  the label, give the link an `aria-label` and the image empty `alt`.
+- The carousel is keyboard operable (arrow keys plus visible prev/next buttons) and
+  announces position with `aria-roledescription="carousel"`.
+- Provide real `alt` text on the hero phone mockup describing the screen shown.
+- Disable carousel auto-advance and any phone-float animation under `prefers-reduced-motion`.
+
+## Pitfalls
+
+- **Restyling official store badges** — Apple and Google require their exact assets, or the page looks untrustworthy.
+- **A carousel that traps keyboard focus** — provide buttons and arrow-key support, not swipe-only.
+- **Auto-advancing screenshots with no pause** — it fights readers and ignores reduced-motion.
+- **A phone mockup that pushes the badges below the fold** — keep the primary download action visible without scrolling.
+- **Tiny, illegible screenshots** — show one clear screen per frame, not a shrunken collage.
+
+## Variations
+
+- **Split hero** (phone left, copy and badges right) for landscape-heavy layouts.
+- **Looping video mockup** instead of a static phone, with a reduced-motion fallback image.
+- **Feature-tab carousel** where tapping a feature highlight swaps the phone screenshot in place.

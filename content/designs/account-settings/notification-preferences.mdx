@@ -1,0 +1,127 @@
+---
+slug: notification-preferences
+title: Notification Preferences
+pillar: page-templates
+category: account-settings
+subcategory: notification-preferences
+tags: [notifications, preferences, toggles, matrix, channels]
+summary: A matrix of delivery channels such as email, push, and SMS crossed against event types, each cell a toggle the user can switch.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: notification-preferences
+images:
+  cover: ""
+  gallery: []
+whatItIs: A settings screen that lays out a grid where rows are notification events and columns are delivery channels, letting a user enable or mute each channel per event with a toggle in every cell.
+whereToUse:
+  - An account area for any product that sends multi-channel alerts
+  - On a workspace settings page
+  - Anywhere users need fine control over what reaches them and where
+whenNotToUse:
+  - Matrix when there is only one channel (a flat list of toggles is clearer)
+  - When there are too few events to justify a grid
+  - When notifications are mandatory and cannot be disabled
+related: [settings, user-profile, team-members]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a React + Tailwind notification preferences page. Render a matrix: rows are event types (Comments, Mentions, Weekly digest, Security alerts), columns are channels (Email, Push, SMS). Each cell holds a toggle switch. Add a header row of channel names and a per-channel mute-all toggle at the top of each column. Toggles must be real switch controls with aria-checked and a visible focus ring, and security alerts should be locked on.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a responsive notification preferences page in React with Tailwind CSS.
+      Layout: a grid where the first column lists event types with a short description under each, and the remaining columns are delivery channels (Email, Push, SMS). Every intersection cell contains an accessible toggle switch.
+      Add:
+      - A sticky header row of channel labels, each with a column-level enable-all/disable-all switch.
+      - Grouping of events into sections (Activity, Account, Marketing) with section headers.
+      - Some cells disabled where a channel is unavailable for an event, and Security alerts forced on and read-only.
+      States: a dirty indicator with Save/Discard, optimistic toggle with rollback on error, and a saved toast. Make the whole grid keyboard navigable and explain how each switch announces its row and column in comments.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production notification preferences matrix in React + Tailwind.
+      Model state as a map keyed by eventId+channel. Components: `PrefMatrix`, `ChannelHeader`, `EventRow`, `ToggleCell`.
+      Requirements:
+      - Each toggle is a switch with aria-checked and an accessible name combining its event and channel, e.g. Email for Mentions.
+      - Column headers offer enable-all/disable-all that fan out to every cell in that channel with optimistic update and rollback.
+      - Unavailable combinations render disabled with a tooltip explaining why; Security alerts are locked on.
+      - Track a dirty set; show Save/Discard; debounce nothing, save on commit; surface a saved toast and per-row error states.
+      Provide typed props, no any, and tests for fan-out toggling, rollback, and the locked security row.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a clean notification preferences matrix. Left column: event names with a muted one-line description each, grouped under section headers (Activity, Account, Marketing). Top: channel columns (Email, Push, SMS) with a small icon and a column master switch. Each cell is a pill-style toggle. Locked cells (Security alerts) show a small lock glyph. Use a calm neutral palette, generous row padding, zebra striping for readability, and a sticky header. Include a footer bar with Discard and Save that appears only when changes are pending. Mobile: collapse to per-event cards listing each channel as a labeled row of toggles.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      Add a notification preferences page to this repo with our React + Tailwind conventions.
+      Build a matrix of events (rows) by channels (columns) with a Toggle/Switch primitive in each cell.
+      - Reuse our Switch, Card, and Toast primitives.
+      - State keyed by eventId+channel; column headers fan out enable-all/disable-all with optimistic update and rollback.
+      - Disable unavailable combinations with an explanatory tooltip; lock Security alerts on.
+      - Track dirty state, show a Save/Discard bar only when pending, emit a saved toast, handle per-row errors.
+      - Every switch carries an accessible name combining event and channel; grid is keyboard navigable; focus rings visible.
+      On mobile, render per-event cards instead of a wide grid. Add tests for fan-out, rollback, and the locked row, then wire the route.
+---
+
+## Anatomy
+
+The page is a single dense control: a **matrix**. Rows are **event types** with a label and optional description; columns are **delivery channels** with an icon and a column-level master switch. Every intersection is a **toggle cell**. A **section grouping** organizes events into bands, and a **save bar** appears at the bottom only when changes are pending.
+
+## How it works
+
+Preferences live in a flat map keyed by event and channel, so a cell reads and writes one entry. Toggling optimistically updates the map and rolls back if the request fails. Each switch builds an accessible name from its row and column so its purpose is unambiguous out of context.
+
+```tsx
+type Key = `${string}:${string}`; // eventId:channel
+function ToggleCell({ eventId, eventLabel, channel, on, locked, onToggle }: {
+  eventId: string; eventLabel: string; channel: string; on: boolean; locked?: boolean;
+  onToggle: (k: Key, next: boolean) => void;
+}) {
+  const key: Key = `${eventId}:${channel}`;
+  return (
+    <button
+      role="switch"
+      aria-checked={on}
+      aria-label={`${channel} for ${eventLabel}`}
+      disabled={locked}
+      onClick={() => onToggle(key, !on)}
+      className="h-6 w-11 rounded-full focus-visible:ring-2 disabled:opacity-50 aria-checked:bg-indigo-600 bg-gray-300"
+    />
+  );
+}
+```
+
+## Layout & structure
+
+On desktop a CSS grid sets the first column wide for event labels and equal columns for each channel, with a sticky header row carrying channel names and master switches. Section headers span the full width between bands. On mobile the grid is too wide, so it reflows into one card per event, each listing its channels as labeled toggle rows.
+
+## Content & copy
+
+Event labels are short and concrete: Mentions, Weekly digest, Failed payment. A muted sub-line clarifies scope, like When someone replies to your comment. Channel headers are single words. The master switch reads as Mute all email by column. The save bar uses Save changes and Discard. Locked rows show Always on near Security alerts.
+
+## States & edge cases
+
+A pending change reveals the save bar and a dirty dot; toggles update optimistically and revert on error with an inline message. Unavailable cells (no phone on file for SMS) render disabled with a tooltip explaining why. Security and other critical alerts are locked on and non-interactive. Show a saved toast on commit and a loading skeleton for the whole grid on first load.
+
+## Accessibility
+
+Each toggle is a `role="switch"` with `aria-checked` and a composed accessible name that includes both event and channel, so it stands alone for screen readers. Column master switches announce their scope. Disabled cells expose the reason via `aria-describedby`. The grid is fully keyboard operable, focus is visible, and the saved toast fires through an `aria-live` region.
+
+## Pitfalls
+
+- **Toggles named only by channel.** Email read out forty times is useless; name each switch with its event too.
+- **No reason on disabled cells.** A greyed toggle with no explanation confuses; attach a tooltip or describedby.
+- **A wide grid forced onto phones.** Reflow to per-event cards instead of horizontal scrolling a cramped matrix.
+- **Letting users mute mandatory alerts.** Lock security and legal notices on and make that visibly clear.
+- **Saving on every flip.** Batch into a dirty set with an explicit Save so users can change their mind before committing.
+
+## Variations
+
+A frequency variant adds a column for digest cadence (instant, daily, weekly) instead of pure on/off. A simplified single-channel variant drops the matrix for a flat toggle list. For enterprise, add an admin-enforced lock that overrides user choices on certain rows, shown with a badge.

@@ -1,0 +1,167 @@
+---
+slug: product-detail
+title: Product Detail
+pillar: page-templates
+category: ecommerce
+subcategory: product-detail
+tags: [ecommerce, pdp, gallery, variants, add-to-cart]
+summary: A product detail page that pairs an image gallery with title, price, variant selectors, and an add-to-cart action, then layers description and reviews below so a shopper can evaluate and buy one item.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: product-detail
+images:
+  cover: ""
+  gallery: []
+whatItIs: A product detail page (PDP) is the single-item screen where a shopper evaluates one product and decides to buy. A media gallery shows the item from several angles; a buy box holds the title, price, variant selectors (size, color), a quantity stepper, and the add-to-cart button; and supporting sections expand into a full description, specifications, and customer reviews.
+whereToUse:
+  - The destination for any product clicked from a listing or search
+  - Single-SKU landing pages for a featured or campaign product
+  - Any catalog item that needs variant selection before purchase
+whenNotToUse:
+  - Quick-view modals where a compact summary is enough
+  - Digital goods with no variants better sold from an inline buy button
+  - Bundles or configurators that need a multi-step builder, not a single buy box
+related: [product-listing, shopping-cart, checkout]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a product detail page in React + Tailwind. Two columns on desktop:
+      left is an image gallery (one large image plus a thumbnail strip), right is a
+      buy box with the product title, price, a short rating line, color swatches,
+      size buttons, a quantity stepper, and a big "Add to cart" button. Below the
+      columns, add a description section and a reviews section. Disable add-to-cart
+      until a size is chosen, and stack to one column on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Product Detail (PDP) as a React + TypeScript component.
+      - A `Gallery` with a main image and a clickable thumbnail strip that swaps it.
+      - A `BuyBox` containing the title, price (with compare-at strikethrough on
+        sale), a star rating with review count, a `ColorSwatches` group, a
+        `SizeSelector` of chips, a quantity stepper, and an `AddToCart` button.
+      - A `Description` block and a `Reviews` list with an average and a histogram.
+      Manage selected variant state; recompute price and stock per variant; disable
+      "Add to cart" with a hint until all required options are picked.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production PDP in React + TypeScript + Tailwind.
+      - Model a product with variants; selecting a color and size resolves a single
+        SKU that drives price, stock, and the active gallery images.
+      - Accessibility: the gallery thumbnails are a labelled list with a single
+        focusable active image; variant groups use fieldset/legend with radio
+        semantics; the price and stock live in an aria-live region so swaps are
+        announced; add-to-cart announces success politely.
+      - States: out-of-stock variants are disabled with a reason, back-in-stock
+        notify, loading skeletons for the gallery, and an error toast on add failure.
+      - Reserve image dimensions to avoid layout shift; lazy-load below-the-fold.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern product detail page. Left: a large rounded product image with
+      a vertical thumbnail strip beside it that swaps the main shot on click. Right:
+      a buy box — product name in bold, a price with a small "Save 20%" badge, a
+      gold star rating with "(128 reviews)", round color swatches, a row of size
+      pills, a quantity stepper, and a full-width dark "Add to cart" button with a
+      heart icon beside it for wishlist. Below: tabbed Description and Reviews with a
+      rating histogram. Generous whitespace, soft borders, responsive single column
+      on mobile.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a `/products/[handle]` PDP route to our Next.js app. Await `params`, fetch
+      the product server-side, and render `Gallery` and `BuyBox` from our component
+      library. Resolve the selected variant client-side from color and size, update
+      price and stock from it, and post to our cart API on add-to-cart with optimistic
+      UI. Build `VariantSelector` in `components/product/`, disable unavailable
+      combinations, keep the selected variant in the URL query, and add gallery
+      loading and add-to-cart error states.
+---
+
+## Anatomy
+
+A PDP is a buy box flanked by media, with supporting detail below:
+
+1. **Gallery** — a main image plus a thumbnail strip that swaps the active shot.
+2. **Title & price** — the product name, current price, and any compare-at price.
+3. **Variant selectors** — color swatches and size chips that resolve a SKU.
+4. **Quantity + add-to-cart** — a stepper and the primary purchase button.
+5. **Description** — long-form copy, specs, and shipping/returns detail.
+6. **Reviews** — an average rating, a histogram, and individual review entries.
+
+## How it works
+
+Selecting a color and size resolves a single SKU, and that SKU drives the price, the stock state, and which gallery images show. The add-to-cart button stays disabled until every required option is chosen, then posts the resolved SKU and quantity to the cart. Price and stock should announce politely so the change is not silent.
+
+```tsx
+export function BuyBox({ product }: { product: Product }) {
+  const [color, setColor] = useState(product.colors[0]);
+  const [size, setSize] = useState<string | null>(null);
+  const variant = resolveVariant(product, color, size);
+  const ready = Boolean(variant && variant.stock > 0);
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold">{product.title}</h1>
+      <p aria-live="polite" className="mt-2 text-xl">
+        {variant ? formatPrice(variant.price) : formatPrice(product.fromPrice)}
+      </p>
+      <SizeSelector sizes={product.sizes} value={size} onChange={setSize} />
+      <button
+        disabled={!ready}
+        onClick={() => addToCart(variant!.sku, 1)}
+        className="mt-6 w-full rounded-lg bg-slate-900 px-4 py-3 font-medium text-white disabled:opacity-40"
+      >
+        {ready ? "Add to cart" : "Select a size"}
+      </button>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+- Desktop uses a two-column split: gallery on the left, buy box on the right (`md:grid-cols-2`).
+- The buy box can be `sticky top-20` so the price and add-to-cart stay reachable while reading.
+- Thumbnails sit vertically beside the main image on wide screens, horizontally below it on mobile.
+- Description and reviews stack full-width beneath the fold, often in tabs or accordions.
+- On mobile everything collapses to one column with the gallery first and a sticky add-to-cart bar.
+
+## Content & copy
+
+- The title is the exact product name; the price shows currency and any savings clearly.
+- Variant labels are human ("Midnight Blue", "Medium"), not codes.
+- The add-to-cart label reflects state: "Add to cart", "Select a size", or "Sold out".
+- The description leads with benefits, then specifications; shipping and returns are easy to find.
+- Reviews show the average, the count, and a histogram so the spread is honest.
+
+## States & edge cases
+
+- **No size selected:** add-to-cart is disabled with an inline "Select a size" hint.
+- **Out-of-stock variant:** the option is disabled with a reason; offer a back-in-stock notify.
+- **On sale:** show the compare-at price with a strikethrough and a savings badge.
+- **Loading:** gallery and buy-box skeletons that reserve the final dimensions.
+- **Add failure:** keep the selection and show a non-blocking error with a retry.
+
+## Accessibility
+
+- One `h1` holds the product title; the gallery thumbnails are a labelled list.
+- Variant groups use `fieldset`/`legend` with radio semantics so the active option is announced.
+- Price and stock live in an `aria-live="polite"` region so variant swaps are spoken.
+- Swatches expose the color name, not hue alone, and keep visible focus rings.
+- Add-to-cart confirms success politely and keeps focus management sane after the action.
+
+## Pitfalls
+
+- **Color-only swatches** — relying on hue alone fails colorblind shoppers; always pair with a name.
+- **Silent price changes** — swapping a variant without announcing the new price strands assistive-tech users.
+- **Enabled add-to-cart with no variant** — letting a shopper add an unresolved SKU causes cart errors.
+- **Layout shift on load** — galleries without reserved dimensions jump as images arrive.
+- **Hiding stock until checkout** — surprising a shopper with sold-out at the cart erodes trust.
+
+## Variations
+
+- **Sticky mobile buy bar** — pin price and add-to-cart to the bottom on small screens.
+- **Bundle / frequently-bought-together** — add a cross-sell strip below the buy box.
+- **Configurable product** — replace simple variants with a step-by-step configurator for complex goods.

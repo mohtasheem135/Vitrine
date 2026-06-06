@@ -1,0 +1,134 @@
+---
+slug: the-cover
+title: The Cover
+pillar: layout-structure
+category: layout-primitives
+subcategory: the-cover
+tags: [layout, flexbox, centering, viewport, primitive]
+summary: A primitive that fills a region to a minimum height and vertically centers a principal child with optional header and footer.
+difficulty: intermediate
+stack: [css, tailwind, react]
+preview: the-cover
+images:
+  cover: ""
+  gallery: []
+whatItIs: A vertically oriented region that takes up at least a chosen height, often the full viewport, centers one principal element in the leftover space, and lets optional top and bottom elements such as a header and footer sit against the edges.
+whereToUse:
+  - Full-height landing hero with a logo on top and centered headline
+  - Auth or onboarding screens with a centered card
+  - Empty states that should sit middle of the screen
+whenNotToUse:
+  - Content that already fills or overflows the viewport naturally
+  - Layouts where vertical centering would push content above the fold
+related: [the-center, the-imposter, the-stack]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a reusable React + Tailwind Cover layout. It fills at least the
+      viewport height, vertically centers a principal child, and allows optional
+      header and footer slots pinned to top and bottom.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Cover layout primitive in React + TypeScript + Tailwind.
+      Props: minHeight (default 100vh, use 100svh), space (gap and padding),
+      header and footer slots, and children for the centered principal element.
+      Use flex flex-col with justify-center so the principal child sits in the
+      middle while header and footer hug the edges when present. Show a hero
+      example with a logo header and a centered headline.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a Cover component (React + TypeScript + Tailwind) from Every
+      Layout. It should be at least min-block-size tall, center its principal
+      child vertically, and allow optional first and last children to act as
+      header and footer. Explain why flex column with justify-center plus
+      margin-block auto on the principal child achieves this, and note svh versus
+      vh for mobile. Demo a full-screen hero.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Cover primitive for a React + TypeScript design
+      system. Use a flex column at least 100svh tall that vertically centers a
+      principal child with optional header and footer pinned to the edges. Support
+      minHeight and space props, document the API, give Storybook examples for a
+      hero and an auth screen, and address mobile viewport units and reduced
+      motion if any.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a Cover layout with Tailwind. Full viewport height, a small logo
+      header at the top, a centered headline and CTA in the middle, and a footer
+      note at the bottom. Use flex flex-col with justify-between and centered
+      middle content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable Cover layout component that fills the viewport height,
+      centers a principal child vertically, and supports optional header and
+      footer slots.
+---
+
+## What it is
+
+The Cover fills a vertical region — usually the whole viewport — and centers one *principal* element in the available space, while optionally letting a header and footer sit against the top and bottom edges. It is the right primitive for hero sections, splash and auth screens, and centered empty states, where you want "middle of the screen" without magic numbers.
+
+## How it works
+
+A flex column that is at least `min-block-size` tall does the heavy lifting. The principal child is centered by giving it `margin-block: auto`, which pushes equal space above and below it; any header or footer keeps its natural position at the edges because the auto margins only absorb the *leftover* space.
+
+```css
+.cover {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100svh;        /* svh handles mobile chrome */
+  padding: var(--space, 1.5rem);
+  gap: var(--space, 1.5rem);
+}
+.cover > * {
+  margin-block: 0;
+}
+.cover > .principal {
+  margin-block: auto;            /* centered in remaining space */
+}
+```
+
+Using `100svh` (the *small* viewport height) instead of `100vh` prevents the layout from being taller than the visible area when mobile browser bars are showing.
+
+```tsx
+type CoverProps = {
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
+  minHeight?: string; // e.g. "100svh"
+  children: React.ReactNode;
+};
+
+export function Cover({
+  header, footer, minHeight = "100svh", children,
+}: CoverProps) {
+  return (
+    <div
+      className="flex flex-col gap-6 p-6"
+      style={{ minBlockSize: minHeight }}
+    >
+      {header && <header>{header}</header>}
+      <div className="my-auto">{children}</div>
+      {footer && <footer>{footer}</footer>}
+    </div>
+  );
+}
+```
+
+The `my-auto` on the principal wrapper is the centering trick: it works whether or not a header or footer is present, so you do not need to switch between `justify-center` and `justify-between`.
+
+## When to use it
+
+Use the Cover for any "this should sit in the middle of a tall region" job: a marketing hero with a logo on top and a CTA centered, a login card on a full-height background, or an empty state that should not cling to the top. Pair it with the Center to constrain the principal child's width, and the Stack to space its inner content.
+
+## Pitfalls
+
+- **`100vh` on mobile.** It includes the area behind the browser toolbar, causing clipping and jump. Prefer `100svh` (or `100dvh` for dynamic behavior).
+- **Tall content plus centering.** If the principal child is taller than the viewport, auto margins collapse and it can overflow the top; allow scrolling and test with long content.
+- **Forgetting padding.** Without padding, centered content can touch the edges on short screens; give the Cover its own internal spacing.
+- **Misusing it as a generic centerer.** For absolute centering of a badge or modal over another element, the Imposter is the correct tool, not the Cover.

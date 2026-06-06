@@ -1,0 +1,140 @@
+---
+slug: holy-grail
+title: Holy Grail
+pillar: layout-structure
+category: page-scaffolds
+subcategory: holy-grail
+tags: [grid, layout, scaffold, semantic, full-height]
+summary: A classic full-height page with a header, footer, and a three-column middle of nav, main, and aside built with CSS Grid template areas.
+difficulty: intermediate
+stack: [css, tailwind, react]
+preview: holy-grail
+images:
+  cover: ""
+  gallery: []
+whatItIs: The Holy Grail is a whole-page skeleton with a header on top, a footer on the bottom, and a middle band split into three columns (left nav, fluid main, right aside) that fills the viewport height.
+whereToUse:
+  - Documentation sites with a nav rail and a table-of-contents aside
+  - Content apps that want both navigation and contextual side panels
+  - Dashboards or portals needing a stable full-height frame
+whenNotToUse:
+  - Simple marketing pages with a single content column
+  - Layouts where the sidebars carry no persistent value on the route
+related: [sidebar-layout, dashboard-shell, three-pane]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Holy Grail page layout in React and Tailwind. Full viewport height,
+      semantic header on top, footer on bottom, and a middle row of nav, main, and
+      aside. Use CSS Grid and dvh units.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a Holy Grail page scaffold in React + Tailwind with semantic
+      landmarks (header, nav, main, aside, footer). Requirements:
+      - Root grid is min-h-dvh with grid-template-rows of auto 1fr auto.
+      - The middle row is a nested grid with fixed-width nav and aside columns and
+        a fluid main center column (use minmax so main never collapses).
+      - Only main scrolls when content overflows; header and footer stay put.
+      - Collapse to a single column under md and hide the aside.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a Holy Grail layout component in React and Tailwind CSS. Use a CSS
+      Grid with grid-template-areas naming header, nav, main, aside, footer. The
+      page should be min-h-dvh, rows auto 1fr auto, with nav and aside at fixed
+      widths and main filling the rest. Wrap each region in the correct semantic
+      element and ensure the main region is the scroll container.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Holy Grail page scaffold in React + Tailwind +
+      TypeScript. Full-height shell using grid-template-rows auto 1fr auto and a
+      nested middle grid. Include semantic landmarks, a skip-to-content link,
+      proper aria-labels on nav and aside, overflow-y-auto with overscroll
+      containment on main, and a responsive collapse where nav becomes a drawer
+      and aside hides below the lg breakpoint.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a Holy Grail application shell. Header bar, footer bar, and a center
+      band split into a left navigation rail, a central scrolling main area, and a
+      right context aside. Full viewport height, CSS Grid, semantic HTML, and a
+      clean collapse to one column on mobile.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a full-height Holy Grail page with header, footer, and a three-column
+      middle (nav, main, aside) using CSS Grid template areas.
+---
+
+## What it is
+
+The Holy Grail is the canonical web page skeleton: a `header` across the top, a `footer` across the bottom, and a middle band carved into three columns — a left `nav`, a fluid `main`, and a right `aside`. The name comes from how hard this was to build before Flexbox and Grid (equal-height columns, a center column that wins the space, fixed-width rails). With CSS Grid and `grid-template-areas`, it is now a dozen readable lines.
+
+## How it works
+
+The page is a single grid that is at least one viewport tall. The rows are `auto 1fr auto` so the header and footer hug their content while the middle row absorbs all remaining height. The middle is itself a grid with two fixed rails and a fluid center.
+
+```css
+.holy-grail {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header"
+    "middle"
+    "footer";
+}
+.middle {
+  grid-area: middle;
+  display: grid;
+  /* nav | main | aside — main never drops below 0 */
+  grid-template-columns: 16rem minmax(0, 1fr) 18rem;
+}
+.main { grid-area: auto; overflow-y: auto; }
+```
+
+The same thing in React + Tailwind, using semantic landmarks and letting only `main` scroll:
+
+```tsx
+export function HolyGrail() {
+  return (
+    <div className="grid min-h-dvh grid-rows-[auto_1fr_auto]">
+      <header className="border-b px-6 py-4">Header</header>
+
+      <div className="grid grid-cols-1 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)_18rem] overflow-hidden">
+        <nav aria-label="Primary" className="hidden md:block border-r overflow-y-auto p-4">
+          Nav
+        </nav>
+
+        <main className="overflow-y-auto p-6">Main content</main>
+
+        <aside aria-label="Related" className="hidden lg:block border-l overflow-y-auto p-4">
+          Aside
+        </aside>
+      </div>
+
+      <footer className="border-t px-6 py-4">Footer</footer>
+    </div>
+  );
+}
+```
+
+The `minmax(0, 1fr)` on `main` is load-bearing: a bare `1fr` has a default `min-width: auto` that lets long words or wide children blow out the column. Clamping the min to `0` keeps `main` honest and lets `overflow-y-auto` do its job.
+
+## When to use it (and when not)
+
+Reach for the Holy Grail when a route genuinely needs both navigation and a contextual side panel that persist across the viewport — docs sites, knowledge bases, and portals are the sweet spot. Skip it for marketing pages or any route where the rails would sit mostly empty; an empty 16rem column is wasted real estate and a worse reading experience than a centered single column.
+
+## Responsive notes
+
+On mobile the three columns collapse to one. The `aside` is the first to go (hidden below `lg`), since contextual content is the least essential. The `nav` hides below `md` and is replaced by an off-canvas drawer toggled from a header button. At the smallest sizes the shell is effectively just header, scrolling main, and footer — the same `auto 1fr auto` rows, one column wide.
+
+## Pitfalls
+
+- **Use `dvh`, not `vh`.** Mobile browser chrome makes `100vh` taller than the visible area, leaving the footer below the fold. `100dvh` tracks the dynamic viewport.
+- **Set `min-width: 0` on the fluid column.** Without `minmax(0, 1fr)`, wide content (a `pre`, a table, a long URL) expands `main` and breaks the grid.
+- **Scroll the right element.** Put `overflow-y-auto` on `main` (and rails) — not on the page body — so the header and footer stay fixed and each region scrolls independently. Add `overflow-hidden` on the middle wrapper so children clip instead of pushing the page.
+- **Mind nested scroll chaining.** Add `overscroll-contain` on scroll regions so scrolling a rail to its end does not start scrolling the page behind it.

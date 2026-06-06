@@ -1,0 +1,199 @@
+---
+slug: plan-comparison
+title: Plan Comparison
+pillar: page-templates
+category: pricing-conversion
+subcategory: plan-comparison
+tags: [comparison, pricing, table, matrix, plans, checkmarks]
+summary: A detailed feature-by-feature comparison matrix across plans with a sticky header row of plan names and checkmarks for what each tier includes.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: plan-comparison
+images:
+  cover: ""
+  gallery: []
+whatItIs: A wide comparison matrix that lays every feature in rows against each plan in columns, so a buyer can verify exactly what a tier includes. The plan header row sticks while you scroll, cells use checkmarks or values, and feature groups break the table into scannable sections.
+whereToUse:
+  - Below or alongside pricing cards for buyers who want every detail
+  - The deep-dive section of a /pricing or /compare page
+  - Products with many features where tier differences are subtle
+whenNotToUse:
+  - Products with two or three obvious features where cards suffice
+  - Mobile-first audiences who will not scan a wide grid (use stacked cards)
+  - Pricing that is usage-based rather than feature-gated
+related: [pricing-page, saas-landing-hero, signup]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a plan comparison matrix in React + Tailwind as a `table` component.
+      The first column lists feature names; the remaining columns are plans
+      (Starter, Pro, Team). Cells hold a checkmark, an x/dash, or a value like
+      "10 GB". Group rows under section headings ("Core", "Collaboration",
+      "Support"). Make the plan header row sticky on scroll, highlight the
+      recommended plan's column, and let the table scroll horizontally on small
+      screens. Zebra-stripe rows and show focus rings on any links.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a feature comparison page as React + Tailwind components:
+      `ComparisonTable`, `PlanHeader`, `FeatureRow`, `GroupHeading`, `Cell`.
+      - Render a semantic `table` with a `thead` whose plan row is sticky
+        (position: sticky, top: 0) and stays above the body on scroll.
+      - FeatureRow: a left feature label (with an optional tooltip) and one Cell per
+        plan. Cell renders a check icon, a dash for "not included", or a text value.
+      - GroupHeading: a full-width row that labels a section of features.
+      - Highlight the recommended plan column with a subtle tinted background and a
+        "Recommended" tag in its header.
+      - Wrap the whole table in a horizontally scrollable container under md, and
+        pin the feature-name column so it stays visible while columns scroll.
+      Use one h1, scope table headers correctly, and give check/dash an accessible label.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production plan comparison table in React + TypeScript + Tailwind.
+      Requirements:
+      - Data-driven: typed `plans[]` and `featureGroups[]` (each feature has a label
+        and a value per plan that is boolean or string) generate the whole grid.
+      - Semantics: a real table with `scope="col"` on plan headers and `scope="row"`
+        on feature names; group headings use a `th` spanning the row; boolean cells
+        render a check/dash plus visually-hidden text ("Included" / "Not included").
+      - Sticky behavior: the plan header row sticks to the top; on mobile the first
+        column is frozen via sticky left so feature names stay readable while you
+        scroll columns horizontally.
+      - Accessibility: one h1, do not rely on color alone for the recommended column,
+        provide a keyboard-scrollable region with an accessible name.
+      - Performance: avoid re-rendering rows on scroll; keep the sticky header in CSS,
+        not JS scroll handlers.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean SaaS feature comparison table. Wide grid: leftmost column is feature
+      names, three plan columns across the top (Starter, Pro, Team). The Pro column
+      has a faint indigo tint and a "Recommended" pill in its header. Plan names sit
+      in a sticky top bar that stays put as you scroll the long list of features.
+      Rows are grouped under bold section labels like "Collaboration" and "Security".
+      Cells show a green check, a muted dash, or a small value like "Unlimited".
+      Subtle zebra striping, generous row height, rounded container. On phones the
+      table scrolls sideways while the feature column stays frozen on the left.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a comparison section to our Next.js + Tailwind app. Create
+      `components/pricing/ComparisonTable.tsx` plus small `FeatureRow` and `Cell`
+      helpers, and mount it in `app/(marketing)/pricing/page.tsx` under the plan
+      cards. Drive it from the same typed `pricing.config.ts` used by the cards
+      (extend it with `featureGroups`). Keep it a server component — the sticky
+      header and horizontal scroll are pure CSS. Reuse our table tokens, icon set,
+      and the "Recommended" badge style. Ensure header cells use scope attributes
+      and boolean cells include visually-hidden text for screen readers.
+---
+
+## Anatomy
+
+A comparison page is a **verification surface** — the buyer already has a hunch and wants
+to confirm a tier includes the thing they care about:
+
+1. **Heading** — the page `h1` ("Compare every feature") plus a short subhead.
+2. **Sticky plan header row** — the plan names (and prices) that pin to the top so columns
+   never lose their labels while you scroll a long feature list.
+3. **Feature group headings** — full-width rows ("Core", "Collaboration", "Support") that
+   chunk the matrix into scannable sections.
+4. **Feature rows** — a left-aligned feature name and one cell per plan.
+5. **Cells** — a check, a dash/x, or a value ("10 GB", "Unlimited").
+6. **Recommended column** — one plan tinted and tagged so the eye has an anchor.
+7. **Footer CTA row** — a CTA per column so the buyer can act from the bottom of the table.
+
+## How it works
+
+The matrix is **data-in, grid-out**: an array of plans for the columns and an array of
+feature groups for the rows. Booleans become a check or a dash; strings render verbatim.
+The sticky header and frozen first column are pure CSS, so scrolling stays smooth.
+
+```tsx
+function ComparisonTable({ plans, groups }: ComparisonProps) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left">
+        <thead className="sticky top-0 z-10 bg-white">
+          <tr>
+            <th scope="col" className="sticky left-0 bg-white p-4">Features</th>
+            {plans.map((p) => (
+              <th key={p.name} scope="col" className={p.recommended ? "bg-indigo-50 p-4" : "p-4"}>
+                {p.name}
+                {p.recommended && <span className="ml-2 text-xs text-indigo-600">Recommended</span>}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {groups.map((group) => (
+            <Fragment key={group.title}>
+              <tr><th scope="colgroup" colSpan={plans.length + 1} className="bg-slate-50 p-3 font-semibold">{group.title}</th></tr>
+              {group.features.map((f) => (
+                <tr key={f.label} className="border-t">
+                  <th scope="row" className="sticky left-0 bg-white p-4 font-normal">{f.label}</th>
+                  {f.values.map((v, i) => (
+                    <td key={i} className="p-4">
+                      {typeof v === "boolean"
+                        ? <span aria-label={v ? "Included" : "Not included"}>{v ? "✓" : "—"}</span>
+                        : v}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+- Wrap the `table` in an `overflow-x-auto` container so wide grids scroll instead of squeezing.
+- Make `thead` `sticky top-0` and the feature-name column `sticky left-0` so both labels persist.
+- Keep columns equal width; let the feature column be a bit wider for long labels.
+- Tint the recommended column its full height, header through footer, for a continuous anchor.
+- Group rows under clear section headers rather than one unbroken 40-row list.
+
+## Content & copy
+
+- **Feature labels:** name the capability, not the marketing phrase ("SSO", not "Enterprise-grade login").
+- **Values over checks** when a number matters ("3 seats" beats a bare check).
+- **Tooltips** for jargon — a small "?" that explains a feature without cluttering the row.
+- **Group names** the buyer recognizes ("Security", "Integrations"), ordered by importance.
+- **A CTA in each column footer** so the decision is one click from the proof.
+
+## States & edge cases
+
+- **No value vs not included:** a dash means "not in this tier"; an empty cell reads as a bug.
+- **Long labels:** wrap gracefully; don't let one label blow out row height across the table.
+- **Many plans:** beyond four columns, horizontal scroll is essential — freeze the first column.
+- **Add-on features:** mark "add-on" distinctly from "included" so buyers aren't misled.
+- **Mobile:** consider collapsing to a per-plan accordion if a frozen column still feels cramped.
+
+## Accessibility
+
+- Use a real `table` with `scope="col"` on plan headers and `scope="row"` on feature names.
+- Boolean cells pair the check/dash with visually-hidden text ("Included" / "Not included").
+- The recommended column must be conveyed with text, not color alone.
+- The scroll container is keyboard-focusable with an accessible name so it can be scrolled.
+- One `h1`; group headings are table headers (`th` with `scope="colgroup"`), not styled divs.
+
+## Pitfalls
+
+- **Color-only recommendation** — a tinted column is invisible to many users without a tag.
+- **A check with no label** — "✓" alone tells assistive tech nothing; add hidden text.
+- **Squeezing instead of scrolling** — narrow columns become unreadable; scroll the table.
+- **No sticky header** — by row 20 the buyer has lost which column is which.
+- **Faking a table with divs** — you lose row/column semantics screen readers depend on.
+
+## Variations
+
+- **Collapsible groups** so buyers expand only the sections they care about.
+- **Highlight-differences toggle** that dims rows where all plans match.
+- **Two-plan compare** ("Pro vs Team") for upgrade prompts inside the app.
+- **Sticky CTA footer** that pins the per-column buttons to the bottom of the viewport.

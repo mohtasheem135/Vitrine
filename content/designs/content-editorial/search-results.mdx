@@ -1,0 +1,146 @@
+---
+slug: search-results
+title: Search Results
+pillar: page-templates
+category: content-editorial
+subcategory: search-results
+tags: [search, results, facets, filters, pagination]
+summary: A results page with a query bar, faceted filters, result rows carrying titles and snippets, pagination, and a dedicated no-results state.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: search-results
+images:
+  cover: ""
+  gallery: []
+whatItIs: A search results page that echoes the query, offers facet filters in a sidebar, lists result rows with titles and highlighted snippets, paginates long sets, and shows a helpful no-results state when nothing matches.
+whereToUse:
+  - Site search
+  - Documentation search
+  - E-commerce listings
+  - Any catalog where users refine a query against many items
+whenNotToUse:
+  - The dataset is tiny enough for a single filterable list
+  - When results are best shown on a map or specialized visualization rather than rows
+related: [documentation, help-center, blog-index]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a Search Results page in React and Tailwind. A query bar at top
+      echoing the search term and result count, a facet filter sidebar, a list
+      of result rows (title, URL, snippet), and pagination. Include a clear
+      no-results state with suggestions. Use role="search" and keep facets and
+      pagination keyboard-accessible.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a Search Results page with React and Tailwind CSS.
+      Regions:
+        1. A query bar showing the current query in an editable input, a submit
+           button, and a result-count summary ("About 142 results").
+        2. A left sidebar of facets (category, date range, type) as checkbox or
+           radio groups with counts; selecting one refines results.
+        3. A main column of result rows: each has a title link, a breadcrumb/URL,
+           and a snippet with the matched terms highlighted.
+        4. Pagination at the bottom with prev/next and page numbers.
+      Critically, include a no-results state: a message, spelling suggestions,
+      and a way to clear filters. Ensure the search uses role="search", facets
+      announce changes, and result rows are keyboard-navigable.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production Search Results page in React + TypeScript with
+      Tailwind. Read the query and facets from URL params; render result rows
+      from typed data with highlighted snippet matches. Features: faceted
+      filtering with live counts that sync to the URL, a result-count summary,
+      pagination with prev/next and numbered pages, and skeleton loading rows.
+      Implement a robust no-results state with did-you-mean suggestions and a
+      "clear all filters" action. Accessibility: role="search" on the form,
+      aria-live region announcing result counts, focusable result links, and
+      visible focus rings. Debounce facet changes and memoize derived results.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a Search Results page. A top query bar with the search term and a
+      "142 results" caption. A left filter rail with collapsible facet groups
+      (Type, Category, Date) with counts. A main column of result rows: bold
+      title link, muted URL, two-line snippet with highlighted matches. Numbered
+      pagination at the bottom. Also design the empty state: a centered message,
+      suggested searches, and a clear-filters button. Clean, utilitarian,
+      readable aesthetic.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      In this React + Tailwind repo, add a Search Results route. Read query and
+      facet state from URL params. Render a query bar with role="search" and a
+      result-count summary, a facet sidebar with counts that update the URL,
+      result rows with highlighted snippets, and numbered pagination. Add
+      skeleton rows for loading and a no-results state with did-you-mean
+      suggestions and clear-filters. Wire an aria-live region for counts, ensure
+      focus-visible styles, and write tests for: filtering narrows results, the
+      no-results state renders when empty, and pagination changes the page param.
+---
+
+## Anatomy
+
+A search results page has four regions: the **query bar** that echoes and lets users edit the search, the **facet sidebar** for refining, the **results list** of rows with titles and snippets, and **pagination** for navigating large sets. A fifth, easily forgotten region is the **no-results state**, which deserves as much design care as the success path.
+
+The query bar confirms what was searched and how many matches were found. Facets let users narrow without retyping. Each result row gives just enough — title, location, snippet — to decide whether to click.
+
+## How it works
+
+Query and facet selections live in the URL so results are shareable and back-button friendly. Results render from typed data with the matched terms highlighted in the snippet. An `aria-live` region announces the result count when it changes. When zero results return, the page swaps to a dedicated empty state with suggestions and a clear-filters action.
+
+```tsx
+function ResultRow({ r, query }: { r: Result; query: string }) {
+  const parts = r.snippet.split(new RegExp(`(${query})`, "ig"));
+  return (
+    <li className="border-b py-4">
+      <a href={r.url} className="text-lg font-medium text-blue-700 hover:underline">
+        {r.title}
+      </a>
+      <p className="text-xs text-emerald-700">{r.url}</p>
+      <p className="mt-1 text-sm text-slate-600">
+        {parts.map((p, i) =>
+          p.toLowerCase() === query.toLowerCase()
+            ? <mark key={i}>{p}</mark>
+            : <span key={i}>{p}</span>
+        )}
+      </p>
+    </li>
+  );
+}
+```
+
+## Layout & structure
+
+A two-column layout pairs a fixed-width facet rail with a fluid results column. On mobile the facets collapse into a filter sheet or accordion above the results. The query bar spans the top. Pagination anchors the bottom of the results column. Result rows use a consistent vertical rhythm with a divider between them so dense lists stay readable.
+
+## Content & copy
+
+The result summary should be plain: "About 142 results for design system." Snippets must include the matched term in context, not generic descriptions. Facet labels need counts so users know what a filter will yield. The no-results copy should be encouraging and actionable: suggest corrected spellings, broader terms, or clearing filters.
+
+## States & edge cases
+
+Loading shows skeleton rows. Zero results triggers the no-results state. A single result still shows the summary. Applied facets that yield nothing should explain that filters, not the query, caused it. Extremely long queries and snippets need truncation. Pagination must clamp to valid ranges and disable prev/next at the ends.
+
+## Accessibility
+
+Wrap the query input in a `form` with `role="search"` and a labeled input. Announce result counts through an `aria-live="polite"` region. Facet groups should use proper fieldset/legend or radiogroup semantics with counts in the accessible name. Result links must be focusable with visible focus, and pagination controls need accessible names like "Go to page 3."
+
+## Pitfalls
+
+- **No dedicated no-results state.** Showing a blank list looks broken; design a state with suggestions and a clear-filters path.
+- **Filters not in the URL.** If facets don't sync to the URL, results aren't shareable and the back button surprises users.
+- **Snippets without the match.** Generic descriptions instead of highlighted matched text force users to open every result.
+- **Silent count changes.** Updating results without an aria-live announcement leaves screen-reader users unaware anything changed.
+- **Confusing filtered-empty with no-match.** Users blame the product unless the empty state distinguishes a too-narrow filter from a bad query.
+
+## Variations
+
+An e-commerce variant adds sort controls, price-range facets, and grid/list toggles. An infinite-scroll variant replaces pagination with progressive loading. A federated variant groups results by source (docs, blog, products). A type-ahead variant shows instant results as the user types directly under the query bar.

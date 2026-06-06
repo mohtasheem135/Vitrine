@@ -1,0 +1,121 @@
+---
+slug: sticky-positioning
+title: Sticky Positioning
+pillar: layout-structure
+category: positioning-stacking
+subcategory: sticky-positioning
+tags: [sticky, position, scroll, offset, overflow]
+summary: An element that scrolls normally until it reaches a top offset then pins in place while its container is in view.
+difficulty: beginner
+stack: [css, tailwind]
+preview: sticky-positioning
+images:
+  cover: ""
+  gallery: []
+whatItIs: An element set to position sticky behaves like a relative element until the scroll position crosses its threshold, then it sticks to a viewport edge while its scroll container is still on screen.
+whereToUse:
+  - Toolbars and table headers that should stay visible while scrolling
+  - Subnav or filter bars on long pages
+  - Call-to-action panels that follow a section
+whenNotToUse:
+  - When you need the element pinned no matter what is on screen
+  - Inside a container that clips or scrolls its own content
+  - On very short pages where there is nothing to scroll past
+related: [sticky-sidebar, sticky-section-header, fixed-overlay]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a React + Tailwind page section with a toolbar that uses position sticky
+      and a top-0 offset so it pins to the top as the user scrolls past it.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind article layout with a sticky toolbar.
+      - The toolbar uses sticky top-0 z-10 and a background so content does not show through.
+      - It pins once the user scrolls to it and unpins when its parent scrolls away.
+      - Add a comment explaining that an ancestor with overflow hidden or auto silently
+        breaks sticky, and that sticky needs room to travel inside its parent.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a sticky filter bar in React with Tailwind.
+      Requirements: position sticky, top offset of 16px via top-4, a solid or blurred
+      background, and a subtle bottom border that appears once stuck. Explain why the
+      direct scroll ancestor must not have overflow clipping for sticky to work.
+  - tool: gemini
+    variant: production
+    body: |
+      Create a production sticky page header in React and TypeScript with Tailwind.
+      Use sticky top-0, a z-index above body content, backdrop-blur with a translucent
+      background, and respect that any parent transform or overflow can break sticky.
+      Add an IntersectionObserver sentinel to toggle a shadow class only when pinned.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sticky toolbar component in React + Tailwind that pins to the top of the
+      viewport while its section is visible. Include a tall demo body so sticky is
+      observable, and use sticky top-0 with a backdrop blur.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a sticky header using CSS position sticky with top 0 and explain the
+      overflow gotcha that stops it from sticking.
+---
+
+## What it is
+
+`position: sticky` is a hybrid of relative and fixed. The element flows normally
+in the document until the page scrolls far enough that it would cross the offset
+you set (for example `top: 0`). At that point it "sticks" to that edge and stays
+there — but only while its containing block is still scrolling past. Once the
+parent has scrolled out of view, the sticky element leaves with it.
+
+## How it works
+
+You must give sticky a threshold with at least one of `top`, `bottom`, `left`, or
+`right`. Without an offset it never sticks.
+
+```css
+.toolbar {
+  position: sticky;
+  top: 0;            /* pins to the top edge of the scroll container */
+  z-index: 10;
+  background: white; /* required so scrolled content does not bleed through */
+}
+```
+
+```tsx
+<section className="relative">
+  <div className="sticky top-0 z-10 border-b bg-white/80 backdrop-blur px-4 py-3">
+    <h2 className="font-medium">Filters</h2>
+  </div>
+  <div className="h-[200vh] p-4">{/* tall content to scroll */}</div>
+</section>
+```
+
+The sticky element is positioned relative to its nearest scrolling ancestor, and
+it can only travel as far as the bottom of its parent. That is why it releases
+when the parent ends.
+
+## When to use it (and when not)
+
+Reach for sticky when something should stay visible *while a region is on screen*
+and then go away — section toolbars, table headers, a "jump to" subnav. Do not use
+it when the element must persist over the entire viewport regardless of scroll
+position; that is `fixed`. And skip it on pages too short to scroll, since sticky
+will simply look like a normal static element.
+
+## Pitfalls
+
+- **An ancestor with `overflow: hidden`, `auto`, or `scroll` silently kills it.**
+  Sticky attaches to the nearest scroll container. If a wrapper clips overflow,
+  that wrapper becomes the container and the element has no room to stick. This is
+  the single most common reason sticky "does nothing."
+- **No offset means no sticking.** `position: sticky` with no `top`/`bottom` value
+  behaves like `relative`. Always pair it with an offset.
+- **It can only stick within its parent's box.** A sticky element will not float
+  past the end of its containing block, so a short parent gives almost no travel.
+- **Transparent backgrounds let content show through.** Once pinned, the element
+  overlaps scrolling content, so give it a solid or blurred background and a
+  `z-index`, or the text underneath will read through it.

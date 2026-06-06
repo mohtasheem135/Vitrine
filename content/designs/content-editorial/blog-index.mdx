@@ -1,0 +1,185 @@
+---
+slug: blog-index
+title: Blog Index
+pillar: page-templates
+category: content-editorial
+subcategory: blog-index
+tags: [blog, index, cards, pagination, editorial]
+summary: A blog home that leads with one featured post, then a responsive grid of post cards with category filters and pagination.
+difficulty: beginner
+stack: [react, tailwind]
+preview: blog-index
+images:
+  cover: ""
+  gallery: []
+whatItIs: A blog landing page that surfaces recent writing as a scannable feed. A large featured post anchors the top, a grid of post cards fills the body, category chips filter the feed, and pagination (or load-more) walks through the archive.
+whereToUse:
+  - The /blog home of a product, agency, or personal site
+  - A content hub that publishes regularly and needs browsing
+  - Any archive that benefits from category filtering and paging
+whenNotToUse:
+  - A single long-form article (use the Blog Article template)
+  - A handful of posts that fit on one screen with no paging
+  - A docs or reference site with hierarchical navigation
+related: [blog-article, news-magazine, search-results]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a blog index page in React + Tailwind. Break it into:
+      a page header (title + one-line description), a row of category
+      filter chips, one large featured post card spanning the full
+      width (cover image left, title + excerpt + meta right), then a
+      responsive grid of post cards (image, category tag, title,
+      2-line excerpt, author + date). End with numbered pagination.
+      Cap the content at max-w-6xl and center it. Make the grid
+      1 column on mobile, 2 on tablet, 3 on desktop.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a composable blog index in React + Tailwind from these
+      components: BlogHeader, CategoryFilter, FeaturedPost, PostGrid,
+      PostCard, Pagination.
+      - CategoryFilter: a horizontal scrollable row of chips, the active
+        chip filled, the rest outlined; "All" is the default.
+      - FeaturedPost: a 2-column card (image | copy) on desktop, stacked
+        on mobile, with a larger title than the grid cards.
+      - PostCard: 16:9 image with rounded corners, a small category label,
+        an h3 title (line-clamp-2), a muted excerpt (line-clamp-2), and a
+        footer with author avatar, name, and date.
+      - Pagination: numbered pages with prev/next, current page marked
+        with aria-current="page".
+      Drive everything from a typed posts[] array and keep one h1 (the
+      page title); card titles are h3.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production blog index in React + TypeScript + Tailwind.
+      Requirements:
+      - Data-driven: a Post type (slug, title, excerpt, cover, category,
+        author, date, readingTime) feeds the featured slot and the grid.
+      - Accessibility: a single h1 for the page, card titles as linked
+        h3s where the whole card is clickable but the title is the
+        accessible link; filter chips as a tablist or a labelled button
+        group; pagination with aria-current and visible focus rings.
+      - Performance: lazy-load grid images below the fold, give the
+        featured cover fetchpriority high, and set width/height to avoid
+        layout shift; line-clamp excerpts to keep card heights even.
+      - Handle the empty state (no posts match the active filter) with a
+        clear message and a reset link.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean blog homepage. Centered header with a bold title and a
+      muted subtitle. Under it, a row of pill-shaped category filters
+      (the active one solid indigo, others light gray). A big featured
+      post: rounded cover image on the left, on the right a category
+      label, a large title, a two-line excerpt, and an author row with a
+      small avatar. Below, a 3-column grid of post cards with rounded
+      images, category tags, titles, short excerpts, and meta. Numbered
+      pagination at the bottom. Generous whitespace, rounded-2xl cards,
+      soft shadows, fully responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a blog index route to our Next.js + Tailwind app. Read posts
+      from MDX frontmatter via our content layer (do not read files in
+      the page). Create components/blog/ with FeaturedPost, PostCard,
+      CategoryFilter, and Pagination, and compose them in
+      app/(site)/blog/page.tsx. Use next/image for covers (priority on
+      the featured one). Make category filtering a server-side search
+      param (?category=) and pagination a ?page= param so URLs are
+      shareable. Add page metadata and keep card components server
+      components unless the filter row needs interactivity.
+---
+
+## Anatomy
+
+A blog index is a **feed with a lead**, assembled from a few repeating parts:
+
+1. **Page header** — the blog title (`<h1>`) and a one-line description of what it covers.
+2. **Category filters** — a row of chips that narrow the feed to one topic; "All" resets it.
+3. **Featured post** — one oversized card that gives the latest or editor-picked piece more weight.
+4. **Post grid** — a responsive grid of post cards, each a cover image, category, title, excerpt, and meta.
+5. **Pagination** — numbered pages or a load-more button that walks the archive.
+
+## How it works
+
+The page is a **list render with one item promoted**: the first (or pinned) post renders as a large featured card, and the rest map into a uniform grid. Filtering and paging are just slices of the same array, ideally reflected in the URL so a view is shareable.
+
+```tsx
+type Post = {
+  slug: string; title: string; excerpt: string;
+  cover: string; category: string; author: string; date: string;
+};
+
+export function BlogIndex({ posts, category = "All" }: { posts: Post[]; category?: string }) {
+  const filtered = category === "All" ? posts : posts.filter((p) => p.category === category);
+  const [featured, ...rest] = filtered;
+
+  return (
+    <main className="mx-auto max-w-6xl px-6 py-16">
+      <h1 className="text-4xl font-bold tracking-tight">The Blog</h1>
+      <p className="mt-2 text-slate-500">Notes on building, design, and shipping.</p>
+
+      <CategoryFilter active={category} />
+
+      {featured ? <FeaturedPost post={featured} /> : <EmptyState />}
+
+      <ul className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {rest.map((post) => (
+          <li key={post.slug}>
+            <PostCard post={post} />
+          </li>
+        ))}
+      </ul>
+
+      <Pagination />
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+- Cap the body at `max-w-6xl` and center it; the header copy can sit narrower for a calmer measure.
+- The featured card is **2-column on desktop** (image | copy) and stacks on mobile.
+- The grid steps from 1 → 2 → 3 columns (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`) with even gaps.
+- `line-clamp` excerpts and titles so cards keep a consistent height regardless of content length.
+- Keep the filter row horizontally scrollable on narrow screens rather than wrapping into many rows.
+
+## Content & copy
+
+- **Page title:** name the blog, not "Blog" alone, if the brand benefits ("The Changelog," "Field Notes").
+- **Excerpts:** write 1–2 sentences that earn the click; don't just truncate the first paragraph mid-word.
+- **Category labels:** short, consistent, title-cased — they double as filter chips.
+- **Meta:** author and date build trust; reading time sets expectations.
+
+## States & edge cases
+
+- **No results:** when a filter matches nothing, show a friendly message and a "Clear filter" reset, not a blank grid.
+- **Missing cover image:** fall back to a solid color block or a category-tinted placeholder so the card grid stays even.
+- **Long titles/excerpts:** clamp with `line-clamp-2`; never let one card grow taller and break the row rhythm.
+- **One or two posts:** hide pagination and center a short grid rather than leaving awkward empty columns.
+
+## Accessibility
+
+- Exactly **one `<h1>`** (the page title); featured and card titles are `<h2>`/`<h3>` in order.
+- When the whole card is a link, the **title is the accessible link text** — avoid duplicate "Read more" links that confuse screen readers.
+- Category chips work as a labelled button group or `tablist`; the active one is programmatically marked.
+- Pagination marks the current page with `aria-current="page"` and keeps prev/next focusable with visible focus rings.
+
+## Pitfalls
+
+- **Truncating excerpts mid-word** — write real summaries or clamp on full sentences.
+- **Uneven card heights** — without clamps and reserved image ratios the grid looks broken.
+- **Filters that don't touch the URL** — a filtered view should be linkable and survive a refresh.
+- **No empty state** — a filter with zero matches should explain itself, not show nothing.
+- **Two competing links per card** — keep one clear destination per post.
+
+## Variations
+
+- **Load-more / infinite scroll** instead of numbered pages for casual browsing.
+- **No featured post** — a pure uniform grid when no single piece deserves promotion.
+- **List layout** (no covers) for text-forward or developer blogs.
+- **Tag cloud sidebar** alongside the grid for sites with many topics.

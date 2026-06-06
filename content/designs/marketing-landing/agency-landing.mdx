@@ -1,0 +1,166 @@
+---
+slug: agency-landing
+title: Agency / Studio
+pillar: page-templates
+category: marketing-landing
+subcategory: agency-landing
+tags: [agency, studio, portfolio, services, hero]
+summary: A creative agency or studio homepage with a bold expressive hero, a services grid, selected work, client logos, and a clear contact call to action.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: agency-landing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A creative studio homepage that opens with an expressive bold hero, lays out a services grid, showcases selected work, reinforces credibility with client logos, and closes with a strong contact call to action.
+whereToUse:
+  - Design, branding, or development studios presenting their craft and offering.
+  - Freelance collectives that need to look established and project-driven.
+  - Agencies pitching to prospective clients who judge by visual quality.
+whenNotToUse:
+  - Product companies whose value is a feature set rather than a service.
+  - E-commerce stores that need cart and catalog flows.
+  - Pages where rapid lead-form conversion outweighs portfolio storytelling.
+related: [portfolio-home, contact-page, saas-landing-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a creative agency homepage in React and Tailwind CSS. Top to bottom:
+      a bold expressive hero with the studio name and a one-line positioning
+      statement; a services grid of three to six cards; a selected-work section
+      with a few project thumbnails; a row of client logos; and a contact CTA at
+      the bottom. Make it responsive so the grids collapse to one column on mobile.
+      Use semantic sections and accessible alt text for all images and logos.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a complete creative agency / studio landing page with React components
+      and Tailwind CSS. Sections in order:
+      1. Bold hero: large display headline, a positioning sentence, and a CTA link
+         to the contact section.
+      2. Services grid: cards with an icon, title, and short description, in a
+         responsive grid (3 columns desktop, 2 tablet, 1 mobile).
+      3. Selected work: a gallery of project cards with image, client, and category,
+         each linking to a case study.
+      4. Client logos: a muted, evenly spaced logo row.
+      5. Contact CTA: a centered prompt with an email or button.
+      Include hover states on work cards, accessible image alt text, and keyboard
+      focus styles. Provide full code with mock projects and logos.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready agency studio homepage in React, TypeScript, and
+      Tailwind CSS. Implement a bold hero, a typed services grid, a selected-work
+      gallery, a client-logo row, and a contact CTA. Requirements: a Project and
+      Service type, data-driven grids mapped from arrays, responsive image handling
+      with width and height to avoid layout shift, lazy-loaded work thumbnails,
+      WCAG AA contrast, keyboard-navigable cards with visible focus, and reduced-
+      motion handling for hover and entrance animations. Componentize cleanly.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a striking creative-studio homepage. Oversized editorial hero with a
+      bold display typeface and a short positioning line on a clean background.
+      Below: a services grid of elegant cards, a selected-work section with large
+      hover-zoom project images and overlay captions, a quiet grayscale client-logo
+      row that colors on hover, and a confident contact CTA band. Mobile-first,
+      lots of whitespace, rounded corners, tasteful motion. Tailwind only.
+  - tool: cursor
+    variant: production
+    body: |
+      In this repo, build an agency studio homepage as a React + TypeScript route
+      with Tailwind. Create components: Hero, ServicesGrid, SelectedWork, ClientLogos,
+      and ContactCTA. Drive ServicesGrid and SelectedWork from typed arrays. Work
+      cards link to case-study routes and show an overlay caption on hover and focus.
+      Add alt text, focus-visible rings, lazy loading on thumbnails, and a prefers-
+      reduced-motion guard for hover zoom. Keep components presentational and pass
+      data via props. Provide the files and sample data.
+---
+
+## Anatomy
+
+An agency homepage sells craft, so its anatomy front-loads visual confidence. A
+bold hero establishes tone and positioning. A services grid tells visitors what
+the studio does. Selected work proves it can deliver. Client logos borrow
+credibility from recognizable names. A contact CTA converts interest into a
+conversation. Together they form a narrative from identity to proof to action.
+
+## How it works
+
+The page is data-driven: services and projects render from typed arrays, so
+adding a new offering or case study is a one-line change. Work cards reveal an
+overlay caption on hover and focus, and the contact CTA links to a form or mail
+target. The hero sets the visual register that the rest of the page maintains.
+
+```tsx
+type Project = { slug: string; title: string; client: string; category: string; image: string };
+
+function SelectedWork({ projects }: { projects: Project[] }) {
+  return (
+    <section aria-labelledby="work-heading" className="mx-auto max-w-6xl px-6 py-20">
+      <h2 id="work-heading" className="text-3xl font-bold">Selected work</h2>
+      <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map((p) => (
+          <li key={p.slug} className="group relative overflow-hidden rounded-2xl">
+            <a href={`/work/${p.slug}`} className="block focus-visible:ring-2 focus-visible:ring-black">
+              <img src={p.image} alt={`${p.title} for ${p.client}`} loading="lazy"
+                   className="aspect-video w-full object-cover transition group-hover:scale-105" />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 p-4 text-white">
+                <p className="text-sm opacity-80">{p.category}</p>
+                <p className="font-semibold">{p.title}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+```
+
+## Layout & structure
+
+A centered max-width container governs each section with consistent horizontal
+padding. The hero spans full width for impact. The services grid uses three
+columns on desktop, two on tablet, and one on mobile. Selected work mirrors that
+responsive grid with image-led cards. Client logos sit in an evenly spaced,
+muted row, and the contact CTA forms a distinct closing band.
+
+## Content & copy
+
+The hero positioning line should say what the studio makes and for whom in one
+sentence. Service titles are nouns, descriptions are outcome-focused, and project
+captions name the client and discipline. Logos need no text. The contact CTA copy
+should be inviting and specific, such as "Start a project" rather than "Contact".
+
+## States & edge cases
+
+Work cards need hover and focus states and a graceful fallback when an image is
+missing. With fewer than three projects, the grid should still look intentional,
+not sparse. If client logos are confidential, replace them with anonymized
+industry labels. The contact CTA must remain reachable even if the work section
+is empty during early stages.
+
+## Accessibility
+
+Provide descriptive alt text that includes the client and project. Use one H1 in
+the hero and section headings below it. Ensure work cards are fully keyboard
+operable with visible focus, that logo images carry meaningful alt or are marked
+decorative, and that hover-only information is also exposed on focus. Respect
+`prefers-reduced-motion` for zoom and entrance effects.
+
+## Pitfalls
+
+- **Style over substance.** A gorgeous hero with no clear services list leaves prospects unsure what you sell. Pair beauty with clarity.
+- **Hover-only captions.** Information shown only on mouse hover is invisible to keyboard and touch users. Expose it on focus too.
+- **Logo soup.** Cramming dozens of client logos reads as desperate. Curate a confident, recognizable few.
+- **Missing image dimensions.** Thumbnails without set sizes cause layout shift as they load. Reserve space to keep the grid stable.
+- **Weak contact close.** Ending on a vague "Contact us" wastes the momentum the work built. Use an action-oriented CTA.
+
+## Variations
+
+Swap the static work grid for a filterable gallery by discipline. Add a short
+about or team strip between work and contact for relationship-driven studios.
+Replace logos with a testimonials carousel, or lead with a full-bleed video hero
+when motion is core to the studio's craft.

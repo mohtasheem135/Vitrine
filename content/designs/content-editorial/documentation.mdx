@@ -1,0 +1,182 @@
+---
+slug: documentation
+title: Documentation
+pillar: page-templates
+category: content-editorial
+subcategory: documentation
+tags: [docs, three-column, toc, nav, code]
+summary: A three-column docs page with a left nav tree, a centered content column, a right table of contents, prev/next links, and styled code blocks.
+difficulty: advanced
+stack: [react, tailwind]
+preview: documentation
+images:
+  cover: ""
+  gallery: []
+whatItIs: The canonical developer-docs layout. A persistent left navigation tree organizes the whole site, the centered column holds the current page at a readable width, a right table of contents jumps within the page, and prev/next links walk the reader through an ordered sequence.
+whereToUse:
+  - Product, API, and library documentation sites
+  - Internal handbooks and engineering wikis
+  - Any reference content with a deep, ordered hierarchy
+whenNotToUse:
+  - A single article with no site-wide hierarchy (use Blog Article)
+  - Casual help content best served by search (use Help Center)
+  - Marketing pages where reading is not the primary task
+related: [blog-article, help-center, changelog]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a documentation page in React + Tailwind with a three-column
+      layout: a left sidebar navigation tree (collapsible sections of
+      links, the current page highlighted), a centered content column
+      held to a readable width (~70ch) with styled prose and code
+      blocks, and a right "On this page" table of contents listing the
+      page's h2/h3 headings. At the bottom of the content, add prev/next
+      links to the previous and next pages. On tablet the right table of
+      contents hides; on mobile the left nav becomes a slide-in drawer
+      behind a button.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a docs layout in React + Tailwind from: DocsShell,
+      SidebarNav, DocContent, PageToc, PrevNext, CodeBlock.
+      - DocsShell: a 3-column grid — fixed-width left nav, fluid centered
+        content capped near 70ch, fixed-width right table of contents.
+      - SidebarNav: grouped, collapsible sections; the active page is
+        highlighted and its group is expanded; the tree is independently
+        scrollable and sticky.
+      - PageToc: generated from headings, scroll-spy highlights the
+        in-view section, labelled "On this page".
+      - CodeBlock: monospace, horizontal scroll for long lines, a copy
+        button, optional filename header and line highlighting.
+      - PrevNext: two cards at the foot of the page linking the adjacent
+        pages in reading order.
+      Keep one h1 per page; sections are h2, sub-points h3.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production documentation template in React +
+      TypeScript + Tailwind.
+      Requirements:
+      - Three columns: sticky scrollable left nav tree, content capped
+        near 70ch, sticky right table of contents with
+        IntersectionObserver scroll-spy.
+      - Accessibility: each region is a labelled landmark (primary nav,
+        in-page nav), one h1 per page, ordered headings, a skip link to
+        content, visible focus rings, and aria-current on the active nav
+        item.
+      - Code blocks: accessible copy buttons with status feedback, focus
+        styles, and horizontal scroll rather than wrapping.
+      - Performance: keep the nav tree out of the content bundle where
+        possible and lazy-load heavy embeds.
+      - Handle deep nesting (indent levels clearly), a missing right
+        table of contents (single-heading pages), and the mobile drawer.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean developer documentation page, three columns. Left: a
+      vertical navigation tree with grouped, collapsible sections of
+      links; the current page highlighted with an accent bar. Center: a
+      readable content column (~70 characters wide) with an h1, prose,
+      subheadings, callout boxes (note/warning), and dark code blocks
+      with a small copy button in the corner. Right: a slim "On this
+      page" table of contents, the active section highlighted. At the
+      bottom of the content, two prev/next cards. Light theme, subtle
+      borders between columns, monospace code, comfortable spacing.
+      Responsive: right table of contents hides on tablet, left nav
+      becomes a drawer on mobile.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a docs section to our Next.js + Tailwind app rendered from MDX.
+      Build app/(docs)/layout.tsx with the three-column shell and a
+      [...slug]/page.tsx that renders the MDX through our content layer.
+      Generate SidebarNav from a docs manifest (ordered tree) and PageToc
+      from the MDX heading list with scroll-spy (client component). Style
+      prose with @tailwindcss/typography capped near 70ch and provide a
+      CodeBlock MDX component with a copy button. Compute PrevNext from
+      the manifest order. Add labelled nav landmarks, a skip link, and
+      generateMetadata from frontmatter. Mobile: left nav in a Sheet/
+      Drawer.
+---
+
+## Anatomy
+
+A documentation page is a **three-column reference shell**:
+
+1. **Left nav tree** — the whole site's hierarchy as collapsible, grouped links; the current page is highlighted.
+2. **Content column** — the current page (`<h1>` + prose + code) at a readable width in the center.
+3. **Right table of contents** — "On this page," the current page's headings, with scroll-spy.
+4. **Prev/next** — cards at the foot of the content that walk the ordered sequence.
+5. **Code blocks** — styled, copyable, horizontally scrollable monospace blocks woven through the prose.
+
+## How it works
+
+The shell is a **fixed–fluid–fixed grid**: a fixed-width left nav, a fluid centered content column, and a fixed-width right table of contents. Both rails are sticky and scroll independently of the body. The nav tree is data-driven from an ordered manifest, which also computes prev/next.
+
+```tsx
+function DocsShell({ nav, toc, children, prev, next }: DocsShellProps) {
+  return (
+    <div className="mx-auto grid max-w-screen-2xl grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_16rem]">
+      <nav aria-label="Documentation" className="sticky top-16 hidden h-[calc(100vh-4rem)] overflow-auto lg:block">
+        <SidebarTree items={nav} />
+      </nav>
+
+      <article className="mx-auto w-full max-w-[70ch] px-6 py-10">
+        {children}
+        <PrevNext prev={prev} next={next} />
+      </article>
+
+      <nav aria-label="On this page" className="sticky top-16 hidden h-[calc(100vh-4rem)] overflow-auto xl:block">
+        <PageToc items={toc} />
+      </nav>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+- The grid is **fixed left (16rem) · fluid center (~70ch) · fixed right (16rem)**.
+- Both rails are `sticky` and `overflow-auto` so they scroll within the viewport, not the page.
+- The content column is capped near **70ch** for readable prose; code blocks may exceed it.
+- **Responsive collapse:** the right table of contents drops at the `xl` breakpoint; the left nav drops at `lg` and becomes a slide-in drawer on mobile.
+- Indent nested nav levels clearly so the hierarchy reads at a glance.
+
+## Content & copy
+
+- **Page title:** the task or concept ("Authentication," "Installing the CLI"), not the section name alone.
+- **Nav labels:** short, parallel, and stable — they are the site's mental model.
+- **Code blocks:** runnable and minimal; add a filename header when the path matters.
+- **Callouts:** reserve note/warning boxes for genuinely important asides, not decoration.
+
+## States & edge cases
+
+- **No right table of contents:** single-heading pages should drop the rail and let content use the freed width.
+- **Long table of contents:** the rail is independently scrollable so it never overflows the viewport.
+- **Deep nesting:** beyond ~3 levels, indentation alone gets noisy — collapse inactive groups by default.
+- **Missing hero/figure:** docs rarely need a hero, but figures should reserve dimensions to avoid layout shift.
+- **Mobile:** the left nav lives in a drawer; the right table of contents becomes a collapsible "On this page" block above the content.
+
+## Accessibility
+
+- Each region is a **labelled landmark** — `aria-label="Documentation"` on the primary nav, `"On this page"` on the in-page nav.
+- Exactly **one `<h1>`** per page; sections are `<h2>`, sub-points `<h3>`, with no skipped levels.
+- A **skip link** jumps from the top straight to the content column.
+- The active nav item carries `aria-current="page"`; all links and the copy button have visible focus rings.
+- Code copy buttons announce success (e.g. an `aria-live` "Copied" status).
+
+## Pitfalls
+
+- **A nav tree that loses your place** — always highlight the active page and expand its group.
+- **Full-width content** — uncapped docs prose is exhausting; hold it near 70ch.
+- **Wrapping long code lines** — horizontal scroll preserves meaning; wrapping mangles it.
+- **Unlabelled landmarks** — two navs with no labels are indistinguishable to screen readers.
+- **No prev/next** — readers following a sequence need an obvious way forward.
+
+## Variations
+
+- **Two-column** (no right table of contents) for shorter pages or simpler products.
+- **Versioned docs** with a version switcher in the left nav header.
+- **Tabbed code blocks** for multi-language examples (npm/yarn/pnpm, curl/JS/Python).
+- **Inline search** (a command palette) layered over the nav tree for large doc sets.

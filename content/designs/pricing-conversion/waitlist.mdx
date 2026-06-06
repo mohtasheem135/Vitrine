@@ -1,0 +1,170 @@
+---
+slug: waitlist
+title: Waitlist
+pillar: page-templates
+category: pricing-conversion
+subcategory: waitlist
+tags: [waitlist, pre-launch, email-capture, referral, social-proof]
+summary: A pre-launch waitlist page with a centered hero, a single email capture, a referral or position hint, and a social-proof count of people already signed up.
+difficulty: beginner
+stack: [react, tailwind]
+preview: waitlist
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pre-launch waitlist page centered on a single email capture, reinforced with a queue position or referral hint and a live social-proof count of people who have already joined.
+whereToUse:
+  - Pre-launch products gauging demand before opening access.
+  - Invite-only betas that release seats in waves.
+  - Referral-driven launches where position improves by sharing.
+whenNotToUse:
+  - Live products that can onboard users immediately.
+  - Pages that need to sell features or compare plans first.
+  - Campaigns requiring rich profile data rather than just an email.
+related: [coming-soon, signup, saas-landing-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a pre-launch waitlist page in React and Tailwind CSS. Center everything:
+      a short hero headline and subhead explaining what's coming; a single email
+      input with a join button; a line showing the user's position after they join
+      and a referral hint to move up; and a social-proof count of how many people
+      have already joined. Make it responsive and mobile-first. Add submitting,
+      success, and error states, validate the email, and label the input accessibly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a complete pre-launch waitlist page using React and Tailwind CSS,
+      centered single-column. Elements:
+      1. Hero: a concise headline, one-sentence description of the product, and the
+         social-proof count (e.g. "2,481 people waiting").
+      2. Email capture: one input plus a Join button.
+      3. After joining: show the user's queue position and a referral hint with a
+         shareable link to move up the list.
+      Handle idle, submitting, success, and error states; validate the email inline;
+      and use an aria-live region to announce the position. Provide the full code
+      with a mocked join() that returns a position number.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready waitlist page in React, TypeScript, and Tailwind
+      CSS. Implement a centered hero with a social-proof count, an email-capture
+      form, and a post-join state showing queue position plus a referral link.
+      Requirements: typed state for status, position, and count; controlled input
+      with inline validation; a mocked async join() returning position and updated
+      count; copy-to-clipboard on the referral link with feedback; aria-live for the
+      position announcement; WCAG AA contrast; visible focus; and reduced-motion
+      support. Keep handlers testable and components small.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek pre-launch waitlist page, centered and mobile-first. A tight
+      hero with a bold headline, a one-line teaser, and a small social-proof pill
+      ("2,481 already waiting"). One email input with a Join button on a soft
+      gradient. After joining, reveal a card showing the user's spot in line and a
+      Share to move up referral link with a copy button. Minimal, lots of
+      whitespace, rounded-2xl, soft shadow, subtle confetti on success. Tailwind only.
+  - tool: cursor
+    variant: production
+    body: |
+      In this repo, build a waitlist page as a React + TypeScript route with Tailwind,
+      centered single column. Create components: WaitlistHero, JoinForm, and
+      PositionCard. JoinForm validates email and manages idle/submitting/success/
+      error states, calling a stubbed join() that resolves to { position, count }.
+      On success, render PositionCard with the position and a referral link plus a
+      copy-to-clipboard button. Show the social-proof count in the hero. Add an
+      aria-live region for the position, focus-visible rings, and a prefers-reduced-
+      motion guard. Provide the files.
+---
+
+## Anatomy
+
+A waitlist page has one job: capture an email before the product is ready. The
+centered hero states what is coming in a sentence. A single email field removes
+every barrier to joining. After submission, a position indicator and referral hint
+turn a passive signup into an active sharer, and a live social-proof count makes
+the queue feel real and worth joining.
+
+## How it works
+
+The form posts an email and receives a queue position and an updated count. The UI
+then swaps from the capture state to a position card with a shareable referral
+link. Because the only required field is the email, the path from arrival to joined
+is a single interaction.
+
+```tsx
+function JoinForm({ onJoined }: { onJoined: (r: { position: number; count: number }) => void }) {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setStatus("error");
+    setStatus("submitting");
+    try {
+      onJoined(await join(email));
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="mx-auto flex max-w-sm gap-2">
+      <label htmlFor="wl-email" className="sr-only">Email address</label>
+      <input id="wl-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+             placeholder="you@email.com" className="flex-1 rounded-lg border px-4 py-2" />
+      <button disabled={status === "submitting"} className="rounded-lg bg-black px-5 py-2 text-white">
+        {status === "submitting" ? "Joining…" : "Join"}
+      </button>
+    </form>
+  );
+}
+```
+
+## Layout & structure
+
+The page is a single centered column, mobile-first, with the hero, form, and
+social-proof count stacked vertically inside a narrow max-width container. After
+joining, the form region is replaced in place by a position card so the layout
+never jumps awkwardly. Generous whitespace keeps the single email field
+unmistakably the focus.
+
+## Content & copy
+
+The headline should tease the product without overpromising. The subhead explains
+what joiners get and roughly when. The social-proof count uses a real, formatted
+number. The position copy should feel rewarding, such as "You're #482 in line",
+and the referral hint should make the benefit of sharing explicit, such as moving
+up for each friend who joins.
+
+## States & edge cases
+
+Handle idle, submitting, success, and error states, plus an already-joined email
+that returns the existing position rather than erroring. If the count service is
+unavailable, hide the count rather than show zero. Guard the referral link copy
+action with feedback, and gracefully handle a launch that has already opened by
+redirecting to signup.
+
+## Accessibility
+
+Use one H1 in the hero and a real label on the email input. Announce the queue
+position through an aria-live region so screen readers hear the result. Ensure the
+copy-link button has an accessible name and confirms its action. Meet WCAG AA
+contrast, keep focus visible, and respect `prefers-reduced-motion` for confetti or
+entrance effects.
+
+## Pitfalls
+
+- **Asking for more than email.** Extra fields on a waitlist crush conversion. Collect only the email until launch.
+- **Fake social proof.** A count that never changes or is obviously invented backfires. Use a real, live number or omit it.
+- **No post-join reward.** Dropping users on a bare thank-you wastes referral potential. Show position and a share incentive.
+- **Silent referral copy.** A copy button with no feedback leaves users unsure it worked. Confirm the copy visibly.
+- **Ignoring repeat joins.** Erroring on an already-registered email frustrates returning users. Return their existing position instead.
+
+## Variations
+
+Add a milestone reward tier that unlocks perks at referral thresholds. Show a
+progress bar toward the user's next position gain. Swap the referral mechanic for a
+simple thank-you on smaller launches, or pair the waitlist with a countdown when a
+firm launch date exists.

@@ -1,0 +1,121 @@
+---
+slug: sticky-section-header
+title: Sticky Section Header
+pillar: layout-structure
+category: positioning-stacking
+subcategory: sticky-section-header
+tags: [sticky, header, sections, grouped-list, scroll]
+summary: Section headers that pin to the top while their group is in view then hand off to the next group's header.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: Each section header uses position sticky so it pins at the top while its own group scrolls past, then gets pushed away by the following section's header, the classic grouped-list and contacts-style effect.
+preview: sticky-section-header
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Grouped or alphabetized lists like contacts and directories
+  - Long documentation grouped by section
+  - Timelines and schedules grouped by date
+whenNotToUse:
+  - Flat lists with no meaningful grouping
+  - Very short lists that never scroll past one section
+  - When multiple headers must remain visible at once
+related: [sticky-positioning, sticky-sidebar, z-index-layering]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a React + Tailwind grouped list where each group heading is sticky top-0 and
+      pins while its items scroll past.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind contacts list grouped by first letter.
+      - Each group is a section; its heading is sticky top-0 z-10 with a background.
+      - As the next section scrolls up, its heading pushes the previous one off.
+      - Add a comment explaining that each heading must live inside its own section so
+        sticking is scoped to that group, and that a background is required to cover
+        the items scrolling underneath.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an alphabetized directory in React with Tailwind where letter headers
+      stick to the top of the viewport. Explain that the sticky boundary is the section
+      element, why each header releases when its section ends, and why an ancestor with
+      overflow clipping breaks the effect.
+  - tool: gemini
+    variant: production
+    body: |
+      Create a production schedule view in React and TypeScript with Tailwind, grouped
+      by date with sticky date headers. Use sticky top-0 with a solid background and a
+      z-index above the rows, scope each header to its own section, and add a subtle
+      shadow on the pinned header.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a React + Tailwind grouped settings list where category headers stick to
+      the top as you scroll. Use sticky top-0, a blurred background, and tall content so
+      the handoff between headers is visible.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show grouped list headers that stick using CSS position sticky scoped per section,
+      and note the background and overflow gotchas.
+---
+
+## What it is
+
+This is the grouped-list effect from phone contacts and app directories: a section's
+header sticks to the top of the viewport while you scroll through that section's
+items, and the moment the next section arrives, its header slides up and pushes the
+previous one out of view. It is `position: sticky` applied per section header, with
+the trick being that each header is scoped to its own group.
+
+## How it works
+
+The key is structure. Each header lives *inside* its own section, so its sticky
+travel is bounded by that section. When the section ends, the header releases, and
+the next section's header takes over the top edge.
+
+```tsx
+{groups.map((g) => (
+  <section key={g.letter}>
+    <h3 className="sticky top-0 z-10 bg-white/90 backdrop-blur px-4 py-2 font-semibold">
+      {g.letter}
+    </h3>
+    <ul>
+      {g.items.map((name) => (
+        <li key={name} className="px-4 py-3 border-b">{name}</li>
+      ))}
+    </ul>
+  </section>
+))}
+```
+
+Because each `<h3>` is sticky with `top: 0` and lives in its own `<section>`, it
+pins only while that section is on screen. The background and `z-index` keep list
+rows from showing through the pinned label.
+
+## When to use it (and when not)
+
+Use it whenever a long list has meaningful groups — alphabetized contacts,
+date-grouped schedules, sectioned docs — so the reader always knows which group
+they are looking at. Avoid it for flat, ungrouped lists where a pinned header has
+nothing to label, and for short lists that never scroll past a single section, where
+the effect never triggers.
+
+## Pitfalls
+
+- **Headers must be scoped per section.** If all headers share one parent rather
+  than living inside individual sections, they will not hand off correctly — they
+  stick relative to the whole list, not their group.
+- **A transparent header lets rows bleed through.** When pinned, the header overlaps
+  scrolling content, so it needs a solid or blurred background plus a `z-index`
+  above the rows, or the list text reads through it.
+- **An overflow ancestor disables it.** Like every sticky element, a wrapper with
+  `overflow: hidden/auto/scroll` becomes the scroll container and breaks the pin.
+- **A transform on a section creates a stacking context.** If a section gets a
+  `transform` (for example an entrance animation), its header forms a new stacking
+  context and can render under a neighboring header. Keep transforms off the sticky
+  ancestors or manage the layering explicitly.

@@ -1,0 +1,113 @@
+---
+slug: fixed-overlay
+title: Fixed Overlay
+pillar: layout-structure
+category: positioning-stacking
+subcategory: fixed-overlay
+tags: [fixed, overlay, viewport, backdrop, transform]
+summary: An element positioned relative to the viewport so it stays put while the page scrolls underneath it.
+difficulty: beginner
+stack: [css, tailwind]
+whatItIs: A fixed element is removed from normal flow and anchored to the viewport with inset offsets, so it ignores page scroll. It powers floating action buttons, cookie bars, sticky CTAs, and full-screen modal backdrops.
+preview: fixed-overlay
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Floating action buttons and back-to-top controls
+  - Cookie consent bars and announcement banners
+  - Modal and drawer backdrops covering the whole viewport
+whenNotToUse:
+  - When the element should only persist while one section is visible
+  - Inside an ancestor that has a transform or filter applied
+  - When it would cover important content on small screens
+related: [sticky-positioning, z-index-layering, overlap-layout]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a React + Tailwind floating action button fixed to the bottom-right of the
+      viewport that stays in place while the page scrolls.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind cookie consent bar fixed to the bottom of the viewport.
+      - Use fixed inset-x-0 bottom-0 with a high z-index.
+      - Include accept and decline buttons and a translucent backdrop blur.
+      - Add a comment warning that a parent with any transform or filter turns fixed
+        into containing-block-relative positioning, which breaks viewport anchoring.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a full-screen modal in React with Tailwind. The backdrop is fixed
+      inset-0 with a semi-transparent black background and a centered dialog. Explain
+      why the modal should be rendered via a portal at the document root so no ancestor
+      transform or overflow can clip or re-anchor the fixed backdrop.
+  - tool: gemini
+    variant: production
+    body: |
+      Create a production back-to-top button in React and TypeScript with Tailwind.
+      Use fixed bottom-6 right-6, a z-index above page chrome, and show it only after
+      the user scrolls past 400px using a scroll listener. Note the transform-parent
+      caveat that breaks fixed positioning.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a fixed announcement banner in React + Tailwind anchored to the top of the
+      viewport with fixed inset-x-0 top-0, a dismiss button, and content padding so the
+      banner does not overlap the page header.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a CSS fixed overlay backdrop using position fixed and inset 0, and explain
+      the transformed-ancestor gotcha.
+---
+
+## What it is
+
+`position: fixed` anchors an element to the viewport. It is pulled out of the
+document flow and positioned with `top`/`right`/`bottom`/`left` (or the shorthand
+`inset`) relative to the screen, so it does not move when the page scrolls. This
+is the right tool for things that should always be reachable — a FAB, a cookie
+bar, an announcement strip — and for modal backdrops that cover everything.
+
+## How it works
+
+```tsx
+{/* Floating action button, always bottom-right */}
+<button className="fixed bottom-6 right-6 z-50 rounded-full bg-indigo-600 p-4 text-white shadow-lg">
+  +
+</button>
+
+{/* Full-viewport modal backdrop */}
+<div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50">
+  <div className="rounded-xl bg-white p-6">Dialog</div>
+</div>
+```
+
+`inset-0` is shorthand for `top: 0; right: 0; bottom: 0; left: 0`, which stretches
+the backdrop across the whole viewport. Because fixed ignores scroll, the dialog
+stays centered no matter where the page is scrolled.
+
+## When to use it (and when not)
+
+Use fixed for persistent, viewport-anchored UI that must stay reachable across the
+entire page. Do not use it for something that should only follow one section —
+that is `sticky`. And be careful on mobile: a fixed bar eats scarce screen height
+and can sit on top of the on-screen keyboard or browser chrome, so reserve page
+padding to match its size.
+
+## Pitfalls
+
+- **A transformed ancestor breaks it.** If any parent has `transform`, `filter`,
+  `perspective`, `backdrop-filter`, or `will-change: transform`, that parent
+  becomes the containing block, and the "fixed" element is now anchored to *it*
+  instead of the viewport. This is why modals are usually rendered through a
+  portal at the document root.
+- **`contain: paint` and similar also re-anchor it.** The CSS Containment spec can
+  create a containing block too, with the same surprising result as transforms.
+- **It can cover content.** Fixed elements overlap whatever is beneath them, so add
+  matching padding to the page (for example `pb-16` for a bottom bar) and a sane
+  `z-index` so it layers above content but below your modals.
+- **Stacking still applies.** A fixed element with a low `z-index` can be hidden
+  behind another stacking context. Define a layering scale rather than guessing.

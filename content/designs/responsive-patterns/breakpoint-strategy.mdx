@@ -1,0 +1,129 @@
+---
+slug: breakpoint-strategy
+title: Breakpoint Strategy
+pillar: layout-structure
+category: responsive-patterns
+subcategory: breakpoint-strategy
+tags: [breakpoints, responsive, strategy, tailwind, css]
+summary: Choose breakpoints by where your content breaks rather than by device sizes and use as few as the design needs.
+difficulty: beginner
+stack: [css, tailwind]
+preview: breakpoint-strategy
+images:
+  cover: ""
+  gallery: []
+whatItIs: A planning approach where you add a breakpoint at the width your layout actually starts to look wrong rather than copying a fixed list of device dimensions.
+whereToUse:
+  - Planning a new responsive layout before writing media queries
+  - Auditing a layout that has too many or arbitrary breakpoints
+  - Setting up or trimming a Tailwind breakpoint config
+whenNotToUse:
+  - Design systems that mandate a fixed, shared breakpoint scale
+  - Pixel-perfect recreations of a specific device mockup
+related: [mobile-first, fluid-sizing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain how to pick breakpoints by content not device, then show a React +
+      Tailwind layout that adds a breakpoint only where the columns get cramped.
+  - tool: claude
+    variant: detailed
+    body: |
+      Help me plan a breakpoint strategy for a card layout in React + Tailwind.
+      Start mobile-first, resize until the content looks wrong, and add a
+      breakpoint there. Explain why content-based breakpoints beat device-based
+      ones, how clamp() reduces how many you need, and how to keep the count low.
+      Output the layout with only the breakpoints it truly requires.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Review a responsive section in React + Tailwind that uses sm, md, lg, xl,
+      and 2xl everywhere. Propose a leaner strategy: keep only breakpoints where
+      the layout structure changes, move scale to clamp(), and justify each
+      remaining breakpoint by the content.
+  - tool: gemini
+    variant: production
+    body: |
+      Define a production breakpoint strategy for a React + TypeScript + Tailwind
+      app. Recommend a small set of named breakpoints chosen from real content
+      thresholds, document what changes at each, and show how to customize the
+      Tailwind theme.screens to match. Avoid device-specific values.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind feature grid that introduces a breakpoint only
+      where cards would otherwise wrap awkwardly. Keep the number of breakpoints
+      minimal and comment why each exists.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain content-based breakpoints: resize until the layout breaks, add a
+      breakpoint there. Use as few as possible. Show a simple example.
+---
+
+## What it is
+
+A breakpoint strategy is deciding *where* and *how many* media queries to add.
+The durable rule is **let content decide**: slowly widen the browser and add a
+breakpoint at the exact width where the layout starts to look wrong — text too
+wide, cards squashed, a row about to wrap badly. Chasing a list of device
+dimensions (iPhone, iPad, etc.) ages instantly and ignores the in-between sizes.
+
+## How it works
+
+Author mobile-first, then add structural breakpoints only at content thresholds.
+Tailwind's defaults are a reasonable starting scale you can trim:
+
+```tsx
+{/* One column until ~28rem of cramping appears, then two, then three */}
+<ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {features.map((f) => (
+    <li key={f.id} className="rounded-xl border p-5">{f.title}</li>
+  ))}
+</ul>
+```
+
+When the *scale* (not the structure) needs to change, prefer `clamp()` so you
+don't spend a breakpoint on it:
+
+```css
+.h1 { font-size: clamp(1.75rem, 1.25rem + 2.5vw, 3.5rem); }
+```
+
+If your content's natural break points differ from the defaults, customize them
+once in the theme rather than scattering arbitrary values:
+
+```css
+/* Tailwind v4: define your own screens as content demands */
+@theme {
+  --breakpoint-md: 46rem;  /* where this layout actually needs two columns */
+  --breakpoint-lg: 68rem;
+}
+```
+
+## When to use it (and when not)
+
+Apply content-first thinking to every responsive project. Fewer, well-justified
+breakpoints mean less CSS, fewer untested in-between states, and a layout that
+holds up on tomorrow's screen sizes. A good heuristic: most pages need two or
+three structural breakpoints, not five.
+
+Defer to a fixed scale when a design system or large team has standardized one —
+consistency across many pages can outweigh per-page optimization. And when you're
+literally reproducing a device mockup, match its dimensions, but treat that as the
+exception.
+
+## Pitfalls
+
+- **Device-name breakpoints.** Targeting "the iPad width" breaks on the next
+  device and ignores the gaps between named devices. Target where the content
+  fails instead.
+- **Too many breakpoints.** Every breakpoint is another state to design and test.
+  If two adjacent ones produce nearly identical layouts, delete one.
+- **Spending breakpoints on scale.** Resizing fonts and padding at each query is
+  busywork; `clamp()` does it continuously and frees breakpoints for real
+  structural changes.
+- **Untested ranges.** Designers check the breakpoint values themselves and forget
+  the widths *between* them. Drag-resize across the whole range, not just at the
+  thresholds.

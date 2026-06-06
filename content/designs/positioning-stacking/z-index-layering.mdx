@@ -1,0 +1,120 @@
+---
+slug: z-index-layering
+title: Z-Index Layering
+pillar: layout-structure
+category: positioning-stacking
+subcategory: z-index-layering
+tags: [z-index, stacking-context, layering, position, overlap]
+summary: How elements stack along the depth axis and why z-index only works within its own stacking context.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: Z-index controls the front-to-back order of overlapping elements, but only among siblings inside the same stacking context. Understanding what creates a stacking context explains why a high z-index sometimes does nothing.
+preview: z-index-layering
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Layering dropdowns, tooltips, modals, and toasts predictably
+  - Building a shared layering scale across a design system
+  - Debugging elements that appear behind others unexpectedly
+whenNotToUse:
+  - When elements never overlap and natural source order suffices
+  - As a hack to force an element above an unrelated stacking context
+  - With arbitrary huge values like 9999 sprinkled everywhere
+related: [fixed-overlay, overlap-layout, sticky-positioning]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain stacking contexts and create a React + Tailwind demo with three
+      overlapping cards layered using z-10, z-20, and z-30.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind demo that shows why z-index can fail.
+      - Two sibling boxes where a child with z-50 still sits behind a sibling because
+        its parent has a lower z-index and creates a stacking context.
+      - Annotate which properties create a new stacking context.
+      - Then show the fixed version using a flat layering scale on the parents.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Define a sane z-index scale in Tailwind theme tokens for base, dropdown, sticky,
+      overlay, modal, and toast layers. Explain that z-index only orders siblings in
+      the same stacking context and that opacity less than 1, transform, and filter all
+      create new contexts that trap their children.
+  - tool: gemini
+    variant: production
+    body: |
+      Create a production layering system in React and TypeScript with Tailwind.
+      Centralize z-index values as named constants, apply them to a dropdown, a sticky
+      header, a modal, and a toast, and document which CSS properties spawn stacking
+      contexts so future components do not break the order.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a React + Tailwind playground with overlapping panels controlled by a
+      z-index slider, plus a toggle that adds opacity to a parent so users can watch a
+      child get trapped inside a new stacking context.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show why a child with z-index 9999 can still render behind another element, and
+      explain stacking contexts.
+---
+
+## What it is
+
+`z-index` sets the painting order of overlapping elements along the z-axis: higher
+values render in front. The catch is that `z-index` only compares elements within
+the **same stacking context**. A stacking context is a self-contained layer; once
+an element forms one, all of its descendants are painted as a unit, and their
+`z-index` values can never escape it to compete with elements outside.
+
+## How it works
+
+`z-index` only applies to positioned elements (anything that is not
+`position: static`). Many properties *create a new stacking context*, which is
+where the surprises come from.
+
+```css
+/* Each of these creates a NEW stacking context: */
+.context {
+  position: relative; z-index: 0;   /* positioned + z-index (not auto) */
+  opacity: 0.99;                    /* any opacity < 1 */
+  transform: translateZ(0);         /* transform, filter, perspective */
+  isolation: isolate;              /* the explicit, side-effect-free way */
+}
+```
+
+A predictable system uses one flat scale on top-level layers rather than fighting
+nested contexts:
+
+```tsx
+const Z = { dropdown: "z-20", sticky: "z-30", overlay: "z-40", modal: "z-50", toast: "z-[60]" };
+<div className={`fixed inset-0 ${Z.modal}`}>…</div>
+```
+
+## When to use it (and when not)
+
+Use `z-index` to deliberately order overlapping UI — dropdowns over content, modals
+over dropdowns, toasts over everything — ideally via a shared, named scale. Do not
+use it to brute-force one element above another that lives in a different stacking
+context: it cannot work, because the comparison happens at the context boundary,
+not between the two elements. And avoid scattering `9999` values; they make the
+true order impossible to reason about.
+
+## Pitfalls
+
+- **A high `z-index` does nothing if a parent forms a stacking context.** A child
+  with `z-50` still loses to an outside element if the child's ancestor has a lower
+  `z-index`. The child is trapped inside the parent's layer.
+- **`opacity`, `transform`, and `filter` quietly create contexts.** Adding
+  `opacity-90` or a `transform` to a wrapper can reorder everything beneath it,
+  even though you never touched `z-index`.
+- **`z-index` is ignored on static elements.** It only takes effect with
+  `position: relative/absolute/fixed/sticky` (or as a flex/grid item). On a plain
+  static box it is a no-op.
+- **Use `isolation: isolate` to scope on purpose.** When you *want* a component's
+  internal layers sealed off from the rest of the page, `isolation: isolate`
+  creates a stacking context with no other visual side effects.

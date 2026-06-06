@@ -1,0 +1,163 @@
+---
+slug: shopping-cart
+title: Shopping Cart
+pillar: page-templates
+category: ecommerce
+subcategory: shopping-cart
+tags: [ecommerce, cart, line-items, summary, checkout]
+summary: A cart page that lists line items with quantity controls and remove actions beside an order-summary panel that totals the order and drives a checkout call to action.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: shopping-cart
+images:
+  cover: ""
+  gallery: []
+whatItIs: A shopping cart page is the review screen between browsing and checkout. A list of line items shows each product with its thumbnail, variant, unit price, a quantity stepper, and a remove control; an order-summary panel sums the subtotal, estimated shipping and tax, and any discounts into a total; and a prominent checkout button moves the shopper forward. It is the last chance to adjust quantities before paying.
+whereToUse:
+  - The cart view reached from an add-to-cart action or cart icon
+  - A full-page cart for orders with several items to review
+  - Any storefront where shoppers edit quantities before checkout
+whenNotToUse:
+  - Single-item instant-buy flows that skip the cart entirely
+  - A slide-over mini-cart where a compact summary suffices
+  - Subscription signups that go straight from plan to checkout
+related: [product-detail, product-listing, checkout]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a shopping cart page in React + Tailwind. Two columns on desktop: a list
+      of cart line items on the left and an order-summary panel on the right. Each
+      line item has a thumbnail, name, variant, unit price, a quantity stepper
+      (minus / value / plus), a line total, and a "Remove" link. The summary shows
+      subtotal, shipping, tax, and total, plus a full-width "Checkout" button. Show an
+      empty-cart message with a "Continue shopping" link when there are no items. Stack
+      to one column on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Shopping Cart page as a React + TypeScript component.
+      - A `CartLineItem` list: thumbnail, title, variant (size/color), unit price, a
+        `QuantityStepper`, a computed line total, and a remove button.
+      - An `OrderSummary` panel: subtotal, a promo-code input with apply, estimated
+        shipping, estimated tax, the grand total, and a "Proceed to checkout" CTA.
+      Lift cart state up; changing a quantity recomputes the line total and the
+      summary; removing the last item shows an empty state. Show how totals are
+      derived and where tax/shipping are placeholders until the address is known.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production cart page in React + TypeScript + Tailwind.
+      - Quantity changes update optimistically and reconcile with the cart API;
+        debounce rapid stepper clicks; clamp to available stock.
+      - Accessibility: each stepper button has an accessible name tied to the item;
+        the line total and summary total update in an aria-live region; remove
+        confirms and restores focus to the next item.
+      - States: loading skeleton, empty cart, an item that went out of stock since it
+        was added, a removed-item undo, and a failed quantity update with retry.
+      - Keep the summary in sync after every mutation and persist the cart server-side.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern shopping cart page. Left column: a list of cart cards, each with
+      a rounded product thumbnail, name and variant, a neat quantity stepper with
+      minus and plus buttons, a price on the right, and a small trash icon to remove.
+      Right column: a sticky order-summary card with subtotal, a "Have a code?" promo
+      input, estimated shipping and tax rows, a bold total, and a full-width dark
+      "Checkout" button with a lock icon and "Secure checkout" microcopy. Friendly
+      empty state with a cart illustration and a "Start shopping" button. Soft borders,
+      lots of whitespace, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a `/cart` page to our Next.js app. Read the cart from our cart context/API,
+      render `CartLineItem` rows and a sticky `OrderSummary` from our component
+      library. Wire the quantity stepper and remove action to our cart mutations with
+      optimistic updates and rollback on error; clamp quantity to stock. Recompute the
+      summary from line items, place the promo-code apply call, and route the checkout
+      button to `/checkout`. Add loading, empty, and out-of-stock states and keep
+      totals in an aria-live region.
+---
+
+## Anatomy
+
+A cart page is a list paired with a running total:
+
+1. **Line items** — thumbnail, name, variant, unit price, and line total per row.
+2. **Quantity controls** — a stepper to increase or decrease each item's count.
+3. **Remove action** — drop a line, ideally with an undo.
+4. **Order summary** — subtotal, shipping, tax, discounts, and the grand total.
+5. **Checkout CTA** — the primary button that advances to payment.
+6. **Empty state** — a friendly prompt to keep shopping when the cart is empty.
+
+## How it works
+
+The cart is a list of line items, each holding a SKU and quantity. Changing a stepper recomputes that line's total and re-derives the summary; removing the last item flips the page to its empty state. Shipping and tax are usually estimates until an address is known at checkout, so they are labelled as such.
+
+```tsx
+export function CartPage({ items }: { items: CartItem[] }) {
+  const [cart, setCart] = useState(items);
+  const setQty = (id: string, qty: number) =>
+    setCart((c) => c.map((i) => (i.id === id ? { ...i, qty: Math.max(1, qty) } : i)));
+  const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  if (cart.length === 0) return <EmptyCart />;
+
+  return (
+    <div className="mx-auto grid max-w-6xl gap-8 p-6 lg:grid-cols-[1fr_22rem]">
+      <ul>
+        {cart.map((i) => (
+          <CartLineItem key={i.id} item={i} onQty={(q) => setQty(i.id, q)} />
+        ))}
+      </ul>
+      <OrderSummary subtotal={subtotal} />
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+- Desktop uses a two-column split: the line-item list and a narrower summary panel (`lg:grid-cols-[1fr_22rem]`).
+- The summary panel can be `sticky top-20` so the total and checkout stay visible while scrolling a long list.
+- Each line item is a row: media left, details center, quantity and price right.
+- On mobile the summary stacks below the items, with a pinned checkout bar as an option.
+- A divider or card boundary separates items so quantities are easy to scan.
+
+## Content & copy
+
+- Each line shows the unit price and the computed line total, not just one.
+- Shipping and tax are labelled "Estimated" until the address is collected.
+- The checkout button is unambiguous ("Checkout" or "Proceed to checkout") and signals security.
+- The empty state invites action ("Your cart is empty — start shopping") rather than just stating the fact.
+- Promo-code feedback is explicit: applied, invalid, or expired.
+
+## States & edge cases
+
+- **Empty cart:** a friendly illustration, a line of copy, and a "Continue shopping" link.
+- **Quantity at minimum:** the minus button disables at 1 or offers remove instead.
+- **Out of stock since added:** flag the line and block checkout until resolved.
+- **Removed item:** offer an undo for a few seconds before it is gone for good.
+- **Failed update:** roll back the optimistic change and surface a retry.
+
+## Accessibility
+
+- Stepper buttons have accessible names tied to the item ("Increase quantity of Blue Tee").
+- Line totals and the grand total update inside an `aria-live="polite"` region.
+- The item list is a real `ul`; remove confirms and moves focus to the next item.
+- The checkout CTA is a button or link with descriptive text and a visible focus ring.
+- Promo-code errors are associated with the input via `aria-describedby`.
+
+## Pitfalls
+
+- **Steppers with no live total** — silently changing quantity leaves screen-reader users guessing the new price.
+- **Hiding shipping until the very end** — surprise costs at payment are a top cause of abandonment.
+- **No undo on remove** — an accidental delete forces the shopper to re-find the product.
+- **Letting quantity exceed stock** — accepting more than is available creates a checkout failure later.
+- **Weak empty state** — a blank cart with no next step is a dead end instead of a re-engagement chance.
+
+## Variations
+
+- **Slide-over mini-cart** — a compact drawer version for quick edits without leaving the page.
+- **Saved-for-later** — move items out of the active cart into a parked list.
+- **Estimated-delivery row** — show a delivery date estimate alongside shipping in the summary.

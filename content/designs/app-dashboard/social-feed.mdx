@@ -1,0 +1,133 @@
+---
+slug: social-feed
+title: Social Feed
+pillar: page-templates
+category: app-dashboard
+subcategory: social-feed
+tags: [social, feed, three-column, posts, timeline]
+summary: A three-column social application with a left nav, a center post feed with a composer, and a right rail of trends and suggestions.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: social-feed
+images:
+  cover: ""
+  gallery: []
+whatItIs: A timeline-centric layout combining left navigation, a center column with a post composer and an infinite feed of posts, and a right rail surfacing trends and people to follow.
+whereToUse:
+  - Social networks
+  - Community apps
+  - Internal company feeds
+  - Any product organized around a chronological stream of user posts
+whenNotToUse:
+  - Content is task-oriented or hierarchical rather than a stream; a dashboard or list-detail view fits better
+related: [user-profile, settings, crm-dashboard]
+prompts:
+  - tool: claude
+    variant: minimal
+    title: Minimal brief
+    body: |
+      Build a Social Feed page in React and Tailwind.
+      Three columns: a left nav (logo, links: Home, Explore, Notifications, Messages, Profile, plus a Post button and the current user), a center feed (a post composer at top, then a stream of post cards with avatar, name, time, text, optional media, and like/comment/share actions), and a right rail (a search field, a Trends list, and Who to follow suggestions).
+      Support infinite scroll on the feed. On tablet hide the right rail; on mobile collapse the left nav to an icon bar or bottom tab bar. Add loading skeletons, an empty-feed state, and an end-of-feed marker. Use semantic landmarks and keep it accessible.
+  - tool: chatgpt
+    variant: detailed
+    title: Detailed build
+    body: |
+      Create a responsive three-column Social Feed page with React and Tailwind CSS.
+      Left nav: brand, primary links (Home, Explore, Notifications with a count, Messages, Bookmarks, Profile), a prominent Post button, and the signed-in user's avatar with a menu at the bottom.
+      Center column:
+      - A composer at the top (avatar, a "What's happening?" input that expands, media/poll buttons, and a Post button disabled when empty).
+      - An infinite feed of post cards: avatar, display name, handle, relative time, body text, optional media, and an action row (like, comment, repost, share) with counts and toggled states.
+      Right rail: a search field, a Trends list (topic, post count), and a Who-to-follow list with Follow buttons.
+      Responsive: full three columns on desktop; hide the right rail on tablet; collapse the left nav to an icon rail or a bottom tab bar on mobile.
+      Provide loading skeletons, an empty-feed state, an end-of-feed marker, a new-posts pill when items arrive above the scroll, and an error/retry state. Use nav, main, and complementary landmarks, label icon buttons, and ensure the feed and actions are keyboard operable.
+  - tool: gemini
+    variant: production
+    title: Production implementation
+    body: |
+      Implement a production-grade three-column Social Feed in React with Tailwind CSS.
+      Architecture: left nav, center feed, and right rail as independent components; feed items normalized by id; a new-posts buffer so incoming items do not disrupt reading position.
+      Performance: virtualize the feed (windowed list) so an infinite timeline stays smooth; lazy-load post media with placeholders; debounce search; optimistic like/repost toggles with rollback; prefetch the next page near the scroll end. Avoid layout shift by reserving media aspect ratios.
+      Responsive: three columns -> hide right rail at lg -> left nav to icon rail then a bottom tab bar on mobile.
+      Accessibility: the feed as a feed role with aria-busy during load and articles for posts, accessible names on icon action buttons with aria-pressed for toggles, a live region for the new-posts announcement, and a skip link. Provide loading skeletons, an empty-feed state, an end-of-feed marker, and an error/retry state.
+  - tool: v0
+    variant: detailed
+    title: v0 generation
+    body: |
+      Design a Social Feed screen with React and Tailwind.
+      Three columns: a left nav with a brand mark, icon+label links (Home, Explore, Notifications, Messages, Profile), a big rounded Post button, and the user chip at the bottom; a center feed with a composer card at the top and a stream of clean post cards (avatar, name, gray handle and time, text, optional rounded media, and a row of subtle like/comment/repost/share icons with counts); and a right rail with a rounded search field, a Trends card, and a Who-to-follow card with small Follow buttons.
+      Use a calm light surface, generous center-column width with comfortable line length, hairline dividers between posts, and gentle hover states. Hide the right rail on tablet and collapse the left nav to icons or a bottom bar on mobile. Show skeleton posts while loading and a friendly empty state. Keep contrast and focus states strong.
+  - tool: cursor
+    variant: production
+    title: Cursor / Next.js integration
+    body: |
+      Add a Social Feed route to this Next.js App Router + Tailwind project.
+      Create app/(app)/home/page.tsx using a three-column layout. Fetch the first page of the feed in a Server Component; load more on the client with an infinite query and an intersection-observer sentinel.
+      Build components: LeftNav, Composer, Feed (virtualized), PostCard, RightRail (Search, Trends, WhoToFollow). Normalize posts by id. Implement optimistic like/repost toggles with rollback, a new-posts pill backed by a buffer, and lazy-loaded media with reserved aspect ratios.
+      Follow existing conventions: the cn() helper, design tokens, and the Button/Avatar primitives. Render full three columns on desktop, hide the right rail at lg, and collapse the left nav to a bottom tab bar on mobile.
+      Use a feed role with article items and aria-pressed on toggle actions, a live region for new-posts, loading.tsx skeletons, an error.tsx boundary, an empty-feed state, an end-of-feed marker, and a skip link.
+---
+
+## Anatomy
+
+A social feed is a three-column layout: navigation on the left, the content stream in the center, and contextual discovery on the right.
+
+- Left nav: brand, primary links, a Post button, the user chip.
+- Composer: an expanding input at the top of the feed.
+- Feed: an infinite stream of post cards with action rows.
+- Right rail: search, trends, and who-to-follow.
+
+## How it works
+
+The center column carries the experience: a composer at top and a virtualized, infinitely scrolling list of posts below. Incoming posts land in a buffer surfaced by a "new posts" pill instead of disrupting the reading position, and like/repost toggles update optimistically.
+
+```tsx
+function SocialLayout() {
+  return (
+    <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-[16rem_minmax(0,36rem)_20rem]">
+      <nav aria-label="Primary" className="hidden lg:block">
+        <LeftNav />
+      </nav>
+      <main id="content" aria-label="Feed" className="border-x">
+        <Composer />
+        <section role="feed" aria-busy={false}>
+          {posts.map((p) => (
+            <PostCard key={p.id} post={p} />
+          ))}
+        </section>
+      </main>
+      <aside aria-label="Discover" className="hidden xl:block">
+        <RightRail />
+      </aside>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+A centered three-track grid keeps the feed at a comfortable reading width with nav and rail flanking it. The right rail drops at `lg` and the left nav collapses to an icon rail and then a bottom tab bar on mobile, leaving the feed full-width. The feed virtualizes to stay smooth at length.
+
+## Content & copy
+
+The composer prompts with "What's happening?" and disables Post when empty. Posts show display name, handle, and relative time over body text and optional media, with an action row of like, comment, repost, and share plus counts. The right rail labels "Trends" and "Who to follow". The empty feed reads "Your feed is quiet, follow people to see posts".
+
+## States & edge cases
+
+Loading shows skeleton posts. New posts arriving above the fold surface a "new posts" pill rather than jumping the scroll. Toggles update optimistically and roll back on failure. Media reserves its aspect ratio to avoid shift. The end of the feed shows a marker, and errors offer retry without losing position.
+
+## Accessibility
+
+Use a `feed` role with `article` items and set `aria-busy` while loading more. Give icon action buttons accessible names with `aria-pressed` for toggles, announce new posts via a live region, and keep landmarks (`navigation`, `main`, `complementary`) semantic. Provide a skip link and ensure the composer and actions are keyboard operable.
+
+## Pitfalls
+
+- **Auto-inserting new posts and shifting scroll.** Buffer them behind a pill so the reading position is never yanked.
+- **A non-virtualized infinite feed.** Render windowed or the timeline degrades after a few hundred posts.
+- **Media without reserved dimensions.** Reserve aspect ratios or images cause layout shift as they load.
+- **Icon-only actions with no names.** Like/repost/share need accessible names and aria-pressed for their toggled state.
+- **No end-of-feed marker.** Without it users cannot tell loading from the actual end of the stream.
+
+## Variations
+
+Add a tabbed feed (Following vs For you), quote-reposts and threaded replies, a media-grid post layout, and a stories rail above the composer. A right-rail live-events module and pinned announcements are common extensions.

@@ -1,0 +1,130 @@
+---
+slug: media-object
+title: Media Object
+pillar: layout-structure
+category: flexbox-patterns
+subcategory: media-object
+tags: [flexbox, media-object, avatar, layout, tailwind]
+summary: The classic image-beside-text block where a fixed media element sits next to flexible content that fills the rest.
+difficulty: beginner
+stack: [css, tailwind]
+preview: media-object
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-part layout with a fixed-size media element such as an avatar or thumbnail on one side and a flexible content column beside it that grows to fill the remaining width.
+whereToUse:
+  - Comment and chat rows with an avatar and message
+  - Notification and activity feed items
+  - List rows pairing a thumbnail with a title and description
+whenNotToUse:
+  - Multi-column card grids that need aligned tracks
+  - Layouts where the media should reflow above text at all sizes
+related: [flexbox-basics, equal-height-columns]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Show a Tailwind media object with an avatar that does not shrink and text
+      that fills the rest, using flex, shrink-0, and min-w-0.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain the media object pattern in CSS and React + Tailwind. Put a
+      fixed avatar beside flexible content. Use flex-shrink-0 on the image and
+      flex-1 with min-w-0 on the content so long text truncates instead of
+      overflowing.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a comment row in React + Tailwind: a round avatar on the left, then
+      a name, timestamp, and message body on the right that wraps and never
+      pushes the avatar. Explain the role of min-w-0.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a MediaObject component in React + TypeScript with media and
+      children slots. Media stays fixed via shrink-0; content uses flex-1 and
+      min-w-0 so it truncates cleanly. Support an optional reverse prop.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a notification list item in React + Tailwind with an icon avatar
+      beside a title and description using flex items-start gap-3, shrink-0 media,
+      and flex-1 content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Give CSS and Tailwind for an image beside text where the text fills the
+      remaining space.
+---
+
+## What it is
+
+The media object is one of the oldest reusable layout patterns: a fixed-size
+piece of media, usually an avatar or thumbnail, sits beside a flexible block of
+content that expands to fill whatever width is left. It powers comments, chat
+bubbles, feed items, and list rows everywhere.
+
+## How it works
+
+Make the wrapper a flex row. Lock the media so it never shrinks with
+`flex-shrink-0`, and let the content take the rest with `flex: 1`. The crucial
+detail is `min-width: 0` on the content so long text can wrap or truncate
+instead of forcing the row wider.
+
+```css
+.media {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.media .avatar { flex: 0 0 auto; } /* fixed, never shrink */
+.media .content {
+  flex: 1 1 auto;
+  min-width: 0;       /* allow text to wrap/truncate */
+}
+```
+
+```tsx
+<div className="flex items-start gap-3">
+  <img src={user.avatar} alt="" className="h-10 w-10 shrink-0 rounded-full" />
+  <div className="min-w-0 flex-1">
+    <p className="font-medium">{user.name}</p>
+    <p className="truncate text-gray-600">{message}</p>
+  </div>
+</div>
+```
+
+`shrink-0` keeps the avatar circular; `min-w-0 flex-1` lets the message
+truncate rather than blow out the layout.
+
+## When to use it (and when not)
+
+Use it any time a small fixed visual pairs with variable text: comments,
+notifications, search results, contact rows. It scales to lists of hundreds of
+rows because each item is self-contained.
+
+When you need many of these aligned into neat columns with shared track widths,
+a CSS Grid handles the outer arrangement better while each cell can still be a
+media object. And if the media should always stack above the text rather than
+sit beside it, a simple `flex-col` or block layout is clearer than fighting the
+horizontal pattern.
+
+## Responsive notes
+
+The media object usually keeps its side-by-side shape at all sizes since the
+avatar is small. If the media is a large thumbnail, switch to `flex-col
+sm:flex-row` so it stacks on phones. Keep `gap` for spacing so it survives the
+direction change, and retain `min-w-0` on the content at every breakpoint.
+
+## Pitfalls
+
+- Omitting `min-w-0` on the content is the number one bug: flex items default to
+  a min-width of their content, so long unbroken text overflows the row.
+- Forgetting `shrink-0` on the media lets the avatar squash into an oval when the
+  text is long.
+- Using `truncate` without `min-w-0` does nothing, since the item refuses to
+  shrink below its text in the first place.
+- Aligning with `items-center` when the content is multi-line centers the avatar
+  vertically against tall text. Use `items-start` for top-aligned rows.

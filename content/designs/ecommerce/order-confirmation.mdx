@@ -1,0 +1,163 @@
+---
+slug: order-confirmation
+title: Order Confirmation
+pillar: page-templates
+category: ecommerce
+subcategory: order-confirmation
+tags: [ecommerce, confirmation, receipt, thank-you, order]
+summary: A thank-you receipt page that confirms a placed order with a success mark, the order number, an item and cost summary, and clear next steps after a successful checkout.
+difficulty: beginner
+stack: [react, tailwind]
+preview: order-confirmation
+images:
+  cover: ""
+  gallery: []
+whatItIs: An order confirmation page is the reassuring screen shown immediately after a successful checkout. A success mark and thank-you headline confirm the purchase went through; the order number and a receipt-style summary of items, shipping, and total give the shopper a record; and next steps point to tracking, the receipt email, or continued shopping. It closes the purchase loop with confidence.
+whereToUse:
+  - The page reached after a successful payment at checkout
+  - A printable or shareable receipt of a completed order
+  - The landing screen for an order-confirmation email link
+whenNotToUse:
+  - Before payment is actually confirmed, when status is still pending
+  - For non-purchase form submissions, where a generic thank-you fits better
+  - When the order failed, which needs an error and recovery path instead
+related: [checkout, shopping-cart, product-detail]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an order confirmation page in React + Tailwind, centered single column.
+      Show a green success checkmark, a "Thank you for your order" heading, the order
+      number and the confirmation email address, then a receipt-style summary of line
+      items with subtotal, shipping, tax, and total. Add next-step buttons: "Track
+      order" (primary) and "Continue shopping" (secondary). Keep the tone warm and
+      reassuring, and use a real heading element.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an Order Confirmation page as a React + TypeScript component, centered.
+      - A `SuccessMark` (checkmark, aria-hidden) and an h1 "Thank you for your order".
+      - A confirmation line with the order number and the email a receipt was sent to.
+      - An `OrderSummary` receipt: line items with quantity and price, subtotal,
+        shipping, tax, and the grand total.
+      - A shipping/delivery estimate block and next-step actions ("Track order",
+        "View receipt", "Continue shopping").
+      Take the order as a prop; format currency and the order number consistently; show
+      the difference between a confirmed and a still-processing payment state.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production order confirmation page for a Next.js + TypeScript app.
+      - Fetch the order server-side by id and guard it so only the owner can view it;
+        do not render order details for unauthenticated or mismatched users.
+      - Accessibility: move focus to the h1 on load so the success is announced; the
+        checkmark is aria-hidden; use a main landmark and descriptive links.
+      - Show a delivery estimate, the masked payment method, and the shipping address.
+      - States: payment confirmed (receipt), payment processing (polling with a calm
+        "We are confirming your payment" note), and an invalid or expired order id.
+      - Keep the tone reassuring and avoid any blaming or alarming language.
+  - tool: v0
+    variant: detailed
+    body: |
+      A warm, modern order confirmation page. Centered single column on a light
+      background. A large soft-green circle with a white checkmark at the top, a
+      friendly "Thank you for your order!" heading, and a line reading "Order #10482 —
+      a receipt was sent to you@email.com". Below, a clean receipt card: small product
+      thumbnails with names and quantities, then subtotal, shipping, tax, and a bold
+      total. A delivery-estimate strip ("Arriving Jun 12 to 14"). Two buttons: a dark
+      "Track order" and an outline "Continue shopping". Gentle confetti accent
+      optional, lots of whitespace, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add an `/order/[id]/confirmation` page to our Next.js app. Await `params`, fetch
+      the order server-side, and authorize that the current session owns it. Render a
+      centered `<OrderConfirmation>` from our component library: success mark, h1,
+      order number, masked payment method, a receipt-style `OrderSummary`, and a
+      delivery estimate. Move focus to the heading on mount, link "Track order" to our
+      tracking route and "Continue shopping" home. Handle a processing-payment state by
+      polling our order status, and a not-found/unauthorized order with a calm fallback.
+---
+
+## Anatomy
+
+An order confirmation is a receipt wrapped in reassurance:
+
+1. **Success mark** — a checkmark that signals the order went through (decorative).
+2. **Thank-you headline** — the real title confirming the purchase.
+3. **Order number & email** — the record and where the receipt was sent.
+4. **Order summary** — items, subtotal, shipping, tax, and total as a receipt.
+5. **Delivery estimate** — when and where it is arriving.
+6. **Next steps** — track the order, view the receipt, or keep shopping.
+
+## How it works
+
+After payment confirms, the page is rendered from the persisted order, fetched by id and authorized to its owner so receipts are not leaked. Focus moves to the headline so the success is announced. If payment is still processing, the page shows a calm pending note and polls until it resolves, rather than claiming success prematurely.
+
+```tsx
+export default function OrderConfirmation({ order }: { order: Order }) {
+  const h1 = useRef<HTMLHeadingElement>(null);
+  useEffect(() => h1.current?.focus(), []);
+
+  return (
+    <main className="mx-auto max-w-xl px-6 py-16 text-center">
+      <span aria-hidden className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-green-100 text-3xl text-green-700">✓</span>
+      <h1 ref={h1} tabIndex={-1} className="mt-6 text-2xl font-bold">Thank you for your order</h1>
+      <p className="mt-2 text-slate-500">
+        Order #{order.number} — a receipt was sent to {order.email}.
+      </p>
+      <OrderSummary order={order} className="mt-8 text-left" />
+      <div className="mt-8 flex justify-center gap-3">
+        <a href={`/order/${order.id}/tracking`} className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white">Track order</a>
+        <a href="/" className="rounded-lg border px-4 py-2">Continue shopping</a>
+      </div>
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+- Centered single column capped around `max-w-xl`, with generous vertical padding.
+- Stack: success mark, headline, order/email line, receipt summary, delivery estimate, actions.
+- The receipt summary is left-aligned inside the centered column so numbers line up.
+- Actions sit in a row that wraps on mobile with comfortable tap targets.
+- A print-friendly layout helps shoppers keep a physical record.
+
+## Content & copy
+
+- The headline is warm and definite ("Thank you for your order"), not tentative.
+- The order number is prominent and easy to copy; the receipt email is stated.
+- The summary mirrors the checkout totals exactly so nothing looks changed.
+- The delivery estimate gives a date range and destination.
+- Next steps are concrete: track, view receipt, or continue shopping.
+
+## States & edge cases
+
+- **Payment confirmed:** the full receipt and next steps render.
+- **Payment processing:** a calm "We are confirming your payment" note that polls, not a false success.
+- **Guest order:** offer to create an account to save the order history.
+- **Invalid or expired id:** a gentle not-found fallback rather than a hard error.
+- **Email not yet sent:** note that the receipt may take a few minutes to arrive.
+
+## Accessibility
+
+- One `h1` carries the confirmation; focus moves to it on load so it is announced.
+- The success checkmark is `aria-hidden`; meaning comes from the heading text.
+- Wrap in a `main` landmark; use descriptive links ("Track order"), never "click here."
+- Color is not the only success signal — the checkmark and copy both convey it.
+- The receipt is real, readable text, not an image of a receipt.
+
+## Pitfalls
+
+- **Claiming success before payment confirms** — showing a receipt while a payment is pending misleads the shopper.
+- **Leaking order details** — failing to authorize the order id exposes other people's receipts.
+- **No order number** — without a reference, support and tracking become painful.
+- **Dead end** — a thank-you with no track or continue action wastes the moment.
+- **Alarming or cold tone** — terse, transactional copy undercuts the reassurance this page exists to give.
+
+## Variations
+
+- **Account upsell** — invite guests to save the order by creating an account.
+- **Cross-sell strip** — suggest related products under the receipt.
+- **Printable receipt** — a dedicated print layout or a downloadable PDF link.

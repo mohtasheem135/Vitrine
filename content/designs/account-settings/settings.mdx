@@ -1,0 +1,168 @@
+---
+slug: settings
+title: Settings
+pillar: page-templates
+category: account-settings
+subcategory: settings
+tags: [settings, preferences, forms, toggles, template]
+summary: A settings page built from a left section nav, grouped forms and toggles in the content pane, and a sticky save bar that appears only when the form is dirty.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: settings
+images:
+  cover: ""
+  gallery: []
+whatItIs: A standard account settings layout — a persistent section navigation on one side and the active section's grouped controls on the other. Each group is a card of labeled fields and toggles, and edits surface a save/discard bar so nothing is lost or saved by accident.
+whereToUse:
+  - Account, workspace, and app preference screens
+  - Admin consoles with many distinct configuration areas
+  - Any product where users adjust profile, security, and notification options
+whenNotToUse:
+  - A single short form (a plain card is enough; skip the nav)
+  - One-off wizards where steps must be completed in order
+  - Read-only configuration views with no editable fields
+related: [user-profile, notification-preferences, billing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Settings page in React + Tailwind with a two-pane layout. On the
+      left, a vertical section nav: Profile, Account, Security, Notifications,
+      Appearance. On the right, the active section as grouped cards of labeled
+      fields and toggle switches. Add a sticky bottom save bar with "Discard" and
+      "Save changes" that only shows when something has changed. Use real labels
+      tied to each control.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Settings page as a React + TypeScript component.
+      - Left rail: a section nav (Profile, Account, Security, Notifications,
+        Appearance) where the active item is highlighted and is a real link/button.
+      - Right pane: each section is one or more cards. A card has a title, optional
+        description, then labeled text fields and toggle switches grouped with a
+        fieldset and legend.
+      - Track a dirty state. When any field changes, slide in a sticky save bar at
+        the bottom with "Discard" and "Save changes".
+      - Toggles are accessible switches with role and aria-checked; clicking a row
+        label toggles them.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Settings page in React + TypeScript. Requirements:
+      - Two-pane shell: a section nav and a content pane keyed by the selected
+        section. On mobile collapse the nav into a select or a horizontal tab strip.
+      - Group related controls in fieldset/legend; every input has an associated
+        label and description via aria-describedby.
+      - Toggles are switches (role switch, aria-checked) operable by keyboard.
+      - Dirty tracking: a sticky save bar with Save and Discard. Disable Save while
+        pristine or submitting; show a spinner and an aria-live status on save.
+      - Warn on navigation away with unsaved changes. Document the data contract.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern Settings page. Left sidebar nav with icons and labels
+      (Profile, Account, Security, Notifications, Appearance), the active item with
+      a subtle accent and rounded highlight. Right side: stacked white cards with
+      rounded-2xl corners and soft borders, each with a section title, helper text,
+      labeled inputs, and pill-style toggle switches aligned right. A floating
+      sticky save bar at the bottom with a muted "Discard" and a dark "Save changes"
+      button. Generous spacing, responsive to a single column on mobile.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a /settings route to our Next.js app. Build a <SettingsLayout> in
+      components/settings/ with a section nav driven by config and content panes per
+      section. Use react-hook-form + zod per section; derive a dirty state from the
+      form and render a shared <SaveBar> (Save + Discard) when dirty. Wire submit to
+      our existing API client with optimistic toggle updates and rollback on error.
+      Add a beforeunload + route-change guard for unsaved changes. Match our tokens.
+---
+
+## Anatomy
+
+A settings page is a navigation problem wearing a form's clothes — the work is keeping
+many controls organized and edits safe:
+
+1. **Section nav** — a persistent list (Profile, Account, Security, Notifications, Appearance).
+2. **Content pane** — the active section's groups.
+3. **Groups** — cards of related controls, each with a title and helper text.
+4. **Controls** — labeled text fields, selects, and toggle switches.
+5. **Save bar** — a sticky Save / Discard pair that appears only when the form is dirty.
+
+## How it works
+
+Render a stable section nav alongside a content pane keyed by the selected section.
+Each group is a `<fieldset>` with a `<legend>`; controls are wired to real labels. A
+derived **dirty** flag drives the sticky save bar so nothing saves silently.
+
+```tsx
+function SettingsSection({ dirty, onSave, onDiscard }: SectionProps) {
+  return (
+    <section className="space-y-6">
+      <fieldset className="rounded-2xl border bg-white p-6">
+        <legend className="px-1 text-sm font-semibold">Profile</legend>
+        <label className="mt-4 block text-sm">
+          Display name
+          <input className="mt-1 w-full rounded-lg border px-3 py-2" />
+        </label>
+        <div className="mt-4 flex items-center justify-between">
+          <span className="text-sm">Show email on profile</span>
+          <button role="switch" aria-checked={false}
+            className="h-6 w-11 rounded-full bg-slate-200" />
+        </div>
+      </fieldset>
+
+      {dirty && (
+        <div className="sticky bottom-4 flex justify-end gap-3 rounded-xl border bg-white p-3 shadow-lg">
+          <button onClick={onDiscard} className="rounded-lg px-4 py-2 text-slate-600">Discard</button>
+          <button onClick={onSave} className="rounded-lg bg-slate-900 px-4 py-2 text-white">Save changes</button>
+        </div>
+      )}
+    </section>
+  );
+}
+```
+
+## Layout & structure
+
+- A two-column shell: a fixed-width section nav and a flexible content pane.
+- Cap the content pane width (`max-w-2xl`) so form rows stay readable.
+- The save bar is `sticky bottom-4` so it follows long sections without floating off.
+- On mobile, collapse the nav into a horizontal tab strip or a `<select>` above the pane.
+
+## Content & copy
+
+- Section names are nouns users recognize (Profile, Security), not verbs.
+- Each group gets a one-line description that explains what changing it does.
+- Helper text sits under the field, not in the placeholder.
+- Buttons say "Save changes" and "Discard," never "OK" / "Cancel."
+
+## States & edge cases
+
+- **Dirty form:** the moment a value differs from the saved snapshot, reveal the save bar.
+- **Discard:** reset every field to the last saved snapshot and hide the bar.
+- **Optimistic toggles:** flip the switch immediately, then reconcile; roll back on error.
+- **Saving:** disable Save, show a spinner, then a brief "Saved" confirmation.
+- **Navigation guard:** if dirty, confirm before leaving the section or the route.
+
+## Accessibility
+
+- Every input has an associated `<label>`; helper text is linked via `aria-describedby`.
+- Group related controls in a `<fieldset>` with a meaningful `<legend>`.
+- Toggles use `role="switch"` and `aria-checked`; the whole row label is clickable.
+- The save bar's status uses an `aria-live="polite"` region so saves are announced.
+- Keep a logical tab order and visible `focus-visible` rings throughout.
+
+## Pitfalls
+
+- **Auto-saving silently** — users distrust changes they can't see commit; show the save bar.
+- **Placeholder-as-label** — labels must persist and be programmatically associated.
+- **A toggle without switch semantics** — a styled `<div>` is invisible to assistive tech.
+- **Losing edits on navigation** — guard route changes when the form is dirty.
+- **One giant page** — without a section nav, scanning dozens of controls becomes a chore.
+
+## Variations
+
+- **Tabbed settings** — replace the side nav with top tabs for fewer sections.
+- **Inline auto-save** — per-field save with a subtle "Saved" tick, no save bar.
+- **Search-driven** — a settings search box that jumps to and highlights a control.

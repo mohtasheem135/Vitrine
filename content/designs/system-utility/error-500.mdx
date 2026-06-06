@@ -1,0 +1,162 @@
+---
+slug: error-500
+title: 500 Server Error
+pillar: page-templates
+category: system-utility
+subcategory: error-500
+tags: ["500", error, server, retry, template]
+summary: A 500 server error page that apologizes, offers a retry, links to a status page, and stays calm with a small illustration.
+difficulty: beginner
+stack: [react, tailwind]
+preview: error-500
+images:
+  cover: ""
+  gallery: []
+whatItIs: A 500 page is what users see when something broke on our side, not theirs. It owns the failure with a brief apology, gives one clear retry action, links out to a status page for live updates, and uses a light illustration to soften the moment — all while the underlying response carries a real 500 status.
+whereToUse:
+  - Unhandled server exceptions and crashed requests
+  - Failed data fetches that can reasonably be retried
+  - As a global app-level error boundary fallback
+whenNotToUse:
+  - When the route simply does not exist (use a 404 page)
+  - When the user is not authorized (use a 403 access-denied page)
+  - For planned downtime (use a maintenance page with an ETA)
+related: [error-404, maintenance, access-denied]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a 500 Server Error page in React + Tailwind, centered in the viewport.
+      Show a small illustration, a heading like "Something went wrong on our end",
+      one calm apology line, a primary "Try again" button, and a secondary
+      "View status" link. Keep the tone apologetic and blame the system, never the
+      user. Use a real heading element.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a 500 error page as a React + TypeScript component, centered in a
+      single column.
+      - A light decorative illustration (aria-hidden).
+      - An h1 reading "Something went wrong" as the accessible title.
+      - One sentence apology that owns the failure ("This is on us, not you").
+      - A primary "Try again" button that re-attempts the failed action.
+      - A secondary "Check status" link to a status page.
+      Explain why we apologize, why retry is primary, and how this differs from a 404.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production 500 error page for a Next.js + TypeScript app.
+      - Use the App Router error.tsx special file as a Client Component error
+        boundary; it receives error and reset props. Server-rendered failures
+        should carry an HTTP 500 status.
+      - Render a main landmark with one h1 apology and calm subtext.
+      - Wire the primary "Try again" button to the reset() callback.
+      - Provide a status-page link with descriptive text and move focus to the h1.
+      - Do not leak stack traces to users; log error.digest server-side.
+  - tool: v0
+    variant: detailed
+    body: |
+      A calm, modern 500 error page. Centered single column on a muted background.
+      A friendly broken-robot or unplugged-server illustration at the top, a
+      heading "Our server hit a snag", soft gray subtext apologizing, a solid dark
+      "Try again" button beside an outline "View status" button, and a tiny line
+      offering a support email underneath. Lots of breathing room, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a route-level error boundary to our Next.js App Router app at
+      app/error.tsx as a Client Component. Build a centered <ServerError> layout
+      using our tokens: an h1 apology, calm subtext, a primary button bound to the
+      reset prop, and a Link to our status page. Log error.digest to our reporter,
+      never show stack traces, move focus to the heading, and match our spacing.
+---
+
+## Anatomy
+
+A 500 page is an apology with an exit. Its parts:
+
+1. **Illustration** — a small, light graphic that softens the failure (decorative).
+2. **Heading** — "Something went wrong on our end" as the real title.
+3. **Apology** — one sentence that owns the problem.
+4. **Retry** — a primary "Try again" button.
+5. **Status link** — a path to live updates if the outage is broad.
+6. **Support hint** — an optional email for the rare stuck user.
+
+## How it works
+
+Unlike a 404, a 500 is often recoverable: the request may succeed on a second try.
+So the primary action is **retry**. In Next.js App Router, `error.tsx` is a Client
+Component boundary that receives the `error` and a `reset` callback — wire the retry
+button to `reset()`. Never render the stack trace to users; log it instead.
+
+```tsx
+"use client";
+
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  return (
+    <main className="grid min-h-dvh place-items-center px-6 text-center">
+      <div className="max-w-md">
+        <img src="/illustrations/broken.svg" alt="" aria-hidden className="mx-auto h-32" />
+        <h1 className="mt-4 text-2xl font-bold">Something went wrong on our end</h1>
+        <p className="mt-2 text-slate-500">
+          Sorry about that — this is on us. Please try again in a moment.
+        </p>
+        <div className="mt-6 flex justify-center gap-3">
+          <button onClick={reset} className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white">
+            Try again
+          </button>
+          <a href="/status" className="rounded-lg border px-4 py-2">View status</a>
+        </div>
+      </div>
+    </main>
+  );
+}
+```
+
+## Layout & structure
+
+- Center on both axes (`min-h-dvh grid place-items-center`), single column.
+- Cap the column (`max-w-md`) and center-align text.
+- Stack: illustration, heading, apology, actions, optional support line.
+- Keep the illustration modest so it never competes with the retry button.
+
+## Content & copy
+
+- Own it: "This is on us, not you" — never imply the user caused it.
+- The heading is calm and specific: "Something went wrong on our end."
+- Apologize once, sincerely, without groveling or excessive exclamation.
+- Button reads "Try again," not "Reload" or "OK."
+
+## States & edge cases
+
+- **Transient error:** retry succeeds; the page disappears on next render.
+- **Persistent error:** after repeated retries, surface the status/support links more prominently.
+- **Whole-app outage:** the status link is the real value — keep it obvious.
+- **No JS / static render:** ensure the response still carries a 500 status code.
+
+## Accessibility
+
+- One `h1` carries the apology; the illustration is `alt=""` and `aria-hidden`.
+- Move focus to the heading on mount so the failure is announced.
+- Wrap in a `main` landmark; keep visible `focus-visible` rings on retry.
+- Use descriptive link text ("View status"), never "click here."
+
+## Pitfalls
+
+- **Leaking stack traces** — exposes internals and alarms users; log them instead.
+- **Returning a 200 status** — monitoring and crawlers miss the real failure.
+- **Making the user feel at fault** — a 500 is a server problem; say so.
+- **No retry** — forcing a full reload hides that the action may simply succeed again.
+- **A dead-end page** — without status or support, users have nowhere to go.
+
+## Variations
+
+- **Boundary fallback** — the same layout used inside a React error boundary.
+- **Status-forward** — during incidents, lead with the live status banner.
+- **Auto-retry** — quietly retry once before showing the full error screen.

@@ -1,0 +1,166 @@
+---
+slug: wishlist
+title: Wishlist
+pillar: page-templates
+category: ecommerce
+subcategory: wishlist
+tags: [ecommerce, wishlist, saved, grid, empty-state]
+summary: A saved-items grid of product cards with remove and move-to-cart actions plus a friendly empty state so shoppers can park products they want and return to buy them later.
+difficulty: beginner
+stack: [react, tailwind]
+preview: wishlist
+images:
+  cover: ""
+  gallery: []
+whatItIs: A wishlist page is the saved-items screen where a shopper collects products to consider or buy later. It renders saved products as a card grid, each card offering a remove control and a move-to-cart action, and falls back to a friendly empty state when nothing is saved. It keeps intent alive between sessions and turns browsing into a returnable shortlist.
+whereToUse:
+  - A "saved items" or "favorites" page in an account or storefront
+  - A returnable shortlist of products a shopper is considering
+  - A gift-list or collection a shopper builds over time
+whenNotToUse:
+  - When items should go straight to a cart for immediate purchase
+  - Single-use comparison flows better served by a compare table
+  - Content bookmarking unrelated to buyable products
+related: [product-listing, product-detail, shopping-cart]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a wishlist page in React + Tailwind. Show a heading with the saved count,
+      then a responsive grid of product cards. Each card has a product image, name,
+      price, a "Move to cart" button, and a small "Remove" control (an X in the
+      corner). When the list is empty, show a friendly empty state: an illustration, a
+      "Your wishlist is empty" line, and a "Browse products" button. Make the grid go
+      from one column on mobile to three or four on desktop.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Wishlist page as a React + TypeScript component.
+      - A header with the saved count and an optional "Move all to cart" action.
+      - A `ProductCard` grid where each card shows image, name, price, an availability
+        line, a "Move to cart" button, and a remove (heart-filled toggle or X).
+      - An `EmptyState` shown when there are no saved items: illustration, headline,
+        subtext, and a primary "Start shopping" action.
+      Manage the saved-items list in state; removing updates the grid and may flip to
+      the empty state; "Move to cart" adds to the cart and removes from the wishlist.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production wishlist page in React + TypeScript + Tailwind.
+      - Persist the wishlist server-side for signed-in users and in local storage for
+        guests, merging on sign-in.
+      - Accessibility: each card's remove and move-to-cart buttons have accessible
+        names tied to the product; removals announce in an aria-live region and move
+        focus to the next card; the grid is a list.
+      - Move-to-cart that requires a variant should open a small picker rather than
+        silently adding a default SKU; reflect out-of-stock items.
+      - States: loading skeleton grid, empty state, an item that went out of stock or
+        changed price since it was saved, and an undo on remove.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern wishlist page. A header reading "Saved items (6)" with a subtle
+      "Move all to cart" link on the right. Below, a responsive grid of rounded
+      product cards: a product photo with a filled heart button in the top-right
+      corner to remove, then the product name, price, and a full-width "Move to cart"
+      button. A soft "Sale" badge on discounted items. When empty, a centered friendly
+      illustration, a "Your wishlist is empty" headline, gentle subtext, and a dark
+      "Browse products" button. Generous whitespace, soft shadows, responsive grid
+      from one to four columns.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a `/wishlist` page to our Next.js app. Read saved items from our wishlist
+      store (server-persisted for signed-in users, local for guests, merged on login)
+      and render `ProductCard` from our component library in a responsive grid with a
+      saved-count header. Wire remove to our wishlist mutation with an undo, and
+      "Move to cart" to add to the cart and remove from the wishlist, opening a variant
+      picker when a SKU is unresolved. Render our `EmptyState` when empty, announce
+      removals in an aria-live region, and add loading and out-of-stock states.
+---
+
+## Anatomy
+
+A wishlist is a saved-items grid with two states:
+
+1. **Header** — a title and the saved count, optionally a "Move all to cart."
+2. **Product cards** — image, name, price, and availability per item.
+3. **Remove** — drop a saved item, ideally with an undo.
+4. **Move to cart** — push a saved item into the active cart.
+5. **Empty state** — illustration, headline, subtext, and a "start shopping" action.
+
+## How it works
+
+The wishlist is a persisted list of product references, stored server-side for signed-in shoppers and locally for guests, then merged on sign-in. Each card offers remove and move-to-cart; removing the last item flips the page to its empty state. Move-to-cart that needs a variant opens a picker rather than guessing a default SKU.
+
+```tsx
+export function Wishlist({ items }: { items: SavedItem[] }) {
+  const [saved, setSaved] = useState(items);
+  const remove = (id: string) => setSaved((s) => s.filter((i) => i.id !== id));
+
+  if (saved.length === 0) return <EmptyState />;
+
+  return (
+    <section>
+      <h1 className="text-2xl font-bold">Saved items ({saved.length})</h1>
+      <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {saved.map((item) => (
+          <li key={item.id}>
+            <ProductCard
+              product={item}
+              onRemove={() => remove(item.id)}
+              onMoveToCart={() => moveToCart(item)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+```
+
+## Layout & structure
+
+- A header row holds the title and saved count, with bulk actions aligned right.
+- The grid scales from one column on mobile to three or four on desktop.
+- Cards keep a consistent image aspect ratio so the grid stays even.
+- Remove sits as a corner control on the card; move-to-cart is the card's primary button.
+- The empty state replaces the grid entirely, centered with generous whitespace.
+
+## Content & copy
+
+- The header states how many items are saved so the list feels tangible.
+- Card actions are explicit ("Move to cart", "Remove"), not just icons.
+- Availability and price reflect the current state, flagging changes since saving.
+- The empty state is encouraging ("Your wishlist is empty — start saving things you love"), with a clear next step.
+- An undo affordance reassures shoppers that removal is reversible.
+
+## States & edge cases
+
+- **Empty:** illustration, headline, subtext, and a primary "Browse products" action.
+- **Item out of stock:** flag it and disable move-to-cart with a notify-me option.
+- **Price changed since saved:** show the new price, optionally noting the change.
+- **Move-to-cart needs a variant:** open a small picker instead of adding a default SKU.
+- **Removed item:** offer a brief undo before it is permanently gone.
+
+## Accessibility
+
+- The saved items are a real `ul`/`li` list, not a div soup.
+- Remove and move-to-cart buttons have names tied to the product ("Remove Blue Tee").
+- Removals announce in an `aria-live="polite"` region and move focus to the next card.
+- The remove toggle's pressed state is exposed (`aria-pressed`) when it is a heart toggle.
+- Card images have meaningful `alt`; the empty-state illustration is `aria-hidden` with text nearby.
+
+## Pitfalls
+
+- **No empty state** — a blank page when nothing is saved feels broken instead of inviting.
+- **Icon-only actions without labels** — a lone heart or X strands screen-reader users and confuses new shoppers.
+- **Silent move-to-cart of a default variant** — adding the wrong size or color frustrates and causes returns.
+- **Losing guest wishlists on sign-in** — failing to merge local saves into the account discards intent.
+- **No undo on remove** — an accidental delete forces the shopper to re-find a product they wanted.
+
+## Variations
+
+- **Multiple lists** — let shoppers organize saves into named collections or gift lists.
+- **Shareable wishlist** — a public link so others can buy from the list.
+- **Back-in-stock alerts** — notify when a saved out-of-stock item returns.

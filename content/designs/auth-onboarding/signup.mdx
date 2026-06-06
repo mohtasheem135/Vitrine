@@ -1,0 +1,189 @@
+---
+slug: signup
+title: Sign Up
+pillar: page-templates
+category: auth-onboarding
+subcategory: signup
+tags: [auth, signup, register, form, sso, template]
+summary: A registration page with name, email and password fields, a live password-strength meter, a terms checkbox, an SSO alternative, and a switch back to login.
+difficulty: beginner
+stack: [react, tailwind]
+preview: signup
+images:
+  cover: ""
+  gallery: []
+whatItIs: A registration screen built around one focused form that collects the minimum needed to create an account — usually name, email, and a password with a strength indicator. It pairs a required terms checkbox with a single SSO shortcut and a clear path back to login for people who already have an account.
+whereToUse:
+  - New-account creation for apps, SaaS, and dashboards
+  - Self-serve products where anyone can register
+  - Trial or freemium funnels that need an email on file
+whenNotToUse:
+  - Invite-only or SSO-only products where self-registration is disabled
+  - Long enterprise onboarding that belongs in a multi-step wizard
+  - Passwordless-first flows that lead with a magic link or OTP
+related: [auth-card, forgot-password, onboarding-wizard]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a centered Sign Up page in React + Tailwind. Break down the parts first,
+      then build a real form with a name field, an email field (type=email), and a
+      password field (type=password) that shows a live strength meter as the user
+      types. Add a "I agree to the Terms" checkbox that must be checked to enable the
+      primary "Create account" button, an "or" divider, a "Continue with Google"
+      outline button, and a "Already have an account? Log in" link at the bottom.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Sign Up page as a React + TypeScript component, centered in the viewport.
+      Walk through the anatomy, then implement it.
+      - A card (max-w-sm) with a heading and short subtext.
+      - A form with: full-name field, email field (type=email, autoComplete=email),
+        and password field (type=password, autoComplete=new-password) with a show/hide
+        toggle and a four-segment strength meter driven by length plus character mix.
+      - A required terms-and-privacy checkbox; the submit button stays disabled until
+        it is checked and the fields are valid.
+      - Inline per-field validation: error ring plus message tied via aria-describedby.
+      - A full-width "Create account" button, an "or" divider, a Google SSO button,
+        and a footer "Already have an account? Log in" link.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Sign Up screen in React + TypeScript. Requirements:
+      - Semantic form with associated labels; placeholders are never labels.
+      - autoComplete tokens name, email, and new-password so password managers offer
+        to generate and save a credential.
+      - A password-strength meter that is advisory only, exposed to screen readers via
+        aria-live=polite, and never blocks paste.
+      - Submitting state disables the button, shows a spinner, and prevents
+        double-submit; server errors render in an aria-live=polite region.
+      - Do not enumerate accounts; an already-registered email returns the same
+        neutral outcome. Document where to wire the create-user call and email verification.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean, modern sign-up page. Centered card with rounded-2xl corners and a soft
+      shadow on a subtle gray background. Logo at top, "Create your account" heading,
+      muted subtext. Name, email, and password fields with floating-style labels and a
+      show/hide eye icon on the password, plus a colored strength bar with a label that
+      reads Weak, Fair, or Strong underneath. A small "I agree to the Terms and Privacy
+      Policy" checkbox row, a full-width dark "Create account" button, an "or continue
+      with" divider, Google and GitHub buttons side by side, and a footer "Log in" link.
+      Responsive and tidy.
+  - tool: cursor
+    variant: production
+    body: |
+      Add a /signup route to our Next.js app. Build a SignUpForm in components/auth/
+      using react-hook-form + zod. The zod schema validates a non-empty name, an email,
+      a password with a minimum length and a strength score, and a terms boolean that
+      must be true. Render a strength meter from the score, wire submit to our auth
+      client to create the account, handle loading and error states, and redirect to
+      /onboarding on success. Match our design tokens, set autoComplete=new-password,
+      add page metadata, and keep SSO buttons behind configured providers.
+---
+
+## Anatomy
+
+A sign-up page asks for slightly more than login, so the job is to keep the friction low
+while still collecting what an account needs:
+
+1. **Brand mark** — a small logo for orientation and trust.
+2. **Heading + subtext** — "Create your account" / "Start your free trial."
+3. **The form** — name, email, and a password with a live strength meter.
+4. **Consent** — a required terms-and-privacy checkbox.
+5. **Primary action** — one dominant "Create account" button.
+6. **SSO alternative** — an "or" divider and one or two providers.
+7. **Switch link** — "Already have an account? Log in."
+
+## How it works
+
+Keep it a real `<form>` with the right input types and `autoComplete="new-password"` so
+managers offer to generate a strong password. The strength meter is purely advisory — it
+reflects the typed value but never blocks submission or paste. The primary button stays
+disabled until the terms checkbox is ticked.
+
+```tsx
+function strength(pw: string) {
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/\d/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  return score; // 0..4
+}
+
+function PasswordField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const score = strength(value);
+  const label = ["Too short", "Weak", "Fair", "Good", "Strong"][score];
+  return (
+    <label className="block text-sm">
+      Password
+      <input
+        type="password"
+        autoComplete="new-password"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-describedby="pw-strength"
+        className="mt-1 w-full rounded-lg border px-3 py-2"
+      />
+      <div className="mt-1 flex gap-1" aria-hidden>
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className={`h-1 flex-1 rounded ${i < score ? "bg-emerald-500" : "bg-slate-200"}`} />
+        ))}
+      </div>
+      <p id="pw-strength" aria-live="polite" className="mt-1 text-xs text-slate-500">
+        {label}
+      </p>
+    </label>
+  );
+}
+```
+
+## Layout & structure
+
+- Center the card on both axes (`min-h-dvh grid place-items-center`).
+- Cap card width (`max-w-sm`) so fields stay a comfortable length on desktop.
+- Stack fields vertically with consistent spacing; put the strength meter directly under
+  the password input so cause and effect are obvious.
+- On mobile the card can go edge-to-edge with generous padding.
+
+## Content & copy
+
+- Heading invites ("Create your account"), it does not gatekeep.
+- The button names the action ("Create account"), never "Submit."
+- Make the terms line specific with real links to Terms and Privacy.
+- Strength labels are encouraging, not scolding ("Add a symbol to strengthen it").
+
+## States & edge cases
+
+- **Validation:** inline error ring + message per field, wired with `aria-describedby`.
+- **Strength:** updates live on each keystroke; announced politely, never blocking.
+- **Disabled submit:** the button is disabled until the terms box is checked and fields pass.
+- **Submitting:** disable the button, show a spinner, prevent double-submit.
+- **Email already in use:** return a neutral result and prompt to log in, without
+  confirming the account exists.
+- **Server error:** surface in an `aria-live="polite"` region above the form.
+
+## Accessibility
+
+- Associate every `<label>` with its input; placeholders are not labels.
+- Use `autoComplete` tokens `name`, `email`, and `new-password` so managers can generate
+  and store credentials.
+- Announce strength changes through an `aria-live="polite"` region.
+- The show/hide password toggle is a real `<button>` with an `aria-label` and `aria-pressed`.
+- The terms checkbox has a visible, clickable label and a clear focus ring.
+
+## Pitfalls
+
+- **Asking for too much** — every extra field drops conversion; defer the rest to onboarding.
+- **Blocking paste on the password** — it breaks managers and frustrates people; allow it.
+- **Strength meter that gates submit** — advisory only; let users decide.
+- **Enumerating accounts** — "that email is taken" leaks who has an account.
+- **Hiding the login switch** — returning users land here often and need an easy exit.
+
+## Variations
+
+- **Email-first** — collect just the email, then progressively add name and password.
+- **Passwordless** — email field plus "Send magic link," no password at all.
+- **Split-screen** — form on one side, brand imagery or a testimonial on the other.
+- **SSO-led** — providers on top, with email/password as the secondary path.

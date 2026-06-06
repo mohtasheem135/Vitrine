@@ -1,0 +1,165 @@
+---
+slug: link-in-bio
+title: Link-in-Bio
+pillar: page-templates
+category: pricing-conversion
+subcategory: link-in-bio
+tags: [link-in-bio, mobile-first, creator, links, profile]
+summary: A single-column, mobile-first link hub with an avatar, name, short bio, a stack of large link buttons, and a row of social icons.
+difficulty: beginner
+stack: [react, tailwind]
+preview: link-in-bio
+images:
+  cover: ""
+  gallery: []
+whatItIs: A mobile-first link hub presented as one centered column with an avatar, name, and short bio, followed by a stack of large tappable link buttons and a compact row of social icons.
+whereToUse:
+  - Creators and brands routing followers from a single social profile link.
+  - Personal landing pages that gather many destinations in one place.
+  - Campaign hubs that surface a few key links during a promotion.
+whenNotToUse:
+  - Sites needing rich multi-page navigation and content depth.
+  - Pages whose primary goal is a single conversion rather than routing.
+  - Catalogs or stores requiring search, filtering, or carts.
+related: [waitlist, coming-soon, saas-landing-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a mobile-first link-in-bio page in React and Tailwind CSS as a single
+      centered column. From top to bottom: a circular avatar, the person's name, a
+      one-line bio, a vertical stack of large full-width link buttons that are easy
+      to tap, and a row of small social icons at the bottom. Optimize for narrow
+      phone screens first and keep the column comfortably readable on desktop. Make
+      buttons keyboard focusable with visible focus, and give social icons accessible
+      labels.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a complete link-in-bio page using React and Tailwind CSS, mobile-first
+      single column. Elements:
+      1. Header: circular avatar, name, and a short bio line, all centered.
+      2. Link stack: a vertical list of large full-width buttons, each with a label
+         and optional small icon, generously sized for thumb taps.
+      3. Social row: a horizontal row of icon links at the bottom.
+      Drive the links from an array. Ensure tap targets are at least 44px tall, links
+      open correctly, and external links carry rel attributes. Add focus-visible
+      styles and accessible labels for icon-only social links. Provide the full code
+      with sample data.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready link-in-bio page in React, TypeScript, and Tailwind
+      CSS, mobile-first single column. Implement an avatar header with name and bio,
+      a data-driven stack of link buttons, and a social-icon row. Requirements: a
+      LinkItem type; links mapped from an array; minimum 44px tap targets; external
+      links with rel="noopener noreferrer"; an optional click handler for analytics;
+      WCAG AA contrast; visible focus on every button; accessible names on icon-only
+      links; and reduced-motion handling for any hover or tap animation. Componentize
+      into Header, LinkList, and SocialRow.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a beautiful link-in-bio page, mobile-first and centered as one narrow
+      column. A circular avatar at top with a soft ring, a bold name, and a short
+      bio. Below, a clean vertical stack of large pill-shaped link buttons with
+      subtle hover lift and an optional leading icon. At the bottom, a tidy row of
+      circular social icons. Calm gradient background, generous spacing, rounded-full
+      buttons, big thumb-friendly tap targets. Tailwind only.
+  - tool: cursor
+    variant: production
+    body: |
+      In this repo, build a link-in-bio page as a React + TypeScript route with
+      Tailwind, mobile-first single column. Define a LinkItem type and create
+      components: Header (avatar, name, bio), LinkList (maps LinkItem[] to full-width
+      buttons), and SocialRow (icon links). Ensure tap targets are at least 44px,
+      external links use target=_blank with rel=noopener noreferrer, and each link
+      can fire an optional onClick for analytics. Add focus-visible rings, accessible
+      labels on icon-only social links, and a prefers-reduced-motion guard for hover
+      lift. Provide the files and sample data.
+---
+
+## Anatomy
+
+A link-in-bio page is a router for attention. The header establishes who the
+person or brand is with an avatar, name, and one-line bio. The link stack is the
+core, presenting a handful of destinations as large, equally weighted buttons. The
+social row offers secondary follow points. Because it lives behind a phone's
+profile link, every part is sized for a thumb.
+
+## How it works
+
+Links render from a single array, so reordering or adding a destination is a data
+change. Each button is a full-width tappable target with an optional icon and an
+analytics hook on click. External links open safely with rel attributes. The whole
+page is one centered column tuned for narrow viewports first.
+
+```tsx
+type LinkItem = { label: string; href: string; icon?: React.ReactNode; external?: boolean };
+
+function LinkList({ links, onSelect }: { links: LinkItem[]; onSelect?: (l: LinkItem) => void }) {
+  return (
+    <nav aria-label="Links" className="mx-auto w-full max-w-sm space-y-3">
+      {links.map((l) => (
+        <a
+          key={l.href}
+          href={l.href}
+          {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          onClick={() => onSelect?.(l)}
+          className="flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-5 py-3
+                     text-center font-medium transition hover:-translate-y-0.5 focus-visible:ring-2"
+        >
+          {l.icon}
+          <span>{l.label}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+```
+
+## Layout & structure
+
+The page is a single centered column with a constrained max width so it stays
+readable on desktop while feeling native on a phone. The avatar and header sit at
+the top, the link stack fills the middle with consistent vertical spacing, and the
+social row anchors the bottom. Buttons span the full column width to maximize tap
+area, and everything is mobile-first from the smallest breakpoint up.
+
+## Content & copy
+
+Keep the bio to one line that states who the person is or what they do. Link labels
+should be short and action-led, such as "Watch the latest video" rather than a bare
+URL. Order links by priority since the top buttons get the most taps. Social icons
+need no visible text but must carry accessible names.
+
+## States & edge cases
+
+Provide hover and active states for pointer users and clear focus states for
+keyboard users. Handle a missing avatar with initials rather than a broken image.
+With only one or two links, the column should still feel balanced. Long labels
+should wrap or truncate cleanly without breaking the button shape, and disabled or
+temporarily unavailable links should look distinct.
+
+## Accessibility
+
+Group the buttons in a labeled navigation landmark and ensure each tap target is at
+least 44 by 44 pixels. Give icon-only social links accessible names. Use one H1 for
+the name, keep focus visible on every button, meet WCAG AA contrast against the
+background, and respect `prefers-reduced-motion` for the hover lift. External links
+should announce that they open in a new tab where appropriate.
+
+## Pitfalls
+
+- **Tap targets too small.** Cramped buttons frustrate thumb users on phones. Keep every target at least 44px tall.
+- **Unsafe external links.** Opening new tabs without rel="noopener" is a security and performance risk. Always add the rel attributes.
+- **URL-as-label.** Showing raw links instead of descriptive labels hurts clarity and accessibility. Write human labels.
+- **Icon-only links with no name.** Social icons without accessible names are silent to screen readers. Label each one.
+- **Desktop-first layout.** Designing wide first leaves the primary phone experience cramped. Build mobile-first and scale up.
+
+## Variations
+
+Add a theme toggle or seasonal accent for brand campaigns. Feature one link as a
+highlighted call-to-action above the stack. Insert a small embedded media block,
+such as a video or latest post, between the header and links, or group links under
+small section labels when there are many.

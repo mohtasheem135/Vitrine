@@ -1,0 +1,126 @@
+---
+slug: asymmetric
+title: Asymmetric
+pillar: layout-structure
+category: grid-systems
+subcategory: asymmetric
+tags: [asymmetric, grid, fr, spans, layout]
+summary: A deliberately uneven grid built from unequal fr tracks and varied spans to create visual interest and tension.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: asymmetric
+images:
+  cover: ""
+  gallery: []
+whatItIs: An asymmetric grid uses unequal fr column tracks and mismatched spans so the layout feels intentionally off-balance, drawing the eye and avoiding the flatness of an even grid.
+whereToUse:
+  - Portfolio and showcase sections
+  - Hero and feature areas wanting visual tension
+  - Brand-led pages where personality matters
+whenNotToUse:
+  - Data tables and dashboards needing alignment
+  - Repetitive lists where consistency aids scanning
+related: [magazine-editorial, ragged-grid, css-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain how unequal fr tracks create asymmetry, then build a React +
+      Tailwind two-column layout using grid-cols-[2fr_1fr].
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me to design an asymmetric grid using unequal fr tracks such as
+      2fr 1fr and 3fr 2fr, plus uneven spans. Build a React + Tailwind section
+      that feels intentionally off-balance but still aligned to a grid. Show the
+      raw grid-template-columns CSS and the Tailwind arbitrary-value equivalent.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an asymmetric portfolio grid in React + Tailwind. Use a column
+      template like 3fr 2fr 1fr and let items span unequally. Explain why uneven
+      fr ratios create tension while still keeping the grid aligned.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production asymmetric showcase in React + TypeScript and
+      Tailwind. Define unequal fr tracks via arbitrary grid-template-columns,
+      map spans through a static lookup, and keep a balanced single column on
+      mobile.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate an asymmetric hero grid in React + Tailwind with one wide cell,
+      one tall cell, and two small cells creating deliberate imbalance.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a minimal asymmetric grid using grid-template-columns 2fr 1fr plus
+      the Tailwind grid-cols-[2fr_1fr] equivalent.
+---
+
+## What it is
+
+An asymmetric grid breaks the comfortable evenness of equal columns by using
+**unequal `fr` tracks** and **mismatched spans**. Where a balanced grid feels
+calm and neutral, an asymmetric one feels dynamic and intentional — the imbalance
+creates tension that pulls the eye and signals personality, while items still
+snap to a shared grid so the result reads as designed, not accidental.
+
+## How it works
+
+The simplest asymmetry comes from uneven `fr` ratios. A `2fr 1fr` split makes the
+first column twice as wide as the second; `3fr 2fr 1fr` creates a descending
+rhythm.
+
+```css
+.asymmetric {
+  display: grid;
+  grid-template-columns: 3fr 2fr 1fr;
+  grid-auto-rows: minmax(120px, auto);
+  gap: 1.5rem;
+}
+.tall { grid-row: span 2; }
+.wide { grid-column: span 2; }
+```
+
+Tailwind expresses custom track ratios with **arbitrary values**, using
+underscores in place of spaces:
+
+```tsx
+<div className="grid grid-cols-[3fr_2fr_1fr] gap-6">
+  <div className="row-span-2">Tall feature</div>
+  <div>Item</div>
+  <div>Item</div>
+  <div className="col-span-2">Wide item</div>
+</div>
+```
+
+The discipline is to keep asymmetry **anchored to the grid** — uneven tracks and
+spans, but never random pixel offsets, so alignment still holds.
+
+## When to use it (and when not)
+
+Use asymmetric grids in portfolios, hero sections, and brand-led pages where
+visual interest beats predictability. They shine when you have one or two items
+worth emphasising. Avoid them for data-dense interfaces — tables, dashboards, and
+comparison views — where users scan along aligned edges and uneven tracks make
+values harder to compare.
+
+## Responsive notes
+
+Asymmetry rarely survives narrow widths intact. Collapse to a balanced single or
+two-column layout on mobile and reintroduce uneven tracks at larger breakpoints:
+`grid-cols-1 lg:grid-cols-[3fr_2fr_1fr]`. Apply row spans only where there is
+vertical room, gating them behind `lg:` so cells do not stretch awkwardly.
+
+## Pitfalls
+
+- **Underscore syntax:** Tailwind arbitrary track values need underscores, not
+  spaces — `grid-cols-[2fr_1fr]`, never `grid-cols-[2fr 1fr]`.
+- **`fr` content overflow:** narrow `fr` columns can clip wide content; use
+  `minmax(0, 1fr)` to let them shrink safely.
+- **Asymmetry as chaos:** too many different spans reads as broken rather than
+  intentional — limit yourself to one or two emphasis moves.
+- **Lost alignment on mobile:** if you forget to reset tracks, a `3fr 2fr 1fr`
+  grid can squeeze content into unreadable slivers on small screens.

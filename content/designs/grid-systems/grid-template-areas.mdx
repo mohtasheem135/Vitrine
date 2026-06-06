@@ -1,0 +1,136 @@
+---
+slug: grid-template-areas
+title: Grid Template Areas
+pillar: layout-structure
+category: grid-systems
+subcategory: grid-template-areas
+tags: [grid, template-areas, layout, page-shell, named]
+summary: Naming grid regions with grid-template-areas for readable rearrangeable layouts that are ideal for page shells.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: grid-template-areas
+images:
+  cover: ""
+  gallery: []
+whatItIs: Grid template areas let you name regions of a grid as an ASCII-art map and assign elements to those names so the layout is self-documenting and trivially rearrangeable at breakpoints.
+whereToUse:
+  - Application and page shells with header sidebar main footer
+  - Layouts that rearrange significantly across breakpoints
+  - Dashboards needing readable region definitions
+whenNotToUse:
+  - Simple grids where line numbers are enough
+  - Highly dynamic item counts that cannot be named
+related: [css-grid, twelve-column, subgrid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain grid-template-areas, then build a React + Tailwind app shell with
+      header, sidebar, main, and footer named regions.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me grid-template-areas. Show how the ASCII-art string maps named
+      regions to grid cells and how grid-area assigns elements. Build a React +
+      Tailwind page shell with header, sidebar, main, footer, and demonstrate
+      rearranging the areas at a mobile breakpoint. Show the raw CSS clearly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a dashboard shell in React + Tailwind using grid-template-areas with
+      header, nav, main, and aside regions. Explain how redefining the areas
+      string at a breakpoint reorders the layout without touching the markup.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production app shell in React + TypeScript and Tailwind using
+      named grid-template-areas. Define the areas in a stylesheet, assign regions
+      with grid-area, and provide a mobile area map. Keep DOM order logical.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate an admin layout in React + Tailwind using grid-template-areas for
+      a fixed sidebar, top header, scrollable main, and footer.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a minimal grid-template-areas example with header, sidebar, main, and
+      footer regions and the matching grid-area assignments.
+---
+
+## What it is
+
+`grid-template-areas` lets you lay out a grid by **naming regions** as a visual
+ASCII-art map rather than counting line numbers. Each string is a row, each word
+is a named cell, and elements claim a region with `grid-area: <name>`. The result
+is **self-documenting** — you can read the layout straight from the CSS — and
+**rearrangeable**, since redefining the map at a breakpoint moves regions without
+touching the markup. It is the go-to technique for page and app shells.
+
+## How it works
+
+Define the columns and rows, then draw the layout with `grid-template-areas`.
+Repeating a name across cells makes a region span them.
+
+```css
+.shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+  min-height: 100vh;
+  gap: 1rem;
+}
+.shell > header  { grid-area: header; }
+.shell > nav     { grid-area: sidebar; }
+.shell > main    { grid-area: main; }
+.shell > footer  { grid-area: footer; }
+```
+
+Rearranging for mobile is just a new map — the markup is untouched:
+
+```css
+@media (max-width: 768px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "header"
+      "main"
+      "sidebar"
+      "footer";
+  }
+}
+```
+
+Tailwind has no first-class area utilities, so most teams keep `grid-template-areas`
+in a small CSS file (or `style` block) and use Tailwind for everything else — the
+named-region approach is precisely where dropping to plain CSS reads best.
+
+## When to use it (and when not)
+
+Use template areas for **page and app shells** — header, sidebar, main, footer —
+and dashboards that reflow significantly across breakpoints. The named map makes
+intent obvious to the next developer. Avoid it for simple grids where line numbers
+suffice, and for layouts with an unpredictable, dynamic number of items, since you
+cannot name regions you do not know about ahead of time.
+
+## Responsive notes
+
+This is template areas' superpower: redefine `grid-template-areas` (and the track
+sizes) inside a media query to completely reorder the layout — moving a sidebar
+below the content on mobile, for example — without reordering the DOM. Names must
+match between maps; the same elements simply land in different cells.
+
+## Pitfalls
+
+- **Rectangular regions only:** a named area must form a rectangle. Non-rectangular
+  shapes (an L-shape) are invalid and the declaration is ignored.
+- **Every cell must be filled:** use a `.` token for an intentionally empty cell;
+  ragged maps with missing tokens are invalid.
+- **Matching counts:** every row string must have the same number of columns, and
+  they must match `grid-template-columns`.
+- **DOM order independence:** because regions can move freely, double-check that
+  the DOM order still makes sense for keyboard and screen-reader users.

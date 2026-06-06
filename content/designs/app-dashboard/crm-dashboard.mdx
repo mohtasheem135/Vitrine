@@ -1,0 +1,150 @@
+---
+slug: crm-dashboard
+title: CRM Dashboard
+pillar: page-templates
+category: app-dashboard
+subcategory: crm-dashboard
+tags: [crm, dashboard, sales, pipeline, charts]
+summary: A sales CRM home that surfaces pipeline stats, a deals chart, an open-tasks list, and recent contacts inside a persistent sidebar and topbar shell.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: crm-dashboard
+images:
+  cover: ""
+  gallery: []
+whatItIs: A landing screen for a sales team that combines KPI stat cards, a deals-over-time chart, a task queue, and a recent-contacts panel within an application shell.
+whereToUse:
+  - The default route after sign-in for a CRM
+  - Sales-ops tool
+  - Any product where reps need a fast read on pipeline and next actions
+whenNotToUse:
+  - Users have a single primary object (one inbox
+  - One document) where a focused workspace beats a multi-widget overview
+related: [analytics-dashboard, data-table-view, kanban-board]
+prompts:
+  - tool: claude
+    variant: minimal
+    title: Minimal brief
+    body: |
+      Build a CRM dashboard page in React and Tailwind.
+      Use an application shell with a left sidebar (logo, nav links: Dashboard, Deals, Contacts, Tasks) and a topbar (search, notifications, avatar).
+      Main area has four KPI stat cards, a deals-over-time line chart, an open-tasks list, and a recent-contacts panel.
+      Make the sidebar collapse to icons under 1024px and to an off-canvas drawer on mobile.
+      Add loading skeletons and empty states for each widget. Use semantic landmarks (header, nav, main) and keep it accessible.
+  - tool: chatgpt
+    variant: detailed
+    title: Detailed build
+    body: |
+      Create a responsive CRM Dashboard page using React and Tailwind CSS.
+      Application shell:
+      - A fixed left sidebar with the brand mark, primary nav (Dashboard, Deals, Contacts, Tasks, Reports) and a settings link pinned to the bottom.
+      - A sticky topbar containing a global search input, a notifications bell with a count badge, and a user avatar menu.
+      Main content (in a scrollable region):
+      1. A row of four KPI stat cards: Open Pipeline, Won This Month, Win Rate, Avg Deal Size. Each shows a value, a label, and a delta vs last period with an up/down indicator.
+      2. A "Deals over time" line/area chart spanning two columns with a period toggle (7d / 30d / 90d).
+      3. An "Open tasks" list with checkboxes, due dates, and the related deal.
+      4. A "Recent contacts" panel with avatar, name, company, and last-touch time.
+      Responsive: sidebar collapses to an icon rail under 1024px and to an off-canvas drawer under 768px; the stat row wraps to 2 columns then 1; chart and side panels stack.
+      Provide loading skeletons, empty states ("No tasks due", "No recent contacts"), and an error state for the chart.
+      Use header, nav, main, and section landmarks, label the search input, and ensure focus-visible rings and keyboard operability throughout.
+  - tool: gemini
+    variant: production
+    title: Production implementation
+    body: |
+      Implement a production-grade CRM Dashboard in React with Tailwind CSS.
+      Architecture: an AppShell wrapping Sidebar, Topbar, and a main content grid. Drive widgets from typed props so each can render loading, empty, error, and ready states independently.
+      Widgets: four KPI stat cards with trend deltas, a deals-over-time chart, an open-tasks list, and a recent-contacts panel.
+      Performance: lazy-load the charting library and code-split it from the shell; if the tasks or contacts lists can grow large, virtualize them; memoize derived KPI calculations; debounce the global search; avoid layout shift by reserving widget heights during loading.
+      Responsive: sidebar -> icon rail at lg, off-canvas drawer at md with a focus trap and scroll lock; KPI grid reflows 4 -> 2 -> 1; chart and panels stack on small screens.
+      Accessibility: landmark roles (banner, navigation, main), an accessible name on the chart region, aria-current on the active nav item, and a visible skip-to-content link.
+      Include unit-testable pure functions for delta and win-rate math.
+  - tool: v0
+    variant: detailed
+    title: v0 generation
+    body: |
+      Design a CRM Dashboard screen with React and Tailwind.
+      Shell: left sidebar with brand and nav (Dashboard, Deals, Contacts, Tasks), plus a sticky topbar with search, notifications, and an avatar.
+      Content grid:
+      - Four KPI cards (Open Pipeline, Won This Month, Win Rate, Avg Deal Size) with trend arrows.
+      - A wide deals-over-time chart card with a 7d/30d/90d toggle.
+      - An open-tasks list with checkboxes and due dates.
+      - A recent-contacts panel with avatars.
+      Use a soft neutral surface, rounded-xl cards, subtle borders, and clear typographic hierarchy. Show skeleton loaders and tasteful empty states. Make the sidebar collapse to a drawer on mobile and keep the topbar sticky. Ensure good contrast and visible focus states.
+  - tool: cursor
+    variant: production
+    title: Cursor / Next.js integration
+    body: |
+      Add a CRM Dashboard route to this Next.js App Router + Tailwind project.
+      Create app/(dashboard)/dashboard/page.tsx rendering a shared shell from components/app-shell (Sidebar + Topbar) with the dashboard grid as the main region.
+      Build components: KpiCards, DealsChart (dynamic import with ssr:false), OpenTasks, RecentContacts. Fetch data in a Server Component and pass typed props; render Suspense fallbacks as skeletons.
+      Wire the active nav item via the current pathname and set aria-current. Make the sidebar collapse to an icon rail at lg and an off-canvas Sheet on mobile with focus trapping.
+      Follow existing conventions for imports, the cn() class helper, and the design tokens already in tailwind.config. Add loading.tsx for route-level skeletons and an error.tsx boundary for the chart. Keep landmarks semantic (header, nav, main) and include a skip link.
+---
+
+## Anatomy
+
+A CRM dashboard is an application shell wrapping an overview grid. The persistent chrome is a left navigation rail and a topbar; the body is a set of independent widgets, each owning its own data and states.
+
+- Sidebar: brand, primary nav, pinned settings.
+- Topbar: global search, notifications, avatar menu.
+- KPI row: four stat cards with trend deltas.
+- Deals chart: a time-series with a period toggle.
+- Open tasks: an actionable checklist.
+- Recent contacts: a glanceable activity panel.
+
+## How it works
+
+The shell renders once and stays mounted; only the main region scrolls. Each widget is a self-contained component that resolves its own loading, empty, error, and ready states so a slow chart never blocks the KPI cards.
+
+```tsx
+function CrmDashboard() {
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
+      <Sidebar />
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-10">
+          <Topbar />
+        </header>
+        <main id="content" className="flex-1 overflow-y-auto p-6">
+          <KpiCards />
+          <section aria-label="Deals over time" className="mt-6">
+            <DealsChart />
+          </section>
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <OpenTasks />
+            <RecentContacts />
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+A two-track outer grid pins the sidebar at a fixed width and lets the content track flex. Inside `main`, a 12-column intent reflows: KPI cards span 3 each on desktop, the chart spans full width, and tasks/contacts share a two-column row that stacks below `lg`. Reserve heights on each card so skeletons do not cause layout shift.
+
+## Content & copy
+
+Stat labels stay short and business-literal: Open Pipeline, Won This Month, Win Rate, Avg Deal Size. Deltas read as "+12% vs last 30d". Tasks show a verb-first title, a due date, and the linked deal. Contacts show name, company, and a relative last-touch time like "2h ago".
+
+## States & edge cases
+
+Each widget loads as a skeleton sized to its final shape. Empty states are encouraging and specific ("No tasks due, you are all caught up"). The chart has its own error boundary with a retry. Long contact names and company names truncate with an accessible title. Negative deltas flip color and arrow direction.
+
+## Accessibility
+
+Use `banner`, `navigation`, and `main` landmarks, mark the active link with `aria-current="page"`, and give the chart region an accessible name. Provide a skip-to-content link, visible focus rings, and ensure the notifications badge count is announced. Task checkboxes are real inputs with associated labels.
+
+## Pitfalls
+
+- **Blocking the whole page on the slowest widget.** Resolve each widget's data independently so KPI cards paint immediately.
+- **Layout shift from skeletons.** Reserve final dimensions during loading so cards do not jump when data arrives.
+- **Color-only deltas.** Pair red/green with an arrow and a sign so colorblind users can read direction.
+- **Unlabeled icon buttons.** The notifications bell and avatar menu need accessible names, not just glyphs.
+- **A non-collapsing sidebar on small screens.** Without an off-canvas drawer the content track gets crushed below 768px.
+
+## Variations
+
+Swap the deals chart for a funnel by stage, add a leaderboard panel for team standings, or replace KPI cards with a single hero metric plus sparklines. A compact density mode trims paddings for power users, and a configurable widget grid lets reps reorder panels.

@@ -1,0 +1,127 @@
+---
+slug: auto-fit-fill
+title: Auto-Fit vs Auto-Fill
+pillar: layout-structure
+category: grid-systems
+subcategory: auto-fit-fill
+tags: [grid, responsive, auto-fit, auto-fill, minmax]
+summary: Responsive grids built with repeat auto-fit or auto-fill and minmax and the key difference in how each handles empty tracks.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: auto-fit-fill
+images:
+  cover: ""
+  gallery: []
+whatItIs: Auto-fit and auto-fill are repeat keywords that let a grid create as many columns as fit a given minmax size with auto-fit collapsing empty tracks and auto-fill keeping them.
+whereToUse:
+  - Responsive card and product galleries
+  - Layouts that should adapt without media queries
+  - Logo walls and tag clouds with variable counts
+whenNotToUse:
+  - Layouts needing an exact fixed column count
+  - Designs where leftover empty tracks must stay reserved and auto-fit is wrong
+related: [css-grid, masonry, twelve-column]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the difference between auto-fit and auto-fill, then build a React
+      + Tailwind responsive grid using grid-cols-[repeat(auto-fit,minmax(200px,1fr))].
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me repeat auto-fit and auto-fill with minmax. Explain precisely how
+      auto-fit collapses empty tracks while auto-fill keeps them, and when each
+      matters. Build a React + Tailwind card grid that needs no media queries,
+      showing the raw CSS first and the Tailwind arbitrary-value class second.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a media-query-free responsive product grid in React + Tailwind using
+      repeat(auto-fit, minmax(240px, 1fr)). Explain why minmax sets the minimum
+      card width and how auto-fit differs from auto-fill when rows are not full.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production responsive gallery in React + TypeScript and
+      Tailwind using auto-fit and minmax so columns adapt to container width.
+      Note when auto-fill would be the correct choice instead.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a responsive logo wall in React + Tailwind using repeat auto-fill
+      with minmax so empty tracks remain reserved for consistent spacing.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a minimal grid using grid-template-columns repeat(auto-fit,
+      minmax(200px, 1fr)) and explain the auto-fill difference.
+---
+
+## What it is
+
+`auto-fit` and `auto-fill` are keywords used inside `repeat()` that let a grid
+decide its own column count from a minimum track size, so the layout adapts to
+container width **without media queries**. They differ in one crucial way: when
+there are fewer items than columns that fit, `auto-fill` **keeps the empty
+tracks**, while `auto-fit` **collapses them** so existing items stretch to fill.
+
+## How it works
+
+Both pair with `minmax()`, which sets a floor and ceiling for each track. A track
+is at least the minimum and grows up to `1fr` of the remaining space.
+
+```css
+.grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+```
+
+Swap `auto-fit` for `auto-fill` to reserve empty tracks instead:
+
+```css
+.grid-fill {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+```
+
+With **three items** in a container wide enough for five tracks: `auto-fit`
+collapses the two empty tracks and the three items grow to span the full width;
+`auto-fill` keeps five tracks, so the three items stay at their minimum and two
+empty columns of space remain on the right.
+
+In Tailwind, express this with an arbitrary value (underscores for spaces):
+
+```tsx
+<div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+  {items.map((i) => <Card key={i.id} {...i} />)}
+</div>
+```
+
+## When to use it (and when not)
+
+Use these for galleries, product grids, and logo walls whose item count varies or
+is unknown — the grid handles responsiveness for you. Choose `auto-fit` when you
+want items to fill the row; choose `auto-fill` when consistent column slots matter
+even if some are empty. Avoid both when you need an **exact** column count at each
+breakpoint — fixed `grid-cols-3` is clearer there.
+
+## Responsive notes
+
+The whole point is media-query-free responsiveness: the grid reflows by recounting
+how many `minmax` tracks fit the current width. Tune the **minimum** in `minmax`
+to control breakpoints — a larger minimum means fewer, wider cards. Pair with
+`minmax(0, 1fr)` inside cards if their content can overflow.
+
+## Pitfalls
+
+- **auto-fit stretches single items:** with one item and `auto-fit`, it spans the
+  entire row, which can look broken — use `auto-fill` if that is undesirable.
+- **Minimum too large for mobile:** a `minmax(300px, 1fr)` floor can overflow a
+  narrow phone; use a smaller minimum or `min()` like `min(100%, 300px)`.
+- **Tailwind syntax:** arbitrary values need underscores and no spaces inside the
+  brackets — `repeat(auto-fit,minmax(200px,1fr))`.
+- **Confusing the two keywords:** picking `auto-fit` when you wanted reserved
+  empty columns (or vice versa) silently changes the layout on partial rows.

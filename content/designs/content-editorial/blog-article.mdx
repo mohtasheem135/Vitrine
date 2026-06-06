@@ -1,0 +1,197 @@
+---
+slug: blog-article
+title: Blog Article
+pillar: page-templates
+category: content-editorial
+subcategory: blog-article
+tags: [article, prose, toc, reading, editorial]
+summary: A single long-form post with a title, meta, hero image, a comfortable prose body, a sticky table of contents, an author bio, and related posts.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: blog-article
+images:
+  cover: ""
+  gallery: []
+whatItIs: A reading-first template for one long-form post. It pairs a clear title and byline with a hero image, a prose column held at a comfortable reading measure, a sticky table of contents that tracks scroll, and footer sections for the author bio and related posts.
+whereToUse:
+  - Individual blog posts and editorial features
+  - Long technical write-ups and tutorials
+  - Any single-document page where reading comfort is the priority
+whenNotToUse:
+  - Short news blurbs or link posts (a card or list is enough)
+  - Reference docs with deep hierarchical navigation (use Documentation)
+  - Dashboards or app screens where reading is incidental
+related: [blog-index, documentation, news-magazine]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a blog article page in React + Tailwind. Structure it as:
+      a header (category, big title, one-line deck, author + date +
+      reading time), a wide hero image, then a two-column body on
+      desktop — a prose column held to about 65 characters wide
+      (max-w-prose) on the left and a sticky table of contents on the
+      right that lists the article's h2/h3 headings. Style the prose
+      with comfortable line-height and spacing. After the body add an
+      author bio card and a 3-card "Related posts" grid. On mobile the
+      table of contents collapses above the body.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a long-form article template in React + Tailwind from:
+      ArticleHeader, Hero, Toc, Prose, AuthorBio, RelatedPosts.
+      - ArticleHeader: category eyebrow, h1 title, a deck/subtitle, and a
+        meta row (avatar, author, date, reading time).
+      - Hero: full-width 16:9 image with rounded corners and an optional
+        caption.
+      - Layout: a CSS grid with the prose column capped at ~65ch
+        (max-w-prose / ~72ch) and a 240px sticky Toc on the right.
+      - Toc: built from the heading list, each link scrolls to its
+        section; the in-view section is highlighted (scroll-spy).
+      - Prose: style via a typography plugin or manual rules — generous
+        line-height, spaced paragraphs, styled lists, blockquotes, and
+        code.
+      Keep one h1 (the title); section headings are h2, sub-points h3, and
+      the Toc mirrors that order.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production blog article page in React + TypeScript +
+      Tailwind.
+      Requirements:
+      - Reading comfort: cap the prose measure near 65ch, use a 1.6+
+        line-height, and a clear type scale for h2/h3 within the body.
+      - Table of contents: generate it from the rendered headings, add
+        scroll-spy with IntersectionObserver to highlight the active
+        section, and guard it behind prefers-reduced-motion for smooth
+        scrolling.
+      - Accessibility: exactly one h1, ordered heading hierarchy, a skip
+        link to the article body, real alt text on the hero, and the Toc
+        as a nav with an accessible label.
+      - Performance: hero image fetchpriority high with reserved
+        dimensions, lazy-load in-body images, and avoid layout shift.
+      - Handle a missing hero (render title-only header) and a very long
+        Toc (make it independently scrollable).
+  - tool: v0
+    variant: detailed
+    body: |
+      A beautiful long-form article page. Top: a small category label, a
+      large serif-ish bold title, a muted one-line deck, then an author
+      row with a round avatar, name, date, and "8 min read". A wide
+      rounded hero image with a small italic caption. Body in two
+      columns: a narrow, very readable prose column (~65 characters per
+      line) with nicely spaced paragraphs, subheadings, a pull quote, and
+      a code block; on the right a sticky table of contents listing the
+      sections, the current one highlighted. Below the article: an author
+      bio card with avatar and a follow button, then a "Related posts"
+      row of three cards. Calm, editorial, lots of breathing room,
+      responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add an article route to our Next.js + Tailwind app rendered from
+      MDX. Build it as app/(site)/blog/[slug]/page.tsx reading the post
+      through our content layer. Render the MDX body with our prose
+      styles (@tailwindcss/typography) capped at ~65ch. Create
+      components/article/ with ArticleHeader, Toc (built from the MDX
+      heading tree with IntersectionObserver scroll-spy, a client
+      component), AuthorBio, and RelatedPosts. Use next/image for the
+      hero with priority. Add generateMetadata for title, description,
+      and OpenGraph from frontmatter. Wrap the body in a landmark and add
+      a skip link to it.
+---
+
+## Anatomy
+
+A blog article is a **reading column with supporting rails**:
+
+1. **Article header** — category eyebrow, the title (`<h1>`), a deck, and a meta row (author, date, reading time).
+2. **Hero image** — a wide cover that sets the tone, optionally with a caption.
+3. **Table of contents** — a sticky list of the article's headings that tracks scroll position.
+4. **Prose body** — the article itself, held to a comfortable reading measure with styled headings, lists, quotes, and code.
+5. **Author bio** — who wrote it, with an avatar and a link to follow or read more.
+6. **Related posts** — 2–3 cards that keep the reader on the site.
+
+## How it works
+
+The defining trait is the **reading measure**: the prose column is capped near 65 characters so lines stay scannable. The table of contents is generated from the heading list and uses scroll-spy to highlight the section currently in view.
+
+```tsx
+function ArticleToc({ headings }: { headings: { id: string; text: string; level: 2 | 3 }[] }) {
+  const [active, setActive] = useState<string>();
+
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "0px 0px -70% 0px" }
+    );
+    headings.forEach((h) => {
+      const el = document.getElementById(h.id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, [headings]);
+
+  return (
+    <nav aria-label="Table of contents" className="sticky top-24 max-h-[70vh] overflow-auto">
+      <ul className="space-y-1 text-sm">
+        {headings.map((h) => (
+          <li key={h.id} className={h.level === 3 ? "pl-4" : ""}>
+            <a
+              href={`#${h.id}`}
+              aria-current={active === h.id ? "true" : undefined}
+              className={active === h.id ? "text-indigo-600 font-medium" : "text-slate-500"}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+```
+
+## Layout & structure
+
+- The prose column is capped near **65ch** (`max-w-prose`, roughly 65–72ch) and left-aligned for steady reading.
+- On desktop, a **two-column grid**: prose on the left, a ~240px sticky table of contents on the right.
+- The hero spans the full content width above both columns.
+- On mobile the layout **collapses to one column** and the table of contents moves to a collapsible block above the body.
+- Use a 1.6+ line-height and generous paragraph spacing so the body breathes.
+
+## Content & copy
+
+- **Title:** specific and skimmable; the deck adds the angle the title can't fit.
+- **Meta:** author, date, and reading time set expectations before the reader commits.
+- **Headings:** write them as a scannable outline — they become the table of contents verbatim.
+- **Captions and alt text:** describe images for both readers and screen readers.
+
+## States & edge cases
+
+- **No table of contents:** an article with one or zero subheadings should drop the right rail and let prose center.
+- **Long table of contents:** make it independently scrollable (`max-h` + `overflow-auto`) so it never runs off-screen.
+- **Missing hero image:** render a title-only header with a little extra top spacing instead of a broken image box.
+- **Code blocks and tables:** allow them to break the reading measure (full width) so they aren't cramped.
+
+## Accessibility
+
+- Exactly **one `<h1>`** (the title); section headings are `<h2>`, sub-points `<h3>`, in order — no skipped levels.
+- A **skip link** jumps past the header straight to the article body.
+- Keep the prose at a **readable line length** (~65ch) — wide full-bleed text is a real accessibility problem.
+- The table of contents is a labelled `<nav>`; its links are keyboard-focusable with visible focus and mark the active section.
+
+## Pitfalls
+
+- **A full-width prose column** — long lines wreck readability; cap the measure.
+- **A table of contents that doesn't track scroll** — without scroll-spy it loses its main value.
+- **Decorative alt text** — "hero image" tells a screen reader nothing; describe the picture.
+- **Skipped heading levels** — jumping `<h2>` to `<h4>` breaks the outline and the generated table of contents.
+- **Cramped code blocks** — let code and tables exceed the reading measure.
+
+## Variations
+
+- **Centered single column** with the table of contents as a collapsible top block (no right rail).
+- **Left rail table of contents** plus a right rail for share buttons and progress.
+- **Sticky reading-progress bar** across the top as an alternative or supplement to the table of contents.
+- **Series navigation** (prev/next in a multi-part series) added near the footer.

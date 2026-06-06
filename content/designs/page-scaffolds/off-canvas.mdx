@@ -1,0 +1,133 @@
+---
+slug: off-canvas
+title: Off-Canvas
+pillar: layout-structure
+category: page-scaffolds
+subcategory: off-canvas
+tags: [drawer, off-canvas, layout, scaffold, mobile]
+summary: A drawer panel that slides in over or beside the content and is toggled open on mobile while the main area stays the primary surface.
+difficulty: intermediate
+stack: [css, tailwind, react]
+preview: off-canvas
+images:
+  cover: ""
+  gallery: []
+whatItIs: The Off-Canvas scaffold parks a navigation or filter panel outside the viewport and slides it in over the content (with a backdrop) or beside it when a toggle is pressed, most often to host the sidebar on mobile.
+whereToUse:
+  - Mobile navigation drawers replacing a desktop sidebar
+  - Filter and facet panels on listing and search pages
+  - Cart, settings, or detail drawers that overlay the current view
+whenNotToUse:
+  - Wide screens where the panel can stay docked and always visible
+  - Critical content that should never be hidden behind a toggle
+related: [sidebar-layout, dashboard-shell, app-shell]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an off-canvas drawer in React and Tailwind. A panel that slides in
+      over the content from the left when toggled, with a backdrop, dismissible on
+      mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement an off-canvas navigation drawer in React + Tailwind with semantic
+      landmarks. Requirements:
+      - The drawer is a fixed-position aside translated off-screen by default and
+        slid in with translate-x-0 when open, transitioned.
+      - A backdrop behind it closes on click; Escape also closes.
+      - Trap focus inside the drawer while open and restore focus to the trigger
+        on close; toggle aria-expanded and use aria-hidden on the inert layer.
+      - Above lg the panel docks as a static sidebar and the toggle hides.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an off-canvas drawer component in React and Tailwind CSS. The panel is
+      position fixed, full height, and uses a translate-x transform to slide in
+      and out. Render a backdrop overlay when open that closes the drawer on
+      click. Use a transition on transform, lock body scroll while open, and
+      expose an accessible toggle with aria-expanded. From the lg breakpoint, dock
+      the panel as a permanent sidebar.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready off-canvas drawer in React + Tailwind +
+      TypeScript. A fixed aside sliding via transform with a transition, backdrop
+      dismissal, Escape to close, focus trap with focus restoration, body scroll
+      lock, aria-modal and labelled dialog semantics, and prefers-reduced-motion
+      handling. Above the lg breakpoint render the same panel docked inline as a
+      static sidebar with the toggle hidden.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an off-canvas navigation drawer. On mobile a hamburger slides a panel
+      in from the left over a dimmed backdrop; tapping the backdrop or a close
+      button dismisses it. On desktop the panel is docked as a fixed sidebar.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make an off-canvas drawer that slides in over the content with a backdrop
+      when toggled and docks as a sidebar on wide screens.
+---
+
+## What it is
+
+Off-Canvas parks a panel — navigation, filters, a cart — just outside the visible viewport and slides it into view when the user toggles it. While open it typically sits above the content behind a dimming backdrop, so the panel is a temporary overlay rather than a permanent column. It is the standard answer to "where does the sidebar go on mobile": the same navigation, hidden off-screen and summoned on demand, then docked as a real sidebar once there is room.
+
+## How it works
+
+The panel is `position: fixed`, full height, and translated off-screen by default. Toggling adds `translate-x-0` to slide it in; a transition on `transform` animates the motion (GPU-friendly, unlike animating `left`). A backdrop layer sits behind it and closes the drawer on click.
+
+```css
+.drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: min(20rem, 85vw);
+  transform: translateX(-100%);
+  transition: transform 250ms ease;
+}
+.drawer[data-open="true"] { transform: translateX(0); }
+
+@media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+```
+
+In React + Tailwind, an `aside` drawer with a backdrop, docking as a static sidebar from `lg`:
+
+```tsx
+export function OffCanvas({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <>
+      {open && (
+        <div onClick={onClose} className="fixed inset-0 z-40 bg-black/50 lg:hidden" aria-hidden="true" />
+      )}
+
+      <aside
+        aria-label="Menu"
+        className={`fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] border-r bg-white
+          transition-transform duration-250 ${open ? "translate-x-0" : "-translate-x-full"}
+          lg:static lg:translate-x-0 lg:w-64 lg:z-auto`}
+      >
+        Drawer content
+      </aside>
+    </>
+  );
+}
+```
+
+From `lg` the classes flip the panel to `static` and `translate-x-0` so it lives inline as a normal sidebar column, and the backdrop is hidden — the same markup serves both the mobile overlay and the desktop dock.
+
+## When to use it (and when not)
+
+Use off-canvas when a panel is valuable but not constantly needed, or when there simply isn't room to dock it — mobile navigation, filter panels, carts, and detail drawers. Don't hide content off-canvas on wide screens where it could be docked and always visible; an extra tap to reveal primary navigation on a large display is friction with no payoff. And never bury truly critical content behind a toggle.
+
+## Responsive notes
+
+The whole point is the breakpoint flip. Below the threshold the panel is a fixed overlay with a backdrop and the toggle button is visible; at and above it (`lg` here), the panel docks as a static column in the layout grid and the toggle disappears. Drive both states from one component so the navigation links never duplicate. Constrain the mobile width with `max-w-[85vw]` so the backdrop is always tappable to dismiss.
+
+## Pitfalls
+
+- **Animate `transform`, not `left`/`width`.** Transforms are compositor-friendly and smooth; animating layout properties causes reflow and jank on mobile.
+- **Lock body scroll while open.** Without it the page scrolls behind the open drawer; set `overflow: hidden` on the body and restore it on close.
+- **Focus and keyboard.** Trap focus inside the open drawer, close on Escape, restore focus to the trigger on close, and mark the panel with `aria-modal`/labelled dialog semantics so it is a real, dismissible overlay.
+- **Respect reduced motion and full height.** Disable the slide transition under `prefers-reduced-motion`, and use `inset-y-0`/`dvh` so the panel covers the full dynamic viewport height on mobile.

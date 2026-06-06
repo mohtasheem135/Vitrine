@@ -1,0 +1,127 @@
+---
+slug: the-switcher
+title: The Switcher
+pillar: layout-structure
+category: layout-primitives
+subcategory: the-switcher
+tags: [layout, flexbox, responsive, container, primitive]
+summary: A primitive that flips a row of equal items into a vertical stack at a container-width threshold using flex-basis math instead of media queries.
+difficulty: intermediate
+stack: [css, tailwind, react]
+preview: the-switcher
+images:
+  cover: ""
+  gallery: []
+whatItIs: A layout that displays its children as an evenly sized horizontal row until the container drops below a chosen threshold, at which point every item snaps to full width and the group becomes a vertical stack. The switch is driven by flex-basis and a threshold value, not breakpoints.
+whereToUse:
+  - Equal-width feature or pricing cards that should stack on small screens
+  - A row of stat or metric tiles inside variable-width containers
+  - Form field pairs that go full width when cramped
+whenNotToUse:
+  - When one element should be wider than the others
+  - When items should wrap onto multiple ragged rows rather than all-or-nothing
+related: [the-sidebar, the-cluster, the-stack]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a reusable React + Tailwind Switcher layout. Children sit in an
+      equal-width row until the container is narrower than a threshold prop, then
+      they all go full width and stack. Use flex-basis, no media queries.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Switcher layout primitive in React + TypeScript + Tailwind.
+      Props: threshold (a width like 30rem), space (gap), limit (max items before
+      forcing a stack, default 4), children. Use flex flex-wrap with gap; each
+      child gets flex-grow 1 and flex-basis using calc with the threshold so the
+      whole row flips to a stack at once. No media queries. Show three equal cards.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a Switcher component (React + TypeScript + Tailwind) from Every
+      Layout. Explain the math: each child uses flex-basis of
+      calc((threshold - 100%) * 999) so the basis flips between a huge positive and
+      a huge negative number around the threshold, switching the layout from row to
+      stack with no media query. Expose threshold and space props and demo equal
+      feature cards.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Switcher primitive for a React + TypeScript design
+      system. Use the flex-basis calc threshold trick so an equal-width row snaps to
+      a full-width stack at a container width, with no media queries. Support
+      threshold, space and a limit on item count, document the API, and give
+      Storybook examples for pricing cards and stat tiles.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a Switcher layout with Tailwind. Three equal cards in a row that all
+      switch to full-width stacked when the container is below 30rem. Use the
+      flex-basis calc threshold technique, not breakpoints.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable Switcher layout component that shows equal items in a row,
+      then stacks them all to full width below a width threshold, without media
+      queries.
+---
+
+## What it is
+
+The Switcher shows a set of *equal* items as a horizontal row, then flips the whole group to a vertical stack the moment the container is too narrow to hold them comfortably. Unlike a media query, the trigger is the *container's* width, so the same component does the right thing whether it sits in a full-bleed section or a cramped modal.
+
+## How it works
+
+The trick is a `flex-basis` built from a `calc()` that compares a chosen `threshold` against `100%`. When the container is wider than the threshold, the expression evaluates to a large *negative* number — flexbox clamps it to zero and the items share the row equally. When the container is narrower, it becomes a large *positive* number, forcing each item to `100%` so they wrap into a stack. The multiplier (`* 999`) just slams the value past the clamp boundary so the switch is binary, not gradual.
+
+```css
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space, 1rem);
+}
+.switcher > * {
+  flex-grow: 1;
+  flex-basis: calc((var(--threshold, 30rem) - 100%) * 999);
+}
+```
+
+In React, expose the threshold and gap as the two knobs and pass them via CSS variables:
+
+```tsx
+type SwitcherProps = React.HTMLAttributes<HTMLDivElement> & {
+  threshold?: string; // e.g. "30rem"
+  space?: string;     // e.g. "1rem"
+};
+
+export function Switcher({
+  threshold = "30rem", space = "1rem", children, ...rest
+}: SwitcherProps) {
+  return (
+    <div className="flex flex-wrap [&>*]:grow" style={{ gap: space }} {...rest}>
+      {React.Children.map(children, (child) => (
+        <div
+          className="grow"
+          style={{ flexBasis: `calc((${threshold} - 100%) * 999)` }}
+        >
+          {child}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+This is the heart of the "responsive without media queries" idea: layout decisions made from intrinsic available space rather than guessed device widths.
+
+## When to use it
+
+Reach for the Switcher when you have two to four *peer* elements that look great side by side on wide layouts but need to stack on narrow ones — equal feature cards, pricing tiers, a trio of stat tiles, a pair of form columns. If the items are unequal (a sidebar and a main area), use the Sidebar. If they should wrap into multiple ragged rows, use the Cluster.
+
+## Pitfalls
+
+- **Too many items.** Past four or five, an all-or-nothing switch leaves either a crowded row or a long stack. Cap the count, or switch to a wrapping grid.
+- **`min-width` lock-ups.** A child with a large intrinsic `min-width` (long unbreakable text) can refuse to shrink and break the threshold math; add `min-inline-size: 0`.
+- **Padding skews the threshold.** Per-item padding shifts the effective width; account for it when picking the threshold value.
+- **Inconsistent heights.** Equal widths do not mean equal heights; if cards differ, set them to stretch or fix a min height.

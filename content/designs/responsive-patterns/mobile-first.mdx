@@ -1,0 +1,135 @@
+---
+slug: mobile-first
+title: Mobile-First
+pillar: layout-structure
+category: responsive-patterns
+subcategory: mobile-first
+tags: [responsive, mobile-first, breakpoints, tailwind, css]
+summary: Author base styles for small screens and layer enhancements up with min-width breakpoints.
+difficulty: beginner
+stack: [css, tailwind]
+preview: mobile-first
+images:
+  cover: ""
+  gallery: []
+whatItIs: A strategy where your unprefixed styles target the smallest screen and you progressively add complexity at larger widths using min-width media queries.
+whereToUse:
+  - Any new responsive layout built from scratch
+  - Marketing pages and product UIs with broad device reach
+  - Projects using Tailwind, whose breakpoint utilities are min-width by default
+whenNotToUse:
+  - Internal tools locked to a single large desktop resolution
+  - Print-only or fixed-canvas documents
+related: [breakpoint-strategy, fluid-sizing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a mobile-first card grid in React + Tailwind. Base styles are a
+      single column; layer up to two then three columns using md: and lg:
+      prefixes only. No max-width utilities.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a mobile-first responsive section in React + Tailwind and explain the
+      approach in comments. Rules:
+      - Unprefixed classes describe the small-screen layout (single column,
+        stacked nav, full-width buttons).
+      - Use only min-width prefixes (sm, md, lg) to add complexity upward.
+      - Show why min-width composes cleanly while max-width overrides fight each
+        other. Include a short note on Tailwind defaulting to min-width.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + Tailwind landing hero authored mobile-first. Start with a
+      stacked column layout and centered text, then at md: switch to a two-column
+      grid with left-aligned copy. Annotate which declarations are the base layer
+      and which are progressive enhancements.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production mobile-first page shell in React + TypeScript +
+      Tailwind. Provide a header, main grid, and footer. Base layer targets
+      ~360px; enhance at sm/md/lg with min-width prefixes only. Ensure no layout
+      relies on max-width queries and that tap targets stay at least 44px on
+      mobile.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a mobile-first pricing section in React + Tailwind. One column on
+      mobile, three columns from lg up. Use only min-width breakpoints and keep
+      the unprefixed styles as the complete small-screen design.
+  - tool: generic
+    variant: minimal
+    body: |
+      Mobile-first layout: write base CSS for the phone, then add min-width media
+      queries to scale up. Show a single-to-three-column grid.
+---
+
+## What it is
+
+Mobile-first means the styles you write **without** any media query describe the
+smallest screen. You then *add* rules at larger widths using `min-width` queries.
+Tailwind bakes this in: an unprefixed utility applies everywhere, and `md:` or
+`lg:` prefixes kick in at and above their threshold.
+
+## How it works
+
+Base declarations are the floor; each breakpoint layers more on top.
+
+```css
+/* Base: phone — the default, no query */
+.cards { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+
+/* Enhance upward with min-width */
+@media (min-width: 48rem) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 64rem) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}
+```
+
+In Tailwind the same idea is pure composition — read the prefixes left to right
+as "phone, then tablet, then desktop":
+
+```tsx
+<section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+  {items.map((i) => (
+    <article key={i.id} className="rounded-xl border p-5">
+      {i.title}
+    </article>
+  ))}
+</section>
+```
+
+Because every prefixed rule only *adds*, declarations stack predictably. With
+`max-width` you start from the desktop design and write override after override
+to claw it back for phones — and those overrides compete with the same
+specificity, so source order decides the winner. Min-width avoids that fight: a
+narrower screen simply never sees the wider rules.
+
+## When to use it (and when not)
+
+Use mobile-first for essentially every new responsive build. It matches how
+Tailwind, modern CSS resets, and browsers think, keeps the critical small-screen
+path lean, and degrades gracefully when a breakpoint never matches. The base
+layer doubles as your "works everywhere" fallback.
+
+Skip it only when the artifact is genuinely single-context: a kiosk app, an
+internal dashboard pinned to 1920px, or a print stylesheet. Even then, authoring
+the simpler layout first usually costs nothing.
+
+## Pitfalls
+
+- **Mixing directions.** Don't blend `min-width` and `max-width` queries for the
+  same property — you reintroduce the override wars mobile-first was meant to
+  end. Pick min-width and stay there.
+- **Treating the base as "the mobile version."** The base layer is the *default*,
+  not a special case. If you find yourself undoing base styles at `md:`, your
+  base was really a desktop design in disguise.
+- **Forgetting tap targets.** Lean mobile layouts often shrink buttons. Keep
+  interactive elements near 44px tall and give links breathing room before you
+  worry about desktop spacing.
+- **Over-prefixing.** Not every value needs a breakpoint. Use `clamp()` for type
+  and spacing so you only add `md:`/`lg:` where the *structure* actually changes.

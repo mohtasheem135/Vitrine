@@ -11,6 +11,8 @@ vitrine/
 │   │   ├── [pillar]/page.tsx      # Pillar page: categories + their designs
 │   │   ├── [pillar]/[category]/page.tsx   # Category page: designs in a category
 │   │   ├── design/[slug]/page.tsx # Design detail page (the centerpiece)
+│   │   ├── guide/page.tsx         # The Vitrine Guide: library index + end-to-end "build a whole site with AI" tutorial
+│   │   ├── guide/examples.ts      # BUILDS data: 10 full page-by-page website builds rendered by the guide page
 │   │   └── learn/                 # Learn / Prompt Craft (hub, playground, walkthroughs, glossary, rewrites, guides/[slug])
 │   └── preview/[slug]/            # Chrome-less route for iframe embedding
 │       ├── page.tsx               # Looks up design.preview, renders it
@@ -34,7 +36,9 @@ vitrine/
 │   ├── effects.tsx                # visual-effect render specs → EffectScene → auto thumb + preview per effect
 │   ├── motion.tsx                 # motion render specs → MotionScene → self-looping thumb + preview per pattern
 │   ├── sections.tsx               # section/block renders → SectionScene → fluid (cqw+em) thumb + framed preview per block
-│   └── architecture.tsx           # frontend-architecture schematic diagrams → ArchScene (pyramid/tree/flow/layers/hub/…)
+│   ├── architecture.tsx           # frontend-architecture schematic diagrams → ArchScene (pyramid/tree/flow/layers/hub/…)
+│   ├── layout.tsx                 # layout-structure wireframe diagrams → LayoutScene (grid/flex/shell/sticky/snap/…)
+│   └── templates.tsx              # page-templates full-page wireframes → TemplateScene (landing/dashboard/auth/checkout/… in a browser frame)
 │
 ├── lib/
 │   ├── content.ts                 # THE data-access seam (reads + validates content)
@@ -46,6 +50,7 @@ vitrine/
 ├── components/
 │   ├── site-header.tsx            # Header + footer
 │   ├── category-nav.tsx           # "use client" sticky scroll-spy category jump-nav (pillar pages)
+│   ├── guide-toc.tsx              # "use client" sticky scroll-spy table of contents (the /guide page)
 │   ├── browse-explorer.tsx        # "use client" search + pillar filter + card grid
 │   ├── design-card.tsx            # Card used in all listings
 │   ├── live-preview.tsx           # "use client" iframe wrapper with replay/open controls

@@ -1,0 +1,119 @@
+---
+slug: the-center
+title: The Center
+pillar: layout-structure
+category: layout-primitives
+subcategory: the-center
+tags: [layout, centering, measure, container, primitive]
+summary: A primitive that horizontally centers a column with a maximum measure and consistent gutters.
+difficulty: beginner
+stack: [css, tailwind, react]
+preview: the-center
+images:
+  cover: ""
+  gallery: []
+whatItIs: A horizontally centered content column constrained to a maximum width (often a readable measure) with even gutters on both sides. It is the workhorse for page wrappers, article bodies and centered sections.
+whereToUse:
+  - Page and section content wrappers
+  - Article and prose bodies constrained to a readable measure
+  - Centering any block of content with symmetric side gutters
+whenNotToUse:
+  - Full-bleed sections that should span the entire viewport
+  - When asymmetric or offset alignment is intended
+related: [the-stack, the-cover, the-cluster]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a reusable React + Tailwind Center component. It centers a column with
+      margin-inline auto, caps its width with a max prop, and adds horizontal
+      padding gutters.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Center layout primitive in React + TypeScript + Tailwind.
+      Props: max (max-inline-size, default a readable measure like 65ch),
+      gutter (horizontal padding, default 1rem), and intrinsic (boolean, also
+      center children that are narrower using flex column align-items center).
+      Use margin-inline auto, max-inline-size and box-sizing border-box. Show a
+      prose body and a centered button.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a Center component (React + TypeScript + Tailwind) from Every
+      Layout. Center a column horizontally with margin-inline auto and cap it with
+      max-inline-size set to a readable measure (e.g. 60ch). Add symmetric padding
+      gutters and box-sizing border-box. Explain measure vs max-width and an
+      intrinsic mode that also centers narrow children. Demo an article wrapper.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Center primitive for a React + TypeScript design
+      system. Center a column with margin-inline auto, cap with max-inline-size at
+      a configurable measure, and add gutters via padding with border-box sizing.
+      Support max, gutter and an intrinsic-centering mode, document the API, and
+      give Storybook examples for a page wrapper and prose content.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a Center component with Tailwind. mx-auto, a max-width prop, and
+      px gutters. Demo it wrapping a heading and paragraph centered on the page
+      with a readable max width.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable Center layout component that horizontally centers a column
+      with a max width and symmetric side gutters.
+---
+
+## What it is
+
+The Center is the most-used primitive of all: a content column pulled to the horizontal middle of its parent, capped at a maximum width, with equal gutters on each side. Setting the max width to a *measure* (line length) — around 60 to 75 characters — keeps prose comfortable to read. It is the standard page wrapper and article container.
+
+## How it works
+
+Horizontal centering of a block is just `margin-inline: auto` once the element has a width less than its parent. `max-inline-size` provides that cap, and horizontal padding gives the gutters so content never kisses the viewport edge on small screens. `box-sizing: border-box` ensures the padding is included in the width rather than adding to it.
+
+```css
+.center {
+  box-sizing: border-box;
+  margin-inline: auto;
+  max-inline-size: var(--measure, 60ch);   /* readable line length */
+  padding-inline: var(--gutter, 1rem);     /* side gutters */
+}
+```
+
+Using `ch` for the measure ties the max width to the font's character width, so the *number of characters per line* stays roughly constant across font sizes — exactly what readability wants. For app shells, a `rem`-based max (e.g. `72rem`) is more typical.
+
+```tsx
+type CenterProps = React.HTMLAttributes<HTMLDivElement> & {
+  max?: string;     // e.g. "60ch" or "72rem"
+  gutter?: string;  // e.g. "1rem"
+  intrinsic?: boolean;
+};
+
+export function Center({
+  max = "60ch", gutter = "1rem", intrinsic = false, className = "", ...rest
+}: CenterProps) {
+  return (
+    <div
+      className={`mx-auto box-border ${intrinsic ? "flex flex-col items-center" : ""} ${className}`}
+      style={{ maxInlineSize: max, paddingInline: gutter }}
+      {...rest}
+    />
+  );
+}
+```
+
+The optional `intrinsic` mode adds `flex flex-col items-center`, which also centers children that are *narrower* than the column (a lone button, a small image) — `margin-inline: auto` alone only centers the column itself, not its contents.
+
+## When to use it
+
+Reach for the Center as your default page and section wrapper, and for any block of reading text that needs a constrained measure. It composes with the Stack (which spaces the content inside) and the Cover (which centers it vertically). For sections that intentionally span edge to edge, skip the Center and go full-bleed, then nest a Center inside for the readable parts.
+
+## Pitfalls
+
+- **Confusing measure with max-width.** A `60ch` measure is for *reading*; app layouts usually want a wider `rem` cap. Pick the right unit for the job.
+- **Centering the box but not its contents.** `margin-inline: auto` centers the column, not narrow children inside it. Use the intrinsic mode for that.
+- **Missing `box-sizing`.** Without `border-box`, the gutter padding adds to `max-inline-size`, making the column wider than intended. Tailwind sets this globally, but verify in plain CSS.
+- **Double wrapping.** Nesting Centers inside Centers doubles the gutters and shrinks content oddly; use one wrapper per level.

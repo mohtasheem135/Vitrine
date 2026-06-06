@@ -1,0 +1,132 @@
+---
+slug: billing
+title: Billing
+pillar: page-templates
+category: account-settings
+subcategory: billing
+tags: [billing, subscription, invoices, payment, usage]
+summary: A billing and subscription page showing the current plan, payment method, an invoice history table, and usage against quota.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: billing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A money-management screen where a customer sees their active plan, manages the card on file, tracks metered usage against limits, and downloads past invoices from a history table.
+whereToUse:
+  - An account or admin area for any subscription product
+  - On a workspace settings page for SaaS billing
+  - As the destination of an upgrade prompt
+whenNotToUse:
+  - Free products with no payment relationship
+  - For one-time purchases better served by an order receipt
+  - When billing is handled entirely inside a third-party portal you only link out to
+related: [settings, api-keys, team-members]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a React + Tailwind billing page. Sections: a current-plan card (plan name, price, renewal date, Change plan and Cancel buttons), a payment-method card showing the card brand and last four with an Update button, a usage panel with progress bars against quota, and an invoices table (date, amount, status, download). Make the table rows keyboard-focusable, status as colored badges, and the download action labelled.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a responsive billing and subscription page in React with Tailwind CSS.
+      Regions:
+      1. Current plan card: plan name, monthly/annual price, next renewal date, a Change plan primary button, and a subtle Cancel subscription link.
+      2. Payment method card: card brand icon, dots + last four, expiry, and an Update payment method button that opens a form.
+      3. Usage panel: one progress bar per metered resource (seats, storage, API calls) with current/limit labels and an over-limit warning style.
+      4. Invoice history: a table with columns Date, Description, Amount, Status, and a download icon per row; status rendered as paid/open/failed badges.
+      States: loading skeletons, an empty-invoices state, a past-due banner, and a disabled download for pending invoices. Format currency and dates by locale. Note accessibility for the table and progress bars in comments.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production billing page as a React + Tailwind component tree: `PlanCard`, `PaymentMethodCard`, `UsageMeters`, and `InvoiceTable`.
+      Requirements:
+      - Currency and dates formatted with Intl APIs from the user's locale.
+      - Usage bars compute percentage, clamp at 100, and switch to a warning palette past 90 percent with an aria-valuenow on each bar.
+      - The invoice table supports sorting by date and amount, paginates, and exposes a per-row download with a loading state.
+      - A past-due state surfaces a dismissible banner and disables plan changes until resolved.
+      - Update payment method is a form with card validation, optimistic save, and rollback on error.
+      Provide typed props and test notes for usage clamping, sort, and the past-due lockout.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a clean billing dashboard. Top: a prominent current-plan card with the price big and bold, renewal date, and Change plan / Cancel actions. Beside it a payment-method card with a card-brand glyph and last four. Below, a usage section with labeled horizontal progress bars (seats, storage, API calls) that turn amber near the limit. Bottom: an invoice history table with status pills (green paid, amber open, red failed) and a download icon per row. Use rounded-2xl cards, soft shadows, a neutral palette with one accent, and a sticky table header. Provide loading skeletons and an empty-invoices illustration. Mobile: cards stack, table becomes scrollable.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      Add a billing page to this repo using our React + Tailwind conventions.
+      Compose: PlanCard, PaymentMethodCard, UsageMeters, InvoiceTable.
+      - Reuse our Card, Button, Badge, ProgressBar, and Table primitives where they exist.
+      - Format money and dates via Intl with the active locale.
+      - Usage bars clamp at 100 percent, expose aria-valuenow/min/max, and warn past 90 percent.
+      - Invoice table sorts by date/amount, paginates, and each row has a download with its own pending state; render paid/open/failed badges.
+      - A past-due banner locks plan changes until cleared; Update payment method is a validated, optimistically-saved form.
+      Wire to our billing API layer, add tests for usage clamping, table sort, and the past-due lockout, and register the route.
+---
+
+## Anatomy
+
+A billing page is a grid of focused cards plus one wide table. The **current-plan card** is the anchor: it states what the customer pays and when it renews. The **payment-method card** shows the funding source. A **usage panel** turns abstract limits into progress bars. The **invoice table** is the historical ledger, and a **status banner** (past-due, trial-ending) floats above everything when attention is required.
+
+## How it works
+
+Usage meters translate raw numbers into a clamped percentage and choose a palette based on proximity to the limit, while exposing ARIA range attributes so assistive tech reads them as gauges.
+
+```tsx
+function UsageMeter({ label, used, limit }: { label: string; used: number; limit: number }) {
+  const pct = Math.min(100, Math.round((used / limit) * 100));
+  const warn = pct >= 90;
+  return (
+    <div>
+      <div className="flex justify-between text-sm">
+        <span>{label}</span>
+        <span>{used.toLocaleString()} / {limit.toLocaleString()}</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="h-2 rounded-full bg-gray-200"
+      >
+        <div className={`h-full rounded-full ${warn ? "bg-amber-500" : "bg-indigo-600"}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+A two-column card grid holds the plan and payment cards side by side on desktop; the usage panel spans full width beneath them, and the invoice table fills the bottom with a sticky header. Any urgent banner pins to the top of the content area. On mobile every card stacks to one column and the table scrolls horizontally within its container.
+
+## Content & copy
+
+Lead the plan card with the price and billing interval, then the renewal date phrased as Renews on June 30. The change action reads Change plan; cancellation is a quieter link, not a loud button. Payment shows the brand and last four only, never the full number. Invoice statuses use Paid, Open, and Failed. Empty history reads No invoices yet rather than an error.
+
+## States & edge cases
+
+Show skeletons for cards, meters, and table rows while loading. Render an empty-invoices state and an empty payment-method state with an Add card prompt. A past-due account gets a red banner and plan changes are locked until resolved. Pending invoices disable their download. Usage that exceeds quota shows an over-limit style and an upgrade nudge. Handle failed card updates with rollback and an inline error.
+
+## Accessibility
+
+Each usage bar is a `progressbar` with `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`, and a text equivalent beside it. The invoice table uses real header cells with scope, and sortable headers expose `aria-sort`. Download buttons have accessible names like Download invoice for May. Status badges pair color with text so meaning never relies on color alone. Banners use an `aria-live` region.
+
+## Pitfalls
+
+- **Color-only status pills.** Paid/open/failed must include text or an icon, since color alone fails colorblind users.
+- **Unclamped usage bars.** Letting a bar exceed 100 percent breaks the layout; clamp and surface an over-limit message instead.
+- **Showing full card numbers.** Display only brand and last four to stay PCI-safe.
+- **Hardcoded currency formatting.** Use Intl so amounts and dates respect the user's locale.
+- **No lockout on past-due.** Allowing plan changes while payment has failed creates billing inconsistencies; gate them behind resolution.
+
+## Variations
+
+Offer a usage-only variant for metered products with no fixed plan. A consolidated invoice view can group line items under each billing period. For team accounts, add a per-seat breakdown and a cost-projection line. An annual-vs-monthly toggle on the plan card with a savings badge is a common upsell variation.

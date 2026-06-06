@@ -1,0 +1,177 @@
+---
+slug: admin-panel
+title: Admin Panel
+pillar: page-templates
+category: app-dashboard
+subcategory: admin-panel
+tags: [admin, crud, table, sidebar, app-shell]
+summary: A sidebar plus data-table CRUD page with a toolbar, filters, a paginated table, and per-row actions.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: admin-panel
+images:
+  cover: ""
+  gallery: []
+whatItIs: The back-office workhorse — a sidebar shell wrapped around a single resource managed as a table. A toolbar offers create, search, and bulk actions, filters narrow the set, a paginated table lists rows, and each row exposes edit and delete. It is the screen teams live in to run the product.
+whereToUse:
+  - Internal back-office tools for managing users, orders, or content
+  - Any CRUD resource that needs list, create, edit, and delete
+  - Moderation and operations consoles
+whenNotToUse:
+  - A consumer-facing surface where a raw table feels cold
+  - Read-heavy analytics that want charts, not rows
+  - A single record that is better edited on its own detail page
+related: [data-table-view, analytics-dashboard, crm-dashboard]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an admin panel in React + Tailwind. App shell with a left sidebar of
+      resource links and a topbar. The main area manages a Users resource: a
+      toolbar with a New User button, a search box, and a filter dropdown; a
+      table with columns name, email, role, status, and an actions column; and
+      pagination below. Each row has an edit and a delete action. Use placeholder
+      rows. Sidebar collapses under lg.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an Admin Panel as a React + TypeScript page. Regions:
+      - Shell: a left sidebar (logo, grouped resource nav, account at bottom) in a
+        nav landmark, plus a topbar with breadcrumb and user menu.
+      - Toolbar: a primary New action, a search input, status/role filter chips,
+        and a bulk-action bar that appears when rows are selected.
+      - Table: a header row with a select-all checkbox and sortable columns, body
+        rows with a per-row checkbox and a row-actions menu (edit, delete).
+      - Footer: page-size select and prev/next pagination with a result count.
+      Include a loading skeleton, an empty state, and a delete confirm dialog.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production admin CRUD panel in React + TypeScript + Tailwind.
+      Requirements:
+      - Use a real table element with thead, tbody, th scope, and a caption.
+      - Sortable headers expose aria-sort; the select-all checkbox supports an
+        indeterminate state.
+      - Server-driven pagination, sorting, and filtering via URL search params so
+        views are shareable; debounce search.
+      - Destructive actions go through a confirm dialog with focus trapping and an
+        aria-live success toast.
+      - Landmarks for nav, main, and the toolbar region; keyboard reachable row menus.
+      - Document the data contract and how each state degrades on error.
+  - tool: v0
+    variant: detailed
+    body: |
+      A polished admin dashboard managing users. Left sidebar in white with an app
+      logo and a list of section links, the active one highlighted with a pill.
+      Top bar with a breadcrumb and an avatar. Main panel on light gray: a card
+      header with a title, a search field, filter chips, and a dark New User
+      button on the right. Below, a clean table with a checkbox column, avatar plus
+      name, email, a colored role badge, a status dot, and a three-dot menu per
+      row. Subtle zebra rows, a footer with page numbers. Rounded cards, soft
+      shadows, responsive.
+  - tool: cursor
+    variant: production
+    body: |
+      Add an /admin/users route to our Next.js + Tailwind app. Reuse our AppShell
+      (sidebar + topbar). Build a DataTable in components/admin/ wired to our API
+      with server-side pagination, sorting, and filtering through URL search
+      params. Add a CreateUser dialog and an edit/delete row menu using our form
+      lib and confirm-dialog primitive. Include optimistic delete with rollback,
+      loading skeletons, an empty state, and toasts. Match our tokens and add
+      route metadata.
+---
+
+## Anatomy
+
+An admin panel is a shell around one managed resource — the toolbar acts on the set,
+the table shows it, and each row acts on itself:
+
+1. **Sidebar** — resource nav grouped by area, with account/settings pinned low.
+2. **Topbar** — breadcrumb to the current resource, plus the user menu.
+3. **Toolbar** — a primary create action, search, filters, and a bulk-action bar.
+4. **Table** — a header with select-all and sortable columns; body rows with checkboxes.
+5. **Row actions** — per-row edit and delete, usually behind a menu.
+6. **Pagination** — page-size control, prev/next, and a total count.
+
+## How it works
+
+The page is a controlled list view: filters, sort, page, and selection are state that
+drive a fetch. The table is a real table element so semantics and keyboard navigation
+come for free. Bulk actions appear only when rows are selected.
+
+```tsx
+function UsersTable({ rows }: { rows: User[] }) {
+  return (
+    <table className="w-full text-sm">
+      <caption className="sr-only">Users</caption>
+      <thead className="border-b text-left text-slate-500">
+        <tr>
+          <th scope="col" className="w-10 p-3"><input type="checkbox" aria-label="Select all" /></th>
+          <th scope="col" className="p-3" aria-sort="ascending">Name</th>
+          <th scope="col" className="p-3">Email</th>
+          <th scope="col" className="p-3">Role</th>
+          <th scope="col" className="p-3 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((u) => (
+          <tr key={u.id} className="border-b hover:bg-slate-50">
+            <td className="p-3"><input type="checkbox" aria-label={`Select ${u.name}`} /></td>
+            <td className="p-3 font-medium">{u.name}</td>
+            <td className="p-3 text-slate-600">{u.email}</td>
+            <td className="p-3"><span className="rounded-full bg-slate-100 px-2 py-0.5">{u.role}</span></td>
+            <td className="p-3 text-right">
+              <button className="rounded-lg px-2 py-1 hover:bg-slate-100" aria-label={`Actions for ${u.name}`}>…</button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+```
+
+## Layout & structure
+
+- Desktop is sidebar plus a full-width content column holding the toolbar and table.
+- Under `lg`, the sidebar collapses to a drawer; the toolbar wraps onto two rows.
+- On mobile, swap the table for stacked cards — each row becomes a labeled card with its actions.
+- The table itself scrolls horizontally inside its container rather than breaking the page.
+- Pinning the table header on scroll keeps column labels visible in long lists.
+
+## Content & copy
+
+- The create button names the resource ("New user"), not "Add."
+- Column headers are short nouns; status uses a labeled badge, not a bare dot.
+- Row actions are verbs ("Edit", "Delete"); destructive copy is explicit in the confirm dialog.
+- Empty state says what's missing and offers the create action: "No users yet."
+
+## States & edge cases
+
+- **Loading:** skeleton rows that match column widths so layout doesn't jump.
+- **Empty:** a friendly empty state with the primary create action.
+- **Error:** an inline banner with retry; keep filters and selection intact.
+- **Dense data:** server-side pagination and sorting; virtualize if you must show thousands.
+- **Deleting:** confirm dialog, optimistic removal, and rollback on failure with a toast.
+
+## Accessibility
+
+- Build the grid as a real `table` with `thead`, `tbody`, `th` `scope`, and a `caption`.
+- Sortable headers carry `aria-sort`; the select-all checkbox uses the indeterminate state.
+- The page exposes `nav`, `main`, and a toolbar region; provide a skip link.
+- Row-action menus are keyboard reachable; confirm dialogs trap focus and restore it on close.
+
+## Pitfalls
+
+- **Faking a table with divs** — you lose sort semantics, header association, and keyboard support.
+- **Client-side everything** — sorting and filtering 50k rows in the browser stalls; push to the server.
+- **No bulk affordance** — selecting rows with nowhere to act on them frustrates operators.
+- **Silent deletes** — destructive actions without a confirm and an undo cause data loss.
+- **Status by color alone** — a green dot with no label is meaningless to many users.
+
+## Variations
+
+- **Master-detail** — the table on the left, a record detail panel sliding in on the right.
+- **Inline edit** — editable cells for quick fixes without a separate form.
+- **Tabbed resources** — multiple resources under one shell switched by topbar tabs.
+- **Saved views** — named filter/sort presets stored per user.

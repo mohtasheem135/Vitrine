@@ -1,0 +1,135 @@
+---
+slug: dashboard-shell
+title: Dashboard Shell
+pillar: layout-structure
+category: page-scaffolds
+subcategory: dashboard-shell
+tags: [grid, dashboard, layout, scaffold, admin]
+summary: A top bar with a left sidebar and a scrollable content region built as the frame for admin and back-office apps.
+difficulty: intermediate
+stack: [css, tailwind, react]
+preview: dashboard-shell
+images:
+  cover: ""
+  gallery: []
+whatItIs: The Dashboard Shell is an admin-app frame with a persistent top bar, a left navigation sidebar, and a scrollable content region, where the sidebar spans full height beside or beneath the top bar.
+whereToUse:
+  - Admin panels, analytics consoles, and back-office tools
+  - SaaS product interiors with global search and account controls in the top bar
+  - Internal apps needing both global chrome and section navigation
+whenNotToUse:
+  - Consumer landing pages or content sites
+  - Single-purpose screens that need no persistent navigation
+related: [sidebar-layout, app-shell, holy-grail]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a dashboard shell in React and Tailwind. A top bar, a left sidebar,
+      and a scrollable content region. Full viewport height, semantic landmarks.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement an admin dashboard shell in React + Tailwind with semantic
+      landmarks. Requirements:
+      - Root is a min-h-dvh grid with rows auto 1fr and two columns where the top
+        bar spans both columns.
+      - Use grid-template-areas naming topbar topbar / sidebar content.
+      - The top bar is a header, the rail is a nav, and content is main and the
+        only overflow-y-auto scroller.
+      - Below md the sidebar becomes a drawer toggled from a top-bar button.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a dashboard shell component in React and Tailwind CSS using CSS Grid
+      with grid-template-areas. The top bar spans the full width across both
+      columns; below it a fixed-width sidebar sits beside a content area. Make the
+      shell min-h-dvh with rows auto 1fr and let only the content region scroll.
+      Use header, nav, and main elements.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready admin dashboard shell in React + Tailwind +
+      TypeScript. CSS Grid with grid-template-areas, the header spanning both
+      columns, a labeled nav rail, and a main content region that is the single
+      overflow-y-auto scroller with overscroll containment. Include a skip link,
+      sticky top bar, a responsive drawer below md with focus trap and backdrop,
+      and a content max-width wrapper for readability.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an admin dashboard layout. A top bar with logo, search, and account
+      menu spanning the full width, a left navigation sidebar beneath it, and a
+      scrollable main content area for cards and tables. Full height, clean mobile
+      drawer.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a full-height admin dashboard shell with a top bar, a left sidebar, and
+      a scrollable content region using CSS Grid template areas.
+---
+
+## What it is
+
+The Dashboard Shell is the frame nearly every admin and SaaS interior wears: a top bar carrying global controls (logo, search, notifications, account menu), a left sidebar for section navigation, and a content region that scrolls on its own. The distinguishing feature versus a plain sidebar layout is the persistent top bar — and the decision of whether the top bar spans the full width above the sidebar, or the sidebar runs full height beside it.
+
+## How it works
+
+A two-row, two-column grid with named areas keeps the structure legible. Here the top bar spans both columns; the sidebar and content sit in the second row. Rows are `auto 1fr` so the bar hugs its height and the body fills the rest.
+
+```css
+.shell {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  grid-template-areas:
+    "topbar  topbar"
+    "sidebar content";
+}
+.topbar  { grid-area: topbar; position: sticky; top: 0; }
+.sidebar { grid-area: sidebar; overflow-y: auto; }
+.content { grid-area: content; overflow-y: auto; overscroll-behavior: contain; }
+```
+
+In React + Tailwind, using `grid-template-areas` via arbitrary properties and semantic landmarks:
+
+```tsx
+export function DashboardShell() {
+  return (
+    <div
+      className="grid min-h-dvh grid-rows-[auto_1fr] grid-cols-1 md:grid-cols-[16rem_minmax(0,1fr)]"
+      style={{ gridTemplateAreas: '"topbar topbar" "sidebar content"' }}
+    >
+      <header style={{ gridArea: "topbar" }} className="sticky top-0 z-10 flex items-center gap-4 border-b px-4 h-14">
+        Top bar
+      </header>
+
+      <nav aria-label="Sections" style={{ gridArea: "sidebar" }} className="hidden md:block border-r overflow-y-auto p-3">
+        Sidebar
+      </nav>
+
+      <main style={{ gridArea: "content" }} className="overflow-y-auto overscroll-contain p-6">
+        Content
+      </main>
+    </div>
+  );
+}
+```
+
+Because the grid is `min-h-dvh` with rows `auto 1fr`, the content row is bounded to the leftover height, so `overflow-y-auto` on `main` produces a clean inner scroll while the top bar and sidebar stay fixed.
+
+## When to use it (and when not)
+
+Use the Dashboard Shell for any data-dense interior — admin panels, analytics, back-office tools, SaaS product pages behind login. The combination of global top bar plus section rail matches how these apps are navigated. Don't use it for marketing or content sites, or for single-task screens (a checkout, a wizard) where persistent navigation is noise rather than help.
+
+## Responsive notes
+
+Below `md` the grid drops to one column and the sidebar leaves the flow, becoming a drawer toggled by a hamburger in the top bar. The top bar stays — it is the most valuable chrome on mobile because it carries the menu trigger and account access. Keep the content row as the scroller at every size; only the sidebar's presentation changes.
+
+## Pitfalls
+
+- **Sticky top bar needs a stacking context.** Give the `header` `position: sticky; top: 0` and a `z-index` above the content, or scrolled content will render over it.
+- **Bound the content row.** The `1fr` content row only scrolls cleanly if the shell height is constrained (`min-h-dvh` plus `auto 1fr` rows). Without that, `overflow-y-auto` has nothing to clip against.
+- **`dvh` over `vh`.** Use `min-h-dvh` so the shell fits the dynamic mobile viewport and the bottom of the content is reachable.
+- **Contain overscroll.** Add `overscroll-contain` on `main` so reaching the end of a scrolled table doesn't bounce or scroll the document behind the shell.

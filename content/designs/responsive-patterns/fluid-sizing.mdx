@@ -1,0 +1,128 @@
+---
+slug: fluid-sizing
+title: Fluid Sizing (clamp)
+pillar: layout-structure
+category: responsive-patterns
+subcategory: fluid-sizing
+tags: [clamp, fluid-typography, spacing, responsive, css]
+summary: Use clamp() so type and spacing scale smoothly between a minimum and maximum without jumping at breakpoints.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: fluid-sizing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A technique that pairs a min value, a viewport-relative preferred value, and a max value inside CSS clamp() to produce sizes that grow and shrink continuously instead of stepping at media queries.
+whereToUse:
+  - Headings and display type that should scale with the viewport
+  - Section padding and gaps that feel cramped on mobile and lost on desktop
+  - Hero and editorial layouts wanting smooth, breakpoint-free scaling
+whenNotToUse:
+  - Values that must hit exact pixel sizes for brand or alignment reasons
+  - Tiny body text where fluid scaling can drop below legible minimums
+related: [mobile-first, breakpoint-strategy]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write CSS using clamp() for a fluid h1 and fluid section padding, then show
+      the Tailwind arbitrary-value equivalent in a React component.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind hero with fluid typography and spacing using
+      clamp(). Provide a heading that scales from about 1.75rem to 3.5rem and
+      section padding that scales with the viewport. Explain how to pick the min,
+      preferred (vw-based), and max values, and how clamp() removes the need for
+      type-size media queries.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + Tailwind landing section where the headline, subhead, and
+      vertical rhythm all use clamp() for fluid sizing. Show both the raw CSS
+      custom properties and the Tailwind arbitrary values. Annotate why the
+      preferred term combines a rem base with a vw slope.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production fluid type scale in React + TypeScript using CSS
+      custom properties built with clamp(). Define --step--1 through --step-4 with
+      sensible min/max, ensure body text never drops below a legible floor, and
+      respect users who zoom by keeping a rem term in the preferred value.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind hero where the title and padding scale fluidly
+      with clamp() arbitrary values. No breakpoint prefixes for the type sizes.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show clamp() for fluid type and spacing: font-size: clamp(min, vw-based
+      preferred, max). Explain the three arguments.
+---
+
+## What it is
+
+`clamp(MIN, PREFERRED, MAX)` returns the preferred value but never lets it fall
+below `MIN` or rise above `MAX`. When the preferred term is viewport-relative
+(uses `vw`), the result scales **continuously** with the window — no sudden jumps
+at breakpoints. It's the cleanest way to make headings and spacing breathe across
+screen sizes.
+
+## How it works
+
+The trick is the middle term: combine a `rem` base with a small `vw` slope so the
+value grows with the viewport but still respects user zoom.
+
+```css
+:root {
+  /* min 1.75rem, scales with viewport, caps at 3.5rem */
+  --h1: clamp(1.75rem, 1.25rem + 2.5vw, 3.5rem);
+  --section-y: clamp(2rem, 1rem + 5vw, 6rem);
+}
+
+.hero h1 { font-size: var(--h1); line-height: 1.1; }
+.section { padding-block: var(--section-y); }
+```
+
+In Tailwind, drop the same expression into an arbitrary value — note underscores
+stand in for spaces inside the brackets:
+
+```tsx
+<section className="py-[clamp(2rem,1rem+5vw,6rem)]">
+  <h1 className="text-[clamp(1.75rem,1.25rem+2.5vw,3.5rem)] leading-tight font-bold">
+    Ship interfaces that scale
+  </h1>
+  <p className="mt-[clamp(0.75rem,0.5rem+1vw,1.5rem)] text-neutral-600">
+    Fluid type and spacing, no breakpoints required.
+  </p>
+</section>
+```
+
+Because the size is a function of the viewport, you delete a whole family of
+font-size media queries. Reserve breakpoints for changes in *structure* (columns,
+nav layout) rather than scale.
+
+## When to use it (and when not)
+
+Fluid sizing shines for display type, hero copy, and vertical rhythm — anywhere a
+fixed size feels too big on phones or too small on large monitors. It pairs
+naturally with mobile-first structure: clamp handles the scale, breakpoints
+handle the layout.
+
+Avoid it where exactness matters: pixel-snapped icons, logos, or components that
+must align to a strict grid. And be cautious with small body text — a `vw` slope
+can push it under a legible floor on narrow screens, so keep the `MIN` at a safe
+reading size.
+
+## Pitfalls
+
+- **Pure-`vw` preferred term.** Using only `vw` (no `rem` base) breaks browser
+  zoom and accessibility — always include a `rem` part so zooming still scales
+  text.
+- **Min above max.** If `MIN` exceeds `MAX`, `clamp()` does something unexpected
+  for the axis. Double-check that the bounds make sense.
+- **Too aggressive a slope.** A large `vw` coefficient makes type lurch between
+  screen sizes. Keep slopes gentle and let `MIN`/`MAX` do the limiting.
+- **Tailwind spacing syntax.** Inside arbitrary values, spaces must be
+  underscores (`1rem+5vw` or `1rem_+_5vw`); a literal space will not compile.

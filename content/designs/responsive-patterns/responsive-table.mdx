@@ -1,0 +1,135 @@
+---
+slug: responsive-table
+title: Responsive Table
+pillar: layout-structure
+category: responsive-patterns
+subcategory: responsive-table
+tags: [table, responsive, data, accessibility, css]
+summary: Strategies for keeping tabular data usable on small screens with scroll containers stacked rows or priority columns.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: responsive-table
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of approaches for adapting wide data tables to narrow screens, including a horizontal scroll container, stacking each row into a labeled card, and hiding lower-priority columns.
+whereToUse:
+  - Dashboards and admin lists with more columns than fit on a phone
+  - Pricing or comparison tables that must stay readable on mobile
+  - Reports where some columns matter more than others
+whenNotToUse:
+  - Truly tiny tables that already fit at every width
+  - Non-tabular data that should be a definition list or cards from the start
+related: [adaptive-nav, breakpoint-strategy]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a React + Tailwind data table that wraps in an overflow-x-auto
+      scroll container on small screens and stays a normal table on desktop.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a responsive data table in React + Tailwind with two strategies: a
+      horizontal scroll container as the simple default, and a stacked-card
+      variant below md where each row becomes a card and each cell shows its
+      column label. Keep semantic table markup, add a caption, and explain when
+      to scroll vs stack vs hide columns.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + Tailwind orders table that hides low-priority columns under
+      md (priority columns pattern) while keeping the key columns visible. Provide
+      a way to view full details per row. Annotate the accessibility tradeoffs of
+      hiding data.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production responsive table in React + TypeScript + Tailwind.
+      Default to an overflow-x-auto wrapper with sticky header, and below md
+      switch to stacked rows using data-label attributes and CSS generated
+      content for labels. Preserve semantics, support keyboard scroll, and keep a
+      visible caption.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind pricing comparison table that scrolls
+      horizontally on mobile inside an overflow-x-auto container with a sticky
+      first column and sticky header row.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show responsive table strategies: an overflow-x-auto scroll wrapper, and a
+      stacked-row layout where each cell uses a data-label for its column name.
+---
+
+## What it is
+
+Tables are inherently wide, and phones are narrow. There's no single fix — you
+pick a strategy per table: wrap it in a **horizontal scroll** container, **stack**
+each row into a labeled card, or show only **priority columns** and tuck the rest
+away. Each preserves the data; they differ in how much the user has to do to see
+it.
+
+## How it works
+
+The simplest and most robust default is a scroll container — keep the real table,
+let it scroll sideways:
+
+```tsx
+<figure className="overflow-x-auto">
+  <table className="min-w-[40rem] w-full text-sm">
+    <caption className="sr-only">Recent orders</caption>
+    <thead className="sticky top-0 bg-white">
+      <tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr>
+    </thead>
+    <tbody>{/* rows */}</tbody>
+  </table>
+</figure>
+```
+
+When scrolling isn't acceptable, **stack** rows below a breakpoint. Each cell
+carries its header as a `data-label`, and CSS reveals it on small screens:
+
+```css
+@media (max-width: 48rem) {
+  table, thead, tbody, tr, td { display: block; }
+  thead { position: absolute; left: -9999px; } /* hide header row, keep it for a11y */
+  tr { margin-bottom: 1rem; border: 1px solid #e5e7eb; border-radius: .5rem; }
+  td { display: flex; justify-content: space-between; padding: .5rem .75rem; }
+  td::before { content: attr(data-label); font-weight: 600; } /* per-cell label */
+}
+```
+
+```tsx
+<td data-label="Status">{order.status}</td>
+```
+
+The **priority-columns** approach simply hides less-important columns at small
+widths (`hidden md:table-cell`) and offers a row-expand or detail view for the
+rest.
+
+## When to use it (and when not)
+
+Default to the scroll container — it keeps semantics, sorting, and copy-paste
+intact, and it's the least code. Choose stacked rows when horizontal scrolling
+feels clumsy and each row reads naturally as a card (orders, contacts). Use
+priority columns when a few fields dominate and the rest are reference detail.
+
+Don't over-engineer a table that already fits, and don't reach for tables at all
+when the data isn't really tabular — a description list or card grid may be the
+honest structure.
+
+## Pitfalls
+
+- **Losing semantics when stacking.** Switching `display` to `block` strips the
+  table's row/column relationships from assistive tech. Keep `<caption>`,
+  `data-label`s, and consider leaving the header in the accessibility tree rather
+  than `display: none`.
+- **Hiding data users need.** Priority columns are fine for *secondary* fields,
+  but never bury data essential to the task with no way to retrieve it.
+- **No scroll affordance.** A scroll container with no visual cue leaves users
+  unaware more columns exist. Add a sticky first column, an edge shadow, or a
+  hint.
+- **Sticky header math.** `position: sticky` headers need the scroll on the right
+  ancestor and a background color, or rows show through and offsets drift.

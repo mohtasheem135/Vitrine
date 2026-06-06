@@ -1,0 +1,131 @@
+---
+slug: the-reel
+title: The Reel
+pillar: layout-structure
+category: layout-primitives
+subcategory: the-reel
+tags: [layout, scroll, scroll-snap, overflow, primitive]
+summary: A primitive that lays out items in a horizontally scrolling track with scroll-snap and overflow-x auto.
+difficulty: intermediate
+stack: [css, tailwind, react]
+preview: the-reel
+images:
+  cover: ""
+  gallery: []
+whatItIs: A horizontally scrolling track of items of consistent size that overflows its container on the inline axis, with optional scroll snapping so each item settles neatly into view. It is the CSS-only foundation for carousels, thumbnail strips and card rails.
+whereToUse:
+  - Card or product rails that scroll sideways
+  - Image and thumbnail galleries
+  - Category or chip rows too long to wrap
+whenNotToUse:
+  - Content that must all be visible without scrolling
+  - Primary navigation that should never be hidden off-screen
+related: [the-cluster, the-frame, the-stack]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a reusable React + Tailwind Reel component. Lay children out in a
+      horizontally scrolling flex row with overflow-x auto and scroll-snap so each
+      item snaps into place. Expose item-width and space props.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Reel layout primitive in React + TypeScript + Tailwind.
+      Props: itemWidth (default 16rem), space (gap), snap (boolean, default true),
+      children. Use a flex row with overflow-x auto, scroll-snap-type x mandatory
+      on the track and scroll-snap-align start on each item. Each item has a fixed
+      flex basis and flex-shrink 0. Add scroll-padding and momentum scrolling.
+      Show a row of cards.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a Reel component (React + TypeScript + Tailwind) from Every Layout.
+      Use overflow-x auto on a flex track, fixed-width non-shrinking items, and CSS
+      scroll-snap so items align as the user scrolls. Explain scroll-snap-type,
+      scroll-snap-align and scroll-padding, and how to keep it accessible and
+      keyboard scrollable. Demo a product card rail with visible scrollbar styling.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready Reel primitive for a React + TypeScript design
+      system. Use overflow-x auto with scroll-snap, fixed-width shrink-0 items, and
+      momentum scrolling. Support itemWidth, space and snap props, handle keyboard
+      and screen-reader access, document the API, and give Storybook examples for a
+      card rail and a thumbnail strip.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a Reel layout with Tailwind. A horizontally scrolling row of six
+      16rem cards with a gap, snap-x scroll snapping, overflow-x-auto and hidden or
+      styled scrollbar. Items do not shrink.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable Reel layout component that arranges items in a horizontally
+      scrolling track with scroll snapping and overflow-x auto.
+---
+
+## What it is
+
+The Reel solves horizontal overflow on purpose: a track of similarly sized items that scrolls sideways instead of wrapping or shrinking. Add scroll snapping and each item settles cleanly into view as the user swipes or scrolls. It is the lightweight, JavaScript-free base for carousels, card rails and thumbnail strips.
+
+## How it works
+
+A flex row gets `overflow-x: auto` so it scrolls horizontally, and the children are made non-shrinking with a fixed `flex-basis`. Scroll snapping is added with `scroll-snap-type` on the track and `scroll-snap-align` on each item; `scroll-padding-inline` keeps the snapped item from sticking to the very edge.
+
+```css
+.reel {
+  display: flex;
+  gap: var(--space, 1rem);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;     /* don't trigger page back-swipe */
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space, 1rem);
+  -webkit-overflow-scrolling: touch;       /* momentum on iOS */
+}
+.reel > * {
+  flex: 0 0 var(--item-width, 16rem);       /* fixed width, no shrink */
+  scroll-snap-align: start;
+}
+```
+
+```tsx
+type ReelProps = React.HTMLAttributes<HTMLDivElement> & {
+  itemWidth?: string; // e.g. "16rem"
+  space?: string;     // e.g. "1rem"
+  snap?: boolean;
+};
+
+export function Reel({
+  itemWidth = "16rem", space = "1rem", snap = true, children, ...rest
+}: ReelProps) {
+  return (
+    <div
+      className="flex overflow-x-auto [overscroll-behavior-inline:contain]"
+      style={{ gap: space, scrollSnapType: snap ? "x mandatory" : undefined }}
+      {...rest}
+    >
+      {React.Children.map(children, (child) => (
+        <div
+          className="shrink-0"
+          style={{ flexBasis: itemWidth, scrollSnapAlign: snap ? "start" : undefined }}
+        >
+          {child}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+## When to use it
+
+Reach for the Reel when you have more items than fit and side-scrolling is acceptable: product rails, recommended content, image galleries, or a long chip row. It pairs well with the Frame for uniform media thumbnails. If every item must stay visible, use a wrapping Cluster or a grid instead.
+
+## Pitfalls
+
+- **Hidden affordance.** Users may not realize content scrolls. Leave a partial item peeking at the edge, or add visible arrows or a scrollbar so the overflow is discoverable.
+- **Keyboard and a11y.** A `overflow` container is not focusable by default; ensure items are reachable by Tab and consider `tabindex` on the track for keyboard scrolling.
+- **`mandatory` snap traps.** With `x mandatory`, partial scrolls always snap, which can feel jerky for fast flicks; `x proximity` is gentler.
+- **Page back-swipe.** Without `overscroll-behavior-inline: contain`, reaching the edge can trigger browser navigation on trackpads and touch.

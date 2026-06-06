@@ -1,0 +1,131 @@
+---
+slug: user-profile
+title: User Profile
+pillar: page-templates
+category: account-settings
+subcategory: user-profile
+tags: [profile, settings, avatar, tabs, account]
+summary: A profile page combining a cover image, avatar, display name, and tabbed content sections for managing identity and account details.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: user-profile
+images:
+  cover: ""
+  gallery: []
+whatItIs: A user-facing profile screen that presents a cover banner, avatar, name and bio at the top, then organizes editable detail into tabs such as overview, activity, and settings.
+whereToUse:
+  - The landing destination of an account area
+  - As the public-facing identity card for a member
+  - As the home base from which deeper settings pages branch off
+whenNotToUse:
+  - The product has no concept of personal identity
+  - When a single short form covers every editable field
+  - When profiles are purely read-only badges that need no tabbed structure
+related: [settings, billing, team-members]
+prompts:
+  - tool: claude
+    variant: minimal
+    style: minimal
+    body: |
+      Build a React + Tailwind user profile page. Top region: a wide cover image with an avatar overlapping its bottom edge, the user's name and short bio beside it, and an Edit profile button. Below that a tab bar with Overview, Activity, and Settings; clicking a tab swaps the content panel. Overview shows read-only detail rows; Settings shows an editable form. Keyboard-accessible tabs (roving focus, aria-selected) and a focus-visible ring on the Edit button.
+  - tool: chatgpt
+    variant: detailed
+    style: detailed
+    body: |
+      Create a responsive user profile page in React with Tailwind CSS.
+      Regions, top to bottom:
+      1. Cover banner: a 16:5 image with a subtle gradient scrim; an overlapping circular avatar (with a camera button on hover) sits at the lower-left.
+      2. Identity row: display name as an h1, a handle, a one-line bio, and a primary Edit profile button aligned right.
+      3. Tab navigation: Overview, Activity, Settings. Use a tablist with aria-selected, arrow-key navigation, and an animated underline on the active tab.
+      4. Tab panels: Overview is read-only label/value pairs (email, location, joined date, role); Activity is a vertical event feed; Settings is an editable form with name, bio, and a save button.
+      States: loading skeletons for cover/avatar/rows, an empty Activity state, a saved toast, and field validation errors. Make the layout collapse cleanly to a single column on mobile. Annotate accessibility decisions in comments.
+  - tool: gemini
+    variant: production
+    style: production
+    body: |
+      Implement a production-ready user profile page as a React + Tailwind component tree.
+      Structure: a `ProfileHeader` (cover, avatar, identity, edit action), a `ProfileTabs` (tablist + panels), and panel components `OverviewPanel`, `ActivityPanel`, `SettingsPanel`.
+      Requirements:
+      - Drive tab state from the URL hash so tabs are deep-linkable and survive refresh.
+      - Cover and avatar support upload with an optimistic preview and a revert-on-error path.
+      - Skeleton loaders while data resolves; an error banner with retry on failure.
+      - The Settings form does optimistic save with rollback, inline validation, and a disabled-while-pending submit.
+      - Full keyboard support on the tablist (Home/End/Arrow keys, roving tabindex), labelled images, and a visible focus ring throughout.
+      Provide typed props, no any, and unit-test notes for tab switching and save rollback.
+  - tool: v0
+    variant: detailed
+    style: detailed
+    body: |
+      Design a polished user profile page. Hero band: full-width cover photo, circular avatar overlapping the bottom edge, name + handle + bio to the right, and an Edit profile button. Underneath, a clean tab strip (Overview / Activity / Settings) with an active underline. Overview is a two-column grid of detail cards; Activity is a timeline; Settings is a form card. Use generous spacing, rounded-2xl cards, soft shadows, and a muted neutral palette with one accent color. Mobile: avatar centers, tabs scroll horizontally, columns stack. Include hover and focus states on every interactive element.
+  - tool: cursor
+    variant: production
+    style: production
+    body: |
+      In this repo, add a user profile route using our existing React + Tailwind conventions.
+      Compose it from a header (cover, avatar, identity, edit action) and a tabbed body (Overview, Activity, Settings).
+      - Reuse our Button, Tabs, Avatar, and Skeleton primitives if present; otherwise create minimal ones that match house style.
+      - Tab selection persists in the route; Overview renders read-only rows, Settings renders a validated, optimistically-saved form, Activity renders a feed with an empty state.
+      - Cover/avatar upload with preview and error revert.
+      - Tablist is fully keyboard-navigable with roving tabindex and aria-selected; all images carry alt text; focus rings are visible.
+      Add tests for tab navigation, save rollback, and the empty Activity state, and wire the route into our router.
+---
+
+## Anatomy
+
+A user profile page is built from a stacked set of regions. At the top a **cover banner** sets visual tone and gives the page identity. Overlapping it sits the **avatar**, the single most recognizable element. Beside or below the avatar is the **identity block**: display name, handle, and a short bio, paired with a primary edit action. Under the header a **tab bar** divides the remaining content into focused panels, and the active **tab panel** holds the actual rows, feeds, or forms.
+
+## How it works
+
+Tab state is the heart of the page. A single source of truth (URL hash or local state) decides which panel renders, and the tablist reflects it through `aria-selected`. Switching tabs swaps the panel without remounting the header, keeping the cover and avatar stable.
+
+```tsx
+const TABS = ["overview", "activity", "settings"] as const;
+type Tab = (typeof TABS)[number];
+
+function ProfileTabs({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+  return (
+    <div role="tablist" aria-label="Profile sections" className="flex gap-6 border-b">
+      {TABS.map((t) => (
+        <button
+          key={t}
+          role="tab"
+          aria-selected={active === t}
+          tabIndex={active === t ? 0 : -1}
+          onClick={() => onChange(t)}
+          className="-mb-px border-b-2 px-1 py-3 capitalize aria-selected:border-indigo-600 focus-visible:ring-2"
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+## Layout & structure
+
+On desktop the cover spans full width with the avatar overlapping its lower-left corner; the identity block flows to the avatar's right and the edit action anchors to the far right. The tab bar sits directly beneath the header as a horizontal strip, and the panel below uses a content grid (two columns for Overview, single column for feeds and forms). On mobile the avatar centers, the identity block stacks, the tab strip becomes horizontally scrollable, and all grids collapse to one column.
+
+## Content & copy
+
+Keep the bio to one or two lines; truncate longer text with a Read more affordance. Detail rows use plain label/value pairs like Email, Location, Joined, and Role. The primary action reads Edit profile, not just Edit. Tab labels are single nouns. Empty Activity should say something human such as Nothing here yet rather than a bare No data.
+
+## States & edge cases
+
+Render skeletons for the cover, avatar, and rows while data loads. Show an error banner with a retry when the profile fails to fetch. The Settings form disables its submit while pending, shows inline validation, and emits a saved toast on success. Handle a missing cover (fall back to a gradient) and a missing avatar (initials placeholder). Very long names should wrap, not overflow.
+
+## Accessibility
+
+The tablist follows the ARIA tabs pattern: roving `tabindex`, `aria-selected`, and Arrow/Home/End key support. Every image, including the avatar and cover, carries meaningful alt text. The edit and upload controls have accessible names even when shown as icons. Focus rings are visible on every interactive element, and the saved toast is announced via an `aria-live` region.
+
+## Pitfalls
+
+- **Remounting the header on every tab change.** Keep the cover and avatar outside the panel so they don't flicker or refetch when tabs switch.
+- **Icon-only buttons without names.** A bare camera or edit icon is invisible to screen readers; always supply an `aria-label`.
+- **Assuming a cover and avatar always exist.** Missing media must degrade to a gradient and initials, never a broken image.
+- **Mouse-only tabs.** Without roving tabindex and arrow-key handling the tablist fails keyboard users.
+- **Silent saves.** A save with no toast or inline confirmation leaves users unsure whether their edit took.
+
+## Variations
+
+Offer a public read-only variant that hides the Settings tab and edit action. A compact variant drops the cover banner and uses a horizontal identity card. For social products, add a follower/following stat row beneath the identity block, and for B2B, surface the user's team and role as a badge next to the name.

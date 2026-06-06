@@ -1,0 +1,126 @@
+---
+slug: flex-wrap
+title: Wrapping
+pillar: layout-structure
+category: flexbox-patterns
+subcategory: flex-wrap
+tags: [flexbox, flex-wrap, flex-basis, responsive, tailwind]
+summary: Letting flex items flow onto new lines responsively by combining flex-wrap with a sensible flex-basis.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: flex-wrap
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern where flex items wrap onto additional lines when they no longer fit, using flex-wrap together with flex-basis to control how many sit per row.
+whereToUse:
+  - Tag and chip lists that grow with content
+  - Card galleries that reflow from three columns to one
+  - Logo clouds and badge rows of varying counts
+whenNotToUse:
+  - Strict column grids that must align across rows
+  - Layouts needing precise control over items per breakpoint
+related: [equal-height-columns, space-distribution]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Show a Tailwind tag list that wraps using flex flex-wrap and gap.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain flex-wrap and flex-basis together in CSS and React + Tailwind.
+      Show a responsive card row where each card has a basis that yields three
+      per line on desktop and wraps to fewer on smaller widths.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a wrapping chip input in React + Tailwind. Chips sit inline with
+      gap-2 and wrap to new lines via flex-wrap. Explain how flex-basis and
+      flex-grow affect how leftover width is shared on the last row.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a responsive CardRow in React + TypeScript using flex-wrap.
+      Give cards flex-basis via a min-width and flex-grow so they fill the last
+      row. Keep gaps consistent and avoid orphaned single cards where possible.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a logo cloud in React + Tailwind that wraps across lines, centered,
+      using flex flex-wrap justify-center gap-8.
+  - tool: generic
+    variant: minimal
+    body: |
+      Give CSS and Tailwind for a row of items that wraps to the next line when
+      it runs out of space.
+---
+
+## What it is
+
+By default flex items stay on one line and shrink to fit. Turning on
+`flex-wrap` lets them break onto new lines instead, and pairing that with a
+`flex-basis` controls how wide each item wants to be before wrapping kicks in.
+
+## How it works
+
+Set `flex-wrap: wrap` on the container and give each item a `flex-basis` plus
+`flex-grow`. The basis is the ideal width; when several no longer fit, the row
+wraps.
+
+```css
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.cards > * {
+  flex: 1 1 16rem; /* grow shrink basis */
+}
+```
+
+The `1 1 16rem` means each card aims for 16rem, may grow to fill leftover space,
+and may shrink. With a 1rem gap, you naturally get three or four per row on
+wide screens and fewer as the viewport narrows.
+
+```tsx
+<div className="flex flex-wrap gap-4">
+  {cards.map((c) => (
+    <article key={c.id} className="grow basis-64 rounded-xl border p-5">
+      {c.title}
+    </article>
+  ))}
+</div>
+```
+
+`basis-64` is roughly 16rem; `grow` fills the trailing space so the last row
+does not leave awkward gaps.
+
+## When to use it (and when not)
+
+Wrapping is perfect for content-driven counts: tag lists, chips, logo clouds,
+and galleries where the number of items varies. The layout self-adjusts with no
+breakpoint juggling.
+
+When you need columns to line up perfectly across every row, or an exact items
+per row at each breakpoint, CSS Grid with `repeat(auto-fill, minmax())` is
+cleaner. Grid keeps track widths uniform, whereas wrapped flex rows can differ
+when the last row grows to fill.
+
+## Responsive notes
+
+A single `flex: 1 1 16rem` often replaces several breakpoints because the basis
+plus available width decides the count automatically. Tune the basis to set the
+breakpoint feel: a larger basis wraps sooner. Use `min-w-0` on items containing
+long text so they can shrink and wrap instead of forcing overflow.
+
+## Pitfalls
+
+- Without `flex-wrap: wrap`, items never break lines; they just squash. Wrap is
+  off by default.
+- `gap` on a wrapping flex container applies between rows too, which is usually
+  what you want, but it is not the same as `justify-content` spacing.
+- A `flex-grow` of 1 makes a lonely last-row item stretch full width, which can
+  look odd. Cap with `max-width` if uniformity matters.
+- `flex-basis` in percent is relative to the container and ignores the `gap`, so
+  `basis-1/3` with a gap can overflow. Prefer a fixed basis or use Grid.

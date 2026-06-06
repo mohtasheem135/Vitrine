@@ -1,0 +1,133 @@
+---
+slug: split-screen-layout
+title: Split-Screen Layout
+pillar: layout-structure
+category: page-scaffolds
+subcategory: split-screen-layout
+tags: [grid, split, layout, scaffold, auth]
+summary: Two full-height panes side by side such as a form on the left and an image on the right that stack vertically on mobile.
+difficulty: beginner
+stack: [css, tailwind, react]
+preview: split-screen-layout
+images:
+  cover: ""
+  gallery: []
+whatItIs: The Split-Screen Layout divides the viewport into two full-height panes — commonly a focused form or content pane beside a media or branding pane — that collapse into a stacked single column on small screens.
+whereToUse:
+  - Login, signup, and onboarding screens with branding alongside the form
+  - Marketing splits pairing a value proposition with an image
+  - Comparison or before-and-after presentations
+whenNotToUse:
+  - Content that needs the full reading width on every breakpoint
+  - Pages with more than two distinct primary regions
+related: [holy-grail, app-shell, three-pane]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a split-screen layout in React and Tailwind. Two full-height panes
+      side by side, a form left and an image right, that stack on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a split-screen auth layout in React + Tailwind with semantic
+      landmarks. Requirements:
+      - Full viewport height grid, two equal columns on desktop via
+        grid-cols-1 lg:grid-cols-2.
+      - Left pane is a main region centering a sign-in form; right pane is an
+        aside with a full-bleed background image and overlay copy.
+      - On mobile the panes stack and the image pane collapses or moves below.
+      - Each pane handles its own overflow so a long form scrolls independently.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a split-screen layout component in React and Tailwind CSS. Use a CSS
+      Grid that is grid-cols-1 on mobile and grid-cols-2 from the lg breakpoint,
+      with min-h-dvh. The left column is a main element that vertically centers a
+      form; the right column is an aside with an object-cover image. Ensure each
+      pane can scroll on its own.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production-ready split-screen auth scaffold in React + Tailwind +
+      TypeScript. Two min-h-dvh panes with grid-cols-1 lg:grid-cols-2, semantic
+      main and aside, an accessible centered form with labels, and a media pane
+      using next/image with object-cover and a gradient overlay for legible
+      overlay text. On mobile stack the panes and render the image as a short
+      banner above the form.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a split-screen sign-in page. Left half is a centered login form,
+      right half is a full-bleed branded image with a short tagline. Full height,
+      two columns on desktop, stacked on mobile.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a full-height split-screen layout with two panes side by side, a form
+      and an image, that stack on mobile.
+---
+
+## What it is
+
+The Split-Screen Layout cuts the viewport into two full-height halves placed side by side. The classic pairing is a focused form (sign-in, sign-up) on one side and a branded image or marketing message on the other, but the pattern works for any two equally weighted regions. Each pane owns its half of the screen and its own scroll, and on narrow viewports the two stack into a single column.
+
+## How it works
+
+A `min-h-dvh` grid with two equal columns does the heavy lifting. Below the breakpoint it falls back to one column so the panes stack. Each pane manages its own overflow so a tall form scrolls without disturbing the image pane.
+
+```css
+.split {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: 1fr; /* mobile: stacked */
+}
+@media (min-width: 64rem) {
+  .split { grid-template-columns: 1fr 1fr; } /* desktop: side by side */
+}
+.split > * { overflow-y: auto; } /* each pane scrolls on its own */
+```
+
+In React + Tailwind, with a `main` form pane and an `aside` media pane:
+
+```tsx
+export function SplitScreen() {
+  return (
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
+      <main className="flex items-center justify-center overflow-y-auto p-8">
+        <form className="w-full max-w-sm space-y-4">
+          <h1 className="text-2xl font-semibold">Sign in</h1>
+          {/* fields */}
+        </form>
+      </main>
+
+      <aside className="relative hidden lg:block">
+        <img
+          src="/brand.jpg"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50" />
+        <p className="absolute bottom-8 left-8 text-white">Tagline</p>
+      </aside>
+    </div>
+  );
+}
+```
+
+The form pane uses `flex items-center justify-center` to vertically center the form within its full-height half, while the media pane is `relative` so the absolutely positioned `object-cover` image fills it edge to edge.
+
+## When to use it (and when not)
+
+Split-screen shines for auth and onboarding — it keeps the form tight and readable while giving brand or social proof equal billing. It also works for two-up comparisons. Avoid it for long-form content that wants the full width, and resist adding a third region: at that point you want a three-pane or Holy Grail scaffold, not a split.
+
+## Responsive notes
+
+Below `lg` the two columns collapse to one (`grid-cols-1`) and stack vertically. You then have a choice for the media pane: hide it entirely to put the form first (shown above with `hidden lg:block`), or render it as a short banner above the form so branding survives on mobile. Keep the form pane first in the DOM so it leads on small screens and for screen readers regardless of the visual order.
+
+## Pitfalls
+
+- **`100vh` overshoots on mobile.** Use `min-h-dvh` so a stacked pane is not pushed under the browser toolbar.
+- **`object-cover` needs a sized box.** The image only fills its half if the pane has a height — give the media pane a definite height (a full-height column does this) or it collapses to nothing.
+- **Independent overflow.** Put `overflow-y-auto` on each pane, not the page, so a long form scrolls inside its half without scrolling the image pane.
+- **Decorative image alt.** A purely decorative branding image should have an empty `alt=""` so screen readers skip it; do not narrate marketing photos.
