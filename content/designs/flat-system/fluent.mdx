@@ -1,0 +1,129 @@
+---
+slug: fluent
+title: "Fluent (Acrylic)"
+pillar: design-styles
+category: flat-system
+subcategory: fluent
+tags: [fluent, microsoft, acrylic, blur, depth]
+summary: Microsoft's system layering translucent acrylic blur, light, and subtle depth over a flat foundation.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: fluent
+whatItIs: A design language combining frosted acrylic surfaces, reveal lighting, and gentle depth for Windows-era interfaces.
+whereToUse:
+  - Windows desktop and web apps wanting native feel
+  - Navigation panes and command bars over content
+  - Layered shells where translucency adds hierarchy
+whenNotToUse:
+  - When backdrop-blur performance is a concern on low-end devices
+  - When a flat opaque aesthetic is required for brand reasons
+related: [material, flat-design, aurora-ui]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a Fluent acrylic card with a frosted translucent white surface via
+      backdrop-blur, a hairline rgba(255,255,255,0.4) light border, Segoe UI
+      text, and a subtle #0078D4 blue accent on the active control.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Fluent acrylic hero section.
+      - Frosted acrylic surfaces using backdrop-blur over tinted white at 70 percent
+      - Hairline rgba(255,255,255,0.4) light borders and soft 16px layered shadows
+      - Single #0078D4 blue accent with a reveal highlight that follows the cursor
+      - Segoe UI Variable type, rounded 8px corners, muted neutral background
+      - Layered flyout panels showing the translucent depth over content
+      - Airy, dimensional feel with no heavy skeuomorphic gloss
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable Fluent acrylic panel component.
+      - Props for title, content, accent state, and an optional reveal glow
+      - Color tokens: accent #0078D4, accent-dark #106EBE, surface rgba(255,255,255,0.7), stroke rgba(255,255,255,0.4)
+      - Border: 1px hairline light edge, radius 8px, soft 16px layered shadow
+      - Backdrop-blur-xl surface, Segoe UI Variable type, reveal hover highlight
+      - Ship an opaque fallback for when backdrop-filter is unsupported
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Fluent acrylic design-token system.
+      Colors: accent #0078D4, accent-dark #106EBE, surface rgba(255,255,255,0.7), stroke rgba(255,255,255,0.4), ink #1B1B1B.
+      Type scale: Segoe UI Variable, title 20/semibold, subtitle 16/semibold, body 14/regular.
+      Spacing: 4px base step, 8px rhythm for rows and padding.
+      Radius: 8px standard. Elevation: soft 16px layered shadow plus reveal glow, blur 30px on acrylic.
+      Component recipes: acrylic panel, command bar, flyout, nav row, reveal button.
+      A11y: opaque fallback when backdrop-filter unsupported, 4.5:1 contrast over the blurred layer, visible #0078D4 focus ring, 40px rows.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a buttons and inputs gallery in Fluent acrylic style.
+      - Buttons with a #0078D4 accent fill, frosted secondary, and reveal hover glow
+      - Inputs on translucent acrylic surfaces with hairline rgba(255,255,255,0.4) borders and 8px corners
+      - Segoe UI Variable labels, soft 16px shadows, #0078D4 focus ring
+      - Show default, hover, focus, and disabled states over a blurred photo background
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into Fluent acrylic.
+      - Reuse current pricing data and structure, only change presentation
+      - Place tiers on frosted acrylic cards with backdrop-blur and hairline light borders
+      - Add 8px corners, soft 16px layered shadows, and a #0078D4 accent on the featured tier
+      - Give CTAs a reveal hover glow and Segoe UI Variable type
+      - Include an opaque fallback when backdrop-filter is unsupported
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a Fluent acrylic login screen.
+      - Centered frosted acrylic card via backdrop-blur over a soft blurred background
+      - Hairline rgba(255,255,255,0.4) border, 8px corners, soft 16px shadow
+      - Email and password inputs on translucent surfaces with #0078D4 focus rings
+      - Primary #0078D4 "Sign in" button with reveal glow, frosted secondary
+      - Segoe UI Variable type and an opaque fallback for unsupported browsers
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a Fluent acrylic interface with frosted translucent surfaces using backdrop-blur, hairline light borders, and rounded 8px corners. Use muted neutrals with a single #0078D4 blue accent and a reveal glow that follows the cursor. Keep depth soft and layered, never glossy.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Fluent acrylic with a "dark mica" twist.
+      - Keep the translucent surfaces, hairline borders, reveal glow, and 8px corners
+      - Switch to a dark mica base, tinting acrylic over a deep desktop wallpaper
+      - Use a brighter #4CC2FF accent for contrast and keep Segoe UI Variable type
+      - Preserve soft layered depth and ship an opaque dark fallback
+---
+
+## Origins & feel
+Fluent Design System arrived in 2017 as Microsoft's successor to Metro, then matured with Windows 11. Its hallmark is Acrylic, a translucent material that samples and blurs whatever sits behind it, joined by Reveal lighting that glows under the cursor. The feel is airy, layered, and quietly dimensional without heavy skeuomorphic gloss.
+
+## Signature traits
+- Color: muted neutrals with a single confident accent like #0078D4
+- Type: Segoe UI Variable with a calm, readable scale
+- Shape / shadow / texture: frosted backdrop-blur surfaces, hairline light borders, soft depth shadows
+- Motifs: acrylic flyouts, reveal hover glow, rounded 8px corners
+
+## How to build it
+```tsx
+export function FluentPanel() {
+  return (
+    <aside className="w-64 rounded-lg border border-white/40 bg-white/70 p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl">
+      <button className="w-full rounded-md px-3 py-2 text-left text-[#1b1b1b] hover:bg-[#0078D4]/10">
+        Home
+      </button>
+    </aside>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Adds elegant hierarchy on layered, content-over-content shells
+- Pitfall: backdrop-blur can tax low-end GPUs and harm legibility
+- A11y: ship an opaque fallback and verify contrast over the blurred layer
+
+## Applying it across surfaces
+- **Hero:** Layered acrylic flyouts over content with a #0078D4 accent and a cursor-following reveal glow.
+- **Cards:** Frosted translucent surfaces with hairline light borders, 8px corners, and soft 16px shadows.
+- **Buttons & inputs:** Accent #0078D4 controls with reveal hover glow and inputs on blurred acrylic panels.
+- **Pricing / Auth:** Frosted tiers and login cards over a blurred backdrop with an opaque fallback ready.

@@ -1,0 +1,168 @@
+---
+slug: rendering-strategies
+title: Rendering Strategies (CSR/SSR/SSG/ISR)
+pillar: frontend-architecture
+category: rendering-data
+subcategory: rendering-strategies
+tags: [rendering, ssr, ssg, isr, nextjs, performance]
+summary: An overview of how and where HTML is produced across client rendering server rendering static generation and incremental regeneration and how to pick one.
+difficulty: intermediate
+stack: [react, typescript, next]
+preview: rendering-strategies
+images:
+  cover: ""
+  gallery: []
+whatItIs: A family of strategies that decide where and when your HTML is produced — in the browser, on a request, at build time, or on a schedule — each trading freshness, speed, and cost differently.
+whereToUse:
+  - Choosing a per-route rendering mode for a new Next.js App Router project
+  - Marketing pages that can be static versus dashboards that must be per-request
+  - Tuning TTFB and cost on high-traffic routes by moving work to build or CDN
+whenNotToUse:
+  - Tiny apps where one global default is fine and tuning is premature
+  - When a single strategy already meets freshness and speed goals everywhere
+related: [react-server-components, caching-strategies, streaming-suspense]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain CSR, SSR, SSG, and ISR in plain terms. For each say where the HTML is
+      produced, what it costs, and one route type it suits. Keep it short.
+  - tool: claude
+    variant: detailed
+    body: |
+      Help me choose a rendering strategy per route for a Next.js App Router app with a
+      marketing home page, a blog, a product catalog that changes hourly, and a logged-in
+      dashboard. For each route recommend CSR, SSR, SSG, or ISR, justify it against the
+      freshness, speed, and cost trade-off, and show the Next config or fetch options
+      that opt into it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Compare static generation, incremental static regeneration, and server-side
+      rendering in React and Next.js. Show where HTML is produced, what happens on a cold
+      versus warm CDN cache, and the impact on TTFB and cost. Include a decision table.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide to choosing rendering strategies in the Next.js App
+      Router. Cover the dynamic versus static decision, revalidate and fetch cache
+      options, generateStaticParams for ISR, when to drop to client rendering, and how to
+      measure TTFB and cost. Include pitfalls around accidental dynamic rendering.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit my Next.js App Router routes and tell me which are statically rendered versus
+      dynamically rendered and why. Flag routes that became dynamic by accident, for
+      example by reading cookies or headers, and suggest the smallest change to make them
+      static or ISR where appropriate.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a Next.js App Router blog index using ISR with revalidate and a dynamic
+      dashboard route that renders per request. Explain where HTML is produced for each.
+---
+
+## What it is
+
+A **rendering strategy** decides *where* and *when* your HTML is produced. There are four
+classics. **CSR** (client-side rendering) ships a near-empty HTML shell and lets the
+browser build the page with JavaScript. **SSR** (server-side rendering) builds the HTML
+on the server for each request. **SSG** (static site generation) builds HTML once at
+build time and serves the same file to everyone. **ISR** (incremental static
+regeneration) is SSG that quietly re-builds pages in the background on a schedule, giving
+static speed with eventual freshness.
+
+In the Next.js App Router these are not separate frameworks but per-route choices driven
+by your data access and cache options.
+
+## The analogy
+
+Think of serving food. **CSR** is handing the customer raw ingredients and a recipe —
+they assemble the meal themselves, so your kitchen does little but they wait. **SSR** is
+**cooking to order**: fresh every time, but the customer waits while the stove fires.
+**SSG** is **meal-prep on Sunday**: everything is plated in advance, instant to serve,
+but it can go stale. **ISR** is a buffet that a cook refreshes every twenty minutes —
+mostly ready-to-grab, occasionally a slightly old tray, never a long wait.
+
+## Why it matters
+
+Every strategy sits inside a **trade-off triangle**: *freshness*, *speed*, and *cost*.
+SSG maximizes speed and minimizes cost but sacrifices freshness. SSR maximizes freshness
+but pays compute on every request and raises **TTFB** (time to first byte). ISR is the
+pragmatic middle. CSR offloads work to the client but delays first meaningful paint and
+hurts SEO because crawlers may see an empty shell.
+
+A second axis is **where the work runs**. Server strategies (SSR/SSG/ISR) render React to
+HTML on the server, so the user sees content before hydration. CSR runs everything in the
+browser, so JavaScript must download and execute first. Picking per route lets a static
+home page stay cheap while a personalized dashboard stays correct.
+
+## How it works
+
+Static by default — Next renders this once at build time:
+
+```tsx
+// app/blog/page.tsx — SSG: fetched and rendered at build
+export default async function BlogIndex() {
+  const res = await fetch("https://api.example.com/posts"); // cached by default
+  const posts = (await res.json()) as Post[];
+  return <PostList posts={posts} />;
+}
+```
+
+ISR adds time-based revalidation so the static page rebuilds in the background:
+
+```tsx
+// app/products/[id]/page.tsx — ISR
+export const revalidate = 3600; // seconds; stale-while-revalidate behavior
+
+export async function generateStaticParams() {
+  const ids = await getTopProductIds();
+  return ids.map((id) => ({ id })); // prebuild these at build time
+}
+
+export default async function Product({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const product = await getProduct(id);
+  return <ProductView product={product} />;
+}
+```
+
+Opt into SSR (dynamic, per-request) by disabling caching or reading request data:
+
+```tsx
+// app/dashboard/page.tsx — SSR per request
+export const dynamic = "force-dynamic";
+
+export default async function Dashboard() {
+  const res = await fetch("https://api.example.com/me", { cache: "no-store" });
+  const me = await res.json();
+  return <Greeting name={me.name} />;
+}
+```
+
+## Real-world examples
+
+**Next.js** unifies all four via fetch cache options and `revalidate`. **Vercel ISR**
+serves a stale page instantly from the CDN, then regenerates on the next request.
+**Astro** is static-first and adds interactivity through islands. **Remix** is
+SSR-centric, rendering on every request with HTTP caching layered on top. **TanStack
+Query** is a pure-CSR data layer used when you intentionally render in the browser.
+
+## When to reach for it (and when not)
+
+Reach for **SSG/ISR** on content that is the same for everyone — docs, blogs, catalogs.
+Reach for **SSR** when output depends on the request — auth, geolocation, A/B tests.
+Reach for **CSR** for highly interactive, behind-login app shells where SEO is irrelevant.
+Avoid **SSR** when ISR would do; you will pay compute for freshness you do not need.
+
+## Pitfalls
+
+- **Accidental dynamic rendering.** Reading `cookies()`, `headers()`, or
+  `searchParams` flips a route to SSR, silently killing your static cache.
+- **Stale ISR confusion.** Users may see content one `revalidate` window old; never use
+  ISR for data that must be instantly correct, like inventory at checkout.
+- **CSR and SEO.** A client-only page can ship an empty shell to crawlers and slow social
+  previews. Prefer server rendering for indexable content.
+- **Over-fetching at build.** SSG that fetches thousands of pages can make builds crawl;
+  use `generateStaticParams` for hot paths and fall back to ISR for the long tail.

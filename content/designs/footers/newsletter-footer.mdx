@@ -1,0 +1,148 @@
+---
+slug: newsletter-footer
+title: Newsletter Footer
+pillar: sections-blocks
+category: footers
+subcategory: newsletter-footer
+tags: [footer, newsletter, signup, email, links]
+summary: A footer with a newsletter signup row sitting above several columns of grouped links and a bottom bar.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: newsletter-footer
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed footer that leads with a newsletter signup row including a label and an email input, then drops into grouped link columns and a bottom bar. The signup and columns stack into a single column on mobile.
+whereToUse:
+  - Content sites and blogs that grow an email list from the footer
+  - SaaS products that want a last-chance signup near site navigation
+  - Marketing pages that pair lead capture with a full link map
+whenNotToUse:
+  - When you already capture email higher up and want a quiet footer
+  - When a compact centered footer is enough for a small site
+related: [multi-column-footer, minimal-footer, mega-footer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind footer with a newsletter signup row on top containing a heading, an email input, and a subscribe button, then three columns of grouped links below and a bottom copyright bar. Use a semantic footer element with a form and nav landmarks, and stack everything on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained newsletter footer as a single React component styled with Tailwind. Requirements.
+      - A top signup row with a heading, a short supporting sentence, an email input with a label, and a subscribe button, wired to a controlled useState value and an onSubmit handler that prevents default.
+      - Below the signup, three link columns (Product, Company, Resources) each with a heading and four placeholder links.
+      - A bottom bar with a copyright line and policy links.
+      - Use a semantic footer element, a form with an associated label for the input, and nav landmarks around the link groups, all with hover and focus-visible states.
+      - The signup row and columns stack on mobile. Return the full component.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a single self-contained React functional component for a footer with a newsletter signup using Tailwind CSS. The top row should have a heading, a supporting sentence, a labeled email input bound to useState, and a subscribe button inside a form whose onSubmit prevents default. Below it, render three columns of grouped links with headings, then a bottom bar with a copyright line and policy links. Use a semantic footer landmark, a properly labeled input, nav elements around the link groups, and visible focus states. Stack the layout on mobile and return complete code.
+  - tool: gemini
+    variant: production
+    body: |
+      Generate a production-ready newsletter footer as a typed React + TypeScript component using Tailwind CSS. Requirements.
+      - A controlled email input typed with useState, a form with a typed onSubmit handler that prevents default, and a default export.
+      - A semantic footer landmark, a label associated to the input via htmlFor and id, an aria-live region for a success message, and nav landmarks around the link columns.
+      - Responsive layout where the signup row and columns stack to one column on mobile.
+      - Handle edge cases such as empty submission, basic email validation, and showing a confirmation message after submit.
+      - Keyboard navigable with focus-visible rings and lucide-react icons. Return the full TypeScript component.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished newsletter footer in React + Tailwind with strong visual craft and dark-mode support. A prominent top signup row with a heading, an email input, and a gradient subscribe button on a subtly tinted band, then three clean link columns and a divided bottom bar. Use dark: variants throughout, rounded inputs, hover and focus states, and a lucide-react send icon on the button. Keep it semantic with a footer element, a labeled input inside a form, and nav landmarks, and stack everything on mobile.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive footer component in React and Tailwind with a newsletter signup row on top, three columns of grouped links, and a bottom copyright bar. Use a semantic footer element, a form with a labeled email input, and nav landmarks with keyboard-accessible focus states, and stack everything on mobile.
+---
+
+## What it is
+
+A composed footer that opens with a newsletter signup row, then drops into grouped link columns and a bottom legal bar. It pairs last-chance lead capture with a full map of secondary navigation. The signup and columns stack into one column on small screens.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { Send } from "lucide-react";
+
+const columns = [
+  { title: "Product", links: ["Features", "Pricing", "Docs", "Changelog"] },
+  { title: "Company", links: ["About", "Blog", "Careers", "Contact"] },
+  { title: "Resources", links: ["Guides", "Support", "Status", "API"] },
+];
+
+export default function NewsletterFooter() {
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+
+  return (
+    <footer className="border-t border-gray-200 bg-white text-gray-600">
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="flex flex-col gap-4 border-b border-gray-200 pb-10 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Stay in the loop</h2>
+            <p className="mt-1 text-sm">Product updates and new patterns, once a month.</p>
+          </div>
+          <form
+            onSubmit={(e) => { e.preventDefault(); if (email) setSent(true); }}
+            className="flex w-full max-w-sm gap-2"
+          >
+            <label htmlFor="news-email" className="sr-only">Email address</label>
+            <input
+              id="news-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            >
+              <Send size={16} /> Subscribe
+            </button>
+          </form>
+        </div>
+
+        {sent && (
+          <p aria-live="polite" className="mt-4 text-sm text-green-600">Thanks for subscribing!</p>
+        )}
+
+        <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
+          {columns.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h3 className="text-sm font-semibold text-gray-900">{col.title}</h3>
+              <ul className="mt-3 space-y-2">
+                {col.links.map((link) => (
+                  <li key={link}>
+                    <a href="#" className="text-sm transition hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                      {link}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+
+        <p className="mt-10 border-t border-gray-200 pt-6 text-sm">
+          © {new Date().getFullYear()} Vitrine, Inc.
+        </p>
+      </div>
+    </footer>
+  );
+}
+```
+
+## Tips
+
+- Always pair the email input with a `label`, using `sr-only` if the design hides it, so the field has an accessible name.
+- Call `e.preventDefault()` in `onSubmit` so the demo form does not trigger a full page reload.
+- Announce the success message in an `aria-live="polite"` region so screen-reader users hear the confirmation.
+- Use `flex-col md:flex-row` on the signup band so the heading and form stack on mobile and sit side by side on desktop.
+- Gotcha: keep the input `type="email"` and `required` so browsers give free validation before your JS runs.

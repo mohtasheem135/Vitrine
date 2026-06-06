@@ -1,0 +1,139 @@
+---
+slug: scandinavian
+title: "Scandinavian / Nordic"
+pillar: design-styles
+category: minimal-functional
+subcategory: scandinavian
+tags: [nordic, cozy, light, natural, functional]
+summary: Scandinavian design blends airy light palettes with warm natural materials and unfussy functionality.
+difficulty: beginner
+stack: [css, tailwind]
+whatItIs: A warm minimal style rooted in Nordic craft that balances light, simplicity, and cozy approachability.
+whereToUse:
+  - Lifestyle, home, and wellness brands
+  - Friendly product and onboarding flows
+  - Sites that want minimalism without coldness
+whenNotToUse:
+  - High-energy entertainment or gaming interfaces
+  - Dense enterprise tools needing maximum information density
+related: [japandi, minimalism, organic-earthy]
+preview: scandinavian
+images:
+  cover: ""
+  gallery: []
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Scandinavian card in Tailwind. Soft off-white #F7F4EF surface with
+      a muted sage #9CAF88 accent and ink #33312E text, 16px rounded corners, a
+      friendly sans like Inter, and a gentle low-opacity shadow. Light, airy, warm.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Scandinavian hero section in React and Tailwind.
+      - Palette paper #F7F4EF, sand #E8E1D5, sage #9CAF88, ink #33312E
+      - Friendly geometric sans like Inter with comfortable spacing
+      - 16px rounded corners and soft low-opacity shadows
+      - One natural-material accent, a hint of wood or linen warmth
+      - A calm sage CTA with a gentle hover lift, nothing flashy
+      - Lots of light, warm neutrals, cozy and approachable
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable Nordic panel component in React and Tailwind.
+      - Props for title, body, accent, and an optional image slot
+      - Friendly geometric sans (Inter), comfortable spacing
+      - Tokens paper #F7F4EF, sand #E8E1D5, sage #9CAF88, ink #33312E
+      - 16px radius and a soft shadow rgba(51,49,46,0.06), no harsh borders
+      - A calm CTA with gentle hover lift, warm and unfussy
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Scandinavian design-token system in React and Tailwind.
+      Colors paper #F7F4EF, sand #E8E1D5, sage #9CAF88, ink #33312E, muted
+      #6B675F. Type scale Inter 14 / 16 / 20 / 30 / 44px. Spacing on an 8px grid,
+      radius 12 / 16px, elevation as soft low-opacity shadows rgba(51,49,46,0.06)
+      and rgba(51,49,46,0.1). Recipes for hero, card, and lift-CTA. A11y: darken
+      sage and text until each pairing meets 4.5:1, visible focus rings, and a
+      prefers-reduced-motion path that removes the 2px hover lift.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a Scandinavian buttons and inputs gallery in React and
+      Tailwind. Show a sage #9CAF88 primary with a gentle 2px hover lift, a
+      sand #E8E1D5 secondary, and a quiet ghost, all at 16px radius. Show text
+      inputs and a select on paper #F7F4EF with soft sand borders, ink #33312E
+      text, muted placeholders, and a warm focus ring. Light, airy, friendly,
+      never stark.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a Scandinavian
+      look. Keep current tiers and billing logic; change only presentation. Use
+      paper #F7F4EF and sand #E8E1D5 cards with 16px radius and soft
+      rgba(51,49,46,0.06) shadows, ink #33312E headings in Inter, and a sage
+      #9CAF88 CTA with a gentle hover lift on the recommended plan. Keep it warm,
+      airy, and approachable rather than cold.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the Scandinavian style. Center a soft
+      card on paper #F7F4EF with 16px rounded corners and a gentle
+      rgba(51,49,46,0.06) shadow. Friendly Inter labels in ink #33312E, email and
+      password inputs with soft sand #E8E1D5 borders, and a sage #9CAF88 sign-in
+      button with a gentle hover lift. Light, warm, and welcoming with a visible
+      focus ring.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a Scandinavian interface that is minimal without coldness. Off-white #F7F4EF and pale sand #E8E1D5 with a muted sage #9CAF88 accent, ink #33312E, friendly Inter, 16px rounded corners, soft low-opacity shadows, and lots of light.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Scandinavian with a hygge candlelit twist. Keep the friendly sans,
+      rounded corners, and soft shadows, but warm the base toward a dim evening
+      with deep wood #3B342C panels, cream #F2EBDD text, a glowing amber #E0A458
+      accent, and gentle warm shadows. Cozy, intimate, still light in spirit.
+---
+
+## Origins & feel
+Scandinavian design grows from mid-century Nordic furniture and craft traditions valuing light, simplicity, and everyday function. Long northern winters made bright, airy interiors and warm natural materials a cultural priority. Translated to UI, it feels cozy, honest, and approachable, like a well-lit room.
+
+## Signature traits
+- Color: off-whites, pale sand and wood tones, with a muted sage or dusty blue accent.
+- Type: friendly geometric or humanist sans with comfortable spacing.
+- Shape / shadow / texture: soft rounded corners, gentle low-opacity shadows, subtle natural textures.
+- Motifs: lots of light, warm neutrals, and unadorned functional layouts.
+
+## How to build it
+```tsx
+export function ScandiHero() {
+  return (
+    <section className="bg-[#F7F4EF] text-[#33312E] font-[Inter]">
+      <div className="mx-auto max-w-3xl px-6 py-24 text-center">
+        <h1 className="text-4xl font-semibold tracking-tight">
+          Calm, warm, and made to last.
+        </h1>
+        <p className="mt-4 text-[#6B675F]">
+          Simple things, designed with care.
+        </p>
+        <button className="mt-8 rounded-2xl bg-[#9CAF88] px-7 py-3 text-white shadow-[0_4px_16px_rgba(51,49,46,0.06)] transition hover:-translate-y-0.5">
+          Discover more
+        </button>
+      </div>
+    </section>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Great for lifestyle, wellness, and friendly product experiences needing warmth.
+- Risk: the look can drift into generic "soft minimal" without genuine material warmth.
+- Accessibility: pale sage on light backgrounds is low contrast, so darken text and CTAs until they reach 4.5:1.
+
+## Applying it across surfaces
+- **Hero:** A friendly Inter headline on paper with a sage CTA, soft shadow, and warm natural neutrals rather than stark white.
+- **Cards:** Rounded 16px paper and sand panels with gentle low-opacity shadows and comfortable spacing.
+- **Buttons & inputs:** A sage primary with a gentle hover lift, sand secondary, and soft-bordered inputs with warm focus rings.
+- **Pricing / Auth:** Warm rounded cards and welcoming auth fields with sand borders and a sage lift CTA, light and approachable.

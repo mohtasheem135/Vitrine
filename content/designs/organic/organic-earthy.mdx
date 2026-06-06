@@ -1,0 +1,131 @@
+---
+slug: organic-earthy
+title: "Organic / Earthy"
+pillar: design-styles
+category: organic
+subcategory: organic-earthy
+tags: [earthy, natural, warm, terracotta, sage]
+summary: A grounded aesthetic built on warm naturals like sage terracotta and sand with soft rounded forms and tactile textures.
+difficulty: beginner
+stack: [css, tailwind]
+preview: organic-earthy
+images: { cover: "", gallery: [] }
+whatItIs: A warm nature-inspired style that pairs muted earth tones with gentle curves and grainy organic textures.
+whereToUse:
+  - Wellness skincare and sustainable lifestyle brands
+  - Artisan food coffee and ceramics shops
+  - Slow-living blogs and eco-conscious portfolios
+whenNotToUse:
+  - High-contrast data dashboards needing crisp legibility
+  - Bold tech products wanting a futuristic edge
+related: [japandi, wabi-sabi, scandinavian]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch an earthy card for an artisan ceramics studio. Sand #E8E0D5
+      background with sage #8A9A7B and terracotta #C36B4B accents, rounded-3xl
+      corners, a serif heading, and a subtle grain texture.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full organic / earthy hero section in React and Tailwind for a
+      sustainable skincare brand. Use a sand #E8E0D5 background with deep clay
+      #4A3F35 text, sage #8A9A7B and terracotta #C36B4B accents, and rounded-3xl
+      imagery. Add a low-opacity grain or paper-fiber overlay, soft diffuse warm
+      shadows, a humanist serif headline, and arch and leaf motifs. Include a
+      sage CTA button, trust badges, and a relaxed responsive two-column layout.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable EarthyCard component in React and Tailwind. Props for
+      title, price, and accent color. Tokens: sand #E8E0D5, clay text #4A3F35,
+      sage #8A9A7B, terracotta #C36B4B. Use rounded-3xl corners, a soft warm
+      diffuse shadow, and a faint grain overlay. Pair a serif display heading
+      with a humanist sans body, a sage primary button, and a terracotta price
+      tag, all with generous padding and natural negative space.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production design-token system for the organic / earthy style in
+      React and Tailwind. Colors: sand #E8E0D5, clay #4A3F35, sage #8A9A7B,
+      terracotta #C36B4B, plus a muted text #6B5E50. Type: humanist serif display
+      with a soft sans body, scale 14, 16, 18, 24, 40. Spacing on a 4px base with
+      generous padding, radius from rounded-2xl to rounded-3xl, elevation as soft
+      warm diffuse shadows. Provide recipes for hero, card, button, and input
+      plus a low-opacity grain overlay. A11y: WCAG AA against sand backgrounds,
+      legible muted text, and reduced-motion fallbacks for parallax.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate an organic / earthy buttons and inputs gallery. Rounded-full
+      and rounded-2xl buttons in sage #8A9A7B and terracotta #C36B4B with soft
+      warm shadows and ivory #F5F1EA labels. Sand #E8E0D5 inputs with rounded
+      corners, clay #4A3F35 text, and a sage focus ring. Show default, hover,
+      focus, and disabled states with a faint grain overlay.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into the organic /
+      earthy style. Keep current tiers and data, but switch cards to sand #E8E0D5
+      with rounded-3xl corners, soft warm shadows, and a faint grain overlay.
+      Use a sage #8A9A7B button on the recommended tier, a terracotta #C36B4B
+      price accent, and a serif heading. Reuse our Tailwind tokens and keep the
+      existing layout breakpoints.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the organic / earthy style. A sand
+      #E8E0D5 background with a rounded-3xl card, soft warm shadow, and a faint
+      grain overlay. A serif heading in clay #4A3F35, rounded inputs with a sage
+      #8A9A7B focus ring, and a sage sign-in button with ivory text. Keep
+      generous padding and a calm, unhurried feel.
+  - tool: generic
+    variant: minimal
+    body: |
+      Design an organic / earthy section. Sand background, sage and terracotta
+      accents, deep clay text, rounded-3xl corners, soft warm shadows, a serif
+      heading, a grain texture, and generous negative space.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the organic / earthy style with a desert-dusk twist. Keep the
+      rounded forms, grain texture, and soft shadows, but warm the palette to
+      dusk tones (dusty rose #C58B7E, burnt amber #B5703C, deep aubergine
+      #4A3340 text) with a faint gradient glow behind the hero imagery.
+---
+
+## Origins & feel
+
+The organic earthy look grew out of the 2020s craving for calm, sustainability, and tactility after years of flat digital sterility. It borrows from pottery studios, linen textiles, and herbal apothecaries. The feeling is warm, grounded, and unhurried, as if the screen were made of paper and clay rather than glass.
+
+## Signature traits
+
+- **Color:** muted naturals such as sand (#E8E0D5), sage green (#8A9A7B), terracotta (#C36B4B), and deep clay (#4A3F35).
+- **Type:** humanist serifs or soft sans-serifs with relaxed line height.
+- **Shape-shadow-texture:** generous rounded corners, soft diffuse shadows, and grain or paper-fiber overlays.
+- **Motifs:** leaves, arches, hand-thrown vessels, and gentle blob shapes.
+
+## How to build it
+
+```tsx
+<div className="rounded-3xl bg-[#E8E0D5] p-8 shadow-[0_8px_30px_rgba(74,63,53,0.12)]">
+  <h2 className="font-serif text-2xl text-[#4A3F35]">Hand-thrown Bowl</h2>
+  <p className="mt-2 text-[#6B5E50]">Stoneware glazed in sage.</p>
+  <button className="mt-6 rounded-full bg-[#8A9A7B] px-6 py-2 text-[#F5F1EA]">
+    Add to cart
+  </button>
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines for brands selling warmth, craft, and sustainability where emotion beats efficiency.
+- Pitfall: low-contrast muted tones can fail readability, so verify text meets WCAG AA against sand backgrounds.
+- Pitfall: overusing grain textures bloats assets and muddies small UI text.
+
+## Applying it across surfaces
+- **Hero:** A serif headline on sand with rounded-3xl imagery, soft warm shadows, arch and leaf motifs, and a sage CTA.
+- **Cards:** Rounded-3xl cards on sand with a faint grain overlay, terracotta price accents, and generous padding.
+- **Buttons & inputs:** Sage and terracotta buttons with soft warm shadows and rounded inputs with a sage focus ring.
+- **Pricing / Auth:** Pricing tiers use sand cards with a sage recommended button, login uses a rounded grain-textured card and serif heading.

@@ -1,0 +1,87 @@
+# Vitrine — Documentation
+
+> **Start here.** These docs are the source of truth for understanding and navigating
+> the project. Any human or AI agent should be able to work on Vitrine by reading
+> these files alone. Per [CLAUDE.md](../CLAUDE.md), docs MUST be updated in the same
+> change as any code/schema/taxonomy/structure update.
+
+## What Vitrine is
+
+A curated repository of UI patterns — design styles, layouts, components, animations,
+effects, 3D, typography, theming, and frontend architecture. Each entry explains what
+it is, where/when to use it, shows a **live interactive preview** + a card thumbnail,
+and provides **AI prompts** to recreate it across **Claude, ChatGPT, Gemini, v0, Cursor,
+Lovable, and a generic one-shot** (variants: minimal / detailed / production / remix).
+
+**Content-as-code, no database, no backend.** Designs are MDX files; the taxonomy is
+JSON; previews and thumbnails are React components. Everything is statically generated.
+
+There is also a **Learn / Prompt Craft** area (`/learn`) — an interactive prompt
+**Playground** (compose & mix prompts from the library's patterns), step-by-step **build
+walkthroughs** (take a section from blank page to shipped, prompt by prompt), written
+**guides** (incl. creating a prompt from scratch, mixing patterns, iterating on output), a
+~106-term **Glossary**, and **vague→precise** rewrites. See
+[learn-system.md](./learn-system.md). It stays static: the playground builds a prompt you
+copy into your AI tool, it does not call an LLM.
+
+## Current scale
+
+- **12 pillars**, 64 categories, ~411 subcategories. (Run `node scripts/gen-taxonomy-doc.js`
+  to refresh [taxonomy.md](./taxonomy.md) after editing the taxonomy.)
+- **328 design entries.** Five pillars are built out deepest:
+  - **Design Styles & Aesthetics** — 55 aesthetics, each with ~9 tool/surface-specific prompts.
+  - **Visual Effects & Backgrounds** — 58 effects across 9 categories (surfaces, gradients,
+    glow, shadows, borders, backgrounds, patterns, image treatments, blend/filter), each
+    with a live preview + 6 prompts.
+  - **Motion & Animation** — 59 patterns across 10 categories (micro-interactions, scroll,
+    transitions, text, physics/gesture, loading, entrance, attention loops, SVG, 3D), each
+    with a self-running animated preview + 6 prompts.
+  - **Sections & Blocks** — 97 complete, composed page sections across 12 categories (heroes,
+    feature sections, pricing, social proof, CTAs, content cards, **animated cards**,
+    navbars/headers, footers, FAQs, content sections, scroll sections). This is the "organism"
+    tier between atomic Components and full Page Templates; each has a fluid live preview + 6
+    prompts. The **Animated Cards** category holds scroll-reveal / entrance-animated cards whose
+    previews self-loop the animation (via `sec-*` keyframes in `globals.css`). Section live
+    previews render the scene inside a **browser-window frame** on a dot-grid backdrop
+    (`PreviewFrame` in `registry/sections.tsx`) so they read as a real page.
+  - **Frontend Architecture & Patterns** — 43 patterns across 8 categories (component
+    architecture, state management, project structure, rendering & data, design systems &
+    tokens, performance, robustness & quality, data flow). These are *concept* entries: each
+    has a long-form write-up with code, an analogy, named design principles, real-world
+    examples, and pitfalls. Card/preview visuals are schematic **blueprint diagrams**
+    (`registry/architecture.tsx`).
+
+  Remaining pillars have a seed set and are the next to deepen.
+
+## Doc map
+
+| Doc | What's inside |
+| --- | --- |
+| [architecture.md](./architecture.md) | Stack, rendering model, the `lib/content.ts` data-access seam, thumbnails vs previews, the style-scene system, theming, why no DB, the scaling path. |
+| [folder-structure.md](./folder-structure.md) | Every directory and what lives there. |
+| [data-schema.md](./data-schema.md) | The design frontmatter schema, field-by-field, + the prompt tool/variant convention. |
+| [taxonomy.md](./taxonomy.md) | The full pillar → category → subcategory tree (auto-generated from `content/taxonomy.json`). |
+| [content-authoring.md](./content-authoring.md) | How to add a new design, design-style, category, or live preview. |
+| [learn-system.md](./learn-system.md) | The Learn / Prompt Craft area — playground, glossary, rewrites, guides, and the `content/learn/` + `lib/learn.ts` seam. |
+| [decisions.md](./decisions.md) | Why the key choices were made (npm, content-as-code, MDX loader, thumbnails, theme, prompt depth). |
+
+## Quick start
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # static build; malformed content fails the build (the safety net)
+npm run start    # serve the production build
+```
+
+## The 60-second mental model
+
+1. `content/taxonomy.json` defines the navigation tree (11 pillars → categories → subcategories).
+2. `content/designs/<category>/<slug>.mdx` is one design entry (frontmatter + write-up + prompts).
+3. **Previews & thumbnails** live in `registry/`:
+   - `registry/previews.tsx` (+ `previews-more.tsx`) map a design's `preview` id → a full live React demo (shown in an iframe on the detail page).
+   - `registry/thumbs.tsx` (+ `thumbs-more.tsx`) map a design's `slug` → a compact card thumbnail.
+   - `registry/styles.tsx` defines `STYLE_SPECS`; one spec per design-style auto-generates **both** its thumbnail and its preview.
+4. `lib/content.ts` reads + validates all of the above with Zod (the only data source the UI touches; bad content fails the build).
+5. `app/` renders browse, pillar, category, and design-detail pages; `/preview/[slug]`
+   renders a demo in an isolated iframe. Day/night theme is class-based (see architecture.md).

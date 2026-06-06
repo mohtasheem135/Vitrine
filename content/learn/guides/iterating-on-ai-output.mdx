@@ -1,0 +1,69 @@
+---
+slug: iterating-on-ai-output
+title: Iterating on AI Output
+summary: The follow-up loop that turns a first draft into the thing you wanted with surgical, scoped requests instead of starting over.
+kind: guide
+order: 9
+tags: [workflow, iteration, debugging, follow-ups]
+---
+
+The first response is rarely the last. Good output comes from a loop: review against your intent, send a precise follow-up, review again. The mistake most people make is treating each follow-up like a brand-new prompt — "actually make it more modern" — which throws away the parts that were already right and invites the model to regenerate everything, including the bits you liked. The skill is steering, not restarting.
+
+## Review against intent first
+
+Before you type a follow-up, name the gap precisely. Not "it looks off" but "the headline is centered; I asked for left-aligned" or "the cards have no shadow; I wanted soft depth." A specific diagnosis becomes a specific instruction. If you cannot name what is wrong, the model cannot fix it.
+
+## Give surgical follow-ups
+
+The most useful phrase in your toolkit is **change only**. Scope the edit so everything else is frozen:
+
+```text
+Keep everything exactly as is, but change ONLY the section padding:
+use py-24 on desktop, py-12 on mobile. Do not touch colors, type, or layout.
+```
+
+```text
+Good. One change: make the primary button magnetic — it should ease toward
+the cursor within 40px. Leave the secondary button and all other code untouched.
+```
+
+By telling the model what *not* to touch, you protect the work you already approved. Without that boundary, a model editing a long file will often "improve" things you never mentioned.
+
+## Debug wrong output by asking why
+
+When something is broken rather than just unpolished, paste the symptom and ask for the cause before asking for a fix:
+
+```text
+On mobile the right column overflows the viewport and adds a horizontal
+scrollbar. Here is the relevant JSX: [paste]. Why is this happening, and
+what is the minimal change to fix it? Do not refactor anything else.
+```
+
+Asking "why" surfaces the model's understanding, so you can catch a wrong diagnosis before it ships a wrong fix. It also teaches you the pattern, which means you write a better prompt next time.
+
+## Use examples and counter-examples
+
+When words are not landing, show the model the target:
+
+```text
+The motion is too bouncy. Match this feel instead: ease-out, 300ms,
+no overshoot — like the way a Stripe modal settles in. Not a spring.
+```
+
+A counter-example ("not a spring," "not a fade") is often sharper than another positive description, because it rules out the interpretation the model just chose.
+
+## Refine vs. restart
+
+Keep iterating when the bones are right and you are adjusting details — spacing, color, timing, copy. The cost of a scoped follow-up is low and you keep your progress.
+
+Restart when the *foundation* is wrong: the layout is the wrong pattern, the structure fights what you actually need, or you have sent five follow-ups and the file is now a tangle of patches. A clean rewrite from a better brief beats a tenth correction. The tell is when each fix breaks something else — that is accumulated drift, and the cheapest fix is a fresh prompt that folds in everything you have learned.
+
+## A practical loop
+
+1. Diagnose the single biggest gap in plain terms.
+2. Send a **change-only** follow-up that names what stays frozen.
+3. For breakage, paste the symptom and ask **why** before the fix.
+4. Use a counter-example when a description keeps missing.
+5. After three or four patches with no convergence, rewrite the brief instead.
+
+When you do rewrite, you are back at the start of the [creation process](/learn/guides/creating-a-prompt-from-scratch) — now with a much sharper sense of what you actually want. The [Playground](/learn/playground) helps you rebuild that brief quickly, and the [walkthroughs](/learn/walkthroughs) show full iteration loops end to end.

@@ -1,0 +1,111 @@
+---
+slug: accordion-expand
+title: Accordion Expand
+pillar: motion-animation
+category: transitions
+subcategory: accordion-expand
+tags: [accordion, height-auto, animatepresence, framer-motion, expand]
+summary: A panel smoothly expands and collapses to its natural content height using animate height auto with AnimatePresence.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+images:
+  cover: ""
+  gallery: []
+whatItIs: An expand/collapse transition where a hidden panel animates from height 0 to its automatic content height and back, with framer-motion measuring the auto value so the open and close are smooth rather than snapping.
+whereToUse:
+  - FAQ sections and disclosure panels
+  - Settings groups that reveal advanced options
+  - Sidebar tree nodes that open nested items
+whenNotToUse:
+  - Content tall enough that animating height causes long janky reflows
+  - When instant toggling is expected, such as dense data tables
+related: [stagger-children, modal-enter, slide-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React accordion that animates open and closed with framer-motion,
+      using animate height auto and AnimatePresence. Tailwind styling.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create an accordion in React, Tailwind, framer-motion. Each item has a
+      header button and a collapsible panel. Wrap the panel in AnimatePresence
+      and a motion.div animating height from 0 to auto and opacity 0 to 1 on
+      enter, reversing on exit. Set overflow hidden so content clips during the
+      transition. Allow only one item open at a time via state. Respect
+      prefers-reduced-motion by toggling without the height animation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an animated accordion with framer-motion. Explain how
+      animating to height "auto" works, why overflow:hidden is required, and
+      how AnimatePresence keeps the panel mounted for the collapse. Build a
+      multi-item FAQ with a chevron that rotates on open. Cover keyboard
+      accessibility (button + aria-expanded) alongside the animation.
+  - tool: gemini
+    variant: production
+    body: |
+      Production accordion for React with framer-motion. Animate height auto
+      open/close inside AnimatePresence with overflow hidden. Address measuring
+      cost on large panels, avoiding layout thrash, correct aria-expanded and
+      region roles, and a prefers-reduced-motion fallback that snaps without
+      animating height. Single-open and multi-open modes via a controlled prop.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate an FAQ accordion: clean cards, rotating chevron, smooth
+      height-auto expand with framer-motion AnimatePresence. Tailwind,
+      dark-mode friendly, one panel open at a time, accessible buttons.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate an accordion panel from height 0 to auto and back with framer-motion
+      AnimatePresence and overflow hidden. Add a reduced-motion fallback.
+---
+
+## How it works
+
+Collapsible panels are tricky because CSS cannot transition to `height: auto`. Framer-motion solves this by measuring the element's natural height at animation time and tweening the numeric value, so you can literally `animate={{ height: "auto" }}`. `AnimatePresence` keeps the panel mounted through its `exit` so the collapse plays before unmount. An `overflow-hidden` wrapper clips the content as the box shrinks, preventing it from spilling mid-animation.
+
+## Build it
+
+```tsx
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+
+export function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full justify-between py-3 font-medium"
+      >
+        {title}
+        <span className={open ? "rotate-180 transition" : "transition"}>⌄</span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="pb-4">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, skip the height tween and toggle the panel instantly — animating height is a primary trigger for motion-sensitive users.
+- The wrapper must be `overflow-hidden`, or content overflows its shrinking box mid-collapse.
+- Pass `initial={false}` to `AnimatePresence` so already-closed items do not animate on first mount.

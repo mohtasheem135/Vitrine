@@ -1,0 +1,194 @@
+---
+slug: form-architecture
+title: Form Architecture
+pillar: frontend-architecture
+category: robustness-quality
+subcategory: form-architecture
+tags: [forms, validation, zod, react-hook-form, accessibility]
+summary: A schema-driven approach to forms that unifies validation, state, errors, accessibility, and submission handling.
+difficulty: intermediate
+stack: [react, typescript]
+preview: form-architecture
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern for building forms around a single validation schema that drives field state, error messages, accessible markup, and submission states, keeping the UI and the data contract in sync.
+whereToUse:
+  - Multi-field forms with non-trivial validation rules and cross-field constraints
+  - Apps where the same schema validates on the client and parses on the server
+  - Forms needing accessible error reporting and clear pending and success states
+whenNotToUse:
+  - A single search box or one-input filter where local state is enough
+  - Throwaway prototypes where a full validation layer is overkill
+  - Server-driven forms where the backend owns all validation and the client just posts
+related: [type-safety-patterns, accessibility-architecture, error-boundaries]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain schema-driven forms and build a signup form with React Hook Form and a
+      Zod schema, typed values, field errors, and a disabled-while-submitting button.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a robust form in React 19 + TypeScript using React Hook Form and Zod.
+      - One Zod schema as the source of truth, inferred to the form value type.
+      - zodResolver wiring, field-level errors, and a cross-field refine (confirm password).
+      - Accessible markup: label linkage, aria-invalid, aria-describedby for errors,
+        focus the first invalid field on submit.
+      - Submission states: isSubmitting disables the button, handle server errors.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Design a form architecture for React. Cover uncontrolled vs controlled inputs and
+      why React Hook Form minimizes re-renders, sharing one Zod schema between client and
+      server, displaying errors accessibly, and modeling submission as idle, submitting,
+      success, and error. Show the typed plumbing end to end.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production form guide in React + TypeScript with React Hook Form and Zod.
+      Include schema inference, async server-side validation surfaced as field errors,
+      optimistic disable on submit, accessible error summaries with focus management,
+      and a Testing Library test that submits invalid then valid data.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor my hand-rolled forms to a schema-driven architecture. Introduce a Zod
+      schema per form, wire React Hook Form with zodResolver, infer value types, link
+      labels and aria-describedby to errors, and add proper submitting and error states.
+      Reuse the same schema in the API route for parsing.
+  - tool: generic
+    variant: minimal
+    body: |
+      Build a React + TypeScript login form with React Hook Form and a Zod schema:
+      typed values, inline accessible errors, and a button disabled while submitting.
+---
+
+## What it is
+
+**Form architecture** is the practice of building forms around a single **validation
+schema** that becomes the source of truth for everything else: the TypeScript types of
+the form values, the validation rules, the error messages, the accessible wiring, and
+the submission lifecycle. Rather than scattering `useState` calls, ad-hoc `if`
+checks, and manual error rendering across a component, you declare the shape once and
+let a form library and a schema validator coordinate state, errors, and accessibility.
+
+## The analogy — a contract and a notary
+
+The schema is a **legal contract** that both parties have signed: the client form and
+the server endpoint agree on exactly what valid data looks like. The form library is
+the **notary** at the table — it watches each field, refuses to file the paperwork until
+every clause is satisfied, and clearly marks which lines failed and why. Because both
+sides reference the same contract, there is no argument later about whether an email was
+valid; the document already settled it, on the client and again on the server.
+
+## Why it matters
+
+This is **single source of truth** applied to data entry: validation logic lives in one
+place, so the rules cannot drift between the input you show and the payload you accept.
+Sharing the schema across client and server is **defense in depth** — the client gives
+fast feedback, the server never trusts it. Schema-first forms also **make impossible
+states unrepresentable**: a parsed value is typed as already-valid, so downstream code
+never re-checks. And treating errors and submission as first-class state (idle,
+submitting, success, error) prevents the classic double-submit and silent-failure bugs.
+
+## How it works
+
+Declare the schema once and infer the value type from it:
+
+```ts
+import { z } from "zod";
+
+export const signupSchema = z
+  .object({
+    email: z.string().email("Enter a valid email"),
+    password: z.string().min(8, "At least 8 characters"),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, {
+    message: "Passwords must match",
+    path: ["confirm"], // attach the cross-field error to a specific field
+  });
+
+export type SignupValues = z.infer<typeof signupSchema>;
+```
+
+Wire the schema to React Hook Form and render accessible, error-linked fields:
+
+```tsx
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+function SignupForm() {
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<SignupValues>({ resolver: zodResolver(signupSchema) });
+
+  async function onSubmit(values: SignupValues) {
+    const res = await fetch("/api/signup", { method: "POST", body: JSON.stringify(values) });
+    if (!res.ok) setError("email", { message: "That email is already registered" });
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <label htmlFor="email">Email</label>
+      <input
+        id="email"
+        aria-invalid={!!errors.email}
+        aria-describedby={errors.email ? "email-error" : undefined}
+        {...register("email")}
+      />
+      {errors.email && <p id="email-error" role="alert">{errors.email.message}</p>}
+
+      <button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Creating account…" : "Sign up"}
+      </button>
+    </form>
+  );
+}
+```
+
+The same schema parses untrusted input on the server, so validation never diverges:
+
+```ts
+export async function POST(request: Request) {
+  const parsed = signupSchema.safeParse(await request.json());
+  if (!parsed.success) {
+    return Response.json({ errors: parsed.error.flatten() }, { status: 400 });
+  }
+  return createUser(parsed.data); // parsed.data is fully typed and trusted
+}
+```
+
+## Real-world examples
+
+**React Hook Form** is the dominant choice because it keeps inputs uncontrolled and
+minimizes re-renders, exposing `register`, `handleSubmit`, `formState`, and `setError`.
+**Zod** is the schema layer of choice, with **@hookform/resolvers** bridging the two via
+`zodResolver`; **Valibot** and **Yup** fit the same slot. **TanStack Form** offers a
+headless, framework-agnostic alternative. On the server, **Next.js Server Actions**
+commonly re-parse the same Zod schema, and **Testing Library** drives forms in tests by
+querying `getByLabelText` and asserting `role="alert"` messages.
+
+## When to reach for it (and when not)
+
+Reach for schema-driven forms once a form has more than a couple of fields, real
+validation rules, or a server contract — the schema pays for itself immediately when the
+client and server share it. Skip the machinery for a lone search box or filter, where a
+single `useState` and a controlled input are simpler and clearer. Throwaway prototypes
+rarely need a resolver, though starting with one costs little.
+
+## Pitfalls
+
+- **Duplicating rules instead of sharing the schema.** Re-implementing validation on the
+  server lets the two drift; import and reuse the one schema.
+- **Inaccessible errors.** Color-only error states, or messages not linked via
+  `aria-describedby`/`role="alert"`, are invisible to screen-reader users.
+- **No submission state.** Forgetting to disable the button while `isSubmitting`
+  invites double submits and lost feedback on slow networks.
+- **Swallowing server errors.** Network or 4xx responses must map back onto fields with
+  `setError` or a form-level message, not vanish silently.

@@ -1,0 +1,93 @@
+---
+slug: cube-rotate
+title: Cube Rotate
+pillar: motion-animation
+category: 3d-motion
+subcategory: cube-rotate
+tags: [3d, cube, translateZ, preserve-3d, perspective]
+summary: A 3D cube whose faces are positioned with rotate plus translateZ inside a preserve-3d scene, rotating to show each side.
+difficulty: advanced
+stack: [css, tailwind]
+preview: cube-rotate
+images: { cover: "", gallery: [] }
+whatItIs: Six (or four) flat faces arranged into a cube by rotating each and pushing it outward with translateZ, then spinning the whole assembly inside a perspective scene with preserve-3d.
+whereToUse:
+  - Rotating feature or testimonial cubes that cycle content
+  - Loaders and hero accents that imply depth and motion
+  - 3D image galleries that turn between photos
+whenNotToUse:
+  - When content must be fully legible, since faces foreshorten under perspective
+  - On low-end devices where many 3D layers strain compositing
+related: [card-flip, coin-flip, spinner]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a rotating 3D cube using preserve-3d, with each face positioned by
+      rotate and translateZ, spinning continuously.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a 3D cube in React + Tailwind. A scene element sets perspective;
+      an inner cube uses transform-style preserve-3d and animates rotateX and
+      rotateY in a loop. Position six faces with rotateY/rotateX plus
+      translateZ(half the cube size). Give faces semi-transparent fills so the
+      structure reads. Add a prefers-reduced-motion guard that holds the cube
+      at one resting angle.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a CSS-only rotating cube. For a 200px cube, place each face
+      with the correct rotate and translateZ(100px): front Z, back rotateY180,
+      right rotateY90, left rotateY-90, top rotateX90, bottom rotateX-90.
+      Explain why translateZ equals half the side length and provide the
+      keyframes that spin it on two axes.
+  - tool: gemini
+    variant: production
+    body: |
+      Production rotating-cube component sized by a single --size variable that
+      drives both face dimensions and translateZ (calc(var(--size)/2)). Use
+      perspective, preserve-3d, a smooth dual-axis spin, and backface-visibility
+      visible so inner faces show through translucent sides. Respect
+      prefers-reduced-motion with a static pose.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a spinning 3D cube. Scene perspective 800px, cube transform-style
+      preserve-3d animating rotateX/rotateY over 12s linear infinite, six faces
+      placed via rotate + translateZ(half size), gradient faces, Tailwind for
+      layout and centering.
+  - tool: generic
+    variant: minimal
+    body: |
+      Arrange six faces with rotate and translateZ into a cube inside a
+      preserve-3d perspective scene, then rotate it.
+---
+
+## How it works
+
+Each cube face is a flat square that you rotate to point outward, then push along the Z axis by half the cube's side length with `translateZ`, so all six meet at shared edges. The faces live inside a wrapper with `transform-style: preserve-3d` and a parent `perspective`, which keeps them in true 3D rather than flattened. Animating `rotateX`/`rotateY` on the wrapper spins the whole solid, revealing each side in turn.
+
+## Build it
+
+```css
+.scene { perspective: 800px; }
+.cube { position: relative; width: 200px; height: 200px;
+  transform-style: preserve-3d; animation: spin 12s linear infinite; }
+.face { position: absolute; inset: 0; }
+.front  { transform: translateZ(100px); }
+.back   { transform: rotateY(180deg) translateZ(100px); }
+.right  { transform: rotateY(90deg)  translateZ(100px); }
+.left   { transform: rotateY(-90deg) translateZ(100px); }
+.top    { transform: rotateX(90deg)  translateZ(100px); }
+.bottom { transform: rotateX(-90deg) translateZ(100px); }
+@keyframes spin {
+  to { transform: rotateX(360deg) rotateY(360deg); }
+}
+```
+
+## Tips & gotchas
+
+- `translateZ` must equal exactly half the side length, or faces won't align at the edges.
+- Drive size from one CSS variable and use `calc(var(--size)/2)` so faces and offset stay in sync.
+- Under `prefers-reduced-motion: reduce`, drop the spin and rest the cube at a fixed three-quarter angle.

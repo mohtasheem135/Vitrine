@@ -1,0 +1,125 @@
+---
+slug: geometric
+title: "Geometric"
+pillar: design-styles
+category: geometric-dimensional
+subcategory: geometric
+tags: [geometric, shapes, grid, modern, abstract]
+summary: A clean modern style built from precise shapes grids and structured abstract compositions.
+difficulty: beginner
+stack: [css, tailwind]
+preview: geometric
+images: { cover: "", gallery: [] }
+whatItIs: A versatile aesthetic that arranges precise geometric shapes and grids into balanced modern compositions.
+whereToUse: [SaaS and tech marketing sites, Modern brand identities, Data and analytics products]
+whenNotToUse: [Hand-crafted artisanal brands, Vintage or ornate themes]
+related: [bauhaus, de-stijl, isometric]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a geometric card on white with a few precise shapes in indigo #4F46E5, teal #14B8A6, and amber #F59E0B. Arrange circles, arcs, and rounded rectangles on an 8px grid beside a crisp Inter heading. Keep it modern and balanced.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full geometric SaaS hero section.
+      - Light base #FFFFFF or #F8FAFC with abstract precise shapes
+      - Accent shapes in indigo #4F46E5, teal #14B8A6, and amber #F59E0B
+      - A mix of circles, arcs, rounded squares, and thin outlined forms
+      - Layered overlapping shapes with light overlap and flat or very soft shadows
+      - Aligned to an 8px grid with consistent radii and generous whitespace
+      - Clean geometric sans (Inter or Poppins) headline 700 and a crisp CTA
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable geometric feature card component.
+      - Props for a shape motif, heading, body, accent color, and CTA
+      - Color tokens: bg #F8FAFC, indigo #4F46E5, teal #14B8A6, amber #F59E0B, ink #0F172A
+      - 16px card radius, full radius on circle accents, light flat or soft shadow
+      - A corner composition of layered arcs and circles, thin outlined option
+      - Clean Inter type on an 8px grid with generous balanced whitespace
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production geometric design-token system.
+      Colors: bg #F8FAFC, indigo #4F46E5, teal #14B8A6, amber #F59E0B, ink #0F172A.
+      Type scale: Inter 14/16/20/28/44, headings 600/700, line-height 1.5, balanced whitespace.
+      Spacing: strict 8px grid for all gaps and layout.
+      Radius: full for circles, 16px for cards. Elevation: flat or very soft shadow, shapes carry interest.
+      Component recipes: shape hero, feature card, outlined button, arc divider, badge.
+      A11y: mark decorative SVG shapes aria-hidden, text contrast at least 4.5:1 against the light base, layered shapes never obscure focusable content.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a buttons and inputs gallery in a geometric style.
+      - Buttons with crisp shapes, indigo #4F46E5 primary, teal #14B8A6 secondary, amber #F59E0B accent
+      - 16px-radius inputs on #F8FAFC with thin outlined borders and an indigo focus ring
+      - Clean Inter labels, small geometric arc and circle accents, flat shadows
+      - Show default, hover, focus, and disabled states aligned to an 8px grid
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a geometric style.
+      - Reuse current pricing data and structure, only change presentation
+      - Place tiers on #F8FAFC cards with 16px radius and corner arc compositions
+      - Use indigo, teal, and amber accents on an 8px grid with crisp Inter type
+      - Add thin outlined shape motifs and flat or very soft shadows
+      - Highlight the featured tier with an indigo #4F46E5 accent and a small circle badge
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a geometric login screen.
+      - Light #F8FAFC page with a centered 16px-radius card and corner arc shapes
+      - Layered indigo, teal, and amber accents behind the form, kept aria-hidden
+      - 16px-radius email and password inputs with thin borders and an indigo focus ring
+      - An indigo #4F46E5 primary "Sign in" button and an outlined secondary
+      - Clean Inter type on an 8px grid with balanced whitespace
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a geometric interface from precise abstract shapes like circles, arcs, and rounded rectangles in indigo #4F46E5, teal #14B8A6, and amber #F59E0B on a light base. Align everything to an 8px grid with clean Inter type and generous whitespace. Keep shadows flat or very soft.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the geometric style with a "Bauhaus primary" twist.
+      - Keep the precise shapes, 8px grid, and clean sans type
+      - Swap the modern accents for bold Bauhaus primaries: red, yellow, and blue on off-white
+      - Add thick black outlines, hard edges, and zero shadows for a poster feel
+      - Lean into circles, triangles, and bars in a balanced asymmetric composition
+---
+
+## Origins & feel
+
+Geometric design is the broad modern descendant of Bauhaus and Swiss style, refined by today's digital brands. It relies on mathematical precision, the grid, and pure abstract shapes to feel organized and trustworthy. The feel is clean, confident, and contemporary.
+
+## Signature traits
+
+- **Color**: Modern accents like indigo, teal, and amber on light neutrals.
+- **Type**: Geometric sans-serifs such as Inter or Poppins.
+- **Shape-shadow-texture**: Circles, arcs, rounded rectangles on an 8px grid with soft or flat shadows.
+- **Motifs**: Layered overlapping shapes, thin outlined forms, consistent radii.
+
+## How to build it
+
+```tsx
+<section className="relative min-h-screen overflow-hidden bg-[#F8FAFC] p-12">
+  <div className="absolute right-20 top-16 h-40 w-40 rounded-full bg-[#4F46E5]/90" />
+  <div className="absolute right-44 top-40 h-24 w-24 rounded-2xl bg-[#14B8A6]" />
+  <div className="absolute right-12 top-56 h-16 w-16 rounded-full border-4 border-[#F59E0B]" />
+  <h1 className="relative max-w-xl text-6xl font-bold text-[#0F172A]">
+    Built on a grid.
+  </h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for tech and SaaS brands that want a polished, structured, trustworthy look.
+- Pitfall: overusing shapes creates visual noise, so let whitespace and the grid breathe.
+- Accessibility: mark decorative shapes aria-hidden and confirm overlapping forms never sit behind interactive elements or reduce text contrast.
+
+## Applying it across surfaces
+- **Hero:** Layered circles, arcs, and rounded rectangles in indigo, teal, and amber behind a crisp Inter headline.
+- **Cards:** 16px-radius cards with corner arc compositions and flat or very soft shadows on an 8px grid.
+- **Buttons & inputs:** Crisp shaped buttons and thin-outlined inputs with an indigo #4F46E5 focus ring.
+- **Pricing / Auth:** Tiers and login cards anchored to the grid with geometric accents kept aria-hidden.

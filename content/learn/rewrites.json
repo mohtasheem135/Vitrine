@@ -1,0 +1,148 @@
+{
+  "rewrites": [
+    {
+      "slug": "animated-hero",
+      "title": "An animated hero",
+      "goal": "A hero section with motion.",
+      "vague": "Create me a great animated hero section.",
+      "precise": "Build a responsive hero section in React + Tailwind + framer-motion. Layout: split-screen, headline and two CTAs on the left, a product screenshot on the right (stacks to one column below md). Motion: the headline animates in as a split-character reveal — each word/character rises 16px with opacity 0 to 1, eased with cubic-bezier(0.16, 1, 0.3, 1), 40ms stagger; the primary CTA is magnetic, easing toward the cursor within a 40px radius. Background: a subtle aurora mesh-gradient. Constraints: animate transform/opacity only (60fps), wrap all motion in a prefers-reduced-motion: no-preference guard, semantic landmarks with one h1, 4.5:1 text contrast. Deliver one self-contained .tsx file with realistic placeholder copy.",
+      "notes": [
+        "Names the layout (split-screen) and responsive behavior instead of leaving it to chance.",
+        "Specifies the motion in real terms: split-character reveal, stagger value, easing curve, magnetic radius.",
+        "Adds the constraints pros always include — transform-only, prefers-reduced-motion, contrast, single file."
+      ]
+    },
+    {
+      "slug": "card-hover",
+      "title": "A card hover effect",
+      "goal": "Make cards feel interactive on hover.",
+      "vague": "Add a nice hover effect to the cards.",
+      "precise": "Add a hover and focus-visible interaction to the cards (React + Tailwind). On hover: lift with translateY(-4px) and raise elevation (a softer, larger shadow), 200ms ease-out; a spotlight radial highlight follows the cursor across the card surface. Animate transform and box-shadow only. Mirror the same state on keyboard focus-visible, and disable the lift under prefers-reduced-motion. Keep the card a single focusable link with a visible focus ring.",
+      "notes": [
+        "Turns 'nice' into specific properties: translateY lift, elevation change, spotlight, 200ms ease-out.",
+        "Covers keyboard parity (focus-visible) and reduced motion — the parts 'nice' hides.",
+        "Pins it to compositor-friendly properties so it stays smooth."
+      ]
+    },
+    {
+      "slug": "pricing-page",
+      "title": "A pricing section",
+      "goal": "A modern pricing layout.",
+      "vague": "Create a modern pricing page.",
+      "precise": "Build a responsive pricing section in React + Tailwind: three tiers (Free, Pro, Team) in a 3-column grid that stacks on mobile, with the middle plan highlighted as most-popular (raised, accent border). Each card has plan name, price with a /mo unit, a feature checklist with check icons, and a CTA. Add an accessible monthly/annual toggle (a real switch with aria-pressed) that updates the prices. Use semantic markup, ensure 4.5:1 contrast, and handle a long feature list gracefully. Production-ready with a typed Props interface for a plan.",
+      "notes": [
+        "Defines the actual structure (tiers, highlighted plan, toggle) rather than the mood word 'modern'.",
+        "Calls out the accessible toggle and contrast explicitly.",
+        "Asks for a typed data shape and an edge case (long feature list)."
+      ]
+    },
+    {
+      "slug": "background",
+      "title": "A section background",
+      "goal": "An eye-catching background.",
+      "vague": "Give the section an awesome background.",
+      "precise": "Create a decorative background for the section using only CSS/inline SVG (no images). Layer: an aurora mesh-gradient (indigo to fuchsia to cyan), a faint film-grain overlay at 6% opacity using mix-blend-mode: overlay, and a soft radial vignette mask at the edges. It must sit behind content with pointer-events: none, respect dark mode, and never reduce text contrast below 4.5:1. Keep it GPU-cheap — no per-frame JavaScript.",
+      "notes": [
+        "Replaces 'awesome' with named techniques: mesh gradient, grain + blend mode, vignette mask.",
+        "Adds the constraints that keep a background usable: behind content, pointer-events none, contrast, no JS.",
+        "Bans external images so it is self-contained."
+      ]
+    },
+    {
+      "slug": "loader",
+      "title": "A loading animation",
+      "goal": "A loading state.",
+      "vague": "Add a loading animation.",
+      "precise": "Add a loading indicator in React + Tailwind for an async data area. Use a skeleton screen that mirrors the final layout (cards with shimmering placeholder bars), animated with a CSS @keyframes shimmer (transform/opacity only, ~1.5s loop). Expose it via role=status and aria-busy with a visually-hidden 'Loading' label, and replace it with the content on resolve. Provide a prefers-reduced-motion fallback that shows a static skeleton without the shimmer.",
+      "notes": [
+        "Chooses a specific pattern (skeleton that mirrors layout) over a generic spinner.",
+        "Adds the screen-reader semantics (role=status, aria-busy, visually-hidden label) that loaders usually miss.",
+        "Specifies the keyframe technique and a reduced-motion fallback."
+      ]
+    },
+    {
+      "slug": "navbar",
+      "title": "A navbar",
+      "goal": "A site header.",
+      "vague": "Make a professional navbar.",
+      "precise": "Build a responsive site header in React + Tailwind inside a semantic <nav>. Desktop: logo left, centered links, a CTA right. Mobile: a hamburger that toggles a slide-in menu with aria-expanded/aria-controls, focus trapped while open and restored on close, closable with Esc. Make it sticky with a backdrop-blur and a subtle bottom border that appears once scrolled. Keyboard operable throughout, 44px touch targets, and a visible focus ring on every interactive element.",
+      "notes": [
+        "Defines responsive behavior and the mobile menu mechanics instead of the word 'professional'.",
+        "Specifies the full a11y contract: aria-expanded, focus trap/restore, Esc, focus ring, touch targets.",
+        "Names the sticky + backdrop-blur-on-scroll detail that makes it feel polished."
+      ]
+    },
+    {
+      "slug": "dashboard",
+      "title": "A dashboard",
+      "goal": "An admin/app dashboard.",
+      "vague": "Build me a dashboard.",
+      "precise": "Build a responsive dashboard shell in React + Tailwind. Layout: a fixed left sidebar (collapsible on mobile into a drawer), a sticky top bar with search and an avatar menu, and a main content area. The content is a responsive CSS grid of stat cards (label, big value, trend delta with an up/down arrow and color) above a larger chart placeholder and a recent-activity table. Use semantic landmarks (nav, main), keyboard-operable nav with visible focus, 4.5:1 contrast, and class-based dark mode. Type the data shapes (Stat, Activity). Handle loading (skeletons) and empty states. One self-contained file with realistic placeholder data.",
+      "notes": [
+        "Defines the shell (sidebar + sticky top bar + grid) instead of leaving 'dashboard' open to interpretation.",
+        "Specifies the stat-card anatomy and asks for typed data shapes.",
+        "Calls for loading skeletons and empty states — the states a demo dashboard always omits."
+      ]
+    },
+    {
+      "slug": "testimonials",
+      "title": "A testimonials section",
+      "goal": "Show customer quotes.",
+      "vague": "Add some testimonials.",
+      "precise": "Build a testimonial wall in React + Tailwind: a responsive multi-column masonry of quote cards (3 columns at lg, 1 on mobile). Each card has a 5-star row, the quote, and an author block with avatar, name and role. Lead the section with a short eyebrow and headline for content hierarchy. Keep quotes scannable (short, varied lengths). Semantic markup with blockquote and cite, meaningful alt text on avatars, 4.5:1 contrast, dark-mode friendly. Type a Testimonial interface and map over realistic placeholder data.",
+      "notes": [
+        "Names the layout (masonry, column counts) and the card anatomy rather than 'some testimonials'.",
+        "Adds content terms — hierarchy, scannability — so it reads at a glance.",
+        "Specifies semantic blockquote/cite and avatar alt text for accessibility."
+      ]
+    },
+    {
+      "slug": "signup-form",
+      "title": "A signup form",
+      "goal": "Collect account details.",
+      "vague": "Create a signup form.",
+      "precise": "Build an accessible signup form in React + Tailwind with TypeScript. Fields: name, email, password (with a show/hide toggle and a strength hint). Every field has a persistent visible label (not a placeholder-as-label), associated via htmlFor/id, with inline validation messages tied by aria-describedby and aria-invalid on error. Validate with a Zod schema; show field-level errors on blur and a form-level error on submit failure. Handle submitting (disabled button + spinner) and success states. Keyboard operable, visible focus rings, 44px targets. One self-contained component.",
+      "notes": [
+        "Turns 'a form' into a real field list with validation, error wiring and submission states.",
+        "Specifies the label-vs-placeholder rule and the ARIA error associations.",
+        "Names a schema (Zod) so validation is structured, not ad-hoc."
+      ]
+    },
+    {
+      "slug": "empty-state",
+      "title": "An empty state",
+      "goal": "What to show with no data.",
+      "vague": "Show something when there's no data.",
+      "precise": "Design an empty state for a list view in React + Tailwind. Center a simple inline-SVG illustration, a short headline naming what's missing, one line of microcopy explaining how to get started, and a single primary CTA for the first action (e.g. Create your first project). Keep it calm and reassuring, not an error. Make it responsive, dark-mode friendly, with the CTA keyboard-focusable and 4.5:1 contrast. Distinguish it clearly from the loading and error states.",
+      "notes": [
+        "Treats the empty state as designed content (illustration + microcopy + first-action CTA), not a blank div.",
+        "Specifies tone (reassuring, not an error) and distinguishes it from loading/error.",
+        "Self-contained inline SVG keeps it dependency-free."
+      ]
+    },
+    {
+      "slug": "dark-mode",
+      "title": "Dark mode",
+      "goal": "Add a light/dark theme.",
+      "vague": "Add dark mode.",
+      "precise": "Add class-based dark mode to a React + Tailwind app. Define semantic CSS custom properties (--bg, --fg, --muted, --border, --accent) with light values on :root and overrides under .dark, and reference them through Tailwind. Add a toggle that persists the choice to localStorage and respects prefers-color-scheme on first visit. Prevent the flash of wrong theme with a tiny inline script in the head that sets the class before paint. Re-check that text keeps 4.5:1 contrast in both themes, and that elevation/shadows are tuned for dark (lighter surfaces, softer shadows).",
+      "notes": [
+        "Specifies the mechanism — semantic tokens reassigned under .dark — instead of hardcoding two color sets.",
+        "Calls out the no-flash inline script and system-preference default, the parts that are easy to forget.",
+        "Reminds the model to re-verify contrast and tune elevation for dark, not just invert colors."
+      ]
+    },
+    {
+      "slug": "responsive",
+      "title": "Make it responsive",
+      "goal": "Work on phones and desktop.",
+      "vague": "Make it responsive.",
+      "precise": "Make this component responsive, mobile-first. Author the base styles for ~360px, then layer Tailwind breakpoints: single column below md, two at md, three at lg, with a 16–24px gap. Collapse the horizontal nav into a hamburger + drawer below md. Use fluid type (clamp) for the headline, cap body measure at ~65ch, and set explicit aspect-ratio on media to avoid layout shift. Ensure 44px touch targets and no horizontal overflow at any width from 320px up.",
+      "notes": [
+        "Names the exact breakpoint behavior per region instead of the word 'responsive'.",
+        "Adds mobile-first ordering, fluid type, measure cap and CLS-safe media.",
+        "Specifies the nav collapse and touch targets — concrete, testable requirements."
+      ]
+    }
+  ]
+}

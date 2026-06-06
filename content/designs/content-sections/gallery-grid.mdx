@@ -1,0 +1,121 @@
+---
+slug: gallery-grid
+title: Gallery Grid
+pillar: sections-blocks
+category: content-sections
+subcategory: gallery-grid
+tags: [gallery, grid, masonry, images, asymmetric, portfolio]
+summary: A responsive asymmetric image gallery where tiles span varied rows and columns.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: gallery-grid
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed section that displays images in an asymmetric, masonry-like grid where certain tiles span extra columns or rows for visual rhythm. It showcases photography, work samples, or product shots in one dense block.
+whereToUse:
+  - On a portfolio page to display project or photography highlights
+  - On a product page to show a gallery of detail shots
+  - On an about or studio page to convey culture through imagery
+whenNotToUse:
+  - When images must be compared at identical sizes and a uniform grid is clearer
+  - When captions carry critical meaning that an image-first layout would bury
+related: [blog-listing, team-grid, contact-section]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind gallery grid section. Render a heading
+      and an asymmetric image grid where a couple of tiles span extra columns or
+      rows. Use semantic figure markup and collapse to a simple grid on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete gallery grid section in React and Tailwind. Render a
+      <section> with a heading and a CSS grid of about six images where two tiles
+      span an extra column or row to break the rhythm. Use figure and figcaption
+      for each item, give images alt text, and collapse to a single-column or
+      two-column grid on mobile. Add hover overlays with the caption and ensure
+      the images fill their tiles without distortion.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained asymmetric image gallery as a React component
+      styled with Tailwind. Use CSS grid with col-span and row-span utilities so
+      some tiles are larger, collapsing to a uniform grid on small screens.
+      Explain the spanning approach, use figure and figcaption for semantics,
+      give every image meaningful alt text, and keep images object-cover so they
+      never stretch.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React gallery grid using Tailwind.
+      Accept a typed array of images with src, alt, and an optional span flag,
+      mapping them into a grid where flagged tiles span extra columns and rows.
+      Use semantic figure and figcaption tags, responsive collapse to a basic
+      grid on mobile, dark-mode classes, and lazy loading. Handle the edge case
+      of a missing caption gracefully. Ensure object-cover prevents distortion.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a striking masonry-style gallery: an asymmetric grid where a hero
+      tile spans two columns and one spans two rows, rounded corners, and a soft
+      gradient caption overlay that fades in on hover. Responsive collapse on
+      mobile, dark-mode friendly, subtle hover zoom. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive asymmetric image gallery section with varied tile spans,
+      collapsing to a simple grid on mobile, semantic figures and accessible.
+      React + Tailwind.
+---
+
+## What it is
+
+A gallery grid arranges images into an intentionally uneven layout, letting a few tiles span extra rows or columns so the section reads with visual rhythm instead of monotony. It uses CSS grid spanning to create that asymmetry while keeping everything aligned. On small screens it relaxes into a plain grid so nothing gets cramped.
+
+## Build it
+
+```tsx
+const images = [
+  { src: "/gallery/1.jpg", alt: "Studio workspace at dusk", span: "lg:col-span-2 lg:row-span-2" },
+  { src: "/gallery/2.jpg", alt: "Close-up of a ceramic mug", span: "" },
+  { src: "/gallery/3.jpg", alt: "Team sketching on a whiteboard", span: "" },
+  { src: "/gallery/4.jpg", alt: "Hands assembling a product", span: "lg:col-span-2" },
+  { src: "/gallery/5.jpg", alt: "Sunlit office plants", span: "" },
+  { src: "/gallery/6.jpg", alt: "Stack of printed brochures", span: "" },
+];
+
+export function GalleryGrid() {
+  return (
+    <section aria-labelledby="gallery-heading" className="bg-white px-4 py-16 dark:bg-neutral-950">
+      <div className="mx-auto max-w-6xl">
+        <h2 id="gallery-heading" className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+          Selected work
+        </h2>
+        <div className="mt-10 grid auto-rows-[200px] grid-cols-2 gap-4 lg:grid-cols-4">
+          {images.map((img) => (
+            <figure key={img.src} className={`group relative overflow-hidden rounded-xl ${img.span}`}>
+              <img
+                src={img.src}
+                alt={img.alt}
+                loading="lazy"
+                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-black/70 to-transparent p-3 text-sm text-white transition group-hover:translate-y-0">
+                {img.alt}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use `figure`/`figcaption` so each image and its caption are semantically associated, even when the caption only appears on hover.
+- Add `loading="lazy"` to gallery images since these sections are often image-heavy and below the fold.
+- Gotcha: spanning tiles only line up if every row has a fixed height — `auto-rows-[200px]` gives the grid the predictable track size that `row-span` needs.

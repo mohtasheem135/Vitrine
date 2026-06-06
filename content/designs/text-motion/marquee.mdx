@@ -1,0 +1,77 @@
+---
+slug: marquee
+title: Infinite Marquee
+pillar: motion-animation
+category: text-motion
+subcategory: marquee
+tags: [marquee, scroll, loop, logos, ticker]
+summary: A seamless horizontal scroller that loops content forever — perfect for logo walls and tickers — with edge fade masks.
+difficulty: beginner
+stack: [react, tailwind, css]
+preview: marquee
+images:
+  cover: ""
+  gallery: []
+whatItIs: A row of content duplicated and translated continuously so it appears to scroll infinitely, usually with a gradient mask fading both edges.
+whereToUse:
+  - Trusted-by logo strips
+  - Announcement tickers and testimonials
+  - Decorative looping text bands
+whenNotToUse:
+  - Essential reading content (motion hurts legibility)
+  - When users need to act on items (moving targets)
+related: [number-counter, text-split-reveal, saas-landing-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an infinite marquee in React + Tailwind/CSS: duplicate the row of items
+      twice, put them in a flex container, and animate translateX from 0 to -50%
+      on a linear infinite loop. Add a left/right gradient mask.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Marquee component (React + Tailwind):
+      - Render children twice inside a w-max flex row.
+      - Animate the row translateX(0 -> -50%) with a CSS keyframe, duration via a
+        `speed` prop, linear infinite.
+      - Apply mask-image linear-gradient to fade both edges.
+      - Optional: pause on hover; support reverse direction.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Marquee in React + TypeScript that measures content and
+      duplicates only enough to fill 2x the viewport, keeping the loop seamless at
+      any width. Pause under prefers-reduced-motion and on hover, set the duped copy
+      aria-hidden to avoid duplicate screen-reader output, and expose speed,
+      direction, and gap props.
+---
+
+## How it works
+
+Render the content **twice** in a `w-max` row, then translate the whole row from
+`0` to `-50%` on a linear, infinite loop. Because the second copy is identical, the
+moment it reaches `-50%` the frame is visually identical to the start — a seamless
+loop. A gradient `mask-image` fades both edges.
+
+```tsx
+<div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
+  <div className="flex w-max animate-[marquee_18s_linear_infinite] gap-10">
+    {[...logos, ...logos].map((l, i) => (
+      <span key={i} className="text-xl font-bold text-slate-400">{l}</span>
+    ))}
+  </div>
+</div>
+```
+
+```css
+@keyframes marquee { to { transform: translateX(-50%); } }
+```
+
+## Tips & accessibility
+
+- Duplicate content **exactly once** and translate to **-50%** — that's what makes
+  the loop seamless.
+- Mark the duplicated copy `aria-hidden` so assistive tech doesn't read items twice.
+- **Pause** on hover and under `prefers-reduced-motion`.
+- Use edge **masks**, not hard cuts, so items don't pop in/out abruptly.

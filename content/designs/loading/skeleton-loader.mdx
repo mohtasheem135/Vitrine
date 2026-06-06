@@ -1,0 +1,70 @@
+---
+slug: skeleton-loader
+title: Skeleton Loader
+pillar: motion-animation
+category: loading
+subcategory: shimmer-skeleton
+tags: [loading, skeleton, shimmer, placeholder, perceived-performance]
+summary: Gray placeholder blocks shaped like the coming content, with a shimmer sweep that signals loading.
+difficulty: beginner
+stack: [react, tailwind, css]
+preview: skeleton-loader
+images:
+  cover: ""
+  gallery: []
+whatItIs: Placeholder shapes matching the layout of incoming content, animated with a moving shimmer to reduce perceived wait.
+whereToUse:
+  - Lists, cards, and profiles while data loads
+  - Dashboards and feeds
+  - Replacing spinners for layout-stable loading
+whenNotToUse:
+  - Sub-200ms loads (flashes unnecessarily)
+  - When you can't predict the content shape
+related: [shimmer-button]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create Tailwind skeleton placeholders: rounded gray blocks (avatar + lines)
+      with an animate-pulse, or a shimmer sweep via a moving gradient overlay.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a SkeletonCard (React + Tailwind): an avatar circle, a title bar, and
+      two text lines as rounded bg-slate-200 blocks. Add a shimmer overlay: a
+      translucent gradient that translates across on a 1.5s loop (overflow hidden).
+      Provide a Skeleton primitive that accepts width/height/rounded props.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Skeleton system in React + TypeScript: a base <Skeleton> and
+      composed skeletons that mirror real components. Delay showing skeletons by
+      ~200ms to avoid flashes on fast loads, and respect prefers-reduced-motion
+      (static instead of shimmer). Ensure aria-busy and screen-reader-friendly
+      loading semantics.
+---
+
+## How it works
+
+Render gray blocks that mirror the layout of the real content. A shimmer overlay
+— a translucent gradient that sweeps across on a loop — communicates activity
+without a spinner, and because the blocks occupy the final layout there's no shift
+when content arrives.
+
+```tsx
+function Skeleton({ className = "" }: { className?: string }) {
+  return (
+    <div className={`relative overflow-hidden rounded-md bg-slate-200 ${className}`}>
+      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.5s_infinite]
+                      bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+    </div>
+  );
+}
+// <Skeleton className="h-10 w-10 rounded-full" /> etc.
+```
+
+## Tips
+
+- Match skeleton shapes to the **real layout** to avoid shift on load.
+- **Delay ~200ms** before showing, so fast responses don't flash.
+- Use a static variant under `prefers-reduced-motion`.

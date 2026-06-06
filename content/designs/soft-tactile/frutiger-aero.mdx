@@ -1,0 +1,134 @@
+---
+slug: frutiger-aero
+title: "Frutiger Aero"
+pillar: design-styles
+category: soft-tactile
+subcategory: frutiger-aero
+tags: [glossy, skeuo, nature, aqua, 2000s]
+summary: The glossy water-and-nature optimism of late 2000s software full of bubbles, gloss, and blue skies.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: frutiger-aero
+whatItIs: A nostalgic aesthetic of glassy glossy surfaces, aqua gradients, and clean nature imagery from the Windows Vista era.
+whereToUse:
+  - Nostalgic landing pages referencing the late 2000s
+  - Eco or wellness brands wanting fresh natural optimism
+  - Playful product showcases with glossy buttons
+whenNotToUse:
+  - When a sober, flat, or editorial tone is needed
+  - When dated glossy visuals would undercut credibility
+related: [skeuomorphism, aurora-ui, y2k]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a Frutiger Aero card on a sky-to-white gradient with a glossy aqua
+      button (top white-to-blue gloss over deeper #1E90D8), a water droplet and
+      green leaf accent, and crisp Myriad-style sans-serif.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Frutiger Aero hero section.
+      - Sky gradient from #4FB8F0 down to #FFFFFF, fresh and airy.
+      - Glossy aqua CTA: top white-to-blue gloss highlight over deeper #1E90D8,
+        inset top light line plus soft blue drop shadow.
+      - Glass bubbles, water droplets, and a clean #5BBF4A leaf accent.
+      - Crisp humanist Myriad-style sans, #0B3C5D semibold heading, clean spacing.
+      - Soft reflections; bright, humid, optimistic nature-meets-tech mood.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable AeroPanel card component (React + Tailwind).
+      - Props for gloss intensity and accent; rounded-[14px] glossy aqua surface.
+      - Top white-to-blue gloss gradient, inset 0 1px 0 rgba(255,255,255,0.8)
+        highlight, soft #1E90D8 drop shadow as elevation tokens.
+      - Glass-bubble and water-droplet decorative slots; #5BBF4A leaf accent.
+      - Accept children and className; Myriad-style type, over a sky-gradient demo.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Frutiger Aero design-token system.
+      Colors: sky #4FB8F0, aqua #1E90D8, leaf-green #5BBF4A, gloss-white
+      rgba(255,255,255,0.7), base #FFFFFF, ink #0B3C5D. Type: Myriad-like
+      humanist sans, h1 40/600, body 16/400. Spacing 4-point, radius 14,
+      elevation glossy gradient plus inset top highlight and soft blue shadow.
+      Provide recipes for hero, glossy button, glass panel, droplet accent.
+      A11y: button label contrast 4.5:1 against gloss, never use shine alone for
+      state, alt text for nature imagery, focus ring; responsive scale/stack
+      under 768px with 44px targets.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a Frutiger Aero buttons and inputs gallery on a sky-to-white
+      gradient. Show primary, secondary, and ghost buttons as glossy aqua pills
+      with a top white-to-blue gloss, inset highlight, and soft #1E90D8 shadow,
+      plus pressed and disabled states. Include text, email, and search inputs as
+      glassy rounded fields with bubble-like inner reflection and a sky-blue focus
+      glow. Myriad-style type, all states visible.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the Pricing section to Frutiger Aero.
+      Keep tier data and layout but place tiers on a sky #4FB8F0 to white gradient
+      as glassy panels with gloss highlights and water-droplet accents. Turn CTAs
+      into glossy aqua buttons (white-to-blue gloss over #1E90D8) and add a
+      #5BBF4A leaf flourish on the featured tier. Reuse existing components, only
+      swapping classes; keep #0B3C5D Myriad-style headings.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, create a login screen in the Frutiger Aero style. Center a glassy
+      panel on a sky-to-white gradient with floating bubbles and water droplets.
+      Email and password fields are glossy rounded inputs with inner reflection
+      and a sky-blue focus glow; the sign-in button is a glossy aqua pill (gloss
+      over #1E90D8). Add a #5BBF4A leaf accent, #0B3C5D Myriad-style heading,
+      accessible labels and 4.5:1 contrast.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a Frutiger Aero screen: a sky-blue to white gradient, glossy aqua
+      buttons with top glass highlights, floating bubbles and water droplets, a
+      fresh green leaf accent, and crisp humanist sans-serif type.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Frutiger Aero with a "sunset aqua" twist: keep the gloss, bubbles, and
+      droplets but swap the sky gradient for a warm #FF9E4F orange to #FFE7C2 cream
+      base, recolor the glossy button to a coral #F2643C, and trade the leaf for a
+      glossy sun motif. Keep the crisp Myriad-style type and humid optimistic mood.
+---
+
+## Origins & feel
+Frutiger Aero flourished roughly 2004-2013 across Windows Vista, early Android, and consumer tech ads, named after Adrian Frutiger's typefaces and the Aero glass shell. It fuses glossy aqua surfaces with clean nature imagery like leaves, water, and skies to suggest a fresh, optimistic, eco-tech future. The feel is bright, humid, and cheerfully corporate.
+
+## Signature traits
+- Color: sky blues, aqua, fresh greens, and clean whites
+- Type: crisp humanist sans-serif such as Myriad or Frutiger
+- Shape / shadow / texture: heavy gloss highlights, glass bubbles, water droplets, soft reflections
+- Motifs: leaves, fish, bubbles, blue skies, glossy orbs and buttons
+
+## How to build it
+```tsx
+export function AeroHero() {
+  return (
+    <section className="bg-gradient-to-b from-[#4FB8F0] to-white p-16 text-center">
+      <h1 className="text-4xl font-semibold text-[#0B3C5D]">Fresh by design</h1>
+      <button className="mt-6 rounded-xl bg-gradient-to-b from-[#7FD4FF] to-[#1E90D8] px-7 py-3 font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_4px_10px_rgba(30,144,216,0.4)]">
+        Get started
+      </button>
+    </section>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Delivers instant Y2K-era nostalgia and fresh eco-tech optimism
+- Pitfall: heavy gloss reads as dated outside a deliberate retro context
+- A11y: keep label contrast 4.5:1 over gloss and give nature imagery alt text
+
+## Applying it across surfaces
+- **Hero:** Sky-to-white gradient with bubbles, droplets, and a leaf accent behind a confident humanist headline.
+- **Cards:** Glassy aqua panels with gloss highlights and soft reflections that feel fresh and wet.
+- **Buttons & inputs:** Glossy aqua pills with white-to-blue gloss; inputs are glassy fields with inner reflection and a sky focus glow.
+- **Pricing / Auth:** Float a glossy panel on the sky gradient, dressing the featured tier or sign-in with a leaf and droplet flourish.

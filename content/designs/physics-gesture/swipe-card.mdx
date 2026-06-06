@@ -1,0 +1,94 @@
+---
+slug: swipe-card
+title: Swipe Card
+pillar: motion-animation
+category: physics-gesture
+subcategory: swipe-card
+tags: [swipe, drag, rotation, threshold, framer-motion]
+summary: A Tinder-style card that rotates as you drag and flies off when dragged past a threshold.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: swipe-card
+images: { cover: "", gallery: [] }
+whatItIs: A draggable card that tilts based on horizontal offset and, when released beyond a distance or velocity threshold, animates off-screen to register a like or pass.
+whereToUse:
+  - Tinder-style discovery and matching decks
+  - Triage queues where users accept or dismiss items
+  - Onboarding card stacks and quick yes/no choices
+whenNotToUse:
+  - Lists needing precise reordering rather than binary dismissal
+  - Content that must be re-read often, since cards leave on swipe
+related: [drag-throw, spring-motion, pull-to-refresh]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a framer-motion swipe card: drag x, useTransform x to rotate, and
+      on dragEnd if offset.x past a threshold animate it off-screen.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion swipe card. Use a useMotionValue
+      for x, useTransform to map x to rotate (-15..15deg) and to a like/pass
+      opacity. On onDragEnd check info.offset.x and info.velocity.x against a
+      threshold; if exceeded, animate x off-screen and call onSwipe(direction),
+      else spring back to 0. Respect useReducedMotion.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a framer-motion swipe-card component. motion.div with drag x,
+      x bound to a useMotionValue, useTransform x -> rotate. On dragEnd, if
+      |offset.x| > 120 or |velocity.x| > 500 fly the card out, otherwise it
+      springs back. Explain the threshold and rotation mapping. Tailwind.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + Tailwind + framer-motion SwipeCard. Typed props for
+      threshold and onSwipe(dir). useMotionValue x, useTransform to rotate and
+      to overlay opacities, spring back on cancel, exit off-screen on commit.
+      Respect useReducedMotion, set touchAction none, export reusable deck item.
+  - tool: v0
+    variant: detailed
+    body: |
+      A Tinder-style swipe card. framer-motion motion.div draggable on x,
+      tilts via useTransform as you drag, and flings away past a threshold to
+      like or pass. Spring back if released early. Tailwind card UI with photo.
+  - tool: generic
+    variant: minimal
+    body: |
+      Swipe card: drag a card horizontally with framer-motion, rotate it with
+      drag distance, and dismiss it off-screen when past a threshold.
+---
+
+## How it works
+
+The card binds its drag offset to a `useMotionValue` for `x`. A `useTransform` maps that `x` to a small `rotate` (so the card tilts as it leaves center) and often to like/pass overlay opacities. On `onDragEnd`, Framer Motion gives you `info.offset.x` and `info.velocity.x`; if either crosses a **threshold** (distance or flick speed), you animate `x` far off-screen and fire `onSwipe("left" | "right")`. Below threshold, a spring returns `x` to 0 and the card snaps back to center.
+
+## Build it
+
+```tsx
+import { motion, useMotionValue, useTransform } from "framer-motion";
+
+export function SwipeCard({ onSwipe }: { onSwipe: (d: "left" | "right") => void }) {
+  const x = useMotionValue(0);
+  const rotate = useTransform(x, [-200, 200], [-15, 15]);
+  return (
+    <motion.div
+      drag="x"
+      style={{ x, rotate, touchAction: "none" }}
+      onDragEnd={(_, info) => {
+        if (Math.abs(info.offset.x) > 120 || Math.abs(info.velocity.x) > 500)
+          onSwipe(info.offset.x > 0 ? "right" : "left");
+      }}
+      dragSnapToOrigin
+      className="h-80 w-60 rounded-2xl bg-white shadow-xl"
+    />
+  );
+}
+```
+
+## Tips & gotchas
+
+- Combine a distance and a velocity threshold so a quick flick commits even if the offset is small.
+- Honor `prefers-reduced-motion`: with `useReducedMotion()` skip the off-screen fly-out and rotation, dismissing with a quick fade instead.
+- For touch/pointer, set `touchAction: "none"` on the card so vertical scrolling doesn't hijack the horizontal swipe; `dragSnapToOrigin` springs it back when not dismissed.

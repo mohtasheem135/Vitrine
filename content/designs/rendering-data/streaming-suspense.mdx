@@ -1,0 +1,184 @@
+---
+slug: streaming-suspense
+title: Streaming & Suspense
+pillar: frontend-architecture
+category: rendering-data
+subcategory: streaming-suspense
+tags: [streaming, suspense, react, nextjs, ttfb, loading]
+summary: Sending HTML to the browser in chunks with Suspense boundaries so the page shell paints immediately while slow data fills in progressively.
+difficulty: advanced
+stack: [react, typescript, next]
+preview: streaming-suspense
+images:
+  cover: ""
+  gallery: []
+whatItIs: A server rendering technique where React streams HTML in pieces and Suspense boundaries let the fast shell render first while slow sections show fallbacks until their data resolves.
+whereToUse:
+  - Pages with a fast header and slow widgets like a feed beside an analytics panel
+  - Improving perceived performance and TTFB when one query dominates the wait
+  - Wrapping independent async server components so a slow one cannot block the rest
+whenNotToUse:
+  - Pages where all data is fast and a single render is already instant
+  - Sections that must appear together atomically with no partial states
+related: [react-server-components, data-fetching-patterns, rendering-strategies]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain HTML streaming and React Suspense. Show a Next.js page that renders a fast
+      header instantly and streams a slow product list inside a Suspense boundary with a
+      skeleton fallback.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me streaming SSR with Suspense in the Next.js App Router. Show a dashboard
+      whose shell paints first while two independent slow widgets stream in, each wrapped
+      in its own Suspense with a skeleton, and explain how this lowers perceived latency
+      and why the widgets resolve in parallel rather than as a waterfall.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Compare blocking server rendering with streaming server rendering in React. Explain
+      how Suspense boundaries split the response, what the user sees on a slow network,
+      and how loading.tsx in Next maps to a route-level Suspense. Include a code example.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide to streaming and Suspense in Next.js. Cover placing
+      Suspense boundaries around slow async server components, designing skeletons,
+      loading.tsx versus inline Suspense, avoiding layout shift, and measuring the TTFB
+      and largest contentful paint impact. Include pitfalls.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Find pages in my Next.js App Router app where one slow data fetch blocks the whole
+      route render. Wrap the slow sections in Suspense boundaries with appropriate
+      skeleton fallbacks so the shell streams first, keeping the data fetching in server
+      components.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a Next.js App Router page that streams a slow Reviews server component inside a
+      Suspense boundary while the rest of the product page renders immediately.
+---
+
+## What it is
+
+**Streaming** lets the server send HTML to the browser in **chunks** instead of waiting for
+the entire page to finish. **Suspense** is the React primitive that marks where a chunk can
+be deferred: you wrap a slow async component in `<Suspense fallback={...}>`, and React sends
+the surrounding **shell** immediately with the fallback in place, then streams the real
+content into that slot once its data resolves. The browser swaps the fallback for the final
+markup with no full reload.
+
+In the Next.js App Router this happens automatically around `loading.tsx` and any
+`<Suspense>` boundary you add inside a server component.
+
+## The analogy
+
+Think of a restaurant bringing out a meal **course by course**. The old way is the kitchen
+holding everything until the whole table's order is plated — you stare at an empty table
+while the slowest dish cooks. Streaming is the waiter bringing **bread and drinks first**
+(the shell), then the appetizer, then the slow roast when it is ready. You are never staring
+at nothing, and the slow dish does not delay the bread. Each Suspense boundary is one course
+the kitchen can send on its own timeline.
+
+## Why it matters
+
+The principle is **paint the shell first, fill the holes later**. Without streaming, TTFB is
+hostage to your slowest query — a 2-second analytics call delays the entire page. With
+streaming, the shell's TTFB is tiny and slow sections resolve independently and **in
+parallel**, so total wait is the *longest* query, not the *sum*.
+
+This optimizes **perceived** speed: users see structure, navigation, and fast content
+instantly, which feels far quicker than a blank screen even if the last byte arrives at the
+same time. The work still runs on the **server**, so there is no extra client JavaScript;
+streaming is purely about *when* bytes leave the server. The trade-off is more loading states
+to design and the risk of layout shift if skeletons do not match final dimensions.
+
+## How it works
+
+Wrap a slow async server component in `Suspense`; the rest of the page streams first:
+
+```tsx
+// app/product/[id]/page.tsx
+import { Suspense } from "react";
+import { Reviews } from "./reviews";
+import { ReviewsSkeleton } from "./skeletons";
+
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const product = await getProduct(id); // fast — part of the shell
+  return (
+    <main>
+      <h1>{product.name}</h1>
+      <p>{product.price}</p>
+      <Suspense fallback={<ReviewsSkeleton />}>
+        <Reviews productId={id} /> {/* slow — streams in later */}
+      </Suspense>
+    </main>
+  );
+}
+```
+
+The deferred component simply awaits its own slow data:
+
+```tsx
+// app/product/[id]/reviews.tsx
+export async function Reviews({ productId }: { productId: string }) {
+  const reviews = await getReviews(productId); // takes ~2s; does not block the shell
+  return (
+    <ul>
+      {reviews.map((r) => (
+        <li key={r.id}>{r.text}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+For route-level streaming, a `loading.tsx` becomes an automatic Suspense fallback:
+
+```tsx
+// app/dashboard/loading.tsx — shown instantly while page.tsx awaits its data
+export default function Loading() {
+  return <DashboardSkeleton />;
+}
+```
+
+Two independent boundaries resolve in parallel — neither waits for the other:
+
+```tsx
+<Suspense fallback={<FeedSkeleton />}>
+  <Feed />
+</Suspense>
+<Suspense fallback={<StatsSkeleton />}>
+  <Stats />
+</Suspense>
+```
+
+## Real-world examples
+
+**Next.js** streams the RSC payload and treats `loading.tsx` as a route Suspense boundary.
+**Vercel** delivers these chunks over a streamed HTTP response from the edge. **Remix** uses
+the `defer` helper and `<Await>` for the same course-by-course effect. **Astro** achieves
+progressive delivery through server islands. React's own `renderToPipeableStream` powers all
+of it under the hood.
+
+## When to reach for it (and when not)
+
+Reach for streaming when a page mixes **fast and slow** data — a quick header beside a slow
+report, a product page with slow reviews. It shines whenever one query dominates the wait.
+Skip it when **everything is fast**: extra boundaries add skeleton work for no gain. Avoid it
+for sections that must appear **atomically**, where a partial state would mislead the user.
+
+## Pitfalls
+
+- **Layout shift.** Skeletons that differ in size from final content cause jank; match
+  dimensions so the swap is seamless.
+- **Awaiting before the boundary.** If you `await` slow data in the parent before reaching
+  `<Suspense>`, you re-create the blocking waterfall you were trying to avoid.
+- **Too many tiny boundaries.** Over-fragmenting into dozens of skeletons looks noisy and
+  flickers; group related slow content under one boundary.
+- **Non-streamable responses.** Some proxies or response transforms buffer the whole body,
+  defeating streaming; verify the edge actually flushes chunks.

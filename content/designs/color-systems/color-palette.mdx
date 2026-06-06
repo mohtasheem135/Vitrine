@@ -1,0 +1,73 @@
+---
+slug: color-palette
+title: Color Palette Swatches
+pillar: color-theming
+category: color-systems
+subcategory: palettes
+tags: [color, palette, swatches, tokens, copy]
+summary: A grid of color swatches that reveal their hex on hover and copy to the clipboard on click — a mini design-token picker.
+difficulty: beginner
+stack: [react, tailwind]
+preview: color-palette
+images:
+  cover: ""
+  gallery: []
+whatItIs: Interactive color tiles showing a palette; each tile exposes its value and copies it on click, the building block of a token/theme UI.
+whereToUse:
+  - Design-system and brand pages
+  - Theme pickers and customizers
+  - Style guides / token documentation
+whenNotToUse:
+  - When color isn't user-facing or selectable
+related: [dark-mode-toggle, gradient-text, mesh-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a color palette in React + Tailwind: a grid of swatch buttons (each a
+      colored tile) that show their hex and copy it to the clipboard on click with
+      a brief "copied!" state.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Palette component (React + TypeScript + Tailwind):
+      - Props: colors: string[] (hex).
+      - Each swatch is a button with the color as background; on hover lift it; on
+        click copy the hex via navigator.clipboard and show "copied!" for ~1s.
+      - Show the hex label on each tile with a readable chip.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Palette in React + TypeScript that auto-picks readable label color
+      per swatch (compute luminance for black/white text), supports copying in
+      multiple formats (hex/rgb/hsl) via a small menu, keyboard activation, and
+      aria-live feedback on copy. Export the palette as CSS variables / Tailwind
+      tokens. Document contrast considerations.
+---
+
+## How it works
+
+Render each color as a `<button>` with the color as its background. On click, copy
+the value with `navigator.clipboard.writeText` and flash a "copied!" state. This is
+the seed of any theme picker or token documentation UI.
+
+```tsx
+const [copied, setCopied] = useState<string | null>(null);
+
+{colors.map((c) => (
+  <button key={c} style={{ background: c }}
+    onClick={() => { navigator.clipboard.writeText(c); setCopied(c); setTimeout(() => setCopied(null), 1000); }}
+    className="flex h-24 w-28 flex-col justify-end rounded-xl p-2 hover:-translate-y-1">
+    <span className="rounded bg-black/20 px-1.5 py-0.5 font-mono text-xs text-white">
+      {copied === c ? "copied!" : c}
+    </span>
+  </button>
+))}
+```
+
+## Tips & accessibility
+
+- Compute each swatch's **luminance** to pick a black or white label for contrast.
+- Give **`aria-live`** feedback on copy so it's announced.
+- Offer multiple **formats** (hex/rgb/hsl) for real token workflows.
+- Export the palette as **CSS variables / Tailwind tokens** to close the loop.

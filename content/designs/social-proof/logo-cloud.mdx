@@ -1,0 +1,135 @@
+---
+slug: logo-cloud
+title: Logo Cloud
+pillar: sections-blocks
+category: social-proof
+subcategory: logo-cloud
+tags: [logos, trust, social-proof, brands, grid]
+summary: A trusted-by headline above a responsive row of muted company logos that signals credibility at a glance.
+difficulty: beginner
+stack: [react, tailwind]
+preview: logo-cloud
+images:
+  cover: ""
+  gallery: []
+whatItIs: A compact social-proof band pairing a short eyebrow line with a responsive grid of grayscale partner or customer logos. It borrows credibility from recognizable brands without competing with the page's primary content.
+whereToUse:
+  - Just below a landing-page hero to establish trust early
+  - On B2B and SaaS marketing pages listing customers
+  - In an investor or partners section
+whenNotToUse:
+  - When you have fewer than four recognizable logos
+  - When logos would distract from a single primary conversion goal
+related: [stats-band, case-study-cards, rating-block]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a "logo cloud" section in React and Tailwind. A small centered
+      eyebrow line that says trusted by leading teams, then a responsive grid of
+      6 grayscale company logos that go full color on hover. Use placeholder logos.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a LogoCloud section in React + Tailwind. Structure it as a semantic
+      section with an aria-label. Show a muted centered heading, then a responsive
+      grid of company logos (2 columns on mobile, 3 on small screens, 6 on
+      desktop). Render logos as img tags with descriptive alt text, set to
+      grayscale with reduced opacity, transitioning to full color and full opacity
+      on hover. Center each logo within its cell and keep consistent vertical
+      rhythm. Use realistic placeholder brand names.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive LogoCloud React component styled with Tailwind. Accept a
+      logos array of { name, src } and an optional heading. Render a section with
+      a quiet uppercase eyebrow heading and a flex-wrap or grid of logos that wraps
+      gracefully from 2 up to 6 per row. Apply grayscale and opacity to keep logos
+      subdued, restoring color on hover and focus. Ensure every logo image has alt
+      text equal to the company name.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production LogoCloud in React + TypeScript + Tailwind. Define a
+      Logo type ({ name: string; src: string; href?: string }) and a props
+      interface with logos and an optional heading. Render a semantic section with
+      aria-label, an h2 eyebrow, and a responsive grid (grid-cols-2 sm:grid-cols-3
+      lg:grid-cols-6). When href is present wrap the logo in an anchor with an
+      accessible label; otherwise render a plain img with alt text. Handle the
+      empty-logos edge case by rendering nothing. Keep logos grayscale by default,
+      restoring color on hover and focus-visible, and respect prefers-reduced-motion
+      for the transition.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished logo cloud section in React + Tailwind with dark mode
+      support. Centered muted eyebrow text, then a tidy responsive grid of six
+      placeholder logos. Logos are grayscale at about 60 percent opacity and
+      brighten to full color on hover. In dark mode invert the logos so they read
+      light on a dark background. Add generous padding and a subtle top and bottom
+      border to frame the band.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive, accessible "trusted by" logo strip with a short heading
+      and a row of 6 muted placeholder logos using React and Tailwind. Logos turn
+      from grayscale to color on hover.
+---
+
+## What it is
+
+A logo cloud is a thin social-proof band: a quiet eyebrow line above a row of
+muted partner logos. It transfers trust from recognizable brands onto your
+product the moment a visitor scrolls past the hero, without ever pulling focus
+from the page's real call to action.
+
+## Build it
+
+```tsx
+const logos = [
+  { name: "Northwind", src: "/logos/northwind.svg" },
+  { name: "Acme Corp", src: "/logos/acme.svg" },
+  { name: "Globex", src: "/logos/globex.svg" },
+  { name: "Initech", src: "/logos/initech.svg" },
+  { name: "Umbrella", src: "/logos/umbrella.svg" },
+  { name: "Soylent", src: "/logos/soylent.svg" },
+];
+
+export function LogoCloud() {
+  return (
+    <section
+      aria-label="Companies that trust us"
+      className="border-y border-black/5 bg-white py-12 dark:border-white/10 dark:bg-slate-950"
+    >
+      <div className="mx-auto max-w-6xl px-4">
+        <h2 className="text-center text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+          Trusted by leading teams
+        </h2>
+        <ul className="mt-8 grid grid-cols-2 items-center gap-8 sm:grid-cols-3 lg:grid-cols-6">
+          {logos.map((logo) => (
+            <li key={logo.name} className="flex justify-center">
+              <img
+                src={logo.src}
+                alt={logo.name}
+                loading="lazy"
+                className="h-8 w-auto opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0 dark:invert"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use a `grid` with responsive column counts so logos reflow cleanly from 2 per
+  row on mobile to 6 on desktop instead of squeezing.
+- Keep logos `grayscale` and dimmed so they read as supporting proof, not as the
+  hero; restore color on hover and `focus-visible` for keyboard users.
+- Give every logo `alt` text equal to the company name — empty alt would hide
+  the proof from screen readers.
+- Gotcha: real brand logos vary wildly in aspect ratio. Constrain height (not
+  width) and center each in its cell so the row stays visually balanced.

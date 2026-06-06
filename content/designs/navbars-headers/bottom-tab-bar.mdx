@@ -1,0 +1,123 @@
+---
+slug: bottom-tab-bar
+title: Bottom Tab Bar
+pillar: sections-blocks
+category: navbars-headers
+subcategory: bottom-tab-bar
+tags: [navigation, mobile, tab-bar, bottom-nav, app]
+summary: A fixed mobile bottom navigation bar with icons, labels, and an active indicator for the current tab.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: bottom-tab-bar
+images:
+  cover: ""
+  gallery: []
+whatItIs: A mobile-first navigation bar pinned to the bottom of the viewport, presenting a small set of destinations as icons with labels and highlighting the currently active tab.
+whereToUse:
+  - Primary navigation in mobile web apps and PWAs
+  - Switching between three to five top-level sections
+  - Touch-first interfaces where reach matters
+whenNotToUse:
+  - On desktop-only layouts where a top navbar fits better
+  - When you have more than five top-level destinations
+related: [mobile-drawer-nav]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React and Tailwind mobile "bottom tab bar" fixed to the bottom of the screen. Show three to five tabs, each with a lucide-react icon and a label, and visibly mark the active tab. Use semantic nav markup, accessible labels, and track the active tab in state.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained mobile Bottom Tab Bar in React and Tailwind.
+      Positioning: fixed to the bottom of the viewport, full width, with a top border and safe-area-inset padding so it clears the home indicator on phones.
+      Tabs: four items (Home, Search, Activity, Profile), each a button or link with a lucide-react icon stacked over a small text label.
+      Active state: track the current tab in state and highlight it with an accent color plus an indicator; set aria-current on the active item.
+      Accessibility: wrap in a nav with an aria-label, ensure each tab has an accessible name, and provide visible focus rings. Use realistic placeholder content and keep it touch-friendly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete React and Tailwind mobile Bottom Tab Bar component. It is fixed to the bottom of the screen, spans the full width, and shows four tabs each with a lucide-react icon and a label. Track the active tab with state, highlight it with an accent color, and set aria-current on the active tab. Wrap the tabs in a nav element with an aria-label, give each tab an accessible name, and add visible focus styles. Include safe-area inset padding and realistic placeholder labels.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready mobile Bottom Tab Bar as a typed React function component using TypeScript and Tailwind.
+      Requirements:
+      - Define a typed Tab interface (id, label, icon, href) and render the bar from a tabs array using lucide-react icons.
+      - Fix the bar to the bottom of the viewport, full width, with a top border and padding for the safe-area inset bottom.
+      - Track the active tab in state, apply an accent color and indicator, and set aria-current page on the active tab.
+      - Handle edge cases such as long labels (truncate) and varying tab counts (three to five) by distributing items evenly.
+      - Use a nav landmark with an aria-label, accessible names on every tab, and visible focus rings.
+      - Provide realistic placeholder data.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished mobile Bottom Tab Bar in React and Tailwind with dark-mode support. Fix it to the bottom of the screen with a subtle top border, soft shadow, and a backdrop blur. Four tabs, each with a lucide-react icon over a tiny label; the active tab uses an accent color and a small pill or dot indicator with smooth transitions. Add dark mode variants via the dark class, safe-area inset padding, and visible focus rings. Use realistic placeholder labels.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible React and Tailwind mobile bottom tab bar fixed to the bottom of the screen with icons, labels, an active indicator, aria-current on the active tab, and a nav landmark. Placeholder content.
+---
+
+## What it is
+
+Bottom Tab Bar is a mobile-first navigation pattern pinned to the bottom edge of the viewport. It exposes three to five top-level destinations as icon-and-label pairs and visibly marks the active tab, keeping primary navigation within thumb reach on touch devices.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { Home, Search, Bell, User } from "lucide-react";
+
+const tabs = [
+  { id: "home", label: "Home", Icon: Home },
+  { id: "search", label: "Search", Icon: Search },
+  { id: "activity", label: "Activity", Icon: Bell },
+  { id: "profile", label: "Profile", Icon: User },
+];
+
+export default function BottomTabBar() {
+  const [active, setActive] = useState("home");
+
+  return (
+    <nav
+      aria-label="Primary"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+    >
+      <ul className="mx-auto flex max-w-md items-stretch justify-around">
+        {tabs.map(({ id, label, Icon }) => {
+          const isActive = id === active;
+          return (
+            <li key={id} className="flex-1">
+              <button
+                type="button"
+                onClick={() => setActive(id)}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex w-full flex-col items-center gap-1 py-2 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                  isActive ? "text-indigo-600" : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <span className="relative">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                  {isActive && (
+                    <span className="absolute -top-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-indigo-600" />
+                  )}
+                </span>
+                <span className="truncate">{label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+```
+
+## Tips
+
+- Pad the bar with `env(safe-area-inset-bottom)` so it clears the home indicator on notched phones instead of sitting underneath it.
+- Set `aria-current="page"` on the active tab so assistive tech announces the current location, not just a visual color change.
+- Keep tabs to three to five and let each be `flex-1` so they distribute evenly; truncate long labels rather than letting them wrap.
+- Mark icons `aria-hidden` and rely on the visible text label for the accessible name; for icon-only variants add an `aria-label`.
+- Reserve bottom padding on your page content (or a spacer) so the fixed bar never overlaps the last items.

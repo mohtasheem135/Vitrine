@@ -1,0 +1,139 @@
+---
+slug: feature-grid
+title: Feature Grid
+pillar: sections-blocks
+category: feature-sections
+subcategory: feature-grid
+tags: [features, grid, cards, icons, landing]
+summary: A responsive multi-column grid of feature cards each with an icon, title, and short description.
+difficulty: beginner
+stack: [react, tailwind]
+preview: feature-grid
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete page section that presents a product's key capabilities as a grid of equal-weight cards, each pairing an icon with a title and one-line description. It scales from a single column on mobile to two or three columns on larger screens.
+whereToUse:
+  - Product or SaaS landing pages summarizing core capabilities
+  - Marketing pages that list benefits at a glance
+  - Documentation or feature overview sections
+whenNotToUse:
+  - When features need deep explanation with large visuals (use alternating rows)
+  - When you have only one or two points to make
+related: [bento-features, icon-feature-list, alternating-feature-rows]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete Feature Grid section in React and Tailwind. It has a
+      heading, a short subheading, and a responsive grid of six feature cards.
+      Each card has a lucide-react icon, a title, and a one-line description.
+      One column on mobile, two on tablet, three on desktop. Use semantic HTML
+      and make it accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained FeatureGrid section component in React and Tailwind.
+      Render a centered eyebrow label, an h2 heading, and a supporting paragraph,
+      followed by a responsive grid of feature cards driven by an array of
+      objects with icon, title, and description. Use lucide-react icons inside a
+      rounded tinted badge. Grid is grid-cols-1 on mobile, sm:grid-cols-2, and
+      lg:grid-cols-3 with consistent gap. Use a section landmark with an
+      aria-labelledby pointing at the heading id, and h3 for each card title.
+      Include realistic placeholder copy and hover affordances on cards.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Feature Grid section in React and Tailwind as one
+      exported component. Start with a section header (eyebrow, h2, paragraph),
+      then a grid of feature cards mapped from a features array. Each card shows
+      an icon in a colored chip, a bold title, and a muted description line.
+      Make the grid stack to one column on mobile and expand to three columns on
+      desktop with equal-height cards. Use semantic landmarks, keep contrast
+      accessible, and include placeholder content for six features.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready FeatureGrid in React with TypeScript and
+      Tailwind. Accept a typed prop { heading; subheading; features:
+      { id; icon; title; description }[] }. Render a section with
+      aria-labelledby, an h2, and a responsive grid (1/2/3 columns). Each feature
+      is an article with an h3. Icons are lucide-react components passed by
+      reference. Handle the edge case of an empty features array gracefully,
+      ensure keyboard focus styles on any interactive card, and verify color
+      contrast meets WCAG AA. Add sensible defaults for placeholder content.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished Feature Grid section with Tailwind. Centered header with
+      a small uppercase eyebrow, large heading, and subtle subtext. Below it a
+      responsive card grid (1 col mobile, 3 cols desktop) where each card has a
+      gradient-tinted icon badge, title, and description, soft border, rounded-2xl
+      corners, and a gentle hover lift. Support dark mode with dark: variants and
+      keep it fully responsive with semantic, accessible markup.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible feature grid section in React and
+      Tailwind. Heading plus a grid of six icon-title-description cards that
+      stacks to one column on mobile and three columns on desktop.
+---
+
+## What it is
+
+A Feature Grid is the workhorse section for summarizing what a product does. It lays out short, scannable feature cards — each an icon, a title, and a one-liner — in an even grid so visitors can absorb the whole value proposition in a single glance. The grid collapses to one column on mobile and expands to two or three columns as space allows.
+
+## Build it
+
+```tsx
+import { Zap, Shield, Sparkles, Globe, Lock, BarChart3 } from "lucide-react";
+
+const features = [
+  { icon: Zap, title: "Lightning fast", desc: "Ships responses in milliseconds, even under load." },
+  { icon: Shield, title: "Secure by default", desc: "Encryption at rest and in transit, no setup needed." },
+  { icon: Sparkles, title: "Delightful UX", desc: "Thoughtful defaults that just feel right." },
+  { icon: Globe, title: "Global edge", desc: "Served from 30+ regions close to your users." },
+  { icon: Lock, title: "Private", desc: "Your data is yours — we never train on it." },
+  { icon: BarChart3, title: "Insightful", desc: "Real-time analytics baked into every plan." },
+];
+
+export default function FeatureGrid() {
+  return (
+    <section aria-labelledby="features-heading" className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
+          Everything you need
+        </p>
+        <h2 id="features-heading" className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          Built for teams that ship
+        </h2>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
+          A complete toolkit so you can focus on the product, not the plumbing.
+        </p>
+      </div>
+
+      <ul className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map(({ icon: Icon, title, desc }) => (
+          <li key={title}>
+            <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 font-semibold text-slate-900 dark:text-white">{title}</h3>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">{desc}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Drive cards from a data array so adding or reordering features is a one-line change, not a copy-paste.
+- Keep titles to a few words and descriptions to a single line so the grid stays scannable; equal-height cards (via the grid and `h-full`) keep rows aligned.
+- Mark decorative icons with `aria-hidden="true"` and wrap the section in a landmark with `aria-labelledby` tied to the heading id.
+- Gotcha: an odd number of cards leaves a ragged last row at some breakpoints — choose counts that divide cleanly (six works for both two and three columns).
+- Test the single-column mobile layout; cards should keep comfortable padding and not feel cramped.

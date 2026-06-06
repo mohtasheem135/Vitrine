@@ -1,0 +1,109 @@
+---
+slug: horizontal-scroll
+title: Horizontal Scroll
+pillar: motion-animation
+category: scroll
+subcategory: horizontal-scroll
+tags: [horizontal, sticky, useScroll, useTransform, translateX]
+summary: Vertical scrolling drives a row of panels sideways while the section stays pinned.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: horizontal-scroll
+images: { cover: "", gallery: [] }
+whatItIs: A pinned section whose inner row translates on the x axis in proportion to vertical scroll progress, turning down-scroll into sideways travel.
+whereToUse:
+  - Portfolio or gallery strips showcasing projects in a wide row
+  - Step-by-step process timelines that read left to right
+  - Feature carousels that want native scroll momentum without a slider lib
+whenNotToUse:
+  - Content users need to scan freely or deep-link within
+  - Mobile-first flows where hijacked scroll direction confuses users
+related: [sticky-stack, parallax-scroll, marquee]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Framer Motion horizontal scroll section. Pin the section
+      with sticky, then map useScroll scrollYProgress to a translateX so an inner
+      row of panels moves sideways as you scroll down. Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a horizontal-scroll section in React + TypeScript with Framer Motion.
+      Requirements:
+      - Outer wrapper is tall (e.g. h-[300vh]) to provide scroll distance.
+      - Inside, a sticky h-screen container holds an overflow-hidden track.
+      - useScroll({ target: outerRef }) -> scrollYProgress.
+      - useTransform maps [0,1] to ["0%","-66%"] for the row translateX so it
+        ends on the last panel.
+      - Render a flex row of full-height panels.
+      - Disable the x transform under useReducedMotion (fall back to native
+        horizontal overflow scroll).
+      Tailwind. Include four panels.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a Framer Motion horizontal scroll gallery in React. A tall outer
+      section provides scroll length; a sticky inner container pins the viewport;
+      useScroll tracks scrollYProgress and useTransform converts it to a negative
+      translateX on a flex row of panels. Keep the transform on x for GPU
+      compositing. Tailwind, and fall back to normal overflow-x scrolling under
+      prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Framer Motion horizontal scroll. Outer tall
+      container + sticky h-screen viewport + flex track. useScroll on the outer
+      ref, useTransform from scrollYProgress to translateX computed from the
+      track's overflow width. Use will-change:transform, animate only x, and under
+      useReducedMotion swap to native overflow-x-auto. SSR-safe, responsive (track
+      width recomputed on resize). Tailwind + JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a horizontal scroll section: scrolling down moves a row of cards
+      to the left. Use a tall wrapper, a sticky full-height viewport, and Framer
+      Motion useScroll + useTransform mapping vertical progress to translateX.
+      Tailwind, responsive, reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Turn vertical scroll into horizontal movement: pin a section with sticky and
+      translate an inner row on the x axis based on scroll progress (useScroll +
+      useTransform).
+---
+
+## How it works
+
+A tall outer container creates the scroll distance. Inside it, a `position: sticky`, full-height viewport pins in place while you scroll through that distance. `useScroll` reads `scrollYProgress` for the outer container, and `useTransform` converts it into a negative `translateX` on the inner flex row — so every pixel of downward scroll slides the panels left. When the outer container's bottom passes, the section unpins and normal scrolling resumes.
+
+## Build it
+
+```tsx
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+
+export function HorizontalScroll() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref });
+  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-66%"]);
+
+  return (
+    <div ref={ref} className="h-[300vh]">
+      <div className="sticky top-0 h-screen overflow-hidden flex items-center">
+        <motion.div style={{ x }} className="flex gap-6">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-[70vh] w-[80vw] shrink-0 bg-neutral-200" />
+          ))}
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, skip the x transform and let the row be a normal `overflow-x-auto` scroller so users keep control of direction.
+- `useScroll` updates the `x` motion value inside the rAF loop rather than a raw `scroll` event handler, and animating only `translateX` keeps work on the compositor — avoid touching `left`/`width`.
+- Match the outer height to the track's real overflow width; if the `-66%` range and panel count drift apart, the last panel won't fully reach the edge.

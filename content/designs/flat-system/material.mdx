@@ -1,0 +1,130 @@
+---
+slug: material
+title: "Material Design"
+pillar: design-styles
+category: flat-system
+subcategory: material
+tags: [material, google, elevation, ripple]
+summary: Google's system that treats UI as sheets of digital paper governed by elevation, motion, and ink.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: material
+whatItIs: A layered design language where surfaces cast tonal shadows and respond with ripple feedback and bold color.
+whereToUse:
+  - Android and cross-platform apps wanting a familiar system
+  - Product UIs needing clear elevation hierarchy
+  - Forms and components that benefit from consistent motion
+whenNotToUse:
+  - When a brand needs a fully bespoke, non-Google feel
+  - When flat zero-shadow minimalism is the goal
+related: [flat-design, fluent, functionalism]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a Material Design card with a white surface at 4dp elevation, a
+      #6200EE purple FAB, a #03DAC6 teal accent, and Roboto type. Add a ripple
+      effect on the button and an 8dp corner radius.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Material Design hero section.
+      - White surfaces as sheets of paper with tonal 1/2/4/8dp elevation shadows
+      - Primary #6200EE, secondary #03DAC6, on-primary white, Roboto type scale
+      - A floating action button and a contained CTA with ripple state layers
+      - Filled text fields with floating labels and colored underlines
+      - 4dp baseline grid, 8dp corner radius, uppercase Roboto Medium button labels
+      - Physically plausible motion and clear elevation hierarchy
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable Material Design card component.
+      - Props for heading, body, elevation level, accent, and a ripple CTA
+      - Color tokens: primary #6200EE, primary-variant #3700B3, secondary #03DAC6, surface #FFFFFF, error #B00020
+      - Layered elevation shadows at 1/2/4/8dp, 8dp corner radius
+      - Roboto type, 12 percent state-layer overlays on hover and focus
+      - Contained button with ripple and an uppercase Roboto Medium label
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Material Design token system.
+      Colors: primary #6200EE, primary-variant #3700B3, secondary #03DAC6, surface #FFFFFF, error #B00020, on-primary #FFFFFF.
+      Type scale: Roboto, headline 24/medium, title 20/medium, body 16/regular, button 14 uppercase.
+      Spacing: 4dp baseline grid for all metrics.
+      Radius: 8dp standard. Elevation: tonal shadows at 1/2/4/8dp with consistent ambient and key light.
+      Component recipes: card, FAB, filled text field, contained button, snackbar.
+      A11y: 4.5:1 text contrast, 48dp touch targets, 12 percent state-layer overlays, ripple respects prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a buttons and inputs gallery in Material Design.
+      - Contained, outlined, and text buttons in #6200EE with ripple and uppercase Roboto labels
+      - Filled text fields with floating labels, #6200EE colored underlines, and #B00020 error states
+      - 8dp corners, 12 percent state-layer overlays, a #03DAC6 secondary accent
+      - Show default, hover, focus, and disabled states on a white surface
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into Material Design.
+      - Reuse current pricing data and structure, only change presentation
+      - Render tiers as white cards at elevation 1 with tonal shadows and 8dp corners
+      - Use a #6200EE primary CTA with ripple and an uppercase Roboto Medium label
+      - Highlight the featured tier with a #6200EE accent header and higher elevation
+      - Apply the Roboto type scale and 4dp baseline grid throughout
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a Material Design login screen.
+      - Centered white card at elevation 1 with a soft tonal shadow and 8dp corners
+      - Filled email and password fields with floating labels and #6200EE underlines
+      - A contained "Sign in" button in #6200EE with ripple and uppercase label
+      - A #03DAC6 secondary text button and a #B00020 inline error state
+      - Roboto type scale, 48dp touch targets, ripple honoring prefers-reduced-motion
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a Material Design interface treating surfaces as sheets of paper with tonal 1/2/4/8dp elevation shadows and 8dp corners. Use a #6200EE primary with a #03DAC6 secondary, the Roboto type scale, filled text fields, and ripple feedback. Keep a 4dp grid and 48dp touch targets.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Material Design with a "Material 3 dynamic color" twist.
+      - Keep elevation, ripple, and the component grammar
+      - Replace the fixed purple with a dynamic tonal palette seeded from a brand color
+      - Use larger 16/28dp rounded corners, tonal surface tints, and Material 3 buttons
+      - Keep Roboto, 48dp targets, and prefers-reduced-motion for ripples
+---
+
+## Origins & feel
+Material Design launched in 2014 as Google's unifying system, evolving through Material 3 (You) with dynamic color. It imagines interfaces as stacked sheets of magic paper that have thickness, cast shadows, and move with physically plausible motion. The feel is structured, tactile-yet-clean, and motion-rich.
+
+## Signature traits
+- Color: a primary plus secondary palette with tonal variants and on-color tokens
+- Type: Roboto with a clear type scale and uppercase button labels
+- Shape / shadow / texture: layered elevation shadows, rounded corners, ripple state layers
+- Motifs: floating action buttons, filled text fields, snackbars
+
+## How to build it
+```tsx
+export function MaterialCard() {
+  return (
+    <div className="rounded-lg bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.2),0_2px_2px_rgba(0,0,0,0.12)]">
+      <h3 className="font-medium text-xl text-[#1d1d1d]">Account</h3>
+      <button className="mt-4 rounded bg-[#6200EE] px-5 py-2 text-sm font-medium uppercase tracking-wide text-white shadow-md transition active:scale-95">
+        Continue
+      </button>
+    </div>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Provides a battle-tested component grammar and accessible defaults
+- Pitfall: overusing elevation flattens hierarchy and feels noisy
+- A11y: keep 48dp touch targets and honor prefers-reduced-motion for ripples
+
+## Applying it across surfaces
+- **Hero:** White paper surfaces with tonal elevation, a #6200EE FAB, and physically plausible motion.
+- **Cards:** Elevation-1 sheets with 8dp corners, tonal shadows, and 12 percent state-layer overlays.
+- **Buttons & inputs:** Contained #6200EE ripple buttons and filled text fields with floating labels.
+- **Pricing / Auth:** Elevated tiers and login cards using the Roboto scale, ripple CTAs, and 48dp targets.

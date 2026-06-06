@@ -1,0 +1,111 @@
+---
+slug: customer-logos-grid
+title: Customer Logos Grid
+pillar: sections-blocks
+category: social-proof
+subcategory: customer-logos-grid
+tags: [logos, social-proof, customers, grid, brands]
+summary: A bordered grid of customer logos sitting under a short headline to convey adoption.
+difficulty: beginner
+stack: [react, tailwind]
+preview: customer-logos-grid
+images:
+  cover: ""
+  gallery: []
+whatItIs: A tidy bordered grid that arranges customer or partner logos in evenly sized cells beneath a headline. It shows breadth of adoption and lets visitors recognize familiar brands at a glance.
+whereToUse:
+  - Below the hero on a marketing homepage
+  - On an enterprise or customers landing page
+  - Inside a sales deck style section that lists notable accounts
+whenNotToUse:
+  - When you have fewer than four logos to show
+  - When you lack permission to display the brands
+related: [trust-badges, logo-cloud]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React and Tailwind customer logos grid with a short headline above a bordered grid of placeholder company logos. Semantic and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained customer logos grid in React and Tailwind. Add a centered headline like Powering teams at leading companies, then a bordered grid where each cell holds one grayscale placeholder logo that turns full color on hover. Make it responsive (two columns on mobile, up to four on desktop), use semantic HTML, give each logo an accessible alt text, and use realistic placeholder brand names.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, responsive, accessible customer logos grid using React and Tailwind. Include a heading and a grid with visible cell borders, each cell containing a placeholder logo with descriptive alt text. Ensure the grid adapts from two to four columns across breakpoints, uses semantic markup, and ships as a single component with realistic placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready React and TypeScript customer logos grid styled with Tailwind. Define a typed Logo interface (name, src, alt) and map over an array into a bordered, responsive grid. Handle edge cases such as a single logo, an empty array, and very wide logos, ensure accessible alt text and keyboard focus styles, and keep all placeholder content realistic.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a refined customer logos grid in React and Tailwind with light and dark mode. Use a bordered grid with hairline dividers, grayscale logos that brighten on hover, and a muted headline above. Make it responsive from two to four columns, semantic, and accessible with placeholder logos.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible bordered grid of customer logos under a headline using React and Tailwind. Single self-contained component, semantic HTML, placeholder logos with alt text.
+---
+
+## What it is
+
+Customer Logos Grid is a social-proof block that lays out recognizable brand logos in an evenly bordered grid under a short headline. The structured cells make the section feel substantial and credible, signaling that established teams already rely on the product.
+
+## Build it
+
+```tsx
+interface Logo {
+  name: string;
+  src: string;
+  alt: string;
+}
+
+const logos: Logo[] = [
+  { name: "Northwind", src: "/logos/northwind.svg", alt: "Northwind logo" },
+  { name: "Acme Co", src: "/logos/acme.svg", alt: "Acme Co logo" },
+  { name: "Globex", src: "/logos/globex.svg", alt: "Globex logo" },
+  { name: "Initech", src: "/logos/initech.svg", alt: "Initech logo" },
+  { name: "Umbrella", src: "/logos/umbrella.svg", alt: "Umbrella logo" },
+  { name: "Soylent", src: "/logos/soylent.svg", alt: "Soylent logo" },
+  { name: "Hooli", src: "/logos/hooli.svg", alt: "Hooli logo" },
+  { name: "Stark", src: "/logos/stark.svg", alt: "Stark logo" },
+];
+
+export default function CustomerLogosGrid() {
+  return (
+    <section aria-labelledby="logos-heading" className="bg-white px-6 py-16">
+      <div className="mx-auto max-w-5xl">
+        <h2
+          id="logos-heading"
+          className="text-center text-sm font-semibold uppercase tracking-wide text-slate-500"
+        >
+          Powering teams at leading companies
+        </h2>
+        <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-4">
+          {logos.map((logo) => (
+            <li
+              key={logo.name}
+              className="flex items-center justify-center bg-white px-6 py-10"
+            >
+              <img
+                src={logo.src}
+                alt={logo.alt}
+                loading="lazy"
+                className="h-8 w-auto opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- The `gap-px` on a colored grid background creates crisp hairline dividers between cells without extra border math.
+- Always provide meaningful `alt` text per logo so screen-reader users learn which brands are listed; never leave it empty.
+- Gotcha: logos vary wildly in aspect ratio. Constrain by height (`h-8 w-auto`) and center within the cell so wide and tall marks stay balanced.
+- Drop to two columns on mobile to keep each logo legible rather than cramming everything onto one row.

@@ -1,0 +1,131 @@
+---
+slug: flat-design
+title: "Flat Design"
+pillar: design-styles
+category: flat-system
+subcategory: flat-design
+tags: [flat, minimal, bold-color, ui]
+summary: A pared-back aesthetic that strips away gradients and shadows in favor of solid color and crisp geometry.
+difficulty: beginner
+stack: [css, tailwind]
+preview: flat-design
+images: { cover: "", gallery: [] }
+whatItIs: A design language built on solid fills, sharp edges, and clear hierarchy without simulated depth.
+whereToUse:
+  - Marketing landing pages that need fast load and clarity
+  - Mobile apps where simple tap targets matter
+  - Dashboards prioritizing legible data over decoration
+whenNotToUse:
+  - When users need strong affordance cues for unfamiliar controls
+  - When a brand wants tactile, premium, layered depth
+related: [material, minimalism, swiss-international]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a flat-design card with a solid white surface on a #2D9CDB blue
+      page, a bold Inter heading in #333, a flat glyph icon, and one bright
+      #F2C94C yellow button. No shadows, no gradients, crisp edges.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full flat-design hero section.
+      - Solid #2D9CDB blue background, white bold Inter heading, body at white/90
+      - One bright #F2C94C yellow CTA and a #27AE60 green secondary, fully flat
+      - Flat glyph icons with no bevels, gradients, or drop shadows
+      - 8px spacing grid, crisp 4px-radius corners, strong type hierarchy
+      - A row of three flat feature tiles beneath the headline
+      - High contrast, clean whitespace, screen-as-flat-surface aesthetic
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable flat-design card component.
+      - Props for icon glyph, heading, body, accent color, and CTA label
+      - Color tokens: primary #2D9CDB, accent #F2C94C, success #27AE60, danger #EB5757, ink #333333, surface #FFFFFF
+      - Border: 2px solid #333, radius 4px, absolutely no drop or inner shadows
+      - Bold Inter heading, flat icon glyphs, 8px-grid padding
+      - One solid accent CTA that darkens on hover, no gradients anywhere
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production flat-design token system.
+      Colors: primary #2D9CDB, accent #F2C94C, success #27AE60, danger #EB5757, ink #333333, surface #FFFFFF.
+      Type scale: Inter 14/16/20/28/40, heading 700, body 400, line-height 1.5.
+      Spacing: strict 8px grid for all gaps and padding.
+      Radius: 4px standard, 0px square option. Elevation: none, color and borders carry hierarchy.
+      Component recipes: feature card, solid button, flat icon tile, alert, badge.
+      A11y: 4.5:1 text contrast, visible 2px #2D9CDB focus ring, never signal state by color alone, tap targets 44px.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a buttons and inputs gallery in flat design.
+      - Solid buttons with no shadow, primary #2D9CDB, accent #F2C94C, success #27AE60, danger #EB5757
+      - Crisp 4px-radius inputs with 2px #333 borders and a #2D9CDB focus border
+      - Bold Inter labels, flat glyph icons, no gradients or inner shadows
+      - Show default, hover, focus, and disabled states on a white background
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into flat design.
+      - Reuse current pricing data and structure, only change presentation
+      - Render tiers as solid white cards with 2px #333 borders and 4px corners
+      - Strip all shadows and gradients, align everything to an 8px grid
+      - Use flat glyph check icons and a solid #27AE60 green CTA per tier
+      - Highlight the featured tier with a #2D9CDB blue border, no elevation
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a flat-design login screen.
+      - Solid #2D9CDB blue page with a centered white card, 4px corners, no shadow
+      - Email and password inputs with 2px #333 borders and #2D9CDB focus borders
+      - Bold Inter labels, a flat lock glyph, and helper text in #333
+      - Solid #F2C94C primary "Sign in" button, #27AE60 secondary, fully flat
+      - Show a flat #EB5757 inline error message, never color-only state
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a flat-design interface with solid saturated fills like #2D9CDB blue and #F2C94C yellow on white, bold Inter type, and flat glyph icons. Use crisp 4px corners on an 8px grid with no gradients or shadows. Let color and typography carry the hierarchy.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix flat design with a "high-contrast monochrome accent" twist.
+      - Keep the flat surfaces, 8px grid, and bold Inter type
+      - Shift to a near-black #1A1A1A and white base with a single electric #2D9CDB accent
+      - Use 2px borders and flat glyphs, still zero gradients or shadows
+      - Reserve color purely for interactive elements, everything else ink and paper
+---
+
+## Origins & feel
+Flat design rose around 2012-2013, popularized by Microsoft's Metro and Apple's iOS 7 reset against glossy skeuomorphism. It celebrates the screen as a flat surface, trusting typography and color to carry meaning. The feel is clean, modern, and confident, with nothing pretending to be a physical object.
+
+## Signature traits
+- Color: bold, saturated solid fills with high contrast accents
+- Type: large geometric or humanist sans-serif, strong hierarchy
+- Shape / shadow / texture: sharp or lightly rounded rectangles, no gradients, no drop shadows, no texture
+- Motifs: simple glyph icons, generous whitespace, grid alignment
+
+## How to build it
+```tsx
+export function FlatCard() {
+  return (
+    <div className="bg-[#2D9CDB] p-10 text-white">
+      <h2 className="text-3xl font-bold">Ship faster</h2>
+      <p className="mt-2 text-white/90">No shadows. Just clarity.</p>
+      <button className="mt-6 bg-[#F2C94C] px-6 py-3 font-semibold text-[#333] hover:bg-[#E0B43C]">
+        Get started
+      </button>
+    </div>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Excellent for performance and quick visual scanning
+- Pitfall: removing all depth can make buttons hard to identify as clickable
+- A11y: never signal state with color alone, and keep text contrast at 4.5:1
+
+## Applying it across surfaces
+- **Hero:** A solid #2D9CDB blue field with a bold white headline and one bright #F2C94C flat CTA.
+- **Cards:** White surfaces with 2px #333 borders, 4px corners, and flat glyph icons on an 8px grid.
+- **Buttons & inputs:** Solid no-shadow buttons and crisp bordered inputs with #2D9CDB focus borders.
+- **Pricing / Auth:** Bordered flat tiers and login cards where color and type, not depth, carry hierarchy.

@@ -1,0 +1,113 @@
+---
+slug: video-testimonial
+title: Video Testimonial
+pillar: sections-blocks
+category: social-proof
+subcategory: video-testimonial
+tags: [testimonial, video, social-proof, quote, customer]
+summary: A video thumbnail with a play button beside a customer quote and attribution.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: video-testimonial
+images:
+  cover: ""
+  gallery: []
+whatItIs: A split social-proof section pairing a clickable video thumbnail with a play button against a pull quote, the customer's name, role, and company. The video adds a human, high-trust dimension to a written endorsement.
+whereToUse:
+  - Case-study or customer-story landing pages
+  - Below the hero to reinforce trust with a real voice
+  - Marketing pages where a recorded testimonial is available
+whenNotToUse:
+  - When no real video testimonial exists to embed
+  - On pages where autoplaying or heavy media would hurt performance
+related: [press-bar, single-testimonial]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive video-testimonial section in React and Tailwind. Show a video thumbnail with an accessible play button on one side and a customer quote with name, role, and company on the other. Stack on mobile, side by side on desktop. Use semantic HTML and realistic placeholder content.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a full video-testimonial section as a self-contained React + Tailwind component. Layout: a video thumbnail with a centered circular play button on one column and, on the other, a large blockquote, the customer name, their role, and company logo or name. Make it a two-column grid on desktop that stacks on mobile. The play button must be a real, focusable button with an accessible label. Use a semantic blockquote with cite, link the attribution, and include realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive React + Tailwind video-testimonial section. Include a thumbnail image with a play-button overlay and a quote block containing the testimonial text plus the customer's name, title, and company. Use a two-column layout that stacks on mobile, a semantic blockquote with citation, an accessible button for the play control, and realistic placeholder content. Return one complete component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready video-testimonial section in React with TypeScript and Tailwind CSS. Accept a typed prop for the testimonial (quote, author, role, company, thumbnail, videoUrl). Render a responsive two-column layout with a thumbnail, an accessible play button that toggles a modal or embedded player, and a semantic blockquote with attribution. Handle edge cases such as a missing thumbnail and keyboard activation of the play button. Use semantic HTML, ensure focus management, and make it responsive from mobile to desktop.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished video-testimonial section with React and Tailwind. A rounded thumbnail with a subtle dark overlay and a glowing circular play button sits beside a large serif pull quote and a clean attribution line. Support dark mode with dark: variants, add a hover scale on the play button, and keep it fully responsive stacking on mobile. Include realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a complete responsive video-testimonial section in React and Tailwind with a video thumbnail, an accessible play button, and a customer quote with name, role, and company. Use semantic markup including a blockquote and placeholder content.
+---
+
+## What it is
+
+A video testimonial section places a clickable video thumbnail next to a written customer quote and attribution. The play button invites visitors to hear the endorsement in the customer's own voice, which carries more trust than text alone. The split layout keeps the quote readable while signaling that richer media is one click away.
+
+## Build it
+
+```tsx
+import { Play } from "lucide-react";
+
+export default function VideoTestimonial() {
+  return (
+    <section className="bg-white dark:bg-slate-950 py-16 px-4" aria-labelledby="video-testimonial-heading">
+      <h2 id="video-testimonial-heading" className="sr-only">
+        Customer video testimonial
+      </h2>
+      <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-2">
+        <div className="relative overflow-hidden rounded-2xl bg-slate-200 dark:bg-slate-800">
+          <img
+            src="https://placehold.co/640x400"
+            alt="Sarah Chen speaking about her experience"
+            className="aspect-video w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/20" aria-hidden="true" />
+          <button
+            type="button"
+            aria-label="Play video testimonial from Sarah Chen"
+            className="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-indigo-600 shadow-lg transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            <Play className="h-7 w-7 translate-x-0.5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <figure>
+          <blockquote className="text-2xl font-medium leading-relaxed text-slate-900 dark:text-white">
+            “Switching to this platform cut our onboarding time in half. The team felt the
+            difference within the first week.”
+          </blockquote>
+          <figcaption className="mt-6 flex items-center gap-3">
+            <img
+              src="https://placehold.co/48x48"
+              alt=""
+              className="h-12 w-12 rounded-full object-cover"
+            />
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white">Sarah Chen</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                VP of Operations, Northwind Labs
+              </p>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Make the play control a real `<button>` with a descriptive `aria-label` so it is keyboard operable and clearly announced.
+- Use a `<figure>`/`<figcaption>` with a `<blockquote>` to convey the quote-and-attribution relationship semantically.
+- Stack the columns on mobile with a single-column grid and switch to `md:grid-cols-2` on larger screens.
+- The gotcha is performance—load a lightweight thumbnail and defer the actual video embed until the user activates the play button.

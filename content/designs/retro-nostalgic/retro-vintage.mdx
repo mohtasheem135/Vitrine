@@ -1,0 +1,125 @@
+---
+slug: retro-vintage
+title: "Retro / Vintage"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: retro-vintage
+tags: [earth-tones, seventies, badges, script, texture]
+summary: A warm analog-era look built on muted earth tones, 70s palettes, serif and script type and worn badge graphics.
+difficulty: beginner
+stack: [css, tailwind]
+preview: retro-vintage
+images: { cover: "", gallery: [] }
+whatItIs: A nostalgic mid-century-to-70s style using sun-faded earth colors, classic serif and script lettering and emblem badges.
+whereToUse: [Craft and coffee brand pages, Artisan product packaging mockups, Heritage or anniversary microsites]
+whenNotToUse: [Cutting-edge tech product launches, High-contrast data-heavy dashboards]
+related: [mid-century-modern, risograph, grunge]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a retro / vintage CARD with a circular Est. 1974 badge, a mustard #D9A441
+      and burnt orange #C75B39 palette on cream #F2E8D5, a chunky serif title and a
+      script subtitle, finished with a faint paper grain.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full retro / vintage HERO section.
+      Palette: mustard #D9A441, burnt orange #C75B39, avocado #6B8E4E, cream #F2E8D5, cocoa #4A3526.
+      Type: a sturdy Cooper / Clarendon serif headline, a flowing script accent line, condensed sans labels.
+      Motifs: circular sunburst badge with arched lettering, ribbon banner, star accents.
+      Texture: aged paper grain plus a low halftone overlay, soft warm drop shadows.
+      Layout: rounded warm panels, a vintage stamp-style CTA, supporting blurb and badge row.
+      Keep serif and script copy above 4.5:1 on cream and never set body text in script.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable retro / vintage CARD component.
+      Props: title, scriptSubtitle, badgeText, body, ctaLabel, tone (mustard | orange | avocado).
+      Tokens: mustard #D9A441, burnt orange #C75B39, avocado #6B8E4E, cream #F2E8D5, cocoa #4A3526.
+      Borders: thick 4px rounded frame in the tone color, circular badge ring.
+      Shadows: soft warm offset drop shadow, faint inset paper-grain texture.
+      Type: Cooper / Clarendon serif title, script accent, condensed sans label row.
+      Include a stamp-style CTA button variant and hover lift.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production retro / vintage DESIGN-TOKEN system.
+      Colors: mustard #D9A441, burnt orange #C75B39, avocado #6B8E4E, cream #F2E8D5, cocoa #4A3526.
+      Type scale: Cooper / Clarendon serif display 48/36/28, script accent 24, condensed sans 14/12 labels.
+      Spacing: 4px base, 8 / 12 / 24 / 48 rhythm. Radius: 12 panels, 9999 badges and stamps.
+      Elevation: soft warm shadow ramp e1 to e3 plus a paper-grain inset.
+      Recipes: badge emblem, ribbon banner, stamp CTA, rounded warm panel.
+      A11y: serif and script copy above 4.5:1 on cream, no long passages in script, texture opacity capped so labels stay legible. Deliver responsive Tailwind.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a retro / vintage BUTTONS and INPUTS gallery.
+      Buttons: stamp-style primary in burnt orange #C75B39, mustard #D9A441 secondary, avocado outline,
+      each with a thick rounded frame and soft warm shadow, plus hover and disabled states.
+      Inputs: cream #F2E8D5 fields with cocoa #4A3526 serif labels, faint paper-grain fill,
+      focus ring in mustard. Include a badge toggle and a script-labeled checkbox.
+      Use cream surfaces and keep all text above 4.5:1.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the PRICING section to a retro / vintage look.
+      Map tiers onto cream #F2E8D5 cards with thick burnt orange #C75B39 frames and a circular
+      mustard #D9A441 Best Value badge. Headline prices in a Cooper / Clarendon serif, set the
+      tier name in script. Add a stamp-style CTA per card and a faint paper-grain background.
+      Reuse the current pricing data and grid; only swap presentation, tokens and classes.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a retro / vintage LOGIN screen.
+      Center a cream #F2E8D5 card with a thick burnt orange #C75B39 frame and a circular
+      Est. badge at the top. Email and password inputs sit on faint paper grain with cocoa
+      #4A3526 serif labels and mustard focus rings. Primary sign-in is a stamp-style button,
+      with a script Forgot password link. Add a ribbon header and keep all copy above 4.5:1.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a retro / vintage UI on cream #F2E8D5 with mustard #D9A441 and burnt orange #C75B39,
+      a Cooper-style serif plus script accent, a circular badge, and a faint paper grain.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the retro / vintage style with a Travel Poster twist. Keep the mustard, burnt
+      orange and avocado earth tones and serif-plus-script type, but add a banded sunset
+      landscape, an arched destination badge, and screen-printed ribbon banners.
+---
+
+## Origins & feel
+
+Retro and vintage design revives the warm commercial graphics of the 1950s through 1970s, from diner signage to record sleeves and travel posters. It feels cozy, handmade and trustworthy, leaning on sun-faded colors and tactile print textures that evoke memory and craft.
+
+## Signature traits
+
+- **Color**: mustard, burnt orange, avocado, cream and cocoa earth tones.
+- **Type**: chunky serifs, flowing scripts and condensed sans labels.
+- **Shape-shadow-texture**: rounded panels, paper grain, halftone, soft shadows.
+- **Motifs**: circular badges, sunbursts, ribbons, stars and stamps.
+
+## How to build it
+
+```tsx
+<section className="bg-[#F2E8D5] p-12 text-[#4A3526] [background-image:radial-gradient(rgba(74,53,38,.06)_1px,transparent_1px)] [background-size:4px_4px]">
+  <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-4 border-[#C75B39] bg-[#D9A441] text-center text-xs font-bold uppercase tracking-widest text-[#4A3526]">
+    Est. 1974
+  </div>
+  <h1 className="mt-6 text-center font-serif text-5xl font-bold text-[#C75B39]">Roastery</h1>
+  <p className="text-center font-serif italic text-[#6B8E4E]">small batch, slow brewed</p>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for craft, food and heritage brands wanting warmth and trust.
+- Overusing texture and script can muddy readability, so keep body copy clean.
+- Accessibility: verify earth-tone text meets 4.5:1 on cream and never set long paragraphs in script.
+
+## Applying it across surfaces
+- **Hero:** Circular sunburst badge, serif headline and script accent over warm paper grain.
+- **Cards:** Thick burnt orange frames on cream with a stamp CTA and arched badge.
+- **Buttons & inputs:** Stamp-style buttons and grain-textured cream fields with mustard focus rings.
+- **Pricing / Auth:** Tier cards and login frames carry a Best Value badge, ribbon header and serif prices.

@@ -1,0 +1,172 @@
+---
+slug: debounce-throttle
+title: Debounce & Throttle
+pillar: frontend-architecture
+category: performance
+subcategory: debounce-throttle
+tags: [performance, debounce, throttle, events, react]
+summary: Rate-limiting how often an expensive handler runs in response to rapid events so search, scroll, and resize stay responsive.
+difficulty: intermediate
+stack: [react, typescript]
+preview: debounce-throttle
+images:
+  cover: ""
+  gallery: []
+whatItIs: Two related techniques that cap how frequently a handler fires, debounce waits for activity to stop before running once, throttle runs at most once per fixed interval during continuous activity.
+whereToUse:
+  - Search inputs that fire a request on every keystroke
+  - Scroll and resize handlers that recompute layout frequently
+  - Autosave or validation triggered by rapid user typing
+whenNotToUse:
+  - Discrete one-off events like a button submit that fires once
+  - Cases where every single event must be processed exactly
+related: [avoiding-rerenders, memoization, web-vitals]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the difference between debounce and throttle and show a debounced search
+      input hook in React plus TypeScript.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain debounce versus throttle in React 19 plus TypeScript with a clear timing
+      diagram in prose. Show a before where a search fires a request on every keystroke,
+      then an after using a debounced value hook. Also show a throttled scroll handler.
+      Explain leading versus trailing edges and cleanup on unmount.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a debounced search and a throttled scroll position tracker in React plus
+      TypeScript. Build a reusable useDebouncedValue hook and a useThrottledCallback
+      hook, handle cleanup of timers, and explain which technique fits each case and why.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for debounce and throttle in React plus TypeScript.
+      Cover lodash.debounce versus custom hooks, leading and trailing options, canceling
+      pending calls on unmount, AbortController for in-flight search requests, and how to
+      measure handler call frequency before and after. Profile first.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Find handlers in my repo that fire on every keystroke, scroll, or resize and cause
+      excess work or requests. Add debounce or throttle as appropriate with proper timer
+      cleanup, keep types intact, and explain each choice between the two.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show how to debounce a search input and throttle a scroll handler so they do not
+      run on every event.
+---
+
+## What it is
+
+Debounce and throttle both limit how often a function runs in response to a burst of
+events, but they answer different questions. **Debounce** says wait until the events
+stop, then run once — ideal for "the user finished typing." **Throttle** says run at
+most once every N milliseconds while events keep coming — ideal for "update as we
+scroll, but not 200 times a second." Both protect expensive work from being called
+far more often than it is useful.
+
+## The analogy
+
+Picture an elevator. **Debounce** is the elevator that waits a few seconds after the
+last person presses the button before closing the doors — if someone keeps arriving,
+it keeps waiting, and only departs once the rush settles. **Throttle** is an elevator
+on a fixed schedule that leaves every ten seconds no matter how many buttons are
+pressed in between. One waits for calm; the other obeys a steady clock.
+
+## Why it matters
+
+The principle is **do less work** and **do it later**: an event handler bound to
+keystrokes or scroll can fire dozens of times per second, and running expensive work
+each time floods the network or pins the CPU. **The main thread is sacred** — a
+scroll handler that recomputes layout on every pixel causes jank and a poor INP. The
+user-facing payoff is a responsive UI and far fewer wasted requests. **Measure
+first**: log how often the raw handler fires before deciding which technique fits.
+
+## How it works
+
+A debounced-value hook for search — the query only updates after typing pauses:
+
+```ts
+import { useEffect, useState } from "react";
+
+export function useDebouncedValue<T>(value: T, delay = 300): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(id);
+  }, [value, delay]);
+  return debounced;
+}
+```
+
+Used in a search field — one request after the user settles, not per keystroke:
+
+```tsx
+function Search() {
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query, 300);
+
+  useEffect(() => {
+    if (!debouncedQuery) return;
+    const controller = new AbortController();
+    fetch(`/api/search?q=${debouncedQuery}`, { signal: controller.signal });
+    return () => controller.abort();
+  }, [debouncedQuery]);
+
+  return <input value={query} onChange={(e) => setQuery(e.target.value)} />;
+}
+```
+
+A throttled callback for scroll — runs at most once per interval:
+
+```ts
+import { useCallback, useRef } from "react";
+
+export function useThrottledCallback<A extends unknown[]>(
+  fn: (...args: A) => void,
+  interval = 100
+) {
+  const last = useRef(0);
+  return useCallback(
+    (...args: A) => {
+      const now = Date.now();
+      if (now - last.current >= interval) {
+        last.current = now;
+        fn(...args);
+      }
+    },
+    [fn, interval]
+  );
+}
+```
+
+## Real-world examples
+
+`lodash.debounce` and `lodash.throttle` are the battle-tested utilities, with
+leading and trailing edge options and a `cancel` method. Many teams instead write a
+small `useDebouncedValue` hook as above to keep React state in sync cleanly. Search
+boxes almost always debounce and pair with an `AbortController` to cancel stale
+requests; scroll, resize, and mousemove handlers almost always throttle.
+
+## When to reach for it (and when not)
+
+Reach for debounce when only the final state matters after a flurry — search,
+autosave, validation. Reach for throttle when you want steady periodic updates during
+continuous motion — scroll position, progress bars, drag. Do not apply either to
+discrete events like a single submit click; there is nothing to rate-limit, and you
+would only add latency.
+
+## Pitfalls
+
+- **Forgetting cleanup.** A pending timer that fires after unmount can set state on a
+  dead component; always clear timers in the effect's cleanup.
+- **Stale closures.** A debounced function created once may capture old props or
+  state; key it on dependencies or use a ref to read fresh values.
+- **Wrong delay.** Too short defeats the purpose; too long makes the UI feel sluggish.
+  Tune against real input timing.
+- **Dropping the last event.** A leading-only throttle can skip the final update;
+  ensure a trailing call so the latest value is not lost.

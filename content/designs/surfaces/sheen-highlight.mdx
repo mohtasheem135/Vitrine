@@ -1,0 +1,94 @@
+---
+slug: sheen-highlight
+title: Sheen / Specular Highlight
+pillar: visual-effects
+category: surfaces
+subcategory: sheen-highlight
+tags: [sheen, specular, highlight, shine, transform]
+summary: A diagonal white gradient streak swept across a surface to fake a glossy specular shine.
+difficulty: beginner
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: sheen-highlight
+whatItIs: A narrow diagonal white gradient band that translates across an element to mimic a passing light reflection.
+whereToUse:
+  - Hover shine on buttons and call-to-action chips
+  - Skeleton loading shimmers across placeholder blocks
+  - Glossy cards and badges that need a premium catch of light
+whenNotToUse:
+  - On large text blocks where the sweep distracts from reading
+  - When a flat matte aesthetic is intended
+related: [chrome-surface, holographic-foil, glowing-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a glossy sheen sweep to this button on hover. Use a diagonal
+      white-transparent linear-gradient streak that translateX moves across
+      the element, clipped with overflow-hidden.
+  - tool: claude
+    variant: detailed
+    body: |
+      Add a specular sheen to the hero button. Requirements:
+      - a pseudo-element with linear-gradient(110deg, transparent,
+        rgba(255,255,255,0.6), transparent) sized to a narrow band
+      - skew it and animate transform translateX from -150% to 150%
+      - parent has overflow-hidden so the streak is masked to the shape
+      - trigger on hover, ease-out, around 0.8s
+      - never reduce the underlying label contrast
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable Sheen wrapper component. Props: duration (default 0.8s),
+      intensity (default 0.6). Render an ::after with background
+      linear-gradient(110deg, transparent 30%, rgba(255,255,255,var(--intensity))
+      50%, transparent 70%); transform skewX(-20deg) translateX(-150%);
+      animate to translateX(150%) on hover; parent overflow-hidden.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production sheen sweep that animates only transform for GPU
+      compositing. Wrap the animation in prefers-reduced-motion so it stays
+      static. Keep the highlight as a non-interactive pseudo-element with
+      pointer-events none, and ensure the streak never lowers label contrast
+      below AA at its brightest frame.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 primary button with a diagonal white sheen streak that
+      sweeps across on hover using a skewed linear-gradient and translateX
+      transform, with overflow-hidden clipping it to the rounded shape.
+  - tool: generic
+    variant: minimal
+    body: |
+      Add a diagonal white-to-transparent gradient streak that translateX
+      sweeps across the element, clipped with overflow-hidden, on hover.
+---
+
+## How it works
+
+The sheen is a single diagonal band of `linear-gradient(110deg, transparent, rgba(255,255,255,0.6), transparent)` rendered on a pseudo-element. It is skewed and parked off-screen at `translateX(-150%)`, then animated to `translateX(150%)`, sliding the bright stripe across the surface. The parent uses `overflow: hidden` so the streak is clipped to the element shape, reading as a specular highlight catching the edge of glossy material.
+
+## Build it
+
+```css
+.sheen { position: relative; overflow: hidden; }
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.6) 50%, transparent 70%);
+  transform: skewX(-20deg) translateX(-150%);
+}
+.sheen:hover::after {
+  transition: transform 0.8s ease-out;
+  transform: skewX(-20deg) translateX(150%);
+}
+```
+
+## Tips & gotchas
+
+- Only `transform` animates here, so the sweep stays on the GPU compositor and never triggers layout.
+- Set `pointer-events: none` on the highlight so it never intercepts clicks.
+- Wrap the animation in `prefers-reduced-motion: reduce` to hold the sheen static for motion-sensitive users.

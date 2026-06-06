@@ -1,0 +1,124 @@
+---
+slug: shared-element
+title: Shared Element
+pillar: motion-animation
+category: transitions
+subcategory: shared-element
+tags: [shared-element, layoutid, magic-motion, framer-motion, morph]
+summary: An element appears to travel and morph between two layouts by sharing a layoutId, so a thumbnail grows seamlessly into a detail view.
+difficulty: advanced
+stack: [react, tailwind, framer-motion]
+preview: shared-element
+images:
+  cover: ""
+  gallery: []
+whatItIs: A shared element transition gives two separate components the same layoutId so framer-motion interpolates position, size, and style between them when one unmounts and the other mounts, creating a continuous morph often called magic motion.
+whereToUse:
+  - Expanding a card or thumbnail into a full detail or modal view
+  - Moving an active indicator between tabs or nav items
+  - Promoting a list row into a focused overlay
+whenNotToUse:
+  - When the two elements differ wildly in content and the morph reads as a glitch
+  - Inside long virtualized lists where the source may be unmounted off-screen
+related: [page-transition, modal-enter, card-flip]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React shared-element transition with framer-motion: a grid
+      thumbnail and an expanded detail view share the same layoutId so the
+      image morphs between them. Tailwind for layout.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a shared-element (magic motion) transition in React, Tailwind,
+      framer-motion. A grid of cards; clicking one expands it into a centered
+      detail panel. Give the card image and title matching layoutId values in
+      both the grid item and the expanded view so framer-motion animates
+      position and size between them. Wrap the expanded view in AnimatePresence
+      so it also fades its backdrop. Honor prefers-reduced-motion with an
+      instant swap.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement magic-motion shared element transitions with framer-motion.
+      Explain how layoutId links two unmounted/mounted elements and how the
+      LayoutGroup or shared root keeps them coordinated. Build a photo grid
+      that expands a tile into a lightbox, sharing layoutId for the image and
+      caption. Cover why both elements must mount within the same React tree
+      and how to avoid layout shift in surrounding content.
+  - tool: gemini
+    variant: production
+    body: |
+      Production shared-element transition for a React app. Use framer-motion
+      layoutId to morph a list thumbnail into a detail route. Address: keeping
+      source and target in one layout tree, performance with transform-based
+      layout animation, interrupting mid-flight when the user navigates away,
+      and a prefers-reduced-motion fallback that cross-cuts without movement.
+      Provide a clean useReducer-driven selected-id state.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a gallery where clicking a thumbnail morphs it into a large
+      centered card using framer-motion layoutId magic motion. Tailwind,
+      dark-mode friendly, AnimatePresence backdrop fade, click-outside to
+      collapse. Smooth spring layout transition.
+  - tool: generic
+    variant: minimal
+    body: |
+      Morph a thumbnail into a detail view by giving both elements the same
+      layoutId in framer-motion. Add a reduced-motion instant fallback.
+---
+
+## How it works
+
+Framer-motion tracks elements by `layoutId`. When a component with a given `layoutId` unmounts and another with the *same* id mounts, the library reads the source's bounding box and animates the new element from that geometry to its own — interpolating position, size, and border-radius on the GPU via transforms. The two elements never coexist visually; one hands its layout off to the other, producing a single morphing object. Both must live in the same React render tree so framer-motion can correlate them.
+
+## Build it
+
+```tsx
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+
+export function Gallery({ items }: { items: { id: string; src: string }[] }) {
+  const [active, setActive] = useState<string | null>(null);
+  return (
+    <>
+      <div className="grid grid-cols-3 gap-4">
+        {items.map((it) => (
+          <motion.img
+            key={it.id}
+            layoutId={`img-${it.id}`}
+            src={it.src}
+            onClick={() => setActive(it.id)}
+            className="cursor-pointer rounded-xl"
+          />
+        ))}
+      </div>
+      <AnimatePresence>
+        {active && (
+          <motion.div
+            className="fixed inset-0 grid place-items-center bg-black/60"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setActive(null)}
+          >
+            <motion.img
+              layoutId={`img-${active}`}
+              src={items.find((i) => i.id === active)!.src}
+              className="max-h-[80vh] rounded-2xl"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, skip the morph entirely and toggle visibility instantly — the traveling layout animation is the most disorienting part for sensitive users.
+- Source and target must share one React tree; a `layoutId` that only exists after unmount has nothing to animate from.
+- Wrap groups in `LayoutGroup` if multiple independent shared elements could collide on the same id.

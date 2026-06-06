@@ -1,0 +1,155 @@
+---
+slug: single-plan-pricing
+title: Single-Plan Pricing
+pillar: sections-blocks
+category: pricing-sections
+subcategory: single-plan-pricing
+tags: [pricing, single, centered, checklist, conversion]
+summary: A focused pricing section with one centered plan card showing a big price and a feature checklist.
+difficulty: beginner
+stack: [react, tailwind]
+preview: single-plan-pricing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete pricing section built around a single centered card with a prominent price, a checklist of everything included, and one strong call to action.
+whereToUse:
+  - Products that offer exactly one plan
+  - Lifetime or one-time purchase offers
+  - Early-stage products keeping pricing simple
+whenNotToUse:
+  - Products with multiple tiers to compare
+  - Pages that need a feature comparison across plans
+related: [three-tier-pricing, pricing-with-faq]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete single-plan pricing section in React and Tailwind. One
+      centered card with a plan name, a big price, a short description, a checklist
+      of included features with check icons, and one prominent CTA button. Use
+      semantic HTML, make it responsive, and keep it accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained SinglePlanPricing component in React and Tailwind. It
+      renders one centered card on a section background. Inside the card put a plan
+      name, an optional "one-time" or "per month" price with a large numeral, a
+      one-line value proposition, a checklist of six to eight included features
+      each with a check icon, a primary CTA, and a small reassurance line
+      underneath such as a money-back note. Constrain the card width and center it
+      with mx-auto, use a section heading above the card, render the features as a
+      semantic list, and ensure the layout looks good from narrow mobile up to
+      desktop with comfortable padding.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete React and Tailwind pricing section for a product with a
+      single plan. Center one card on the page with a constrained max width. The
+      card shows the plan name, a large price with a period suffix, a short
+      description, a checklist of included features using check icons, a big
+      primary CTA button, and a small trust line below such as "Cancel anytime".
+      Use semantic markup with a section, heading, and an unordered list for
+      features, keep good contrast and a visible focus ring on the button, and make
+      it fully responsive with sensible spacing on mobile.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready SinglePlanPricing section in React with
+      TypeScript and Tailwind. Define a Plan interface (name, price, period,
+      description, features string array, ctaLabel) and a typed constant. Render a
+      single centered card using semantic markup: a section with an accessible
+      heading, the price in a clearly labeled element, and a ul of features with
+      decorative check icons hidden from assistive tech. Give the CTA a descriptive
+      accessible name and a focus-visible ring, ensure sufficient color contrast,
+      and handle edge cases like a very long feature list or a missing period
+      suffix. Make the card width responsive and document how to connect the CTA to
+      a checkout.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an elegant single-plan pricing section in React and Tailwind. One
+      centered card with a soft shadow, rounded-2xl corners, and a subtle gradient
+      or ring accent. Show a large price, a short pitch, a clean checklist with
+      lucide-react check icons, and a full-width primary CTA. Add full dark mode
+      with dark: variants, a hover lift on the card, and a small trust line under
+      the button. Keep the composition airy and centered, responsive from mobile up.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible single-plan pricing section as one React
+      and Tailwind component. A centered card with a big price, a feature checklist
+      using check icons, and one clear CTA. Use semantic HTML and a constrained,
+      centered width.
+---
+
+## What it is
+
+A single-plan pricing section centers one card that carries the whole offer: a
+prominent price, a concise pitch, a checklist of everything included, and one
+unambiguous call to action. With no competing tiers, the layout focuses entirely
+on the decision to buy, and the card stays comfortably readable from mobile to
+desktop.
+
+## Build it
+
+```tsx
+import { Check } from "lucide-react";
+
+const plan = {
+  name: "Pro",
+  price: "$149",
+  period: "one-time",
+  description: "Everything you need, paid once. No subscriptions.",
+  cta: "Get lifetime access",
+  features: [
+    "Unlimited projects",
+    "All current and future templates",
+    "Priority email support",
+    "Commercial license",
+    "Free updates for life",
+    "30-day money-back guarantee",
+  ],
+};
+
+export default function SinglePlanPricing() {
+  return (
+    <section aria-labelledby="single-plan-heading" className="px-4 py-16">
+      <h2 id="single-plan-heading" className="mb-8 text-center text-3xl font-bold tracking-tight">
+        One plan, everything included
+      </h2>
+      <article className="mx-auto max-w-md rounded-2xl border border-slate-200 p-8 shadow-lg">
+        <h3 className="text-lg font-semibold">{plan.name}</h3>
+        <p className="mt-1 text-sm text-slate-500">{plan.description}</p>
+        <p className="mt-6 flex items-baseline gap-2">
+          <span className="text-5xl font-bold">{plan.price}</span>
+          <span className="text-sm text-slate-400">{plan.period}</span>
+        </p>
+        <ul className="mt-8 space-y-3 text-sm">
+          {plan.features.map((f) => (
+            <li key={f} className="flex items-start gap-2">
+              <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
+              <span>{f}</span>
+            </li>
+          ))}
+        </ul>
+        <button className="mt-8 w-full rounded-lg bg-indigo-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
+          {plan.cta}
+        </button>
+        <p className="mt-3 text-center text-xs text-slate-400">Cancel anytime. No questions asked.</p>
+      </article>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Constrain the card with `max-w-md mx-auto` so it stays readable and centered
+  instead of stretching across wide viewports.
+- Lead with the price and keep the feature list to the essentials; a single plan
+  earns trust through clarity, not length.
+- Give the CTA a descriptive label and a focus-visible ring for keyboard users.
+- Gotcha: a long checklist can dwarf the price on mobile; cap it or split into a
+  "core" list with a "and more" link so the price stays the visual anchor.
+- Decorate the check icons with `aria-hidden` and rely on the text for meaning.

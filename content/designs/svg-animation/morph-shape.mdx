@@ -1,0 +1,93 @@
+---
+slug: morph-shape
+title: Morph Shape
+pillar: motion-animation
+category: svg-animation
+subcategory: morph-shape
+tags: [svg, morph, path, tween, interpolation]
+summary: Smoothly tween one SVG path into another by interpolating their d-attributes, turning a square into a circle or one icon into the next.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: morph-shape
+images: { cover: "", gallery: [] }
+whatItIs: A shape-to-shape transition that interpolates between two SVG path definitions point by point, so the geometry of one form flows into another rather than cross-fading.
+whereToUse:
+  - Play/pause or menu/close icon toggles
+  - Hero graphics that cycle through related silhouettes
+  - State changes where one symbol becomes another
+whenNotToUse:
+  - When the two paths have wildly different point counts and no normalization
+  - For simple opacity swaps where a cross-fade is cheaper and clearer
+related: [blob-morph, draw-path, animated-line-icon]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Morph one SVG path into another by animating the d attribute between two
+      compatible path strings.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + Framer Motion shape morph. Use framer-motion's
+      animate on the path d between two strings that share the same command
+      structure and point count. Toggle on click between shape A and shape B
+      with a spring transition. Note that both paths must have matching command
+      sequences for a clean interpolation, and gate the animation under
+      prefers-reduced-motion to snap between states.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an SVG path morph from a rounded square to a circle. Explain
+      why both paths must have equal numbers of cubic bezier segments and how
+      to author a circle from four C commands so it interpolates cleanly with
+      the square. Provide the two d strings and a Framer Motion animate call
+      with an easeInOut transition.
+  - tool: gemini
+    variant: production
+    body: |
+      Production morph-shape component. Accept an array of path strings and an
+      active index, animate the d attribute with Framer Motion, and normalize
+      point counts ahead of time so interpolation never glitches. Add a
+      flip-flop demo, respect prefers-reduced-motion, and keep viewBox stable
+      across all shapes so nothing scales unexpectedly.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a morphing SVG icon that toggles between a hamburger and an X
+      by animating path d values. Use Framer Motion, a spring transition,
+      consistent point counts, currentColor stroke, and Tailwind for the
+      button shell.
+  - tool: generic
+    variant: minimal
+    body: |
+      Tween between two SVG path d-attributes so one shape morphs into another.
+---
+
+## How it works
+
+SVG path morphing interpolates the numbers inside two `d` attributes. For the result to look right, both paths must describe their geometry with the same sequence of commands and the same number of points; the renderer then linearly blends each coordinate. Libraries like Framer Motion (or Flubber for mismatched paths) handle the tween. A square and a circle morph cleanly only when both are authored as four cubic-bezier segments so each control point has a counterpart.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+
+const SQUARE = "M20 20 C20 20 80 20 80 20 C80 20 80 80 80 80 C80 80 20 80 20 80 C20 80 20 20 20 20";
+const CIRCLE = "M20 50 C20 33 33 20 50 20 C67 20 80 33 80 50 C80 67 67 80 50 80 C33 80 20 67 20 50";
+
+export function Morph({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 100 100" className="w-24">
+      <motion.path animate={{ d: on ? CIRCLE : SQUARE }}
+        transition={{ type: "spring", stiffness: 120 }}
+        fill="#111" />
+    </svg>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Match command counts between source and target paths, or interpolation jumps; use Flubber to normalize mismatched paths.
+- Keep a single fixed `viewBox` so morphing geometry never rescales mid-tween.
+- For `prefers-reduced-motion: reduce`, swap `d` instantly with `transition={{ duration: 0 }}` so users see the end state without the morph.

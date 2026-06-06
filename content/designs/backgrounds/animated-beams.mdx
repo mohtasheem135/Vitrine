@@ -1,0 +1,88 @@
+---
+slug: animated-beams
+title: Animated Beams
+pillar: visual-effects
+category: backgrounds
+subcategory: animated-beams
+tags: [background, beams, light, gradient, animation]
+summary: Diagonal light beams sweeping across a dark surface — skewed gradient strips that translate on loop.
+difficulty: intermediate
+stack: [react, tailwind, css]
+whatItIs: Skewed strips filled with a soft linear-gradient highlight, translated across the viewport so bands of light appear to sweep diagonally over a dark background.
+preview: animated-beams
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Dark hero and CTA backdrops
+  - Product and launch announcement sections
+  - Premium or tech-brand themes
+whenNotToUse:
+  - Behind body text without a dimming overlay
+  - When fast motion would feel busy or distracting
+related: [light-beams, animated-gradient, animated-blobs]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create animated light beams — two or three skewed strips filled with a soft
+      linear-gradient highlight, translated diagonally across a dark background on a
+      slow keyframe loop.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an animated-beams hero backdrop. Skew a wide container, place several
+      gradient strips inside (transparent to light to transparent), and translateX
+      them across so beams sweep diagonally. Stagger speeds and widths, keep the light
+      soft, and dim the center so a headline reads clearly over the sweep.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable Beams background component. Props — count, color, angle, speed,
+      width. Render a skewed wrapper with N gradient strips, each translating across on
+      its own duration and delay. Children render in an un-skewed layer above. Use
+      Tailwind for layout and inline style for the gradients and timing.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Beams component in React + TypeScript. Animate only
+      transform (translateX) so it runs on the compositor. Pause offscreen via
+      IntersectionObserver and disable the sweep under prefers-reduced-motion (a static
+      diagonal beam still looks good). GPU cost is low with few strips; avoid blur-heavy
+      glows. Add a dark overlay so text contrast stays AA where beams brighten.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create an animated beams background for a dark hero — diagonal bands of light
+      sweeping across. Make beam color and count configurable, fill the parent, and
+      place a headline and CTA above with strong contrast.
+  - tool: generic
+    variant: minimal
+    body: |
+      Dark background with diagonal bands of soft light sweeping across on a loop.
+---
+
+## How it works
+
+A wrapper is `skew`ed so everything inside tilts diagonally. Inside it sit a few
+strips, each filled with a `linear-gradient` that fades transparent to light to
+transparent — a soft beam. Animating each strip's `translateX` slides the
+highlight across the surface; staggered widths, speeds, and delays make several
+beams sweep past at different rhythms.
+
+## Build it
+
+```css
+.beams { position: absolute; inset: -20%; transform: skewX(-18deg); }
+.beam { position: absolute; top: 0; height: 100%; width: 14rem;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  animation: sweep 9s linear infinite; }
+.beam:nth-child(2){ width: 8rem; animation-duration: 13s; animation-delay: -4s; }
+@keyframes sweep { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+```
+
+## Tips & gotchas
+
+- Animate only `translateX` — it stays on the GPU; skew the wrapper once, statically.
+- Keep the highlight low-alpha and avoid heavy `blur` glows to keep paint cheap.
+- Stop the sweep under `prefers-reduced-motion` and add a dark overlay for **text contrast**.

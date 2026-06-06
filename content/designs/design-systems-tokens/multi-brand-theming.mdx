@@ -1,0 +1,180 @@
+---
+slug: multi-brand-theming
+title: Multi-Brand Theming
+pillar: frontend-architecture
+category: design-systems-tokens
+subcategory: multi-brand-theming
+tags: [multi-brand, white-label, theming, tokens, css-variables]
+summary: Serve multiple brands or white-label tenants from one codebase by swapping token sets at a theme boundary instead of forking components.
+difficulty: advanced
+stack: [react, tailwind, css]
+preview: multi-brand-theming
+images:
+  cover: ""
+  gallery: []
+whatItIs: Multi-brand theming runs one component codebase against several swappable token sets, each defining a brand identity, selected at a single theme boundary so brands share behavior but differ in appearance.
+whereToUse:
+  - White-label or multi-tenant SaaS where each customer needs its own brand
+  - Companies with a family of sub-brands sharing one platform
+  - Agencies maintaining many sites on one shared component library
+whenNotToUse:
+  - A single product with one permanent brand
+  - When brands differ in structure and behavior, not just visual tokens
+related: [theming-architecture, token-tiers, design-tokens]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain how to support multiple brands from one codebase using swappable token
+      sets, with a short CSS example per brand.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a multi-brand theming setup for a white-label React + Tailwind app. Define
+      a semantic token contract, provide two brand token sets that fulfill it, select
+      the brand at a single boundary via a data attribute, and show a component that
+      stays brand-agnostic. Explain how a new brand is added.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      We are turning our single-brand app into a white-label product. Help me introduce
+      a theme boundary and swappable brand token sets. Define the semantic contract every
+      brand must satisfy, show two brands, and explain how the brand is chosen per tenant
+      at runtime.
+  - tool: gemini
+    variant: production
+    body: |
+      Architect a production multi-brand system. Define a strict semantic token contract,
+      author per-brand token files, resolve the active brand from the tenant (subdomain
+      or config), inject the brand variables at the boundary with SSR support and no
+      flash, validate that every brand satisfies the contract and meets WCAG contrast,
+      and document the process for onboarding a new brand.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor this repo for multi-brand support. Extract a semantic token contract,
+      create two brand token files that override it under a data-brand attribute, set
+      the attribute at the app root from config, and keep all components brand-agnostic.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show two brand token sets as CSS scoped under data-brand attributes.
+---
+
+## What it is
+
+Multi-brand theming is theming taken to its logical end: **one codebase, many brands**.
+Every brand is a complete **token set** that satisfies the same **semantic contract** —
+the same names (`--bg`, `--primary`, `--font-display`, `--radius`) with brand-specific
+values. A single **theme boundary** (the app root, or a section) selects which brand's
+values are active. Components never know which brand they're rendering; they only read
+the contract.
+
+## The analogy
+
+Think of a **franchise**. Every location follows the same operations manual — same menu
+structure, same service flow, same kitchen layout (your components and semantic
+contract). But each franchise dresses the room differently: its own colors, logo,
+signage, music (the brand token set). A customer walks into any location and it *works*
+the same, yet feels like a distinct place. Head office doesn't rebuild the kitchen for
+each city — it ships a brand kit. Adding a new city means writing a new brand kit that
+fits the existing manual, not redesigning the restaurant.
+
+## Why it matters
+
+- **One codebase, N brands.** Fix a bug or ship a feature once; every brand inherits it.
+  Forking per brand multiplies maintenance by N and guarantees drift.
+- **The contract is the discipline.** A semantic token contract is the agreement every
+  brand must honor. As long as a new brand fills in `--primary`, `--bg`, `--font-body`,
+  etc., it just works — no component edits.
+- **Theme boundary as the swap point.** Brand selection happens in exactly one place
+  (root attribute, provider, or stylesheet). Everything downstream is reassignment.
+- **White-label speed.** Onboarding a tenant becomes authoring a token file, not a
+  development project.
+
+## How it works
+
+Define the contract as the default, then provide each brand as an override scoped to a
+`data-brand` boundary:
+
+```css
+/* the semantic contract every brand must fulfill */
+:root {
+  --bg: #ffffff;
+  --primary: #2563eb;
+  --primary-fg: #ffffff;
+  --radius: 8px;
+  --font-display: "Inter", sans-serif;
+}
+
+[data-brand="acme"] {
+  --primary: #e11d48;
+  --radius: 4px;
+  --font-display: "Poppins", sans-serif;
+}
+
+[data-brand="globex"] {
+  --primary: #059669;
+  --radius: 16px;
+  --font-display: "Sora", sans-serif;
+}
+```
+
+Select the brand once, at the boundary, from tenant config:
+
+```tsx
+// resolve brand from tenant (subdomain, config, session) once
+export default function RootLayout({ brand, children }: Props) {
+  return (
+    <html data-brand={brand} className="dark:dark">
+      <body className="bg-bg text-fg">{children}</body>
+    </html>
+  );
+}
+```
+
+Components consume the contract and stay brand-agnostic — they compose with theming
+architecture, so a brand can still have light and dark variants:
+
+```tsx
+// no brand knowledge here; just the semantic contract
+<button className="rounded-[var(--radius)] bg-[var(--primary)] text-[var(--primary-fg)] px-4 py-2">
+  Get started
+</button>
+```
+
+In Tailwind v4 you map the contract into `@theme inline` once and brands flow through
+the same utilities (`bg-primary`, `rounded`), regardless of which brand is active.
+
+## Real-world examples
+
+- **Shopify Polaris / storefront themes** dress one platform as countless merchant
+  brands.
+- **Atlassian** runs Jira, Confluence, and Trello on a shared design system with brand
+  expression layered on top.
+- **Vercel / Stripe-style white-label dashboards** swap accent and logo tokens per
+  customer.
+- **Style Dictionary** is commonly used to compile a brand-per-folder token source into
+  per-brand CSS bundles.
+- **Chakra / Radix Themes** expose accent and radius as swappable theme inputs that
+  approximate lightweight multi-brand.
+
+## When to reach for it (and when not)
+
+Reach for it when you genuinely serve **multiple brands or tenants** that differ mostly
+in *appearance* — color, type, radius, logo. It pays off the moment you'd otherwise
+maintain parallel codebases. Don't reach for it for a single brand (it's pure
+overhead), and don't force it when brands differ in **behavior, layout, or features** —
+that's a configuration or composition problem, not a token swap.
+
+## Pitfalls
+
+- **Contract drift.** If brands quietly add their own token names, the contract
+  fractures and components stop being brand-agnostic. Validate every brand against the
+  contract.
+- **Contrast per brand.** A button text color that passes on one brand's primary can
+  fail on another's. Check WCAG contrast for *every* brand, not just the default.
+- **Boundary leaks.** Hardcoding a brand value anywhere outside the boundary breaks the
+  swap. Audit for stray literals.
+- **Asset coupling.** Logos, fonts, and favicons are part of the brand too; treat them
+  as tokens/config, or one brand will render with another's mark.

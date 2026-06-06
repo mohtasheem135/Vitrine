@@ -1,0 +1,93 @@
+---
+slug: text-scramble
+title: Text Scramble
+pillar: motion-animation
+category: text-motion
+subcategory: text-scramble
+tags: [scramble, decode, glyph, random, terminal]
+summary: Letters cycle through random glyphs and settle into the final characters one by one, creating a decoding or hacker-style reveal.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: text-scramble
+images: { cover: "", gallery: [] }
+whatItIs: A decode effect where each character flickers through random symbols on an interval, then locks to its true letter on a staggered schedule so the word resolves left to right.
+whereToUse:
+  - Tech and security branding or terminal-themed hero text
+  - Word swaps where a label morphs into a new value
+  - Attention-grabbing CTA or stat reveals
+whenNotToUse:
+  - Body copy or anything users must read calmly
+  - High-frequency updates where constant flicker is fatiguing
+related: [typewriter, kinetic-typography, rotating-words]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a text scramble that flickers each character through random
+      glyphs on an interval, then locks letters to the final string one by
+      one for a decode effect.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a React TextScramble component. On mount, run a setInterval at
+      ~40ms. For each character track a settle frame; until its frame, show a
+      random glyph from a pool like "!<>-_\\/[]{}=+*". Increment a global
+      frame counter; once frame passes a per-char threshold (staggered so
+      earlier chars lock first), render the real character. Stop the interval
+      when all chars are settled. Pass the final string to aria-label and
+      mark the scrambling output aria-hidden.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a decode/scramble animation. Build a queue where each char
+      has a start frame and end frame; between them swap to a random glyph,
+      after end show the target char. Drive with requestAnimationFrame,
+      incrementing a frame counter and re-rendering the assembled string.
+      Explain how staggering start/end frames makes the word resolve left to
+      right, and how to randomize glyph swaps only every few frames.
+  - tool: gemini
+    variant: production
+    body: |
+      Production useScramble(text, { speed, glyphs }) hook using rAF. Returns
+      the current display string and a done flag. Stagger per-char settle
+      frames so the reveal sweeps across the word. Under
+      prefers-reduced-motion, return the final text immediately with no
+      scramble. Clean up rAF on unmount. TypeScript types; keep the real
+      string available for aria-label.
+  - tool: v0
+    variant: detailed
+    body: |
+      Scramble a stat number/label like "DECODED" — each letter flickers
+      through random symbols then locks left to right. Tailwind font-mono
+      tracking-wider. Use a JS interval and a glyph pool. Add a reduced-motion
+      fallback that shows the final text with no flicker.
+  - tool: generic
+    variant: minimal
+    body: |
+      Cycle each character through random glyphs on a fast interval, then
+      settle letters to the final word one at a time.
+---
+
+## How it works
+
+Each character is assigned a **settle frame** on a staggered schedule. A loop (interval or `requestAnimationFrame`) increments a global frame counter; for any character whose settle frame hasn't passed, it renders a **random glyph** pulled from a symbol pool, swapping it every few frames so it flickers. Once the counter passes a character's threshold, that slot locks to its real letter. Because thresholds increase left to right, the word appears to **decode** progressively, and the loop stops when the last character settles.
+
+## Build it
+
+```tsx
+const GLYPHS = "!<>-_\\/[]{}=+*";
+function scramble(target: string, frame: number) {
+  return [...target].map((ch, i) => {
+    const settleAt = i * 3 + 6;
+    if (frame >= settleAt) return ch;
+    return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+  }).join("");
+}
+// in a setInterval(40ms): setFrame(f => f + 1); render scramble(text, frame)
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, skip the flicker entirely and render the final string immediately.
+- **Accessibility:** the visible output is gibberish mid-animation, so expose the true text via `aria-label` and mark the scrambling node `aria-hidden` so screen readers never read random glyphs.
+- Only randomize a slot every 2-3 frames, not every frame, or the flicker reads as noise; clear the interval once `done` to save cycles.

@@ -1,0 +1,73 @@
+---
+slug: reading-a-design-into-a-prompt
+title: Reading a Design Into a Prompt
+summary: A checklist for translating a screenshot or reference you admire into precise words a model can rebuild, one observation at a time.
+kind: guide
+order: 11
+tags: [process, observation, reference, workflow]
+---
+
+You see a card or a hero somewhere and think "I want that." Then you type "make it look like this nice card" and get something generic, because the model never saw what you saw. The reason a reference is hard to reuse is that admiration is holistic — you absorb the whole feel at once — but a prompt needs the feel decomposed into measurable parts. Reading a design into a prompt is the skill of looking systematically and naming what your eye glossed over.
+
+## The observation checklist
+
+Walk the reference top to bottom against these dimensions. Each one becomes one or two lines in the brief. The goal is to convert "it looks good" into a list of decisions.
+
+- **Layout & grid.** How is it arranged? One column or split? How many columns in the grid, and what aligns to what? Is the content centered, left-aligned, or asymmetric?
+- **Spacing rhythm.** Is the spacing tight or generous? Is there a consistent step between elements (a 4px or 8px scale)? Where does extra breathing room appear — around the heading, between sections?
+- **Type scale & pairing.** How many sizes are in play? What is the contrast between the largest and smallest? One typeface or two — and is it serif display over sans body, or all sans? Weight contrast?
+- **Color & contrast.** How many colors really? Usually a neutral surface, a text color, and one accent. Is it light or dark? Where does the accent appear — only on the primary action?
+- **Depth & shadows.** Flat, or layered? Soft diffuse shadows or hard ones? Borders, or shadow-only separation? Any glass/blur surfaces?
+- **Motion.** If it is live: what moves on load, on hover, on scroll? How fast, how far, with what easing? If it is a static image, decide what *should* move.
+- **States.** What does hover, focus, active, disabled look like? These are easy to forget from a screenshot and they are where polish lives.
+
+## Turn each observation into a line
+
+Observation by observation, write the prompt line. Resist summarizing — "modern and clean" throws away everything you just noticed. Keep the specifics.
+
+## A worked example
+
+Suppose you are looking at a pricing card you like. Run the checklist out loud:
+
+- *Layout:* single card, vertical stack — plan name, price, feature list, button at the bottom.
+- *Spacing:* generous; roughly 24px between blocks, more above the button.
+- *Type:* three sizes — a small uppercase plan label, a large bold price, regular body for features. One sans typeface.
+- *Color:* near-white card on a light gray page; near-black text; a single indigo accent on the price and the button.
+- *Depth:* rounded corners, a soft diffuse shadow, a thin 1px border that is barely visible.
+- *Motion:* on hover the card lifts a few pixels and the shadow deepens.
+- *States:* button has a clear focus ring and a slightly darker hover.
+
+Now write it as a brief:
+
+```text
+Build a pricing card.
+
+Structure: a single vertical card — uppercase plan label at top, large
+bold price below it, a left-aligned feature list with check icons, and a
+full-width primary button pinned at the bottom.
+
+Spacing: generous; ~24px between blocks, ~32px above the button.
+
+Type: three steps — small uppercase tracked label, large bold price
+(text-4xl), regular body for features. One sans typeface.
+
+Color: near-white card (bg-white) on a light gray page; near-black text;
+one indigo accent used only on the price and the button.
+
+Depth: rounded-2xl, a soft diffuse shadow, a hairline 1px border.
+
+Motion: on hover the card rises 4px and the shadow deepens, 200ms ease-out.
+
+States: button has a darker hover and a visible focus ring; respect
+prefers-reduced-motion for the hover lift.
+
+Tech & output: React + Tailwind, one self-contained component.
+```
+
+Every line traces back to something you actually observed. Nothing is "make it nice."
+
+## If you can attach the image
+
+When your tool accepts images (Claude, v0, ChatGPT, Gemini), attach the reference *and* still write the checklist. The image anchors the overall feel; your words pin the exact spacing, type scale, and states the model would otherwise approximate. Image plus precise prose beats either alone.
+
+The [glossary](/learn/glossary) gives you the vocabulary for what you see — "diffuse shadow," "tracked label," "ease-out" — and the [Playground](/learn/playground) gives you the slots to drop each observation into. Compare your read against the [rewrites](/learn/rewrites) to see how vague impressions become precise lines.

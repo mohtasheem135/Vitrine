@@ -1,0 +1,73 @@
+---
+slug: corner-brackets
+title: Corner Brackets
+pillar: visual-effects
+category: borders-edges
+subcategory: corner-brackets
+tags: [border, hud, brackets, cyberpunk, frame]
+summary: Only the four corner L-brackets of a frame are drawn, evoking a HUD or targeting reticle without a full enclosing border.
+difficulty: beginner
+stack: [css, tailwind]
+whatItIs: A decorative frame that renders just the four corners as L-shaped brackets using partial borders on pseudo-elements, leaving the sides open.
+whereToUse:
+  - Cyberpunk or sci-fi HUD panels and overlays
+  - Scanner and targeting frames around images or QR codes
+  - Highlighting a selected region without boxing it in fully
+whenNotToUse:
+  - When a clean enclosed container reads as more trustworthy
+  - On tiny components where the brackets become indistinct
+related: [glowing-border, dashed-border, neon-glow]
+preview: corner-brackets
+images: { cover: "", gallery: [] }
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create corner brackets that draw only the four L-shaped corners of a frame using partial borders.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a HUD-style corner-bracket frame. Use two pseudo-elements with fixed-size square corners, each showing only two adjacent border edges, positioned at the four corners with an accent color.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write reusable CSS for corner brackets. Place ::before and ::after as small squares; on one set border-top and border-left, on the other border-bottom and border-right, then pin them to opposite corners so four L-brackets appear.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production corner-bracket component. Use background-gradient corners so it survives forced-colors mode, keep the brackets purely decorative with aria-hidden, and avoid animation by default while allowing an opt-in pulse outside prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React frame wrapper that renders four absolutely positioned corner brackets via pseudo-elements with a configurable color and length.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a box that shows only L-shaped brackets in each corner instead of a full border.
+---
+
+## How it works
+
+Instead of a continuous border, only the corners are drawn. A common technique uses two pseudo-elements sized as small squares: one shows only its top and left borders (covering two corners conceptually), the other only its bottom and right. Pinning fixed-length L-shapes to each corner leaves the sides empty, producing the open targeting-frame look.
+
+## Build it
+
+```css
+.brackets { position: relative; }
+.brackets::before, .brackets::after {
+  content: ""; position: absolute; width: 18px; height: 18px;
+  border: 2px solid #4ade80;
+}
+.brackets::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.brackets::after  { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+```
+
+```tsx
+// add two more spans for the remaining corners, or use a 4-gradient background
+```
+
+## Tips & gotchas
+
+- For all four corners in one node, use four `linear-gradient` backgrounds sized to the bracket length instead of pseudo-elements.
+- Mark the frame `aria-hidden` since it is purely decorative.
+- A single-color `linear-gradient` background survives `forced-colors` better than borders alone.

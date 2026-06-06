@@ -1,0 +1,80 @@
+---
+slug: lens-flare
+title: Lens Flare
+pillar: visual-effects
+category: glow-light
+subcategory: lens-flare
+tags: [radial-gradient, flare, glow, cinematic, dark-scene]
+summary: A bright radial hotspot with streaks and secondary rings simulates a camera lens flare over a dark scene.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+whatItIs: A composited light artifact built from a sharp radial-gradient core, thin crossing streaks, and faint offset secondary rings that mimic light bouncing inside a camera lens.
+preview: lens-flare
+whereToUse:
+  - Cinematic dark hero sections and product reveals
+  - Game or sci-fi UI backdrops needing a sense of a light source
+  - Accent over a focal point like a logo or headline on dark
+whenNotToUse:
+  - Over content that must be read, since the bright core lowers contrast nearby
+  - On light backgrounds where the flare has no dark scene to bloom against
+related: [light-beams, spotlight-beam, neon-glow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      provider: claude style: minimal body: | Give me CSS for a lens flare using a bright radial-gradient hotspot in warm white over a near-black background.
+  - tool: claude
+    variant: detailed
+    body: |
+      provider: claude style: detailed body: | Build a cinematic dark hero with a lens-flare. Layer a sharp white radial-gradient core, two thin crossing streaks via skewed gradient strips, and a couple of faint colored secondary rings offset along the light axis. Use filter blur on the soft layers. Provide CSS and markup.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      provider: chatgpt style: detailed body: | Write a reusable .lens-flare component made of stacked pseudo-elements: a radial-gradient core, linear-gradient streaks, and small radial rings. Give exact gradient stops, positions and filter:blur values, plus the HTML structure.
+  - tool: gemini
+    variant: production
+    body: |
+      provider: gemini style: production body: | Production lens-flare overlay. Mark it aria-hidden and pointer-events none, keep it off any text so contrast stays above 4.5:1, and prefer static composition over animation. Note filter:blur GPU cost on large areas. Provide CSS and notes.
+  - tool: v0
+    variant: detailed
+    body: |
+      provider: v0 style: detailed body: | Create a showcase dark panel with a lens-flare anchored top-right: bright radial core, diagonal streaks and faint secondary rings, plus a variant where the flare drifts on cursor move.
+  - tool: generic
+    variant: minimal
+    body: |
+      provider: generic style: minimal body: | Make a lens flare over a dark background using radial-gradient and a couple of streaks.
+---
+
+## How it works
+
+A flare is a stack of light artifacts. A tight `radial-gradient` makes the blown-out core, thin skewed `linear-gradient` strips form the streaks shooting across it, and small faint `radial-gradient` discs placed along the axis to the screen center stand in for the secondary reflections bouncing through the lens elements. A `filter: blur()` on the soft pieces sells the bloom.
+
+## Build it
+
+```css
+.lens-flare {
+  position: relative;
+  background: #06060a;
+}
+.lens-flare::before {     /* core */
+  content: "";
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 75% 30%,
+    rgba(255,255,255,.9) 0%, rgba(255,220,160,.4) 6%, transparent 14%);
+}
+.lens-flare::after {      /* secondary rings */
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 55% 45%, rgba(120,200,255,.25), transparent 4%),
+    radial-gradient(circle at 40% 55%, rgba(255,120,200,.2), transparent 5%);
+  filter: blur(2px);
+}
+```
+
+## Tips & gotchas
+
+- Keep the flare `aria-hidden` and `pointer-events: none` so it never blocks interaction or confuses assistive tech.
+- The bright core kills nearby contrast — keep important text away from it and verify 4.5:1 around the edges.
+- `filter: blur()` over a full-bleed layer is GPU-heavy; restrict blurred elements to small flare discs, not the whole scene.

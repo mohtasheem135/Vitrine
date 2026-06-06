@@ -1,0 +1,77 @@
+---
+slug: layered-parallax-cards
+title: Layered Parallax Cards (3D)
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: immersive-scroll
+tags: [3d, parallax, depth, perspective, transform-3d]
+summary: A card whose inner layers sit at different Z-depths, so they parallax dramatically as it rotates toward the cursor.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: layered-parallax-cards
+images:
+  cover: ""
+  gallery: []
+whatItIs: A CSS 3D scene where child elements are pushed forward with translateZ inside a preserve-3d parent, creating real depth and parallax on rotation — no WebGL needed.
+whereToUse:
+  - Showcase / hero cards that should feel physical
+  - Product highlights, app store-style features
+  - Interactive "wow" moments
+whenNotToUse:
+  - Touch-first interfaces (no hover)
+  - Content-dense UI where motion distracts
+  - When you must support very old browsers
+related: [3d-tilt-card, spotlight-card, glassmorphism-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a 3D parallax card in React + framer-motion: a perspective container,
+      a preserve-3d card that rotates toward the cursor, and a few children pushed
+      forward with translateZ so they parallax. Spring the rotation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ParallaxCard (React + TypeScript + framer-motion):
+      - Outer wrapper style perspective: 1000.
+      - Inner motion.div with transformStyle: 'preserve-3d', rotateX/rotateY driven
+        by cursor offset through springs, reset on leave.
+      - 3-4 children at increasing translateZ (0, 40px, 80px, 120px) so closer
+        layers move more.
+      - Clamp rotation to ~±15deg.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ParallaxCard in React + TypeScript: rAF-throttled
+      pointer math, clamped rotation, disabled on coarse pointers and reduced
+      motion, and configurable layer depths via a children API
+      (<ParallaxLayer depth={n}>). Ensure interactive children stay clickable at
+      depth and that there is no z-fighting. Note GPU compositing considerations.
+---
+
+## How it works
+
+The wrapper sets `perspective`. The card uses `transform-style: preserve-3d` and
+rotates toward the cursor (sprung for smoothness). Children are pushed toward the
+viewer with `translateZ` — larger Z = closer = more apparent movement, which is
+what produces the parallax. It's all CSS 3D; no WebGL.
+
+```tsx
+<div style={{ perspective: 1000 }}>
+  <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+    onMouseMove={/* set rotateX/rotateY from cursor */}>
+    <div style={{ transform: "translateZ(0px)" }} className="absolute inset-0 rounded-2xl bg-slate-900" />
+    <div style={{ transform: "translateZ(40px)" }} className="…" />
+    <div style={{ transform: "translateZ(80px)" }} className="…" />
+    <div style={{ transform: "translateZ(120px)" }} className="…" />
+  </motion.div>
+</div>
+```
+
+## Tips & accessibility
+
+- Closer layers (`translateZ` larger) should also be **smaller in count** — one
+  hero element popping forward reads best.
+- **Clamp** rotation to ~±15° and **spring** it; raw values feel jittery.
+- Disable on **touch** and under **`prefers-reduced-motion`**.
+- Keep interactive children at their own depth so they remain clickable.

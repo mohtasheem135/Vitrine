@@ -1,0 +1,70 @@
+---
+slug: conic-gradient
+title: Conic Gradient
+pillar: visual-effects
+category: gradients
+subcategory: conic-gradient
+tags: [gradient, conic, color-wheel, pie, css]
+summary: A color blend that sweeps around a center point like the hands of a clock.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: conic-gradient
+images:
+  cover: ""
+  gallery: []
+whatItIs: A background whose colors rotate around a center angle, perfect for color wheels, pie charts, and angular sweeps.
+whereToUse:
+  - Color wheels and hue pickers
+  - Pie and donut chart segments with hard stops
+  - Angular conic sheen behind cards or borders
+whenNotToUse:
+  - When you need a straight directional fade, where linear is simpler
+  - When targeting very old browsers without conic-gradient support and no fallback
+related: [radial-gradient, animated-gradient, linear-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      id: minimal tool: claude label: Quick prompt body: | Give me a CSS conic-gradient color wheel using conic-gradient(from 0deg, red, yellow, lime, cyan, blue, magenta, red) on a circular div.
+  - tool: claude
+    variant: detailed
+    body: |
+      id: detailed tool: claude label: Hero background body: | Build a section background with an angular conic sweep. Requirements: - Use conic-gradient(from 220deg at 50% 50%, #4f46e5, #06b6d4, #ec4899, #4f46e5) so it loops seamlessly. - Set background-size to cover the section and round it with border-radius if used as an accent disc. - Place high-contrast white text inside a frosted panel over the busy center.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      id: detailed tool: chatgpt label: Reusable util body: | Create a reusable React PieChart component built from a conic-gradient. Props: segments (array of color and percent). Compute cumulative stops so each segment is a hard band, e.g. conic-gradient(#4f46e5 0% 40%, #06b6d4 40% 75%, #ec4899 75% 100%). Render a circular div with border-radius 50%. Include TypeScript types.
+  - tool: gemini
+    variant: production
+    body: |
+      id: production tool: gemini label: Production body: | Ship a production conic color wheel. - Drive the from angle and stops with CSS custom properties. - Provide a linear-gradient or solid fallback for browsers lacking conic-gradient via @supports. - If you rotate it with animation, gate the motion behind prefers-reduced-motion. - Ensure any labels over the wheel meet WCAG AA by backing them with a solid chip.
+  - tool: v0
+    variant: detailed
+    body: |
+      id: detailed tool: v0 label: Showcase body: | Generate a v0 showcase of conic-gradient uses: a hue wheel, a three-slice pie, and an angular sheen disc. Each card renders the effect and shows its exact conic-gradient() CSS in a copy block.
+  - tool: generic
+    variant: minimal
+    body: |
+      id: minimal tool: generic label: One-shot body: | Write CSS for a two-slice pie using conic-gradient(#22c55e 0% 65%, #ef4444 65% 100%) on .pie with border-radius 50%.
+---
+
+## How it works
+
+`conic-gradient()` sweeps colors around a center, like sampling angles of a clock face. You set a starting angle with `from 220deg` and a center with `at 50% 50%`, then list color stops by angle or percentage. Unlike radial, the color changes with the angle rather than the distance. Using double-position stops such as `#4f46e5 0% 40%` creates hard pie slices; smooth stops create a continuous hue sweep. Repeat the first color at the end so a full rotation loops without a seam.
+
+## Build it
+
+```css
+.wheel {
+  width: 240px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, red, yellow, lime, cyan, blue, magenta, red);
+}
+```
+
+## Tips & gotchas
+
+- Wrap in `@supports (background: conic-gradient(red, blue))` and offer a linear fallback.
+- Double-position stops give crisp pie segments without manual angle math.
+- Conic centers are visually busy — back any overlaid text with a solid chip for contrast.

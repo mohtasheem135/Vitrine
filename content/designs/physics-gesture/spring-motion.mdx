@@ -1,0 +1,88 @@
+---
+slug: spring-motion
+title: Spring
+pillar: motion-animation
+category: physics-gesture
+subcategory: spring-motion
+tags: [spring, physics, stiffness, damping, framer-motion]
+summary: Natural spring-based motion driven by stiffness and damping instead of duration-based tweens.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: spring-motion
+images: { cover: "", gallery: [] }
+whatItIs: A motion model where movement is governed by a physics spring (stiffness, damping, mass) so elements ease in and settle organically rather than following a fixed timing curve.
+whereToUse:
+  - Buttons, cards, and panels that should feel alive when entering or moving
+  - Layout shifts where positions interpolate naturally
+  - Any UI where a tween feels mechanical and you want organic settling
+whenNotToUse:
+  - Precise time-synced sequences that must finish at an exact moment
+  - Large lists where per-element springs hurt performance
+related: [elastic, jelly-wobble, drag-throw]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate a card's scale and y with framer-motion using a spring
+      transition (type spring, stiffness 300, damping 30) instead of a tween.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion demo comparing spring vs tween.
+      Use transition={{ type: "spring", stiffness: 260, damping: 20, mass: 1 }}
+      on a motion.div so it overshoots slightly and settles. Add a useSpring
+      value bound to a slider so I can scrub stiffness/damping live.
+      Respect prefers-reduced-motion by falling back to a near-instant tween.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a framer-motion spring-motion component. A motion.div toggles
+      between two y positions on click using a spring (stiffness 400,
+      damping 28). Explain how stiffness raises speed and damping reduces
+      oscillation. Keep transform-only animation for GPU compositing.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + Tailwind + framer-motion Spring component.
+      Typed props for stiffness, damping, and mass with sensible defaults
+      (stiffness 300, damping 30, mass 1). Animate only transform properties,
+      gate motion behind useReducedMotion, and export a reusable wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A demo card that springs into place on mount. motion.div animates from
+      scale 0.9 + opacity 0 to scale 1 + opacity 1 with a spring transition
+      (stiffness 260, damping 20). Clean Tailwind styling, subtle overshoot.
+  - tool: generic
+    variant: minimal
+    body: |
+      Spring animation: animate a box with framer-motion using a spring
+      transition (stiffness, damping) so it settles naturally, not linearly.
+---
+
+## How it works
+
+A spring transition replaces a duration-and-easing tween with a physical model. Three numbers drive it: **stiffness** (pull strength toward the target — higher is faster and snappier), **damping** (friction that absorbs oscillation — lower lets it overshoot and bounce), and **mass** (inertia — higher feels heavier and slower). Framer Motion integrates this each frame, so the animation has no fixed length: it ends when the spring settles within a tolerance. The result reads as natural because real objects accelerate and decelerate this way.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+
+export function SpringCard() {
+  return (
+    <motion.div
+      initial={{ scale: 0.9, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ type: "spring", stiffness: 260, damping: 20, mass: 1 }}
+      className="h-32 w-32 rounded-2xl bg-indigo-500"
+    />
+  );
+}
+```
+
+## Tips & gotchas
+
+- Tune stiffness/damping together: high stiffness with low damping bounces hard; raise damping to calm it. A critically damped feel is around damping ≈ 2 × √stiffness.
+- Honor `prefers-reduced-motion` — use `useReducedMotion()` to swap in a `duration: 0` tween so motion-sensitive users get an instant change.
+- Springs animate continuously, so keep them on `transform`/`opacity` for GPU compositing; on touch/pointer-driven values prefer `useSpring` to smooth raw input.

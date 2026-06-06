@@ -1,0 +1,96 @@
+---
+slug: pulse-loop
+title: Pulse
+pillar: motion-animation
+category: attention-loops
+subcategory: pulse-loop
+tags: [pulse, loop, notification, ring, keyframes]
+summary: A dot that emits an expanding, fading ring on an infinite loop to gently draw the eye toward a notification or live status.
+difficulty: beginner
+stack: [css, tailwind]
+preview: pulse-loop
+images: { cover: "", gallery: [] }
+whatItIs: A looping attention cue where a solid dot stays put while a duplicate ring scales up and fades out behind it, creating a radar-like pulse that signals something is live or new.
+whereToUse:
+  - Unread notification or message badges
+  - Live or recording status indicators
+  - Map pins or markers highlighting a current location
+whenNotToUse:
+  - Static dashboards where a constant pulse becomes visual noise
+  - Multiple elements at once, which scatters attention instead of focusing it
+related: [heartbeat, wiggle, spinner]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a CSS pulse: a solid dot with a ring behind it that
+      infinitely scales from 1 to 2.2 while fading opacity 0.6 to 0.
+      Use a transform-only keyframe so it stays GPU-friendly.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a React notification dot with an infinite pulse ring.
+      Render a wrapper with a solid 12px center dot, plus an absolutely
+      positioned ::before ring of the same color. Animate the ring with
+      @keyframes pulse { 0% { transform: scale(1); opacity: 0.6 }
+      100% { transform: scale(2.4); opacity: 0 } } running 1.8s ease-out
+      infinite. Keep the center dot static so the eye has an anchor.
+      Animate only transform and opacity. Gate the loop behind
+      prefers-reduced-motion and expose a color prop.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a radar-style pulse indicator in pure CSS. A center dot
+      is wrapped by two ring layers using ::before and ::after, each with
+      the same scale-and-fade keyframe but the second delayed by 0.9s so
+      ripples stagger. Loop infinitely with ease-out timing. Explain why
+      transform: scale outperforms animating width and height, and how
+      will-change: transform can help on the ring layers only.
+  - tool: gemini
+    variant: production
+    body: |
+      Production PulseDot component. Props: color, size, speed. The ring
+      uses a transform-and-opacity keyframe at infinite ease-out; the dot
+      is static. Wrap the loop in a media query so it is disabled under
+      prefers-reduced-motion (show the dot only). Add an optional paused
+      prop that sets animation-play-state to paused. Provide TypeScript
+      types and ensure the ring is aria-hidden so it is not announced.
+  - tool: v0
+    variant: detailed
+    body: |
+      Notification badge with a pulsing ring. Tailwind: a relative span
+      with a solid bg-emerald-500 dot, plus an absolute inset-0 rounded-full
+      bg-emerald-500 layer using animate-ping for the expanding fade.
+      Add a reduced-motion variant that hides the ping layer. Keep the
+      animation transform and opacity only.
+  - tool: generic
+    variant: minimal
+    body: |
+      A solid dot with a ring behind it. Loop the ring forever: scale it
+      up and fade it to transparent, then restart. Animate transform and
+      opacity only and keep the center dot still.
+---
+
+## How it works
+
+A pulse pairs a **static center dot** with one or more **ring layers** stacked behind it. Each ring runs an infinite keyframe that grows it with `transform: scale()` and drives `opacity` from a low value to `0`, so it appears to radiate outward and dissolve. Because only `transform` and `opacity` change, the browser composites it on the GPU without layout or paint work. Staggering a second ring with `animation-delay` produces overlapping ripples like sonar. The motionless dot gives the eye a fixed anchor, which is what makes the pulse read as "look here" rather than chaotic flicker.
+
+## Build it
+
+```css
+.dot { position: relative; width: 12px; height: 12px; border-radius: 50%; background: #10b981; }
+.dot::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: #10b981;
+  animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  100% { transform: scale(2.4); opacity: 0;   }
+}
+```
+
+## Tips & gotchas
+
+- **Respect `prefers-reduced-motion: reduce`** — disable the ring keyframe and show the bare dot, since a constant radiating pulse can be distracting or trigger discomfort.
+- Infinite attention loops are **accessibility-sensitive**: use one pulse at a time, sparingly, and ideally offer a way to pause or dismiss it so it does not pull focus indefinitely.
+- Animate `transform`/`opacity` only — never `width`/`height` — to avoid per-frame layout thrashing.

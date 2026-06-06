@@ -1,0 +1,154 @@
+---
+slug: accordion-faq
+title: Accordion FAQ
+pillar: sections-blocks
+category: faq-sections
+subcategory: accordion-faq
+tags: [faq, accordion, disclosure, accessibility, chevron]
+summary: A centered single-column stack of expandable question rows each with a rotating chevron that reveals its answer on click.
+difficulty: beginner
+stack: [react, tailwind]
+preview: accordion-faq
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete FAQ section laid out as a vertical stack of question rows, where each row toggles open to reveal its answer and rotates a chevron to signal state. It is the most common FAQ pattern and works as a drop-in for marketing and support pages.
+whereToUse:
+  - Marketing landing pages answering common pre-sale questions
+  - Support and help center pages
+  - Pricing pages clarifying billing and plan questions
+whenNotToUse:
+  - When there are dozens of questions that need search or grouping
+  - When every answer is short enough to simply show inline at once
+related: [two-column-faq, searchable-faq, categorized-faq]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete Accordion FAQ section in React and Tailwind. Render a
+      heading and a centered single-column stack of five expandable question
+      rows. Clicking a row toggles its answer and rotates a chevron. Use useState,
+      aria-expanded buttons, and realistic placeholder Q&A. Make it responsive and
+      accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained AccordionFAQ section component in React and Tailwind.
+      Render a centered header with an h2 and a short intro, then a single-column
+      stack of question rows driven by an array of objects with question and
+      answer. Each row is a full-width button with aria-expanded and aria-controls
+      pointing at a region holding the answer, plus a chevron icon that rotates
+      when open. Manage the open index with useState so only one panel is open at
+      a time. Support Enter and Space to toggle, add visible focus rings, and use
+      a section landmark with aria-labelledby tied to the heading id. Include
+      realistic placeholder copy for five questions.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Accordion FAQ section in React and Tailwind as one
+      exported component. Start with a centered heading and supporting line, then
+      a vertical list of question rows mapped from a data array. Each row has a
+      button toggling an answer panel, with aria-expanded reflecting state and a
+      chevron that rotates 180 degrees when open. Track the active item with
+      useState, allow keyboard activation, and animate the height or opacity
+      transition subtly. Keep contrast accessible and include placeholder content
+      for five FAQs.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready AccordionFAQ in React with TypeScript and
+      Tailwind. Accept a typed prop { heading; items: { id; question; answer }[] }.
+      Render a section with aria-labelledby and a single-column stack. Each item is
+      a button with aria-expanded and aria-controls referencing a region with role
+      region and aria-labelledby pointing back at the button. Manage open state
+      with useState keyed by id. Handle the edge case of an empty items array,
+      ensure keyboard focus styles, support Enter and Space, and verify color
+      contrast meets WCAG AA. Provide sensible placeholder defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished Accordion FAQ section with Tailwind. Centered header with a
+      large heading and muted subtext, then a stack of rounded question cards with
+      soft borders and dividers. Each card has a question button on the left, a
+      chevron on the right that rotates smoothly when expanded, and an answer that
+      slides open. Support dark mode with dark variants, add a gentle hover state,
+      and keep markup semantic and accessible with aria-expanded.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible accordion FAQ section in React and
+      Tailwind. A heading plus a single-column stack of five expandable rows with
+      aria-expanded buttons, rotating chevrons, and keyboard support.
+---
+
+## What it is
+
+An Accordion FAQ is the default way to present frequently asked questions: a centered column of question rows where each click expands an answer and rotates a chevron to show its state. It keeps the page short by hiding answers until a visitor asks for them, while staying fully keyboard and screen-reader accessible.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+const faqs = [
+  { q: "Do you offer a free trial?", a: "Yes — every plan starts with a 14-day free trial, no credit card required." },
+  { q: "Can I change plans later?", a: "Absolutely. Upgrade or downgrade anytime and we prorate the difference." },
+  { q: "How does billing work?", a: "You're billed monthly or yearly, and yearly plans save you two months." },
+  { q: "Is my data secure?", a: "All data is encrypted in transit and at rest, and we never train on it." },
+  { q: "How do I cancel?", a: "Cancel in one click from your dashboard — your plan stays active until period end." },
+];
+
+export default function AccordionFAQ() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <section aria-labelledby="faq-heading" className="mx-auto max-w-2xl px-4 py-16 sm:py-24">
+      <div className="text-center">
+        <h2 id="faq-heading" className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          Frequently asked questions
+        </h2>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">Everything you need to know before getting started.</p>
+      </div>
+      <div className="mt-10 divide-y divide-slate-200 rounded-2xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+        {faqs.map((item, i) => {
+          const isOpen = open === i;
+          return (
+            <div key={item.q}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${i}`}
+                  id={`faq-button-${i}`}
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-white"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+              </h3>
+              <div
+                id={`faq-panel-${i}`}
+                role="region"
+                aria-labelledby={`faq-button-${i}`}
+                hidden={!isOpen}
+                className="px-5 pb-5 text-sm text-slate-600 dark:text-slate-400"
+              >
+                {item.a}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Drive the rows from a data array so adding or reordering questions is a one-line change rather than copy-paste.
+- Wire `aria-expanded`, `aria-controls`, and a matching `aria-labelledby` on the panel so screen readers announce both the trigger and the relationship; native `<button>` elements give you Enter and Space for free.
+- Wrap each trigger in an `<h3>` inside the section so the FAQ has a sensible heading outline for assistive tech.
+- Gotcha: using `hidden` on the panel keeps collapsed answers out of the tab order and the accessibility tree — prefer it over only hiding with CSS opacity, which leaves hidden content focusable.
+- Test the single-column layout on mobile and keep tap targets at least 44px tall so rows are comfortable to press.

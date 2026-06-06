@@ -1,0 +1,138 @@
+---
+slug: swiss-international
+title: "Swiss / International Style"
+pillar: design-styles
+category: minimal-functional
+subcategory: swiss-international
+tags: [grid, helvetica, typographic, asymmetry, modernist]
+summary: The Swiss style organizes content on a strict grid with Helvetica and bold typographic hierarchy.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: A rigorous modernist system built on mathematical grids, sans-serif type, and objective clarity over decoration.
+whereToUse:
+  - Editorial and poster-style marketing pages
+  - Brand systems that need disciplined, repeatable layouts
+  - Data and documentation where hierarchy must be unambiguous
+whenNotToUse:
+  - Whimsical or emotionally warm consumer experiences
+  - Layouts that resist a structured columnar grid
+related: [minimalism, functionalism, bauhaus]
+preview: swiss-international
+images:
+  cover: ""
+  gallery: []
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Swiss-style card in Tailwind on a tidy grid. White background,
+      black Helvetica text, one red #E2231A accent word, a thin black top rule,
+      and a small-caps label in the corner. Keep it flush-left and objective.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Swiss / International Style hero section in React and Tailwind.
+      Use a strict 12-column grid with visible alignment to column edges, white
+      #FFFFFF background, black #111111 ink, and a single red #E2231A accent.
+      Helvetica Neue with tight leading and a large flush-left headline spanning
+      columns 1-8. Add an asymmetric side column of small-caps metadata in
+      columns 10-12, one horizontal hairline rule, and generous margins.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable SwissPanel component in React and Tailwind. Props for
+      label, headline, accentWord, and caption. Tokens: bg #FFFFFF, ink #111111,
+      red accent #E2231A, rule #000000. Use a 1px solid black top border, no
+      shadow, no rounded corners, and flush-left ragged-right text. Helvetica
+      Neue stack, tight leading, small-caps labels. Keep alignment locked to a
+      shared column grid so panels tile cleanly.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production design-token system for the Swiss / International
+      Style in React and Tailwind. Colors: bg #FFFFFF, ink #111111, red accent
+      #E2231A, rule #000000. Type: Helvetica Neue stack with a modular scale
+      (12, 14, 16, 24, 40, 64). Spacing on a 4px base, radius 0, elevation none
+      (rules instead of shadows). Provide recipes for hero, card, button, and
+      input plus a 12-column grid helper. A11y: 4.5:1 contrast, visible focus
+      outlines, comfortable body leading, and reduced-motion-safe underlines.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a Swiss-style buttons and inputs gallery. Flat black #111111
+      solid buttons and white outline buttons with 1px black borders, square
+      corners, Helvetica caps labels, and a red #E2231A focus underline. Text
+      inputs with a single bottom hairline rule, small-caps labels above, and no
+      box shadow. Show default, hover, focus, and disabled states on a grid.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into the Swiss /
+      International Style. Reuse current components but switch to a 12-column
+      grid, white background, black Helvetica text, and one red #E2231A accent
+      on the recommended tier. Replace cards-with-shadows with hairline-ruled
+      columns, small-caps plan labels, and flush-left price figures. Keep the
+      existing data and routing untouched and match our Tailwind token names.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the Swiss / International Style. White
+      background, black Helvetica headline flush-left, one red #E2231A accent.
+      Email and password inputs use a single bottom hairline rule with small-caps
+      labels, the sign-in button is a flat black block with caps text, and a thin
+      black rule separates the form from the footer links. Strict grid alignment.
+  - tool: generic
+    variant: minimal
+    body: |
+      Design a Swiss / International Style section. White background, black
+      Helvetica, one red accent, a strict grid, thin black rules, flush-left
+      ragged-right text, and lots of negative space.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the Swiss style with a Risograph twist. Keep the strict 12-column
+      grid, Helvetica, and flush-left hierarchy, but swap the single red accent
+      for an overprinted two-ink palette (fluoro pink #FF4D6D over blue #2B4BD4)
+      with a subtle misregistration offset on the headline and rules.
+---
+
+## Origins & feel
+The Swiss or International Typographic Style emerged in 1950s Zurich and Basel through designers like Josef Müller-Brockmann and Armin Hofmann. It prizes objectivity, mathematical grids, and sans-serif type as a universal visual language. The result feels precise, authoritative, and timelessly modern.
+
+## Signature traits
+- Color: black and white with a single bold accent, often red.
+- Type: Helvetica or Akzidenz-Grotesk, flush-left, ragged-right, tight leading.
+- Shape / shadow / texture: flat, no shadows, organized by a visible mathematical grid.
+- Motifs: asymmetric balance, thin rules, large headlines, and disciplined whitespace.
+
+## How to build it
+```tsx
+export function SwissHero() {
+  return (
+    <section className="bg-white text-[#111111] font-['Helvetica_Neue',Arial]">
+      <div className="mx-auto max-w-6xl px-8 py-20">
+        <hr className="border-t border-black mb-8" />
+        <div className="grid grid-cols-12 gap-6">
+          <h1 className="col-span-12 md:col-span-8 text-6xl font-bold leading-[0.95] tracking-tight">
+            Clarity is a <span className="text-[#E2231A]">system</span>.
+          </h1>
+          <p className="col-start-10 col-span-3 self-end text-xs uppercase tracking-widest">
+            Issue 01 / Grid
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Outstanding for editorial, posters, and brand systems needing repeatable rigor.
+- Risk: dogmatic grids can feel cold or rigid if every screen ignores rhythm and contrast.
+- Accessibility: tight leading and small uppercase captions hurt readability, so keep body sizes and letter-spacing comfortable.
+
+## Applying it across surfaces
+- **Hero:** A large flush-left headline spans columns 1-8 with a single red accent word and one hairline top rule.
+- **Cards:** Hairline-ruled columns with small-caps labels replace shadowed boxes, tiling cleanly on the shared grid.
+- **Buttons & inputs:** Flat black blocks and outline buttons with square corners, inputs marked by a single bottom rule.
+- **Pricing / Auth:** Pricing tiers become ruled grid columns with the recommended plan in red, login uses rule-only fields and a black sign-in block.

@@ -1,0 +1,165 @@
+---
+slug: waitlist-cta
+title: Waitlist CTA
+pillar: sections-blocks
+category: cta-sections
+subcategory: waitlist-cta
+tags: [waitlist, email, badge, avatars, social-proof]
+summary: A coming-soon badge above a headline with email capture and a stack of avatars showing the signup count.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: waitlist-cta
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pre-launch section that combines a coming-soon badge, a headline, an inline email capture form, and an overlapping avatar stack with a running signup count. The avatars and count add social proof that nudges visitors to join before launch.
+whereToUse:
+  - Pre-launch landing pages for an unreleased product
+  - Early access or beta signup flows
+  - Teaser pages for a new feature gathering interest
+whenNotToUse:
+  - After the product has launched, where a standard signup or trial CTA fits better
+  - When you have no real signups yet and fabricated social proof would mislead
+related: [newsletter-signup, gradient-cta, cta-band]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind waitlist CTA section: a coming-soon badge, a
+      headline, an inline labeled email input with a join button, and an
+      overlapping stack of avatars with a signup count. Responsive and
+      accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete waitlist CTA section in React and Tailwind. Stack a
+      small rounded coming-soon badge, a bold headline, supporting copy, then a
+      <form> with a labeled email input and a Join the waitlist button.
+      Underneath, render four or five overlapping circular avatars with
+      negative margins plus text like Join 2,000+ others. Use sr-only labels,
+      a focus ring, realistic placeholder copy, and stack the form on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained waitlist CTA React component with Tailwind.
+      Include a coming-soon pill badge, headline, an accessible inline email
+      form, and a social-proof avatar cluster with a count. Explain how the
+      overlapping avatars are built with negative margins and ring borders,
+      mark the avatar images decorative or labeled appropriately, and make the
+      form keyboard accessible with a properly linked label.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React waitlist CTA section with
+      Tailwind. Accept props for badgeText, heading, avatars and signupCount.
+      Manage email state, validate on submit, expose onJoin, and show an
+      aria-live confirmation. Render the avatar stack from the array with alt
+      text, format the count, handle the empty-avatars and zero-count edge
+      cases, include dark-mode classes, and ensure responsive stacking and a
+      focus-visible ring.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an exciting waitlist CTA: a glowing coming-soon pill, a large
+      gradient headline, an inline email field joined to a bold join button,
+      and a tight cluster of overlapping avatars with white ring borders beside
+      a Join 2,000+ others line. Dark-mode friendly, responsive, polished.
+      Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a waitlist CTA section with a coming-soon badge, headline, accessible
+      inline email capture, and an overlapping avatar stack with a signup count.
+      Responsive React + Tailwind.
+---
+
+## What it is
+
+A waitlist CTA is a pre-launch hook: a coming-soon badge sets expectation, a headline sells the promise, an inline form captures the email, and a stack of avatars with a count supplies social proof. The avatar cluster is purely decorative reinforcement, so the form itself must carry all the accessibility weight.
+
+## Build it
+
+```tsx
+"use client";
+import { useState } from "react";
+
+const avatars = [
+  "https://i.pravatar.cc/80?img=1",
+  "https://i.pravatar.cc/80?img=2",
+  "https://i.pravatar.cc/80?img=3",
+  "https://i.pravatar.cc/80?img=4",
+];
+
+export function WaitlistCta() {
+  const [email, setEmail] = useState("");
+
+  return (
+    <section
+      aria-labelledby="waitlist-heading"
+      className="bg-white px-4 py-20 dark:bg-neutral-950"
+    >
+      <div className="mx-auto max-w-xl text-center">
+        <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-300">
+          <span className="h-2 w-2 rounded-full bg-indigo-500" aria-hidden />
+          Coming soon
+        </span>
+        <h2
+          id="waitlist-heading"
+          className="mt-5 text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white"
+        >
+          Be first to try Vellum
+        </h2>
+        <p className="mt-3 text-neutral-600 dark:text-neutral-400">
+          Join the waitlist and get early access when we open the doors.
+        </p>
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="mt-7 flex flex-col gap-3 sm:flex-row"
+        >
+          <label htmlFor="waitlist-email" className="sr-only">
+            Email address
+          </label>
+          <input
+            id="waitlist-email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="w-full flex-1 rounded-xl border border-neutral-300 bg-white px-4 py-3 text-neutral-900 placeholder-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950"
+          >
+            Join the waitlist
+          </button>
+        </form>
+        <div className="mt-6 flex items-center justify-center gap-3">
+          <ul className="flex -space-x-3" aria-hidden>
+            {avatars.map((src, i) => (
+              <li key={i}>
+                <img
+                  src={src}
+                  alt=""
+                  className="h-9 w-9 rounded-full ring-2 ring-white dark:ring-neutral-950"
+                />
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+            Join 2,000+ others on the list
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Mark the avatar images decorative with `alt=""` and the list `aria-hidden`; the count text already conveys the meaning, so the photos are pure decoration.
+- Build the overlap with `-space-x-3` plus a `ring` matching the background color so each avatar reads as a separate disc.
+- Gotcha: only show real counts and faces — fabricated social proof erodes trust fast and can read as deceptive if launch never arrives.

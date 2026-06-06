@@ -1,0 +1,82 @@
+---
+slug: text-clip-image
+title: Text-clipped Image
+pillar: visual-effects
+category: image-treatments
+subcategory: text-clip-image
+tags: [background-clip, text, image, gradient, headline]
+summary: Fill large headline glyphs with an image or gradient using background-clip text and transparent fill.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: text-clip-image
+images: { cover: "", gallery: [] }
+whatItIs: A treatment where background-clip text clips a background image or gradient to the shape of text, so the letters reveal the imagery behind them.
+whereToUse:
+  - Bold marketing headlines that show a photo through the type
+  - Hero titles filled with an animated or mesh gradient
+  - Display numerals or short words used as graphic accents
+whenNotToUse:
+  - On body copy or small text where the image becomes unreadable
+  - When the headline must stay high-contrast for accessibility
+related: [image-mask, clip-reveal, animated-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a big heading filled with an image using background-clip text, color transparent, and a
+      background-image of the photo.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a text-clipped image headline. Give the heading a background-image of a photo or a
+      linear-gradient, then set background-clip text plus the -webkit-background-clip text prefix and
+      color transparent so the fill shows only inside the glyphs. Use a heavy font, background-size cover,
+      and background-position center so the imagery frames well.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable ClipText React component with props text, image, as. Use exact CSS — element with
+      background-image url(image), -webkit-background-clip text, background-clip text, color transparent,
+      -webkit-text-fill-color transparent, background-size cover. Keep the text as real DOM text. Full tsx and CSS.
+  - tool: gemini
+    variant: production
+    body: |
+      Production text-clipped headline. Provide a fallback solid color via -webkit-text-fill-color so the
+      heading stays legible if background-clip text is unsupported. Keep the text as real selectable text in
+      the DOM for screen readers and SEO, never an image. Note background-clip text is cheap to paint and
+      wrap any gradient animation in prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Tailwind clipped-text headline using bg-clip-text and text-transparent with a
+      background image or gradient behind the type. Make it a real h1 with a bold font and bg-cover.
+  - tool: generic
+    variant: minimal
+    body: |
+      Clip an image or gradient to headline text with background-clip text and transparent fill.
+---
+
+## How it works
+
+`background-clip: text` tells the browser to paint the element's background only within the shape of its rendered glyphs. By setting the text's fill to transparent — via `color: transparent` and `-webkit-text-fill-color: transparent` — the solid letter color is removed, letting the clipped background show through. The background can be a photo (`background-image: url(...)`) or any gradient, sized with `background-size: cover` so it frames nicely inside the type. The text remains real DOM text, so it stays selectable and accessible while appearing image-filled.
+
+## Build it
+
+```css
+.clip-text {
+  background-image: url("/hero.jpg");
+  background-size: cover;
+  background-position: center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
+```
+
+## Tips & gotchas
+
+- Keep the headline as real text in the DOM, not an `<img>`, so it stays selectable and readable by screen readers; if you must use a decorative image elsewhere, give it an alt.
+- Provide a fallback color so the title is still legible where `background-clip: text` is unsupported.
+- The clip itself is cheap to paint, but if the fill is an animated gradient, wrap that motion in `prefers-reduced-motion: reduce`.

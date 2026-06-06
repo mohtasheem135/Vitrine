@@ -1,0 +1,94 @@
+---
+slug: starfield
+title: Starfield
+pillar: visual-effects
+category: backgrounds
+subcategory: starfield
+tags: [background, stars, twinkle, parallax, dark]
+summary: Tiny twinkling stars scattered on a dark sky, with optional parallax depth across layers.
+difficulty: intermediate
+stack: [react, tailwind, css]
+whatItIs: Small dots painted with box-shadow or canvas on a dark base, each fading in and out to twinkle; multiple layers can drift at different speeds for depth.
+preview: starfield
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Dark hero and splash backdrops
+  - Space, night, or premium-brand themes
+  - Loading and onboarding screens
+whenNotToUse:
+  - On light backgrounds where stars vanish
+  - Behind dense text without an overlay
+related: [particles-bg, floating-orbs, animated-blobs]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a starfield — scatter ~150 tiny white dots on a dark background using a
+      single element with many box-shadow points, and add a slow opacity twinkle
+      keyframe so they shimmer.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a starfield hero backdrop. Use three layers of stars at different sizes
+      and opacities, each drifting upward slowly (translateY) at its own speed for
+      parallax depth. Stars twinkle via a staggered opacity animation. Keep a clear
+      dark zone behind the headline so text stays readable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable Starfield component. Props — starCount, layers, twinkle,
+      parallax, baseColor. Generate star positions once with a seeded function, render
+      each layer as box-shadow points or a canvas, and animate drift with CSS. Children
+      render in a layer above the sky.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Starfield in React + TypeScript. Generate positions once
+      (memoized) so re-renders never reshuffle the sky. Animate only transform/opacity,
+      pause offscreen via IntersectionObserver, and freeze twinkle under
+      prefers-reduced-motion. Box-shadow with hundreds of points can be paint-heavy —
+      prefer canvas at high counts. Add a vignette so text contrast holds.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a twinkling starfield background for a dark hero, with two or three
+      parallax layers drifting at different speeds. Make star count configurable and
+      place a centered headline above with strong contrast.
+  - tool: generic
+    variant: minimal
+    body: |
+      Dark background scattered with tiny twinkling white stars.
+---
+
+## How it works
+
+Stars are points on a dark base — either many `box-shadow` dots on one element or
+pixels drawn to a canvas. A staggered `opacity` keyframe makes each twinkle. For
+**parallax depth**, stack several layers: smaller, dimmer stars drift slowly
+(far away) while larger, brighter ones drift faster (near), each with its own
+`translateY` loop.
+
+## Build it
+
+```css
+.stars { width: 1px; height: 1px; background: transparent;
+  box-shadow: 20px 40px #fff, 180px 90px #fff, 320px 200px #fff /* …more */;
+  animation: twinkle 4s ease-in-out infinite; }
+.stars--far { animation-duration: 7s; opacity: .5; }
+@keyframes twinkle { 50% { opacity: .3; } }
+```
+
+```tsx
+<div className="relative bg-slate-950 overflow-hidden">
+  <div className="stars stars--far absolute" />
+  <div className="stars absolute" />
+</div>
+```
+
+## Tips & gotchas
+
+- Generate star positions once (memoize) so re-renders don't reshuffle the sky.
+- Hundreds of `box-shadow` points get paint-heavy — switch to canvas at high counts.
+- Stop twinkle/drift under `prefers-reduced-motion`, and add a vignette for **text contrast**.

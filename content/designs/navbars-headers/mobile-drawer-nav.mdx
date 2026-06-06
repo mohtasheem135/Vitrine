@@ -1,0 +1,161 @@
+---
+slug: mobile-drawer-nav
+title: Mobile Drawer Nav
+pillar: sections-blocks
+category: navbars-headers
+subcategory: mobile-drawer-nav
+tags: [drawer, mobile, navigation, navbar, accessibility]
+summary: A slide-in side drawer navigation toggled by a hamburger with an overlay and focus handling.
+difficulty: advanced
+stack: [react, tailwind]
+preview: mobile-drawer-nav
+images:
+  cover: ""
+  gallery: []
+whatItIs: A header whose mobile navigation slides in from the side as a drawer panel over a dimmed overlay, complete with a close button, Escape handling, and focus management. It suits navigation-heavy mobile experiences.
+whereToUse:
+  - Mobile-first apps with many navigation destinations
+  - Sites where a full-height side panel reads better than a dropdown
+  - Experiences that want app-like drawer interactions
+whenNotToUse:
+  - When a short dropdown menu covers the few links you have
+  - When you want to avoid overlay and focus-trap complexity
+related: [navbar, mega-menu]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind header with a hamburger that opens a slide-in side drawer nav over a dimmed overlay, toggled with useState. Include a close button, close on overlay click and Escape, and focus the drawer when opened. Use a semantic nav, aria-expanded on the toggle, and keyboard-accessible focus states.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained mobile drawer navigation header as a single React + Tailwind component. Requirements:
+      - A top bar with a logo and a hamburger button; desktop shows inline links, below md the hamburger opens a drawer.
+      - The drawer slides in from the right over a semi-transparent overlay using a translate transition; include a close button.
+      - Manage open state with useState; close on overlay click, Escape, and link click; move focus to the drawer on open and restore it to the toggle on close.
+      - Use role dialog and aria-modal on the drawer, aria-expanded and aria-controls on the toggle, lucide-react icons, focus-visible states, and realistic placeholder links. Return the full component.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a single self-contained React component using Tailwind for a header with a slide-in mobile drawer. The hamburger toggles a right-side drawer that animates in over a dimmed overlay and has a close button. Use useState for open state and close the drawer on overlay click, Escape, and link selection. Move focus into the drawer when it opens. Use a semantic nav, the drawer with role dialog and aria-modal, aria-expanded on the toggle, and visible focus states. Return complete code with realistic placeholder links.
+  - tool: gemini
+    variant: production
+    body: |
+      Generate a production-ready mobile drawer navigation header as a typed React + TypeScript component with Tailwind. Requirements:
+      - Default export, typed link config, top bar with logo and hamburger.
+      - A right-side drawer slides in over an overlay via a transform transition; manage open state with useState.
+      - Close on overlay click, Escape (document keydown listener in useEffect with cleanup), and link click; lock body scroll while open; move focus to the drawer on open and return focus to the toggle on close.
+      - Drawer uses role dialog and aria-modal true; toggle uses aria-expanded and aria-controls; include a labeled close button.
+      - Keyboard accessible with focus-visible rings and lucide-react icons. Handle the edge case of unmounting cleanly. Return the full TypeScript component.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished mobile drawer navigation in React + Tailwind with dark-mode support. A hamburger opens a right-side drawer that slides in smoothly over a blurred, dimmed overlay, with a header row containing the logo and a close button and a vertical list of links. Animate with translate-x transitions and fade the overlay. Close on overlay click, Escape, and link click using useState. Add dark: variants, hover and focus-visible states, and lucide-react icons. Keep it semantic with a nav, the drawer as role dialog with aria-modal, and aria-expanded on the toggle.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a React and Tailwind header with a hamburger that opens a slide-in side drawer nav over a dimmed overlay, toggled with useState and closing on overlay click and Escape. Use a semantic nav, the drawer as role dialog with aria-modal, aria-expanded on the toggle, and keyboard-accessible focus states.
+---
+
+## What it is
+
+A header whose mobile menu is a full-height drawer that slides in from the side over a dimmed overlay. It includes a close button, dismisses on overlay click or Escape, and manages focus so keyboard and screen-reader users can operate it. The pattern feels app-like and scales to many navigation links.
+
+## Build it
+
+```tsx
+import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+
+const links = ["Dashboard", "Projects", "Team", "Reports", "Settings"];
+
+export default function MobileDrawerNav() {
+  const [open, setOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    drawerRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      toggleRef.current?.focus();
+    };
+  }, [open]);
+
+  return (
+    <nav aria-label="Primary" className="border-b border-gray-200 bg-white">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <a href="#" className="text-lg font-bold text-gray-900">Vitrine</a>
+
+        <ul className="hidden items-center gap-8 md:flex">
+          {links.map((label) => (
+            <li key={label}>
+              <a href="#" className="text-sm font-medium text-gray-600 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">{label}</a>
+            </li>
+          ))}
+        </ul>
+
+        <button
+          ref={toggleRef}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={open}
+          aria-controls="drawer"
+          aria-label="Open navigation menu"
+          className="rounded-lg p-2 text-gray-700 focus-visible:ring-2 focus-visible:ring-indigo-500 md:hidden"
+        >
+          <Menu size={22} />
+        </button>
+      </div>
+
+      {/* Overlay */}
+      <div
+        onClick={() => setOpen(false)}
+        className={`fixed inset-0 z-40 bg-black/50 transition-opacity md:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+
+      {/* Drawer */}
+      <div
+        id="drawer"
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation"
+        tabIndex={-1}
+        className={`fixed inset-y-0 right-0 z-50 w-72 transform bg-white shadow-xl outline-none transition-transform md:hidden ${
+          open ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+          <span className="font-semibold text-gray-900">Menu</span>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close navigation menu" className="rounded-lg p-2 text-gray-700 focus-visible:ring-2 focus-visible:ring-indigo-500">
+            <X size={22} />
+          </button>
+        </div>
+        <ul className="space-y-1 p-3">
+          {links.map((label) => (
+            <li key={label}>
+              <a href="#" onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">{label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  );
+}
+```
+
+## Tips
+
+- Animate the drawer with `translate-x-full` to `translate-x-0` and fade the overlay so the panel slides rather than pops.
+- Lock body scroll (`overflow: hidden`) while open so the background does not move under the drawer.
+- Move focus into the drawer on open and restore it to the toggle on close; mark the panel `role="dialog"` with `aria-modal="true"`.
+- Close on overlay click, the close button, Escape, and link selection so users always have an easy way out.
+- Gotcha: keep `pointer-events-none` on the hidden overlay so it never blocks clicks while invisible, and guard the keydown effect to only run when open.

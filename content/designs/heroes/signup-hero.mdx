@@ -1,0 +1,178 @@
+---
+slug: signup-hero
+title: Signup Hero
+pillar: sections-blocks
+category: heroes
+subcategory: signup-hero
+tags: [hero, signup, form, conversion, two-column]
+summary: A split hero pairing marketing copy on one side with an inline signup form card on the other that stacks on mobile.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: signup-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-column opening section that places the pitch beside an inline signup form card, so visitors can convert without leaving the fold. On desktop the copy and form sit side by side, and on mobile they stack into a single flow.
+whereToUse:
+  - SaaS landing pages that want above-the-fold signups
+  - Waitlist and early-access pages capturing emails
+  - Lead-gen pages where the form is the primary action
+whenNotToUse:
+  - When signup requires many fields better suited to a dedicated page
+  - When the brand calls for a single centered focal point with no form
+related: [app-store-hero, split-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive Signup Hero in React and Tailwind. Left column has an
+      eyebrow, an h1 headline, subcopy, and a short benefit list. Right column is a
+      signup form card with name, email, and password fields plus a submit button.
+      Columns sit side by side on desktop and stack on mobile. Use semantic HTML
+      with labeled inputs.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained Signup Hero as a React + Tailwind component.
+      Requirements:
+      - A wrapping <section> with generous vertical padding and a max-width container.
+      - Two-column responsive grid that collapses to one column under md, with the
+        marketing copy first when stacked.
+      - Left: a pill eyebrow, an <h1> headline, a subcopy paragraph, and a short list
+        of benefits each with a check icon.
+      - Right: a signup form inside a rounded card with a heading, a full-name input,
+        an email input, a password input, a primary submit button, and a small line
+        of fine print with a sign-in link. Every input has an associated <label>.
+      - Realistic placeholder copy for a project-management product.
+      - Visible focus rings on inputs and the button, and a logical heading order.
+      Return one component with no dependencies beyond React, Tailwind, and lucide-react.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      First explain in two sentences why pairing copy with an inline form lifts
+      conversion. Then build it. Output a single React component styled with
+      Tailwind that renders a full hero: a left text column (eyebrow, h1, subcopy,
+      and a checked benefit list) and a right column holding a signup form card with
+      labeled name, email, and password fields, a submit button, and a sign-in link.
+      Make it responsive so the columns stack on small screens with the form below
+      the copy, and use semantic tags plus visible focus rings.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready SignupHero component in React with TypeScript and
+      Tailwind. Define typed props for eyebrow, title, subtitle, a benefits string
+      array, and an onSubmit callback receiving { name, email, password }. Render a
+      semantic <section> with a responsive two-column grid that stacks under md. Use
+      controlled inputs with React state, a real <form> with an onSubmit handler that
+      calls preventDefault, and explicit <label htmlFor> bindings. Handle edge cases:
+      an empty benefits array, basic required-field validation with an aria-describedby
+      error message, and a disabled button while submitting. Ensure WCAG-AA contrast,
+      keyboard-focusable controls with visible rings, and an aria-labelledby link
+      between the section and its h1. Include sensible default props.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a modern, dark-mode-friendly Signup Hero. Left side: a pill-shaped
+      eyebrow badge, a large bold headline with one gradient-accented keyword, muted
+      subcopy, and a short benefit list with green check icons. Right side: an
+      elevated signup form card with a soft border, rounded-2xl corners, and a subtle
+      shadow, containing labeled name, email, and password inputs, a solid primary
+      submit button, and small fine print. Use a tasteful neutral palette with one
+      accent color and dark: variants throughout. Responsive: two columns on desktop,
+      stacked on mobile. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind hero section with
+      marketing copy on the left and a signup form card (labeled name, email,
+      password, and a submit button) on the right, stacking to one column on mobile.
+      Use semantic HTML and placeholder content.
+---
+
+## What it is
+
+A Signup Hero splits the top of a page into a persuasion column and an action column. The text side carries the eyebrow, headline, subcopy, and a few proof-point benefits, while the form side lets visitors create an account without scrolling or navigating away. On wide screens the two sit side by side; on narrow screens they stack so the copy sets up the form below it.
+
+## Build it
+
+```tsx
+import { Check } from "lucide-react";
+
+const benefits = ["Free 14-day trial", "No credit card required", "Cancel anytime"];
+
+export default function SignupHero() {
+  return (
+    <section
+      aria-labelledby="signup-hero-title"
+      className="mx-auto max-w-6xl px-6 py-20 sm:py-28"
+    >
+      <div className="grid items-center gap-12 md:grid-cols-2">
+        {/* Copy column */}
+        <div className="order-1">
+          <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+            Used by 9,000+ teams
+          </span>
+          <h1
+            id="signup-hero-title"
+            className="mt-5 text-balance text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white"
+          >
+            Plan less,{" "}
+            <span className="text-indigo-600 dark:text-indigo-400">ship more</span>
+          </h1>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+            Bring tasks, docs, and timelines into one place your whole team will actually enjoy using.
+          </p>
+          <ul className="mt-6 space-y-2">
+            {benefits.map((b) => (
+              <li key={b} className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                <Check className="h-5 w-5 text-emerald-500" aria-hidden="true" />
+                {b}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Form column */}
+        <div className="order-2">
+          <form className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Create your account</h2>
+            <div className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="name" className="block text-sm font-medium text-slate-700 dark:text-slate-300">Full name</label>
+                <input id="name" name="name" type="text" autoComplete="name" placeholder="Ada Lovelace"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-300">Work email</label>
+                <input id="email" name="email" type="email" autoComplete="email" placeholder="you@company.com"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+              </div>
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
+                <input id="password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+              </div>
+            </div>
+            <button type="submit"
+              className="mt-6 w-full rounded-lg bg-indigo-600 px-4 py-2.5 font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+              Start free trial
+            </button>
+            <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
+              Already have an account?{" "}
+              <a href="#" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Sign in</a>
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Put `order-1` on the copy and `order-2` on the form so the pitch sets up the form when the layout stacks on mobile.
+- Bind every input to a `<label htmlFor>` and set sensible `autoComplete` values so browsers and screen readers handle the form correctly.
+- Connect the `<section>` to its heading with `aria-labelledby` and keep the form heading an `<h2>` to preserve heading order.
+- Gotcha: a hero form invites bots — pair it with a hidden honeypot field or a privacy-friendly challenge on the real backend, not visible UI clutter.
+- Keep the form short; every extra field above the fold measurably lowers conversion, so defer optional details to onboarding.

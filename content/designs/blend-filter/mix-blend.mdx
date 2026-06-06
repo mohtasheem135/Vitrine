@@ -1,0 +1,65 @@
+---
+slug: mix-blend
+title: Mix Blend Mode
+pillar: visual-effects
+category: blend-filter
+subcategory: mix-blend
+tags: [mix-blend-mode, screen, difference, multiply, overlap]
+summary: Overlapping shapes or text composite with their backdrop using mix-blend-mode for screen lightening, difference inversion, or multiply darkening.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: An effect where an element blends optically with layers beneath it via mix-blend-mode, creating screen glows, difference inversions, or multiply tints at overlaps.
+whereToUse:
+  - Overlapping translucent gradient blobs that fuse where they cross
+  - Text that auto-inverts over varied imagery using difference
+  - Logo or duotone treatments layered on photos with multiply
+whenNotToUse:
+  - When precise, predictable brand colors must be preserved
+  - Over content where blended legibility cannot be guaranteed
+related: [invert-effect, animated-blobs, duotone-image]
+preview: mix-blend
+images: { cover: "", gallery: [] }
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create overlapping circles that blend where they overlap using mix-blend-mode screen.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a hero with two gradient blobs set to mix-blend-mode screen so overlaps brighten, plus a headline using mix-blend-mode difference so it stays legible over any color.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write reusable CSS for blended layers. Apply mix-blend-mode screen to lighten overlaps, mix-blend-mode multiply to darken them, and mix-blend-mode difference for auto-inverting text. Note that an isolate ancestor with isolation isolate confines blending.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production mix-blend setup. Wrap blended layers in isolation isolate to scope compositing, supply a solid-color fallback where mix-blend-mode is unsupported, ensure text contrast stays AA after blending, and avoid blending across large scrolling areas for perf.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React hero where animated blobs use mix-blend-mode screen and a difference-mode heading overlays them.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make two overlapping shapes that mix their colors where they cross.
+---
+
+## How it works
+
+`mix-blend-mode` changes how an element composites with the pixels behind it instead of just painting over them. `screen` lightens overlaps (great on dark backdrops), `multiply` darkens them (tinting on light), and `difference` subtracts channels so text flips to the inverse of whatever sits below, keeping it readable across changing colors. Wrapping a group in `isolation: isolate` stops the blend from reaching further-back layers.
+
+## Build it
+
+```css
+.layer { isolation: isolate; position: relative; }
+.blob { mix-blend-mode: screen; filter: blur(20px); }
+.heading { mix-blend-mode: difference; color: #fff; }
+```
+
+## Tips & gotchas
+
+- Add `isolation: isolate` on the wrapper so blending does not bleed into the page behind it.
+- `difference` text guarantees contrast over busy images, but verify it still hits AA.
+- Blend modes force GPU compositing; avoid them on very large or constantly scrolling regions.

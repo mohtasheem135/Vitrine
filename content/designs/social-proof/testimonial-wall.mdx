@@ -1,0 +1,143 @@
+---
+slug: testimonial-wall
+title: Testimonial Wall
+pillar: sections-blocks
+category: social-proof
+subcategory: testimonial-wall
+tags: [testimonials, masonry, quotes, reviews, social-proof]
+summary: A multi-column masonry of quote cards with avatars, names, roles, and star ratings that conveys breadth of approval.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: testimonial-wall
+images:
+  cover: ""
+  gallery: []
+whatItIs: A dense, multi-column wall of testimonial cards arranged in a masonry layout, each card carrying a quote, an avatar, a name and role, and a star rating. The volume and variety of voices is itself the message.
+whereToUse:
+  - On a dedicated reviews or wall-of-love page
+  - Lower on a landing page to reinforce decision after the pitch
+  - In a community or customer-stories section
+whenNotToUse:
+  - When you only have one or two strong quotes
+  - When a single authoritative endorsement would carry more weight
+related: [single-testimonial, rating-block, case-study-cards]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a testimonial wall in React and Tailwind. A multi-column masonry of
+      quote cards, each with an avatar, name, role, a short quote, and five stars.
+      Use realistic placeholder people. Make it responsive.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a TestimonialWall section in React + Tailwind using a CSS columns
+      masonry layout (columns-1 sm:columns-2 lg:columns-3). Map over an array of
+      testimonials, each rendered as a blockquote card with break-inside-avoid so
+      it does not split across columns. Each card shows a star rating, the quote
+      text, then a footer with a round avatar, a bold name, and a muted role.
+      Use semantic blockquote and figcaption, vary the quote lengths so the
+      masonry looks natural, and use placeholder data.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive TestimonialWall React component with Tailwind. Accept a
+      testimonials array of { quote, name, role, avatar, rating }. Render a masonry
+      via CSS columns that grows from one column on mobile to three on desktop, with
+      each card using break-inside-avoid. Cards include a star row, the quote in a
+      blockquote, and an author row with avatar, name, and role. Make stars reflect
+      the numeric rating accessibly.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production TestimonialWall in React + TypeScript + Tailwind.
+      Define a Testimonial type ({ id: string; quote: string; name: string;
+      role: string; avatar: string; rating: number }) and props with a
+      testimonials array. Use a columns-based masonry with break-inside-avoid
+      cards. Render each as a figure containing a blockquote and a figcaption with
+      avatar, name, and role. Render stars from the rating with an aria-label like
+      Rated 5 out of 5, and decorative star icons set to aria-hidden. Provide an
+      avatar fallback with initials when the image fails, and ensure cards keep
+      readable contrast in light and dark modes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a beautiful wall-of-love testimonial section in React + Tailwind with
+      dark mode. A three-column masonry of soft rounded cards with subtle borders
+      and shadows, each holding a quote, a row of amber stars, and an author row
+      with a circular avatar, name, and muted role. Vary quote lengths so the
+      masonry staggers naturally. Add a centered heading and subheading above the
+      wall and keep it fully responsive.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive, accessible masonry of testimonial cards in React and
+      Tailwind. Each card has stars, a quote, an avatar, a name, and a role. One
+      column on mobile, three on desktop.
+---
+
+## What it is
+
+A testimonial wall arranges many short endorsements into a multi-column masonry,
+each card carrying a quote, a face, a name and role, and a star rating. No single
+quote has to be perfect — the sheer breadth of happy voices does the persuading,
+which is why it usually lives lower on the page after the main pitch.
+
+## Build it
+
+```tsx
+const testimonials = [
+  { id: "1", quote: "Cut our onboarding time in half. The team noticed within a week.", name: "Maya Chen", role: "Head of Ops, Northwind", avatar: "/avatars/maya.jpg", rating: 5 },
+  { id: "2", quote: "Honestly the cleanest tool we've adopted this year.", name: "Diego Alvarez", role: "Engineer, Globex", avatar: "/avatars/diego.jpg", rating: 5 },
+  { id: "3", quote: "Support actually replies, and the docs are excellent.", name: "Priya Nair", role: "PM, Initech", avatar: "/avatars/priya.jpg", rating: 4 },
+];
+
+export function TestimonialWall() {
+  return (
+    <section aria-label="Customer testimonials" className="bg-white py-16 dark:bg-slate-950">
+      <div className="mx-auto max-w-6xl px-4">
+        <h2 className="text-center text-3xl font-bold text-slate-900 dark:text-white">
+          Loved by thousands of teams
+        </h2>
+        <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
+          {testimonials.map((t) => (
+            <figure
+              key={t.id}
+              className="mb-6 break-inside-avoid rounded-2xl border border-black/5 bg-slate-50 p-6 shadow-sm dark:border-white/10 dark:bg-slate-900"
+            >
+              <div aria-label={`Rated ${t.rating} out of 5`} className="flex gap-0.5 text-amber-400">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <span key={i} aria-hidden className={i < t.rating ? "" : "text-slate-300 dark:text-slate-700"}>★</span>
+                ))}
+              </div>
+              <blockquote className="mt-3 text-slate-700 dark:text-slate-200">
+                "{t.quote}"
+              </blockquote>
+              <figcaption className="mt-4 flex items-center gap-3">
+                <img src={t.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
+                <div>
+                  <div className="text-sm font-semibold text-slate-900 dark:text-white">{t.name}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{t.role}</div>
+                </div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- CSS `columns` plus `break-inside-avoid` gives a real masonry with no JS; add
+  `mb-6` (not vertical `gap`) to space cards since column gap only affects
+  horizontal spacing.
+- Expose the rating once as an `aria-label` on the star row and mark the star
+  glyphs `aria-hidden` so screen readers hear "Rated 4 out of 5" instead of five
+  star characters.
+- Vary the quote lengths in your data — uniform lengths make the masonry look
+  like a plain grid and waste the layout.
+- Gotcha: decorative avatars should use empty `alt=""` so they are skipped; the
+  name in the `figcaption` already provides the identity.

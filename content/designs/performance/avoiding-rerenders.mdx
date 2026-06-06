@@ -1,0 +1,170 @@
+---
+slug: avoiding-rerenders
+title: Avoiding Re-renders
+pillar: frontend-architecture
+category: performance
+subcategory: avoiding-rerenders
+tags: [performance, re-renders, react, state, selectors]
+summary: Understanding why React components re-render and cutting needless ones with state colocation, component splitting, stable props, and selectors.
+difficulty: advanced
+stack: [react, typescript]
+preview: avoiding-rerenders
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of structural techniques that reduce how often React re-renders subtrees, by keeping state close to where it is used, splitting components, passing stable props, and subscribing to narrow slices of shared state.
+whereToUse:
+  - A large form where one field's keystroke re-renders the whole tree
+  - A page where a global store update re-renders unrelated components
+  - A layout where a frequently changing value lives too high in the tree
+whenNotToUse:
+  - Small trees where re-renders are already imperceptibly fast
+  - Before profiling has shown re-renders are an actual bottleneck
+related: [memoization, debounce-throttle, web-vitals]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain why React components re-render and show how state colocation cuts
+      needless re-renders in TypeScript.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain why React re-renders happen in React 19 plus TypeScript, parent renders,
+      state changes, and context updates. Then show fixes, colocating state, splitting
+      a component so a fast-changing value is isolated, and using a store selector.
+      Include before and after and stress profiling with the React DevTools Profiler
+      before changing anything.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Diagnose and fix excess re-renders in a React plus TypeScript form where typing in
+      one input re-renders an expensive sibling. Show colocating the input state into a
+      child, then a context or store selector approach, with typed code and an
+      explanation of what triggered each render.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for avoiding re-renders in React plus TypeScript. Cover
+      the render triggers, state colocation, component composition with children as a
+      prop, selector-based store subscriptions, and the React Compiler. Show how to use
+      the Profiler and the highlight-updates option to measure before optimizing.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Use the React DevTools Profiler mental model to find components in my repo that
+      re-render too often. Apply state colocation, component splitting, or selectors as
+      appropriate, keep behavior and types intact, and explain the trigger for each
+      render you eliminated.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show why a React component re-renders and how to cut needless re-renders with
+      state colocation and stable props.
+---
+
+## What it is
+
+A React component re-renders for three reasons: its own state changed, its parent
+re-rendered, or a context it consumes updated. Avoiding re-renders is the practice of
+arranging your component tree and state so those triggers fire only where output
+actually changes. The main levers are **colocating state** near where it is used,
+**splitting components** to isolate fast-changing values, passing **stable props**,
+and subscribing to narrow **selectors** of shared state.
+
+## The analogy
+
+Think of an office intercom. The wasteful setup pages the entire building every time
+one person gets a phone call — everyone stops working to check if it is for them.
+Avoiding re-renders is wiring the intercom so only the relevant desk lights up. State
+colocation moves the phone onto the right desk; selectors are the targeted page that
+reaches one person instead of the whole floor. Less interruption, more work done.
+
+## Why it matters
+
+The principle is **do less work**: a render that produces identical output is wasted
+CPU, and cascades of them block input handling. **The main thread is sacred** — when
+a keystroke re-renders an expensive subtree, the next keystroke waits, and INP
+suffers. The user-facing payoff is a snappy interface where typing, toggling, and
+navigating feel instant. Crucially, **measure before optimizing**: the React DevTools
+Profiler and its highlight-updates option show you which renders are real and costly
+before you restructure anything.
+
+## How it works
+
+Before — the field state lives at the top, so every keystroke re-renders the
+expensive sibling:
+
+```tsx
+function Page() {
+  const [name, setName] = useState("");
+  return (
+    <div>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+      <ExpensiveChart />
+    </div>
+  );
+}
+```
+
+After — colocate the input state in its own child so the chart never sees it:
+
+```tsx
+function NameField() {
+  const [name, setName] = useState("");
+  return <input value={name} onChange={(e) => setName(e.target.value)} />;
+}
+
+function Page() {
+  return (
+    <div>
+      <NameField />
+      <ExpensiveChart />
+    </div>
+  );
+}
+```
+
+For shared state, subscribe to a narrow selector so a component re-renders only when
+its slice changes (Zustand-style):
+
+```tsx
+// Re-renders on ANY store change:
+const state = useStore();
+// Re-renders ONLY when the count slice changes:
+const count = useStore((s) => s.count);
+```
+
+Composition also helps: passing children as a prop lets a parent re-render without
+re-rendering the passed subtree, because the element is created by the grandparent.
+With the React 19 **React Compiler** enabled, many incidental parent-driven renders
+are skipped automatically, so structural fixes plus the compiler often remove the
+need for manual memo.
+
+## Real-world examples
+
+State colocation is the first and cheapest fix — move a `useState` down into the
+component that owns the input. Selector-based stores like **Zustand** and
+**Redux Toolkit** with `useSelector` confine re-renders to the components reading a
+given slice. The **children-as-prop** pattern keeps static layout out of a re-render
+path. The **React DevTools Profiler** with "Highlight updates when components render"
+turned on is the diagnostic that proves where the waste is.
+
+## When to reach for it (and when not)
+
+Reach for these when the Profiler shows a hot component re-rendering on unrelated
+changes and the render is non-trivial. Prefer structural fixes — colocation and
+splitting — over scattering `memo`, since they remove the trigger entirely rather
+than patching it. Do not restructure a small, fast tree preemptively; premature
+re-render hunting adds complexity for renders the user would never feel.
+
+## Pitfalls
+
+- **Optimizing invisible renders.** A cheap component re-rendering often costs
+  nothing; the Profiler tells you which renders are actually expensive.
+- **Lifting state too high.** State placed above where it is needed forces wide
+  re-renders; colocate it instead of reaching for memo to compensate.
+- **Whole-store subscriptions.** Reading an entire store without a selector re-renders
+  on every unrelated change.
+- **New object props each render.** Inline objects and arrays break referential
+  equality and undo memoization; stabilize them or rely on the compiler.

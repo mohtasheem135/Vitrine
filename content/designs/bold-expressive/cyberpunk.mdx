@@ -1,0 +1,154 @@
+---
+slug: cyberpunk
+title: "Cyberpunk"
+pillar: design-styles
+category: bold-expressive
+subcategory: cyberpunk
+tags: [cyberpunk, neon, glitch, scanlines, futuristic]
+summary: A neon-on-black dystopian aesthetic built from glowing accents, glitch effects, scanlines, and clipped angular panels.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: cyberpunk
+images: { cover: "", gallery: [] }
+whatItIs: A high-tech low-life aesthetic pairing electric neon glow against deep black with angular clipped panels and monospace type.
+whereToUse:
+  - Gaming, esports, and streaming product pages
+  - Crypto, AI, or developer tools wanting an edgy future vibe
+  - Music and nightlife event promotion
+whenNotToUse:
+  - Healthcare, finance, or trust-first interfaces
+  - Long-form reading where dark neon strains the eyes
+related: [synthwave, glitch-art, monospace-developer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a cyberpunk card on near-black #050507 with a 1px neon cyan #00f0ff
+      border, a monospace uppercase title with a soft glow text-shadow, faint
+      scanlines, and one angular clip-path corner. Add a magenta #ff2bd6 accent and
+      keep body copy high-contrast.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full cyberpunk hero section.
+      Layout: angular clip-path panels overlapping on a near-black field, a HUD-style
+      corner readout, and a beveled main panel holding the headline.
+      Colors: bg #050507, neon cyan #00f0ff, magenta #ff2bd6, amber #ffd400 for
+      warnings.
+      Type: monospace or condensed sans, uppercase, wide tracking, with a subtle
+      glitch flicker and a soft glow text-shadow.
+      Motifs: clip-path bevels, 1px neon borders, low-opacity scanline overlay,
+      warning stripes, terminal/HUD text.
+      CTA: a button with a glowing neon border, uppercase tracked label, and an RGB
+      split on hover.
+      Rules: keep it readable and high-contrast; reserve heavy glow for accents.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable cyberpunk card/panel component.
+      Props: title, body, accent (cyan | magenta | amber), bevelCorner.
+      Color tokens: bg #050507, cyan #00f0ff, magenta #ff2bd6, amber #ffd400.
+      Surface: near-black panel with a 1px neon border in the accent color, a
+      clip-path bevel on the chosen corner, a low-opacity scanline overlay, and a
+      neon box-shadow glow (subtle, not on text).
+      Type: monospace uppercase title with a soft glow and an RGB-split-on-hover
+      effect; body copy stays at AA contrast.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production cyberpunk design-token system (React + Tailwind).
+      Color tokens: --bg #050507, --cyan #00f0ff, --magenta #ff2bd6, --amber #ffd400.
+      Type scale: monospace/condensed sans; h1 2.5rem uppercase tracking 0.1em,
+      body 1rem; glow via text-shadow on headings only.
+      Spacing: 8px base.
+      Radius: 0 — use clip-path bevels instead of rounded corners.
+      Elevation: neon box-shadow glow rings; low-opacity CSS scanline gradient.
+      Component recipes: beveled panel, neon-border button, HUD readout, warning
+      stripe, scanline overlay.
+      Accessibility: neon text must meet WCAG AA against #050507, avoid neon-on-neon
+      body copy, focus-visible neon rings, and pause glitch animation under
+      prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a cyberpunk style.
+      Buttons: near-black #050507 with 1px neon borders in cyan #00f0ff and magenta
+      #ff2bd6, uppercase monospace labels with wide tracking, a glow box-shadow, and
+      an RGB-split hover; an amber #ffd400 warning variant. Include default, hover,
+      and disabled states.
+      Inputs: text field, select, and checkbox on #050507 with thin neon borders,
+      monospace placeholder text, a faint scanline overlay, and a glowing neon focus
+      ring. Keep entered text high-contrast.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this codebase, restyle the existing pricing section to a cyberpunk
+      aesthetic. Edit the pricing component and reuse our Tailwind tokens (add bg
+      #050507, cyan #00f0ff, magenta #ff2bd6, amber #ffd400 if missing). Give each
+      plan a beveled clip-path panel with a 1px neon border and a low-opacity
+      scanline overlay; highlight the featured plan with a magenta glow and a
+      "RECOMMENDED" HUD tag. Use neon-border CTA buttons and keep it responsive —
+      panels stack on mobile and glow stays subtle.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a cyberpunk style.
+      Full screen: near-black #050507 with faint scanlines, angular clip-path
+      panels, and a HUD-frame around the form; cyan #00f0ff and magenta #ff2bd6
+      neon accents.
+      Form: monospace uppercase title with a soft glow, email and password fields
+      with thin neon borders and glowing focus rings, and a neon-bordered "ACCESS"
+      primary button with an RGB-split hover.
+      Add social login (Google, GitHub) as neon-outlined buttons. Keep all text
+      high-contrast and readable.
+  - tool: generic
+    variant: minimal
+    body: >
+      Use a cyberpunk look: deep near-black #050507 with electric neon cyan #00f0ff and magenta #ff2bd6 (amber #ffd400 for warnings). Build angular clip-path panels with 1px neon borders, low-opacity scanlines, and a soft glow on monospace uppercase headlines. Add subtle glitch flicker but keep body copy high-contrast and readable.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix cyberpunk with the twist "terminal boot sequence" — tasteful motion.
+      Keep bg #050507, neon cyan #00f0ff and magenta #ff2bd6, monospace type, scanlines,
+      and clip-path bevels, but on load play a typewriter reveal of the headline with a
+      blinking caret and a one-time glitch settle, while panel borders draw in like a
+      HUD powering up. On hover, buttons do a quick RGB split. All glitch and flicker
+      motion pauses under prefers-reduced-motion.
+---
+
+## Origins & feel
+
+Cyberpunk descends from Blade Runner, Neuromancer, and arcade culture, evoking a rain-slicked neon metropolis. The mood is gritty, electric, and rebellious, high-tech surfaces over a dark dystopian world. It signals edge and futurism.
+
+## Signature traits
+
+- **Color:** Electric cyan and magenta neon on near-black, with amber warning accents.
+- **Type:** Monospace or condensed sans, uppercase, wide tracking.
+- **Shape-shadow-texture:** Angular clip-path panels, neon glow shadows, scanlines, glitch flicker.
+- **Motifs:** Circuitry, HUD overlays, terminal text, warning stripes.
+
+## How to build it
+
+```tsx
+<section className="relative bg-[#050507] p-12 font-mono">
+  <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent_0_2px,rgba(0,240,255,.06)_2px_4px)]" />
+  <div className="[clip-path:polygon(0_0,100%_0,100%_85%,90%_100%,0_100%)] border border-[#00f0ff] p-8 shadow-[0_0_24px_#00f0ff66]">
+    <h1 className="text-4xl font-bold uppercase tracking-widest text-[#00f0ff] [text-shadow:0_0_12px_#00f0ff]">
+      Night City
+    </h1>
+  </div>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- **Shines** for gaming and tech brands wanting an unmistakable futuristic edge.
+- **Pitfall:** Overusing glow blurs text, so reserve heavy glow for accents, not paragraphs.
+- **Accessibility:** Neon-on-black and glitch motion can trigger eye strain and vestibular issues. Hold body copy to AA contrast and disable glitch animation under prefers-reduced-motion.
+
+## Applying it across surfaces
+
+- **Hero:** Overlapping clip-path panels on near-black frame a glowing monospace headline with a HUD readout and faint scanlines.
+- **Cards:** Beveled near-black panels with a 1px neon accent border, scanline overlay, and a subtle glow ring — body copy stays high-contrast.
+- **Buttons & inputs:** Neon-bordered buttons with RGB-split hovers; inputs use thin neon borders, monospace text, and a glowing focus ring.
+- **Pricing / Auth:** Plans and forms sit in beveled HUD panels, the featured plan or primary action carries a magenta glow and tag, glitch effects kept minimal.

@@ -1,0 +1,77 @@
+---
+slug: blend-cursor
+title: Blend-Mode Cursor
+pillar: cursor-interaction
+category: cursor-effects
+subcategory: custom-cursors
+tags: [cursor, blend, mix-blend-mode, invert, creative]
+summary: An oversized circle that follows the cursor and inverts whatever is under it via mix-blend-difference.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: blend-cursor
+images:
+  cover: ""
+  gallery: []
+whatItIs: A large follower element using the difference blend mode so it inverts the colors of text and graphics beneath it as it moves.
+whereToUse:
+  - Creative, agency, and portfolio sites
+  - Bold monochrome hero sections
+  - Memorable landing experiences
+whenNotToUse:
+  - Productivity / dense UIs
+  - Touch devices
+  - Anywhere it could harm usability or accessibility
+related: [custom-cursor, spotlight-card, magnetic-button]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a blend-mode cursor in React + framer-motion: a large white circle
+      that follows the pointer (springed) with mix-blend-mode: difference, scoped
+      to a dark container. Hide the native cursor inside it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a BlendCursor (React + framer-motion) scoped to a container:
+      - Track pointer relative to the container; position an absolutely-placed
+        circle via spring motion values.
+      - circle: large, bg-white, rounded-full, mix-blend-difference, pointer-events-none.
+      - cursor-none on the container; grow the circle when hovering [data-hover].
+      - Restore native cursor outside the container.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a BlendCursor in React + TypeScript that is opt-in per section,
+      uses motion values (no per-frame re-render), disables on coarse pointers and
+      reduced motion, and never hides the cursor over form fields or links that
+      need precision. Document mix-blend-mode stacking-context caveats (needs an
+      isolated parent) and performance notes.
+---
+
+## How it works
+
+A large circle follows the pointer with a spring. Setting
+`mix-blend-mode: difference` makes it **invert** the colors of whatever is beneath
+it — white text under the white circle turns black, and so on. Scope it to a
+container, hide the native cursor there, and use motion values so movement never
+triggers React re-renders.
+
+```tsx
+const x = useMotionValue(-100), y = useMotionValue(-100);
+const sx = useSpring(x), sy = useSpring(y);
+
+<div onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); x.set(e.clientX - r.left); y.set(e.clientY - r.top); }}
+  className="relative cursor-none overflow-hidden bg-black">
+  <h2 className="text-5xl font-extrabold text-white">DESIGN</h2>
+  <motion.div style={{ x: sx, y: sy }}
+    className="pointer-events-none absolute -ml-12 -mt-12 h-24 w-24 rounded-full bg-white mix-blend-difference" />
+</div>
+```
+
+## Tips & accessibility
+
+- `mix-blend-mode` needs an **isolated stacking context** — give the container
+  `isolate` if blending leaks beyond it.
+- Use **motion values + springs**; don't drive position through React state.
+- Disable on **touch** and **reduced-motion**; keep the native cursor over inputs.
+- Works best on **high-contrast / monochrome** sections.

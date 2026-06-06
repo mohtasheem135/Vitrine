@@ -1,0 +1,128 @@
+---
+slug: feature-split-list
+title: Feature Split List
+pillar: sections-blocks
+category: feature-sections
+subcategory: feature-split-list
+tags: [features, tabs, accordion, split, screenshot]
+summary: A vertical list of features with one expanded and active beside a synced screenshot that updates with the selection.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: feature-split-list
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-column feature section where a vertical, accordion-style list of features sits beside a screenshot. Selecting a feature expands its description and swaps the synced screenshot to match.
+whereToUse:
+  - Product pages explaining several related features in depth
+  - SaaS landing pages that pair copy with interface visuals
+  - Sections where users benefit from exploring features interactively
+whenNotToUse:
+  - When features are equally important and shown all at once is clearer
+  - When you lack distinct visuals for each feature
+related: [how-it-works, feature-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive, accessible feature split list section in React and Tailwind. On one side, a vertical list of features where one is active and expanded; on the other side, a screenshot that matches the active feature. Clicking a feature updates the screenshot. Use semantic HTML, keyboard support, and realistic placeholder content. Stack on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete feature split list section as one self-contained React + Tailwind component with useState.
+
+      Requirements:
+      - Two columns on desktop: left is a vertical list of four features, right is a screenshot.
+      - Only the active feature shows its expanded description; clicking another feature activates it and swaps the screenshot.
+      - Implement the list as an accessible tablist/tabpanel or button-driven accordion with proper ARIA and keyboard support.
+      - Manage active state with useState.
+      - Responsive: columns stack on mobile with the screenshot below the active item.
+      - Visible focus styles, good contrast, realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, composed feature split list SECTION in React with Tailwind CSS and useState.
+
+      Left column: a vertical list of four features, each a clickable header. The active feature is expanded to reveal its description; the others are collapsed. Right column: a screenshot that changes to match the active feature. Wire it as an accessible set of tabs with a tablist, tab buttons using aria-selected, and a single tabpanel for the screenshot, supporting arrow-key navigation. On mobile, stack the list above the screenshot. Use semantic HTML, ensure visible focus and good contrast, and include realistic placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready feature split list section as a single TypeScript React component with Tailwind and useState.
+
+      - A typed features array (id, title, description, image src/alt) with four defaults so it renders standalone.
+      - Layout: two columns on lg and up — an accessible vertical tablist on the left and the synced tabpanel screenshot on the right; stacked on smaller screens.
+      - Active state tracked in useState; clicking or keyboard-activating a feature expands its description and swaps the image.
+      - Accessibility: roving tabindex, aria-selected, aria-controls/labelledby linking tabs to the panel, arrow-key navigation, visible focus-visible rings, meaningful alt text, reduced-motion safe transitions.
+      - Edge cases: long descriptions wrap, image preloads to avoid flashes, sensible default active index.
+      - Realistic placeholder content. Only React, Tailwind, and lucide-react.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an interactive feature split list in React + Tailwind. Left side is a vertical list of features where the active one is expanded with a highlighted left border and a soft background; clicking another expands it and the right-side screenshot cross-fades to match. Use a glassy framed screenshot. Add dark-mode support with dark: variants throughout — list backgrounds, active highlight, borders, and text. Keep it responsive so the list stacks above the screenshot on mobile. Realistic placeholder content and smooth, accessible transitions.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible feature split list section in React and Tailwind with useState. A vertical list of features where one is active and expanded, beside a screenshot that syncs to the active feature. Use accessible tabs with keyboard support, semantic HTML, stack on mobile, realistic placeholder content.
+---
+
+## What it is
+
+The Feature Split List pairs a vertical, accordion-style list of features with a screenshot that stays in sync with the active selection. Only the active feature reveals its full description, keeping the layout calm while letting users explore. Built as accessible tabs, it lets visitors move through features and instantly see the matching visual.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+
+const features = [
+  { id: "sync", title: "Real-time sync", desc: "Changes appear instantly for everyone on your team.", img: "/feat-sync.png" },
+  { id: "auto", title: "Smart automations", desc: "Let rules handle the repetitive work for you.", img: "/feat-auto.png" },
+  { id: "insights", title: "Live insights", desc: "Dashboards that update the moment data lands.", img: "/feat-insights.png" },
+  { id: "secure", title: "Built-in security", desc: "Role-based access and audit logs out of the box.", img: "/feat-secure.png" },
+];
+
+export default function FeatureSplitList() {
+  const [active, setActive] = useState(0);
+  return (
+    <section className="bg-white py-20 dark:bg-neutral-950">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-2 lg:items-center">
+        <div role="tablist" aria-label="Product features" className="flex flex-col gap-2">
+          {features.map((f, i) => (
+            <div key={f.id} className={`rounded-xl border-l-2 transition-colors ${i === active ? "border-blue-600 bg-neutral-50 dark:bg-neutral-900" : "border-transparent"}`}>
+              <button
+                role="tab"
+                aria-selected={i === active}
+                aria-controls="feature-panel"
+                onClick={() => setActive(i)}
+                className="w-full px-4 py-3 text-left text-lg font-semibold text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-white"
+              >
+                {f.title}
+              </button>
+              {i === active && (
+                <p className="px-4 pb-4 text-sm text-neutral-600 dark:text-neutral-400">{f.desc}</p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div id="feature-panel" role="tabpanel" className="overflow-hidden rounded-2xl border border-neutral-200 shadow-xl dark:border-neutral-800">
+          <img
+            key={features[active].id}
+            src={features[active].img}
+            alt={`Screenshot of the ${features[active].title} feature`}
+            className="aspect-[4/3] w-full object-cover"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Wire `aria-selected` on each tab and `aria-controls` pointing at the panel so assistive tech announces the active feature and its synced screenshot.
+- Stack the columns on mobile with a single-column default and `lg:grid-cols-2`; the screenshot reads better below the list on narrow screens.
+- Give the `<img>` a `key={active}` so React remounts it on change, which cleanly triggers a cross-fade or avoids a stale frame.
+- Always set a fixed `aspect-[4/3]` on the image container to prevent layout shift while different screenshots load.
+- Gotcha: a full tablist should support arrow-key navigation with a roving tabindex; click-only handlers leave keyboard users unable to move between features.

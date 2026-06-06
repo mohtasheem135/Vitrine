@@ -1,0 +1,133 @@
+---
+slug: wabi-sabi
+title: "Wabi-Sabi"
+pillar: design-styles
+category: organic
+subcategory: wabi-sabi
+tags: [wabi-sabi, imperfect, muted, asymmetric, handmade]
+summary: A Japanese-rooted aesthetic embracing imperfection asymmetry muted tones and quiet negative space.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: wabi-sabi
+whatItIs: A serene style that finds beauty in imperfection using muted earthen tones asymmetric layouts and handmade paper textures.
+whereToUse:
+  - Tea ceramics and slow-craft artisan portfolios
+  - Meditation poetry and mindfulness publications
+  - Gallery and exhibition microsites valuing restraint
+whenNotToUse:
+  - Conversion-driven e-commerce needing punchy urgency
+  - Information-dense apps requiring tight visual order
+related: [japandi, organic-earthy, minimalism]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a quiet wabi-sabi card on warm paper #EDE7DC with ink #3A352E text,
+      an off-center asymmetric layout, a thin hairline rule, lots of empty space,
+      and a single hand-cropped imperfect photograph.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full wabi-sabi hero section in React and Tailwind for a ceramics
+      studio. Use a warm paper #EDE7DC background with a subtle fiber grain, ink
+      #3A352E text, muted clay #9C8A74, and faded sage #7E8B73. Embrace
+      deliberate asymmetry with an off-center grid, a restrained serif headline
+      with wide leading, hairline dividers, no rounded corners, and no shadows.
+      Anchor it with a single imperfect cropped image and abundant negative space.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable WabiSabiCard component in React and Tailwind. Props for
+      label, headline, and image. Tokens: paper #EDE7DC, ink #3A352E, muted clay
+      #9C8A74, faded sage #7E8B73. Use a subtle fiber-grain background, a thin
+      hairline rule instead of a border, no rounded corners, and no shadows.
+      Place content with deliberate off-grid asymmetry, a serif headline with
+      wide leading, and abundant whitespace around a single imperfect image.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production design-token system for the wabi-sabi style in React
+      and Tailwind. Colors: paper #EDE7DC, ink #3A352E, muted clay #9C8A74, faded
+      sage #7E8B73. Type: a restrained serif with wide leading and a single
+      accent size, scale 13, 16, 20, 32. Spacing on a generous 8px base, radius 0,
+      elevation none (hairline rules only). Provide recipes for hero, editorial
+      card, button, and input plus a fiber-grain and torn-edge texture helper.
+      A11y: ink-on-paper WCAG AA, decorative textures kept aria-hidden, and clear
+      focus outlines without shadows.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a wabi-sabi buttons and inputs gallery. Quiet text and
+      hairline-outlined buttons in ink #3A352E and muted clay #9C8A74 with no
+      shadows and no rounded corners. Inputs marked only by a thin bottom
+      hairline rule on warm paper #EDE7DC with serif labels and a faded sage
+      #7E8B73 focus underline. Show default, hover, focus, and disabled states.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into the wabi-sabi
+      style. Keep current tiers and data, but remove card borders, shadows, and
+      rounded corners in favor of hairline rules and off-center asymmetric
+      placement on warm paper #EDE7DC. Use ink #3A352E text, a muted clay
+      #9C8A74 accent on the recommended tier, and a serif heading with wide
+      leading. Reuse our Tailwind tokens and keep generous negative space.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the wabi-sabi style. Warm paper #EDE7DC
+      background with a subtle fiber grain, an off-center asymmetric form, and a
+      serif heading in ink #3A352E with wide leading. Email and password fields
+      use only a thin bottom hairline rule, the sign-in button is a quiet hairline
+      outline, and there is abundant calm negative space.
+  - tool: generic
+    variant: minimal
+    body: |
+      Design a wabi-sabi section. Warm paper background, ink and muted clay
+      tones, deliberate off-center asymmetry, hairline rules, no shadows or
+      rounded corners, a serif heading, and abundant negative space.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix wabi-sabi with a kintsugi twist. Keep the muted paper palette,
+      asymmetry, and hairline rules, but add fine gold-leaf #B08D4F seams that
+      trace cracks across the hero image and dividers, like mended pottery, while
+      everything else stays quiet and shadowless.
+---
+
+## Origins & feel
+
+Wabi-sabi is a centuries-old Japanese worldview that honors transience and imperfection: the cracked glaze, the weathered wood, the asymmetric arrangement. Translated to the screen it strips away gloss, gradients, and perfect grids. The feeling is meditative, humble, and quietly imperfect, leaving room for the eye to rest.
+
+## Signature traits
+
+- **Color:** muted earthen neutrals such as warm paper (#EDE7DC), ink (#3A352E), muted clay (#9C8A74), and faded sage (#7E8B73).
+- **Type:** restrained serifs with wide leading and a single accent size.
+- **Shape-shadow-texture:** flat, shadowless, with paper-fiber and torn-edge textures and hairline rules.
+- **Motifs:** asymmetric off-grid placement, abundant negative space, single imperfect images.
+
+## How to build it
+
+```tsx
+<section className="bg-[#EDE7DC] px-10 py-24">
+  <div className="ml-[18%] max-w-md">
+    <span className="text-xs tracking-widest text-[#9C8A74]">SINCE 1974</span>
+    <h1 className="mt-6 font-serif text-4xl leading-relaxed text-[#3A352E]">
+      The beauty of the unfinished
+    </h1>
+    <hr className="mt-10 w-16 border-t border-[#9C8A74]" />
+  </div>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines where calm, craft, and authenticity matter more than persuasion or density.
+- Pitfall: faded muted text can drop below readable contrast, so confirm ink-on-paper passes WCAG AA.
+- Pitfall: intentional asymmetry still needs alignment logic, or it reads as a broken layout rather than considered imperfection.
+
+## Applying it across surfaces
+- **Hero:** An off-center serif headline with wide leading sits beside a single imperfect cropped image and a hairline rule.
+- **Cards:** Borderless, shadowless editorial cards on fiber-grain paper placed with deliberate off-grid asymmetry.
+- **Buttons & inputs:** Quiet hairline-outlined buttons and inputs marked only by a thin bottom rule with a faded sage focus.
+- **Pricing / Auth:** Pricing tiers drop borders for hairline rules and asymmetric placement, login uses rule-only fields on warm paper.

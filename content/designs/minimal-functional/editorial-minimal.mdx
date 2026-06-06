@@ -1,0 +1,142 @@
+---
+slug: editorial-minimal
+title: "Editorial Minimal"
+pillar: design-styles
+category: minimal-functional
+subcategory: editorial-minimal
+tags: [serif, magazine, typography, reading, restrained]
+summary: Editorial minimal pairs magazine-grade typography with restraint to make long-form reading feel refined.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: A typography-led minimal style borrowing print editorial craft to elevate text and reading flow on the web.
+whereToUse:
+  - Long-form articles, essays, and journalism
+  - Author or publication homepages
+  - Brand stories where words carry the experience
+whenNotToUse:
+  - Tool-heavy app interfaces with dense controls
+  - Image-first commerce grids with little body copy
+related: [minimalism, big-type, monochrome]
+preview: editorial-minimal
+images:
+  cover: ""
+  gallery: []
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch an editorial minimal article card in Tailwind. Uppercase sans kicker,
+      a Playfair Display serif title, a short dek, and a byline over a thin #E3E0D8
+      rule, all on warm paper #FBFAF7 with ink #1A1A1A.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full editorial minimal hero section in React and Tailwind.
+      - Warm paper background #FBFAF7, ink #1A1A1A, muted #6B6B6B, rule #E3E0D8
+      - Uppercase letter-spaced sans kicker above the title
+      - Large Playfair Display serif headline with tight leading
+      - A short serif dek, then a byline and date over a thin rule
+      - First body paragraph in Inter at 1.125rem / 1.7 with a CSS drop-cap
+      - Reading measure capped near 66ch, centered, generous vertical rhythm
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable editorial minimal panel component in React and Tailwind.
+      - Props for kicker, title, dek, byline, and an optional rule
+      - Serif display (Playfair Display) title, Inter body and labels
+      - Tokens paper #FBFAF7, ink #1A1A1A, muted #6B6B6B, rule #E3E0D8
+      - A single 1px #E3E0D8 hairline under the byline, no shadows or fills
+      - Measure capped at 66ch, line-height 1.7, uppercase 0.2em kicker
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production editorial minimal design-token system in React and
+      Tailwind. Colors paper #FBFAF7, ink #1A1A1A, muted #6B6B6B, rule #E3E0D8.
+      Type scale pairs Playfair Display display 32 / 44 / 60px with Inter body
+      18px at 1.7 and a 12px uppercase kicker at 0.2em tracking. Spacing on an
+      8px grid, radius 0 to 2px, no elevation beyond a single hairline rule.
+      Recipes for article-header, drop-cap paragraph, and pull-quote. A11y:
+      body text at least 1rem, measure under 75ch, 4.5:1 contrast, semantic
+      article markup, and a reduced-motion-safe image fade only.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate an editorial minimal buttons and inputs gallery in React and
+      Tailwind. Show text-link CTAs with a thin #1A1A1A underline that animates
+      on hover, plus a quiet ghost button with a 1px #E3E0D8 border. Show a
+      newsletter email input and a search field as underlined Inter fields with
+      no box fill on warm paper #FBFAF7, ink #1A1A1A, muted placeholders #6B6B6B,
+      and a subtle focus underline rather than a heavy ring.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into an editorial
+      minimal look. Keep the current tiers and billing logic; change only
+      presentation. Set each plan name in Playfair Display serif, body and
+      features in Inter, separate rows with thin #E3E0D8 rules, and use warm
+      paper #FBFAF7 with ink #1A1A1A. Replace buttons with quiet text-link CTAs
+      and keep the measure narrow and the rhythm generous.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the editorial minimal style. Center a
+      narrow column on warm paper #FBFAF7 with an uppercase sans kicker, a
+      Playfair Display serif welcome title, and Inter labels in ink #1A1A1A.
+      Email and password as underlined fields with no box fill, a thin #E3E0D8
+      rule between sections, and a quiet text-link primary action. Keep it
+      literary, calm, and uncluttered.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design an editorial minimal layout that leads with type. Playfair Display serif headline, Inter body at 1.7 leading, an uppercase kicker, a measure near 66ch, warm paper #FBFAF7, ink #1A1A1A, and thin #E3E0D8 rules instead of boxes.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix editorial minimal with a literary-noir twist. Keep the Playfair
+      Display serif, narrow measure, and drop-cap, but invert to deep ink paper
+      #14110E with warm bone text #ECE6DA, muted #8A8175, and a single thin
+      #3A352E rule. Let one small ochre accent mark the kicker. Refined,
+      nocturnal, still reading-first.
+---
+
+## Origins & feel
+Editorial minimal adapts the craft of print magazines and book typography to the screen, channeling outlets like The New York Times and Kinfolk. It treats type as the primary design material, with careful measure, leading, and rhythm. The mood is literary, considered, and calm, inviting slow reading.
+
+## Signature traits
+- Color: warm paper whites and near-black ink with sparse muted accents.
+- Type: an expressive serif for display paired with a quiet sans for body.
+- Shape / shadow / texture: flat, ruled dividers, optional drop-caps and pull quotes.
+- Motifs: narrow reading measure, uppercase kickers, bylines, and generous leading.
+
+## How to build it
+```tsx
+export function EditorialHeader() {
+  return (
+    <article className="bg-[#FBFAF7] text-[#1A1A1A]">
+      <div className="mx-auto max-w-[66ch] px-6 py-20">
+        <p className="text-xs uppercase tracking-[0.2em] text-[#6B6B6B]">Essay</p>
+        <h1 className="mt-3 font-['Playfair_Display',serif] text-5xl leading-tight">
+          The quiet craft of reading on screens
+        </h1>
+        <p className="mt-4 border-b border-[#E3E0D8] pb-4 text-sm text-[#6B6B6B]">
+          By A. Writer
+        </p>
+        <p className="mt-6 font-[Inter] text-lg leading-[1.7] first-letter:float-left first-letter:mr-2 first-letter:text-6xl first-letter:font-semibold">
+          Typography is the interface here, and every measure matters.
+        </p>
+      </div>
+    </article>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Perfect for journalism, essays, and publications where reading is the product.
+- Risk: ornate serifs and tiny kickers can hurt legibility at small sizes.
+- Accessibility: keep body text at least 1rem, line length under 75ch, and ensure muted greys still meet 4.5:1.
+
+## Applying it across surfaces
+- **Hero:** An uppercase kicker, a large Playfair Display headline, and a byline over a thin rule on warm paper, with a measured reading column.
+- **Cards:** Serif titles, Inter deks, and hairline #E3E0D8 dividers instead of boxes keep editorial cards quiet and print-like.
+- **Buttons & inputs:** Favor text-link CTAs with animated underlines and underlined fields with no box fill over heavy buttons and rings.
+- **Pricing / Auth:** Set plan names and welcome titles in serif, separate rows with thin rules, and keep actions as calm text links in narrow columns.

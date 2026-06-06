@@ -1,0 +1,187 @@
+---
+slug: controlled-uncontrolled
+title: Controlled vs Uncontrolled
+pillar: frontend-architecture
+category: component-architecture
+subcategory: controlled-uncontrolled
+tags: [architecture, react, state, forms, api-design]
+summary: A distinction over who owns a component's state where the parent drives it via value and onChange or the component manages it internally via defaultValue.
+difficulty: intermediate
+stack: [react, typescript]
+preview: controlled-uncontrolled
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern describing whether a component's state is owned by the parent through value and onChange props or owned internally starting from a defaultValue, plus how to support both at once.
+whereToUse:
+  - Form inputs and widgets that may be either app-driven or self-managing
+  - Reusable library components that must fit many state strategies
+  - Cases where you need a single source of truth above the component
+whenNotToUse:
+  - Components that have no internal state at all
+  - When forcing controlled mode adds re-render overhead with no benefit
+related: [component-api-design, compound-components, headless-components]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain controlled vs uncontrolled components in React and implement a TextInput
+      that supports both value plus onChange and defaultValue. Type it and show the
+      decision logic that picks which mode is active.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a dual-mode Switch in React + TypeScript.
+      - It accepts checked plus onChange for controlled use, or defaultChecked for
+        uncontrolled use.
+      - Use a useControllableState helper that prefers the controlled value when checked
+        is not undefined and otherwise keeps internal state.
+      - Warn in development if a component flips between controlled and uncontrolled.
+        Show both usages.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a controllable Rating component in React + TypeScript supporting value plus
+      onChange and defaultValue. Extract a reusable useControllableState<T> hook that
+      returns the resolved value and a setter that updates internal state only in
+      uncontrolled mode and always calls onChange. Explain the single source of truth
+      principle and the dev warning for mode switching.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide for supporting controlled and uncontrolled modes in
+      React + TypeScript using a Combobox value as the example. Cover the
+      useControllableState hook, ref-based reads for forms, the controlled-to-uncontrolled
+      warning, SSR safety, and how this interacts with form libraries. Include a tests
+      outline and edge cases.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor the input-like components in my repo so each supports both controlled
+      (value plus onChange) and uncontrolled (defaultValue) usage via a shared
+      useControllableState hook. Preserve existing prop names and add a dev-only warning
+      when a component switches modes between renders.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a React + TypeScript Checkbox that works controlled with checked plus
+      onChange and uncontrolled with defaultChecked, choosing the mode automatically.
+---
+
+## What it is
+
+This pattern is about **state ownership**. A **controlled** component holds no state of
+its own — the parent passes the current `value` and an `onChange` callback, and the
+component is a pure reflection of props. An **uncontrolled** component owns its state
+internally, seeded by a `defaultValue`, and the parent reads it later via a `ref`.
+Robust components often support **both**, deciding per render which mode is active based
+on whether the controlling prop is defined.
+
+## The analogy
+
+Think of a thermostat versus a manual radiator valve. A controlled component is a smart
+thermostat wired to a central system: it has no opinion of its own and simply displays
+and applies whatever the system commands — the system is the single source of truth. An
+uncontrolled component is the old brass valve on the radiator: you set it once, it
+remembers its own position, and the building only finds out where it's set by walking
+over and reading the dial.
+
+## Why it matters
+
+The pattern is fundamentally about **single source of truth**. In controlled mode the
+state lives in exactly one place — the parent — so derived UI, validation, and shared
+state stay consistent. Uncontrolled mode trades that for simplicity and fewer re-renders
+when the parent doesn't need the value live. Supporting both is **inversion of control**
+done right: the consumer chooses how much control they want. The payoff is a component
+that drops into a tiny form and a complex state machine alike, without two different
+APIs.
+
+## How it works
+
+A controlled input renders purely from props; an uncontrolled one owns its value:
+
+```tsx
+// Controlled: parent owns the value — single source of truth.
+function Controlled() {
+  const [name, setName] = useState("");
+  return <input value={name} onChange={(e) => setName(e.target.value)} />;
+}
+
+// Uncontrolled: the DOM owns the value; read it via ref.
+function Uncontrolled() {
+  const ref = useRef<HTMLInputElement>(null);
+  return <input defaultValue="" ref={ref} onBlur={() => console.log(ref.current?.value)} />;
+}
+```
+
+A reusable component supports both with a small helper that prefers the controlled prop:
+
+```tsx
+function useControllableState<T>(controlled: T | undefined, defaultValue: T) {
+  const [internal, setInternal] = useState(defaultValue);
+  const isControlled = controlled !== undefined;
+  const value = isControlled ? (controlled as T) : internal;
+
+  const setValue = useCallback(
+    (next: T) => {
+      if (!isControlled) setInternal(next); // own state only when uncontrolled
+    },
+    [isControlled],
+  );
+  return [value, setValue] as const;
+}
+```
+
+The component wires the helper to its props and always fires `onChange`:
+
+```tsx
+type SwitchProps = {
+  checked?: boolean;       // controlled
+  defaultChecked?: boolean; // uncontrolled
+  onChange?: (next: boolean) => void;
+};
+
+function Switch({ checked, defaultChecked = false, onChange }: SwitchProps) {
+  const [on, setOn] = useControllableState(checked, defaultChecked);
+  return (
+    <button
+      role="switch"
+      aria-checked={on}
+      onClick={() => {
+        const next = !on;
+        setOn(next);    // no-op when controlled
+        onChange?.(next); // parent updates the controlled prop
+      }}
+    />
+  );
+}
+```
+
+## Real-world examples
+
+Native React inputs define the canonical split — `value`/`onChange` versus
+`defaultValue`. **Radix UI** and **React Aria** components accept `value` plus
+`onValueChange` or `defaultValue` across `Tabs`, `Select`, and `Switch`. **React Hook
+Form** leans on uncontrolled inputs and refs for performance, while **Formik** keeps
+inputs controlled. **MUI** components expose both modes on most form widgets, mirroring
+the `useControllableState` approach internally.
+
+## When to reach for it (and when not)
+
+Make a component controllable when its state may need to live above it — validation,
+syncing two inputs, or driving derived UI. Lean uncontrolled for simple forms where the
+value is only read on submit, since it avoids a re-render per keystroke. Don't force
+controlled mode on stateless components, and don't expose both modes if a component
+genuinely only makes sense one way.
+
+## Pitfalls
+
+- **Switching modes mid-life.** Passing `value` as `undefined` then a string flips a
+  component from uncontrolled to controlled and React warns; pick one per instance.
+- **Forgetting onChange in controlled mode.** If the component manages state internally
+  while also accepting `value`, the prop and state diverge — controlled mode must defer
+  entirely to the parent.
+- **Stale defaults.** `defaultValue` is only read on mount; changing it later does
+  nothing, which surprises consumers expecting it to behave like `value`.
+- **Lost ref access.** Uncontrolled components need `forwardRef` so parents and form
+  libraries can read the value.

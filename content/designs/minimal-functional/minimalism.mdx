@@ -1,0 +1,139 @@
+---
+slug: minimalism
+title: "Minimalism"
+pillar: design-styles
+category: minimal-functional
+subcategory: minimalism
+tags: [minimal, whitespace, clean, restraint, simplicity]
+summary: Minimalism strips an interface down to essential content with generous whitespace and a tiny palette.
+difficulty: beginner
+stack: [css, tailwind]
+preview: minimalism
+images:
+  cover: ""
+  gallery: []
+whatItIs: A reductive aesthetic that removes ornament so the remaining content and structure carry the entire design.
+whereToUse:
+  - Portfolios and agency sites where the work should dominate
+  - Reading-focused content and documentation
+  - Premium product pages that signal calm confidence
+whenNotToUse:
+  - Dense dashboards that need many simultaneous signals
+  - Playful consumer apps that benefit from rich visual energy
+related: [swiss-international, monochrome, editorial-minimal]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a minimalist card in Tailwind. Near-white #FAFAFA surface, one dark
+      #111111 heading in Inter, a single muted #6B7280 line, and one #2563EB text
+      link. Lean on whitespace and a 1px #E5E7EB hairline, nothing decorative.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full minimalist hero section in React and Tailwind.
+      - Background #FAFAFA, text #111111, muted #6B7280, one accent #2563EB
+      - Inter, a large light-weight headline with generous line-height
+      - A single muted subline and one text-style CTA with a thin underline on hover
+      - Content capped near 40rem, centered, lots of vertical padding
+      - No shadows, gradients, or borders beyond a 1px #E5E7EB hairline divider
+      - Calm, confident, one clear focal point
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable minimalist panel component in React and Tailwind.
+      - Props for eyebrow, title, body, and a single CTA
+      - Inter throughout, weight and size for hierarchy, generous leading
+      - Tokens bg #FAFAFA, fg #111111, muted #6B7280, accent #2563EB, hairline #E5E7EB
+      - Flat surfaces, optional 1px #E5E7EB top rule, no shadows or fills
+      - Content capped near 40rem with ample padding, one focal point
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production minimalist design-token system in React and Tailwind.
+      Colors bg #FAFAFA, fg #111111, muted #6B7280, accent #2563EB, hairline
+      #E5E7EB. Type scale from Inter 14 / 16 / 20 / 32 / 48px with light display
+      weights. Spacing on an 8px grid with 96px section padding, radius 0 to 4px,
+      elevation kept flat using hairline rules instead of shadows. Recipes for
+      hero, panel, and text-CTA. A11y: 4.5:1 contrast on all text including
+      muted greys, visible focus rings, and honor prefers-reduced-motion by
+      disabling the subtle fade-in. No decorative imagery.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a minimalist buttons and inputs gallery in React and Tailwind.
+      Show a single solid #2563EB primary, a thin-bordered ghost, and a
+      text-style CTA with an underline on hover. Show clean text inputs and a
+      select on #FAFAFA with 1px #E5E7EB borders, ink #111111 text, muted #6B7280
+      placeholders, 4px radius, and a quiet focus ring. No shadows or gradients,
+      just whitespace and restraint.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a minimalist
+      look. Keep current tiers and billing logic; change only presentation.
+      Use #FAFAFA, ink #111111, muted #6B7280, and reserve #2563EB for the
+      recommended plan. Separate plans with 1px #E5E7EB hairlines instead of
+      cards, set generous whitespace, light-weight Inter headings, and a single
+      text-style CTA per tier. Remove shadows and gradients.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the minimalist style. Center a narrow
+      column on #FAFAFA with a light Inter welcome heading in #111111, muted
+      #6B7280 labels, and clean email and password inputs with 1px #E5E7EB
+      borders and 4px radius. One #2563EB primary action, a quiet focus ring, a
+      single hairline divider, and lots of whitespace. Nothing decorative.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a minimalist interface where only the essential survives. Near-white #FAFAFA background, ink #111111, muted #6B7280, one #2563EB accent, light-weight Inter, generous whitespace, a single focal point, and hairline dividers instead of shadows.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix minimalism with a dark-mode twist. Keep the restraint, whitespace,
+      and single focal point, but invert to near-black #0A0A0A, text #FAFAFA,
+      muted #9CA3AF, the same #2563EB accent, and #1F2937 hairlines. Light-weight
+      Inter, one text-style CTA, still flat with no shadows or decoration.
+---
+
+## Origins & feel
+Minimalism in UI descends from modernist art and the "less is more" ethos of Mies van der Rohe, later sharpened by mobile and content-first web design. It treats every element as a cost, so only the essential survives. The feel is calm, confident, and unhurried, letting whitespace and a single idea breathe.
+
+## Signature traits
+- Color: near-white or near-black base with one restrained accent.
+- Type: clean grotesque or geometric sans like Inter or Helvetica, often light weights.
+- Shape / shadow / texture: flat surfaces, hairline dividers, no shadows or gradients.
+- Motifs: vast whitespace, single-column flow, and one clear focal point per screen.
+
+## How to build it
+```tsx
+export function MinimalHero() {
+  return (
+    <section className="min-h-screen bg-[#FAFAFA] flex items-center">
+      <div className="mx-auto max-w-[40rem] px-6 py-24">
+        <h1 className="font-[Inter] text-5xl font-light tracking-tight text-[#111111]">
+          Design that gets out of the way.
+        </h1>
+        <p className="mt-6 text-lg text-[#6B7280]">
+          Only what matters, nothing more.
+        </p>
+        <a className="mt-8 inline-block text-[#2563EB] underline-offset-4 hover:underline">
+          Explore the work
+        </a>
+      </div>
+    </section>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Excellent for content where focus and credibility matter more than spectacle.
+- Risk: minimal can read as empty or generic if hierarchy and spacing are not deliberate.
+- Accessibility: low-contrast greys are tempting but keep body text at 4.5:1 against the background.
+
+## Applying it across surfaces
+- **Hero:** A light Inter headline, one muted subline, and a single text-style CTA on #FAFAFA with vast whitespace.
+- **Cards:** Flat panels separated by 1px #E5E7EB hairlines, hierarchy from weight and size rather than shadows.
+- **Buttons & inputs:** One #2563EB primary, a thin ghost, and clean hairline-bordered inputs with quiet focus rings.
+- **Pricing / Auth:** Hairline-separated tiers and narrow auth columns with light headings, muted labels, and a single accent action.

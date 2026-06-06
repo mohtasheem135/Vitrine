@@ -1,0 +1,123 @@
+---
+slug: team-spotlight
+title: Team Spotlight
+pillar: sections-blocks
+category: content-sections
+subcategory: team-spotlight
+tags: [team, spotlight, profile, bio, social]
+summary: A featured single-person section pairing a large portrait with name, role, bio, and social links.
+difficulty: beginner
+stack: [react, tailwind]
+preview: team-spotlight
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed section that highlights one individual with a prominent portrait alongside their name, role, a short biography, and a row of social links.
+whereToUse:
+  - About pages introducing a founder or featured employee
+  - Author or contributor highlights on a blog or publication
+  - Speaker or guest features on event landing pages
+whenNotToUse:
+  - When you need to show many people at once
+  - When no real portrait or bio content exists yet
+related: [team-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React and Tailwind "team spotlight" section featuring one person. Show a large portrait beside their name, role, a short bio, and a row of social links. Use semantic HTML, accessible link labels, and realistic placeholder content. Stack to a single column on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained, responsive Team Spotlight section in React and Tailwind that features a single person.
+      Layout: a two-column grid on large screens (portrait on one side, text content on the other) collapsing to one column on mobile with the portrait on top.
+      Content: large rounded portrait image, the person's name as a heading, their role as a subheading, a two to three sentence bio paragraph, and a horizontal row of social links (Twitter, LinkedIn, GitHub) using lucide-react icons.
+      Accessibility: use a section landmark, a proper heading hierarchy, and aria-labels on icon-only links. Include realistic placeholder content and ensure good spacing on all breakpoints.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete responsive Team Spotlight React component styled with Tailwind. It features one featured person: a large portrait image, name, role, a short biography, and social links rendered with lucide-react icons. Use a section element, semantic headings, and aria-labels on each social link so screen readers announce them. Use a responsive grid that becomes a single column on small screens. Fill it with realistic placeholder text and a placeholder image URL.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready Team Spotlight section as a typed React function component using TypeScript and Tailwind.
+      Requirements:
+      - Define a typed Person interface (name, role, bio, imageUrl, socials array of label plus href plus icon).
+      - Render a large portrait, name heading, role, bio, and a row of accessible social links built from the socials array with lucide-react icons and aria-labels.
+      - Responsive two-column grid collapsing to one column under the md breakpoint.
+      - Handle edge cases such as a missing image (fallback background) and an empty socials array (hide the row).
+      - Use semantic landmarks, correct heading levels, and visible focus rings on every interactive element.
+      - Provide realistic placeholder data.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished Team Spotlight section in React and Tailwind with dark-mode support. One featured person: a large rounded portrait with a subtle ring and shadow beside a content column with the name, an accent-colored role label, a relaxed-leading bio, and a row of pill social links using lucide-react icons. Add hover transitions, dark mode variants via the dark class, and a responsive grid that stacks on mobile. Use realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible React and Tailwind section that spotlights one team member with a large portrait, name, role, short bio, and social links. Semantic HTML and placeholder content.
+---
+
+## What it is
+
+Team Spotlight is a composed content section that puts a single person front and center. It pairs a large portrait with the person's name, role, a short biography, and a compact row of social links, making it ideal for founder intros, author highlights, or featured speakers.
+
+## Build it
+
+```tsx
+import { Twitter, Linkedin, Github } from "lucide-react";
+
+const person = {
+  name: "Ada Okafor",
+  role: "Founder & Principal Designer",
+  bio: "Ada has spent the last decade shaping product experiences for early-stage teams. She believes the best interfaces disappear, leaving only the work. Off the clock, she restores vintage synthesizers.",
+  imageUrl: "https://placehold.co/640x640",
+  socials: [
+    { label: "Twitter", href: "#", Icon: Twitter },
+    { label: "LinkedIn", href: "#", Icon: Linkedin },
+    { label: "GitHub", href: "#", Icon: Github },
+  ],
+};
+
+export default function TeamSpotlight() {
+  return (
+    <section aria-labelledby="spotlight-name" className="mx-auto max-w-5xl px-4 py-16">
+      <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+        <img
+          src={person.imageUrl}
+          alt={`Portrait of ${person.name}`}
+          className="aspect-square w-full rounded-2xl object-cover shadow-lg ring-1 ring-black/5"
+        />
+        <div>
+          <h2 id="spotlight-name" className="text-3xl font-bold tracking-tight text-slate-900">
+            {person.name}
+          </h2>
+          <p className="mt-1 text-base font-medium text-indigo-600">{person.role}</p>
+          <p className="mt-4 leading-relaxed text-slate-600">{person.bio}</p>
+          <ul className="mt-6 flex gap-3">
+            {person.socials.map(({ label, href, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  aria-label={`${person.name} on ${label}`}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-indigo-600 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Stack the portrait above the text on mobile with `md:grid-cols-2` so the image never gets crushed into a thin column.
+- Icon-only social links need an `aria-label`; mark the icon itself `aria-hidden` so it is not double-announced.
+- Keep the bio to two or three sentences. Longer copy belongs on a dedicated profile page, not a spotlight.
+- Always include descriptive `alt` text on the portrait that names the person.
+- Add a visible focus ring (`focus-visible:outline`) so keyboard users can see which social link is active.

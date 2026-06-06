@@ -1,0 +1,123 @@
+---
+slug: slide-reveal-cards
+title: Slide Reveal Cards
+pillar: sections-blocks
+category: animated-cards
+subcategory: slide-reveal-cards
+tags: [slide, scroll-reveal, framer-motion, alternating, cards]
+summary: Rows of cards that slide in from alternating left and right sides as they scroll into view, with a reduced-motion fallback that shows them in place.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: slide-reveal-cards
+images:
+  cover: ""
+  gallery: []
+whatItIs: A stack of wide cards where odd rows enter from the left and even rows from the right, giving a zig-zag rhythm as you scroll. Each row reveals once when it crosses the viewport.
+whereToUse:
+  - Alternating feature rows or storytelling sections
+  - Timeline or step-by-step layouts
+  - Long-form pages that want directional motion to guide reading
+whenNotToUse:
+  - Multi-column grids where horizontal slides collide visually
+  - Narrow mobile layouts where large offsets cause horizontal scroll
+related: [scroll-fade-cards, stagger-reveal-cards, zoom-reveal-cards]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion stack of wide cards where odd rows
+      slide in from the left and even rows from the right using whileInView with
+      viewport once true. Add a prefers-reduced-motion fallback that shows the rows
+      in place.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a SlideRevealCards component in React with Tailwind and framer-motion.
+      Render a vertical list of wide placeholder cards. For each card, pick x based
+      on index parity so even rows start at x -48 and odd rows at x 48, with opacity
+      0. whileInView animates to x 0 opacity 1, transition duration 0.55 ease easeOut,
+      viewport once true amount 0.4. Use useReducedMotion to drop the slide so
+      reduced-motion users see rows in place. Add overflow-x clip on the wrapper.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + framer-motion alternating slide-in card list and explain the
+      mechanic. Each row computes a horizontal offset from its index parity, then
+      whileInView animates x back to 0 with opacity, firing when the row crosses the
+      viewport threshold. viewport once true prevents replay. When prefers-reduced-motion
+      is reduced, render rows at x 0 with full opacity and no animation. Clip
+      horizontal overflow so the off-screen start never creates a scrollbar.
+  - tool: gemini
+    variant: production
+    body: |
+      Production SlideRevealCards in TypeScript for a React/Tailwind system. Typed
+      row data, framer-motion with a direction derived from index parity, hidden
+      state x plus or minus 48 opacity 0, shown state x 0 opacity 1 easeOut.
+      whileInView viewport once true so it never replays. useReducedMotion removes
+      the slide for accessibility. Animate only transform and opacity, wrap in an
+      overflow-x clip container, include focus styles and dark-mode tokens.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a stack of wide cards that slide in from alternating sides on scroll.
+      Tailwind, dark-mode, rounded-2xl cards with shadow, generous padding. Odd
+      from left, even from right, framer-motion whileInView once. Reduced-motion
+      safe so cards show in place when motion is off, and clip horizontal overflow.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a list of wide cards that slide in from alternating left and right as
+      they scroll into view, once each. Show rows in place under prefers-reduced-motion
+      and prevent horizontal scrollbars.
+---
+
+## What it is
+
+Slide Reveal Cards use a directional scroll entrance: each row computes a horizontal offset from its index parity, then `whileInView` animates `x` back to zero and fades it in. With `viewport={{ once: true }}`, odd rows arrive from the left and even rows from the right, producing a zig-zag that plays a single time.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+
+const rows = [
+  { title: "Connect your data", body: "Import from any source in minutes." },
+  { title: "Build a workflow", body: "Drag, drop, and automate." },
+  { title: "Ship with confidence", body: "Preview before every release." },
+  { title: "Measure the impact", body: "Track results in real time." },
+];
+
+export function SlideRevealCards() {
+  const reduce = useReducedMotion();
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6 overflow-x-clip p-6">
+      {rows.map((row, i) => {
+        const fromLeft = i % 2 === 0;
+        return (
+          <motion.article
+            key={row.title}
+            initial={reduce ? false : { opacity: 0, x: fromLeft ? -48 : 48 }}
+            whileInView={reduce ? undefined : { opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+          >
+            <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+              {row.title}
+            </h3>
+            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{row.body}</p>
+          </motion.article>
+        );
+      })}
+    </div>
+  );
+}
+```
+
+## Tips
+
+- When `useReducedMotion` is true, pass `initial={false}` and skip `whileInView` so rows render at `x: 0` with full opacity.
+- Wrap the list in `overflow-x-clip` so the off-screen starting offset never produces a horizontal scrollbar.
+- Keep `viewport={{ once: true }}` so each row slides in once rather than replaying on re-entry.
+- On narrow screens, shrink the offset (or disable the slide) since a 48px shift is a larger share of a small viewport.

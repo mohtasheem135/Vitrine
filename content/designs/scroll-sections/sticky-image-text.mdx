@@ -1,0 +1,131 @@
+---
+slug: sticky-image-text
+title: Sticky Image + Text
+pillar: sections-blocks
+category: scroll-sections
+subcategory: sticky-image-text
+tags: [sticky, image, two-column, position-sticky, layout]
+summary: An image stays pinned while adjacent text blocks scroll alongside it down the section.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: sticky-image-text
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-column section where the image column is pinned with position sticky while the text column scrolls past it. The image holds the viewer's focus as supporting copy moves alongside.
+whereToUse:
+  - Feature or product pages pairing one visual with several talking points
+  - Documentation intros that keep a diagram visible while explaining it
+  - Marketing sections where one strong image anchors a list of benefits
+whenNotToUse:
+  - When each text block needs its own distinct image rather than one shared visual
+  - Very short sections where pinning never has room to take effect
+related: [sticky-scroll-narrative, parallax-section]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind sticky image and text section. A left image column
+      is position sticky top-0 h-screen while a right column of text blocks
+      scrolls past it. Stack to one column on mobile and respect
+      prefers-reduced-motion by dropping the pinning.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete sticky image plus text section in React + Tailwind.
+      Requirements:
+      - Two columns on desktop, single column on mobile.
+      - Left column holds one image card that is sticky top-0 h-screen.
+      - Right column is a stack of 3-4 text blocks with realistic headings and
+        copy, with generous vertical spacing so the image stays pinned across them.
+      - Optionally fade each text block in with framer-motion whileInView.
+      - Under prefers-reduced-motion, remove sticky and any fade so it reads as a
+        plain stacked layout.
+      - Self-contained, accessible, responsive. Tailwind only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a self-contained React + Tailwind section with a pinned image and
+      scrolling text. The image column uses position sticky and stays in view while
+      a column of text blocks scrolls beside it. Stack into one column on mobile,
+      keep a real heading hierarchy, and use framer-motion whileInView for a gentle
+      fade-in on each block. Disable both the sticky pinning and the fade when
+      prefers-reduced-motion is set so it degrades to a simple stacked layout.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind sticky image plus text section.
+      A sticky top-0 h-screen image column sits beside a column of typed text
+      blocks. Optional framer-motion whileInView fade per block. Requirements:
+      typed Block interface, SSR safe, responsive (stack under md, image becomes a
+      normal banner on mobile), a11y (meaningful alt text, heading hierarchy,
+      focus order), and a useReducedMotion branch that removes sticky positioning
+      and all transitions. Handle the edge case where the text column is shorter
+      than the image so pinning never feels stuck. Tailwind + JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a sticky image and text section. A large rounded image stays pinned
+      on the left while a column of text blocks scrolls past on the right. Tailwind
+      with dark-mode support, soft shadows, rounded corners, and clear typographic
+      hierarchy. Responsive single-column on mobile and reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Pin an image with position sticky on one side while a column of text blocks
+      scrolls past on the other. Stack to one column on mobile and drop the pinning
+      when prefers-reduced-motion is set.
+---
+
+## What it is
+
+A two-column section where the image column is held with `position: sticky` so it stays in view while the adjacent text column scrolls. The shared visual anchors the reader's attention as a series of copy blocks moves past it. On mobile the layout collapses to a single column and the pinning relaxes.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+
+const blocks = [
+  { title: "One source of truth", body: "Every team works from the same live data, no exports or stale copies." },
+  { title: "Built to scale", body: "From a handful of records to millions, the same workflow holds up." },
+  { title: "Secure by default", body: "Granular roles and audit logs come standard, not as an upsell." },
+];
+
+export function StickyImageText() {
+  const reduce = useReducedMotion();
+
+  return (
+    <section className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-2">
+      <div className={reduce ? "" : "md:sticky md:top-0 md:flex md:h-screen md:items-center"}>
+        <img
+          src="/placeholder.jpg"
+          alt="Dashboard showing live metrics across teams"
+          className="aspect-[4/3] w-full rounded-3xl bg-neutral-200 object-cover shadow-lg dark:bg-neutral-800"
+        />
+      </div>
+
+      <div className="space-y-[30vh] py-[10vh]">
+        {blocks.map((b) => (
+          <motion.article
+            key={b.title}
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-20%" }}
+          >
+            <h3 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">{b.title}</h3>
+            <p className="mt-3 text-neutral-600 dark:text-neutral-400">{b.body}</p>
+          </motion.article>
+        ))}
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Apply `sticky` only at `md` and up so mobile keeps a natural top-to-bottom flow without the image hogging the screen.
+- Give the image meaningful `alt` text and keep the heading hierarchy intact so the section is understandable without the pinning effect.
+- Under `prefers-reduced-motion`, drop the `sticky`/`h-screen` classes and the fade so the layout becomes a plain stacked column.
+- Gotcha: sticky only works when the column is taller than the sticky element's offset and no ancestor sets `overflow: hidden` on the scroll axis — match the text column height to give the pin room to travel.

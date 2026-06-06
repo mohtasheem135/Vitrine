@@ -1,0 +1,145 @@
+---
+slug: demo-request-cta
+title: Demo Request CTA
+pillar: sections-blocks
+category: cta-sections
+subcategory: demo-request-cta
+tags: [cta, demo, form, lead, sales]
+summary: A split call-to-action with persuasive copy beside a short book-a-demo form.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: demo-request-cta
+images:
+  cover: ""
+  gallery: []
+whatItIs: A conversion section that pairs benefit-led copy with a compact lead-capture form so prospects can request a product demo. The split layout keeps the value proposition visible while the form lowers the friction of booking.
+whereToUse:
+  - B2B and SaaS landing pages driving sales-led conversions
+  - End of a product or pricing page to capture qualified leads
+  - Enterprise pages where a guided demo is the primary ask
+whenNotToUse:
+  - When the product is self-serve and a demo adds friction
+  - When you only need a single email field rather than a form
+related: [app-download-cta, cta-band]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive demo-request CTA section in React and Tailwind. On one side put a headline and supporting copy, on the other a short book-a-demo form with name, work email, and company fields plus a submit button. Every field needs a linked label. Use semantic HTML and realistic placeholder content.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a full demo-request CTA section as a self-contained React + Tailwind component. Layout: a copy column with a headline, a short paragraph, and two or three benefit bullets, beside a card containing a book-a-demo form with name, work email, company, and an optional message field plus a primary submit button. Use a two-column grid that stacks on mobile. Every input must have a visible label linked with htmlFor, mark required fields, use semantic HTML, and include realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive React + Tailwind demo-request CTA section. Include a copy column with a headline and supporting text and a form column with name, work email, and company fields plus a submit button. Use a two-column layout that stacks on mobile, associate every input with a visible label via htmlFor, mark required fields with aria-required, use semantic form markup, and include realistic placeholder content. Return one complete component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready demo-request CTA section in React with TypeScript and Tailwind CSS. Use controlled inputs with typed state for name, email, company, and message. Render a two-column layout with persuasive copy and an accessible book-a-demo form. Every field must have a label linked via htmlFor, required fields marked with aria-required, and inline validation messaging tied to inputs with aria-describedby. Handle the submit edge case by preventing default and disabling the button while submitting. Use semantic HTML and make it responsive from mobile to desktop.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished demo-request CTA section with React and Tailwind. A benefit-led copy column with a headline and check-marked bullets sits beside a clean elevated form card with rounded inputs and a gradient submit button. Support dark mode with dark: variants, add focus rings on inputs, and keep it fully responsive stacking on mobile. Every field needs a linked label. Include realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a complete responsive demo-request CTA section in React and Tailwind with a copy column and a short book-a-demo form (name, work email, company, submit). Every input must have a linked label. Use semantic, accessible markup with placeholder content.
+---
+
+## What it is
+
+A demo-request CTA pairs a persuasive copy block with a compact lead-capture form so prospects can book a guided product demo in one place. The copy keeps the value proposition front and center while the short form lowers the friction of converting. It is a workhorse pattern for sales-led B2B pages.
+
+## Build it
+
+```tsx
+import { Check } from "lucide-react";
+
+const benefits = [
+  "See it tailored to your workflow",
+  "Get answers from a product expert",
+  "No commitment, 30 minutes",
+];
+
+export default function DemoRequestCta() {
+  return (
+    <section className="bg-slate-50 px-4 py-16 dark:bg-slate-950" aria-labelledby="demo-cta-heading">
+      <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-2">
+        <div>
+          <h2 id="demo-cta-heading" className="text-3xl font-bold text-slate-900 dark:text-white">
+            See it in action
+          </h2>
+          <p className="mt-4 text-slate-600 dark:text-slate-400">
+            Book a personalized demo and we will show you how teams like yours ship faster.
+          </p>
+          <ul className="mt-6 space-y-3">
+            {benefits.map((b) => (
+              <li key={b} className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                <Check className="h-5 w-5 shrink-0 text-indigo-600" aria-hidden="true" />
+                {b}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <form className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="demo-name" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Full name
+              </label>
+              <input
+                id="demo-name"
+                name="name"
+                type="text"
+                required
+                aria-required="true"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+            <div>
+              <label htmlFor="demo-email" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Work email
+              </label>
+              <input
+                id="demo-email"
+                name="email"
+                type="email"
+                required
+                aria-required="true"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+            <div>
+              <label htmlFor="demo-company" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Company
+              </label>
+              <input
+                id="demo-company"
+                name="company"
+                type="text"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            className="mt-6 w-full rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            Book my demo
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Link every input to a visible `<label htmlFor>` and mark required fields with `aria-required` so the form is fully accessible.
+- Stack the copy and form into one column on mobile and split to `md:grid-cols-2` on desktop to keep both readable.
+- Keep the form short—name, work email, and company are usually enough; each extra field measurably lowers completion.
+- The gotcha is validation feedback—surface errors inline and associate them with `aria-describedby` rather than relying on color alone.

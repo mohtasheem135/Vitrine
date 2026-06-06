@@ -1,0 +1,129 @@
+---
+slug: bento-features
+title: Bento Features
+pillar: sections-blocks
+category: feature-sections
+subcategory: bento-features
+tags: [features, bento, mosaic, grid, landing]
+summary: An asymmetric bento mosaic of feature tiles in varied sizes for a dynamic visual hierarchy.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: bento-features
+images:
+  cover: ""
+  gallery: []
+whatItIs: A grid of feature tiles where some cards span multiple columns or rows, producing a magazine-like bento mosaic that lets you emphasize hero features alongside smaller supporting ones. It reflows to a simple stack on mobile.
+whereToUse:
+  - Modern SaaS and product landing pages wanting visual variety
+  - Showcasing a flagship feature beside several secondary ones
+  - Sections where uniform cards would feel flat
+whenNotToUse:
+  - When all features carry equal weight (use a plain grid)
+  - When content lengths vary wildly and break the mosaic rhythm
+related: [feature-grid, alternating-feature-rows, feature-with-screenshot]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Bento Features section in React and Tailwind. Use a grid where
+      some tiles span two columns or two rows so sizes vary. Each tile has a
+      title, a short description, and a soft background. Stack to one column on
+      mobile. Use semantic, accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained BentoFeatures section in React and Tailwind. Use a
+      grid-cols-1 layout on mobile that becomes md:grid-cols-3 with explicit
+      col-span and row-span classes per tile so the mosaic has one large hero
+      tile and several smaller ones. Drive tiles from an array that includes a
+      span string per item. Each tile is an article with an h3, a description, and
+      an optional lucide-react icon, on rounded-3xl cards with subtle borders.
+      Use a section landmark with aria-labelledby, and ensure the layout
+      gracefully reflows to a single column. Include realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Bento Features section in React and Tailwind as one
+      component. Render a heading, then a bento grid of tiles of mixed sizes
+      using col-span and row-span utilities on a 3-column desktop grid. Include
+      one hero tile spanning two columns and a couple of tall tiles. Each tile
+      has a title, description, and icon. Collapse to a single column on mobile.
+      Use semantic tags and accessible, high-contrast text.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production BentoFeatures in React with TypeScript and Tailwind.
+      Accept tiles: { id; title; description; icon; span }[] where span is a
+      Tailwind class string controlling col/row spanning on md and up. Render a
+      section with aria-labelledby and an h2, then a md:grid-cols-3 auto-rows grid
+      mapping tiles to articles with h3 headings. Ensure tiles reflow to one
+      column on mobile, handle tiles with no icon, keep text readable over tinted
+      backgrounds at WCAG AA, and add focus styles to any interactive tile.
+      Provide default placeholder tiles.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a striking Bento Features mosaic with Tailwind. A 3-column desktop
+      grid with rounded-3xl tiles of varied sizes, one large gradient hero tile,
+      and smaller tiles with tinted backgrounds and icon badges. Add subtle
+      borders, soft shadows, and a gentle hover scale. Support dark mode and
+      reflow cleanly to a single stacked column on mobile with semantic,
+      accessible markup.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible bento features section in React and
+      Tailwind. An asymmetric grid of feature tiles in varied sizes that stacks
+      to one column on mobile.
+---
+
+## What it is
+
+Bento Features arrange capability tiles like a Japanese bento box — some compartments large, some small — so the layout itself signals what matters most. A hero tile can span two columns or rows while supporting features fill the gaps, giving the section a dynamic, editorial feel. On mobile the mosaic flattens into a single readable column.
+
+## Build it
+
+```tsx
+import { Rocket, Shield, Zap, Globe } from "lucide-react";
+
+const tiles = [
+  { icon: Rocket, title: "Launch in minutes", desc: "Spin up a production-ready project with one command and zero config.", span: "md:col-span-2 md:row-span-2" },
+  { icon: Zap, title: "Blazing fast", desc: "Edge-rendered and cached everywhere.", span: "" },
+  { icon: Shield, title: "Secure", desc: "SOC 2 compliant out of the box.", span: "" },
+  { icon: Globe, title: "Global by default", desc: "Low latency across 30+ regions worldwide.", span: "md:col-span-2" },
+];
+
+export default function BentoFeatures() {
+  return (
+    <section aria-labelledby="bento-heading" className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+      <h2 id="bento-heading" className="text-center text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        One platform, every advantage
+      </h2>
+      <div className="mt-12 grid auto-rows-[minmax(11rem,auto)] grid-cols-1 gap-4 md:grid-cols-3">
+        {tiles.map(({ icon: Icon, title, desc, span }) => (
+          <article
+            key={title}
+            className={`flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 transition hover:scale-[1.01] dark:border-slate-800 dark:bg-slate-900 ${span}`}
+          >
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="mt-6">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">{desc}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Define each tile's span as a Tailwind class string in your data so the mosaic is configured in one place and easy to rebalance.
+- Set `auto-rows` to a sensible minimum height so spanning tiles line up; without it, varied content can leave awkward gaps.
+- Keep the markup semantic — each tile is an `article` with an `h3` — so the visual asymmetry never costs you accessibility.
+- Gotcha: `row-span` only takes effect when the grid has defined rows; pair it with `auto-rows` or explicit `grid-rows-*`, and remember spans are ignored at the single-column mobile breakpoint.
+- Limit yourself to one or two oversized hero tiles; too many large tiles flattens the hierarchy you were trying to create.

@@ -1,0 +1,88 @@
+---
+slug: noise-texture
+title: Noise / Grain Texture
+pillar: visual-effects
+category: surfaces
+subcategory: noise-texture
+tags: [noise, grain, svg, feturbulence, texture]
+summary: A faint SVG grain layer blended over a surface to add tactile film-like texture.
+difficulty: intermediate
+stack: [css, svg, tailwind]
+images: { cover: "", gallery: [] }
+preview: noise-texture
+whatItIs: A low-opacity procedural noise overlay generated with SVG feTurbulence and blended onto a surface.
+whereToUse:
+  - Adding film grain over flat gradient backgrounds
+  - Giving cards and heroes a subtle tactile paper feel
+  - Breaking up color banding on large gradient fills
+whenNotToUse:
+  - On dense text areas where grain reduces readability
+  - When a strict flat minimal aesthetic is required
+related: [grainy-gradient, frosted-glass, mesh-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Overlay a subtle film grain on the hero. Use an inline SVG
+      feTurbulence noise as a background-image at opacity 0.06 with
+      mix-blend-mode overlay, pointer-events none.
+  - tool: claude
+    variant: detailed
+    body: |
+      Add a procedural grain layer to the hero section. Requirements:
+      - SVG feTurbulence with type fractalNoise, baseFrequency 0.8
+      - render as a fixed full-bleed div, mix-blend-mode overlay
+      - opacity around 0.06 and pointer-events none so it never blocks clicks
+      - tile the noise so it covers any viewport size
+      - ensure body text underneath still passes AA contrast
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable GrainOverlay component. Props: opacity (default 0.06),
+      frequency (default 0.8), blend (default overlay). Generate a data URI
+      SVG with feTurbulence type fractalNoise baseFrequency=frequency, then
+      set it as background-image with mix-blend-mode: var(--blend) and
+      position absolute inset-0 pointer-events-none.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production grain overlay. Encode the feTurbulence SVG as a
+      base64 data URI to avoid extra requests, cap opacity at 0.05 for AA
+      text contrast, set pointer-events none, and disable the layer under
+      prefers-reduced-motion is not needed but hide it for users who prefer
+      reduced data. Keep the layer GPU-cheap by avoiding animation.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 hero with a smooth purple-to-blue gradient and a fine
+      film grain overlay using an SVG feTurbulence noise at opacity 0.06 with
+      mix-blend-mode overlay covering the whole section.
+  - tool: generic
+    variant: minimal
+    body: |
+      Add a full-bleed div using an SVG feTurbulence noise image at opacity
+      0.06 with mix-blend-mode overlay and pointer-events none.
+---
+
+## How it works
+
+The grain comes from an SVG `feTurbulence` filter with `type="fractalNoise"`, which generates deterministic procedural static. Rendered into a tiny tile and set as a `background-image` data URI, it covers the surface cheaply. A low `opacity` (~0.06) plus `mix-blend-mode: overlay` lets the noise modulate the underlying color instead of sitting flatly on top, which is what makes it read as film grain rather than dirt.
+
+## Build it
+
+```css
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+```
+
+## Tips & gotchas
+
+- Keep opacity below ~0.08 over text so the grain never hurts AA contrast.
+- Always set `pointer-events: none` so the overlay does not swallow clicks.
+- Encode the SVG as a data URI rather than a static animation; animated noise is a known frame-rate killer.

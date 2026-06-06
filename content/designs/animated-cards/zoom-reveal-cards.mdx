@@ -1,0 +1,120 @@
+---
+slug: zoom-reveal-cards
+title: Zoom Reveal Cards
+pillar: sections-blocks
+category: animated-cards
+subcategory: zoom-reveal-cards
+tags: [zoom, scale, scroll-reveal, framer-motion, cards]
+summary: Cards that scale up from slightly small while fading in as they enter the viewport, with a reduced-motion fallback that shows them at full size.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: zoom-reveal-cards
+images:
+  cover: ""
+  gallery: []
+whatItIs: A card grid where each card grows from around 92% scale to full size and fades in as it reveals. The slight zoom gives the entrance a sense of arriving toward the reader.
+whereToUse:
+  - Product highlight cards that should feel like they pop forward
+  - Image or media tiles in a gallery
+  - Promotional or feature blocks wanting extra emphasis on entry
+whenNotToUse:
+  - Text-heavy cards where scaling can momentarily blur or shift type
+  - Tight layouts where overshoot scaling could clip neighboring content
+related: [scroll-fade-cards, stagger-reveal-cards, glow-border-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion card grid where each card scales
+      from 0.92 to 1 and fades in using whileInView with viewport once true. Add a
+      prefers-reduced-motion fallback that shows the cards at full size.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a ZoomRevealCards component in React with Tailwind and framer-motion.
+      Responsive grid of placeholder cards. Each card uses initial opacity 0 scale
+      0.92, whileInView opacity 1 scale 1, transition duration 0.5 ease easeOut,
+      viewport once true amount 0.3. Set transform-origin center. Gate motion with
+      useReducedMotion so reduced-motion users see cards at scale 1 with no fade.
+      Only animate opacity and transform.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + framer-motion zoom-reveal card grid and explain the mechanic.
+      The reveal animates transform scale from 0.92 to 1 alongside opacity, driven
+      by whileInView so it fires when the card crosses the viewport threshold, and
+      viewport once true keeps it from replaying. When prefers-reduced-motion is
+      reduced, render the cards at full scale and full opacity with no animation.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ZoomRevealCards in TypeScript for a React/Tailwind design system.
+      Typed card data, framer-motion variants for hidden scale 0.92 opacity 0 and
+      shown scale 1 opacity 1, easeOut. whileInView with viewport once true so the
+      zoom never replays. useReducedMotion disables scale and fade for accessibility.
+      Animate only transform and opacity, set transform-origin center to avoid
+      drift, include focus styles and dark-mode tokens.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a card grid where cards zoom up slightly as they reveal on scroll.
+      Tailwind, dark-mode, rounded-2xl cards with shadow, three columns desktop.
+      framer-motion scale 0.92 to 1 plus fade, whileInView once. Reduced-motion
+      safe so cards render at full size when motion is off.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a grid of cards that scale up from slightly small and fade in as they
+      scroll into view, once each. Show cards at full size under prefers-reduced-motion.
+---
+
+## What it is
+
+Zoom Reveal Cards use a scale-based scroll entrance: each card starts a little smaller and transparent, then grows to full size and opacity as it crosses the viewport. The mechanic is `whileInView` animating `scale` and `opacity`, with `viewport={{ once: true }}` so the zoom plays a single time.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+
+const cards = [
+  { title: "Analytics", body: "See what matters." },
+  { title: "Automation", body: "Skip the busywork." },
+  { title: "Insights", body: "Decisions, backed by data." },
+  { title: "Alerts", body: "Know before it breaks." },
+  { title: "Reports", body: "Share progress easily." },
+  { title: "Exports", body: "Take your data anywhere." },
+];
+
+export function ZoomRevealCards() {
+  const reduce = useReducedMotion();
+
+  return (
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3">
+      {cards.map((card) => (
+        <motion.article
+          key={card.title}
+          initial={reduce ? false : { opacity: 0, scale: 0.92 }}
+          whileInView={reduce ? undefined : { opacity: 1, scale: 1 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transformOrigin: "center" }}
+          className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+            {card.title}
+          </h3>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{card.body}</p>
+        </motion.article>
+      ))}
+    </div>
+  );
+}
+```
+
+## Tips
+
+- When `useReducedMotion` is true, pass `initial={false}` and skip `whileInView` so cards render at `scale: 1` and full opacity immediately.
+- Keep the start scale gentle (around 0.9–0.94); larger zooms blur text mid-animation and can feel jarring.
+- Set `transformOrigin: center` so cards grow in place rather than drifting from a corner.
+- Use `viewport={{ once: true }}` to avoid the zoom replaying every time the grid re-enters view.

@@ -1,0 +1,129 @@
+---
+slug: risograph
+title: "Risograph"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: risograph
+tags: [riso, overprint, halftone, spot-color, grain]
+summary: Riso print aesthetic built from overprinted fluorescent spot inks, visible grain, and charming mis-registration.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: risograph
+images: { cover: "", gallery: [] }
+whatItIs: A digital homage to Risograph stencil duplicators that layers a few bold spot inks with halftone grain and deliberate misalignment.
+whereToUse: [Zine and poster layouts, Indie event branding, Editorial illustration covers]
+whenNotToUse: [Data-dense dashboards needing crisp legibility, Brands requiring pixel-perfect precision]
+related: [pop-art, grunge, monochrome]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Risograph CARD using only two spot inks, fluo pink #FF48B0 and blue #0078BF on
+      warm paper #F4EFE6. Overlap the layers with multiply blending so purple appears where they
+      meet, add halftone grain, and nudge one layer 2px so registration looks hand-printed.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full Risograph HERO section.
+      Palette: warm paper #F4EFE6, fluo pink #FF48B0, blue #0078BF, overlap purple from multiply.
+      Layering: two stacked ink layers with mix-blend-multiply, the top translated 2px x and 3px y.
+      Texture: full-bleed halftone dot grain at low opacity plus faint paper-fiber noise.
+      Type: chunky condensed grotesque display with slightly inked-up edges and a 1px ink-bleed shadow.
+      Layout: flat shapes, registration-cross accents, a bold CTA, supporting blurb.
+      Keep body text on flat ink at 4.5:1 and cap layer offsets at a few pixels.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable Risograph CARD component.
+      Props: title, body, ctaLabel, inkA (pink | blue), inkB, offset.
+      Tokens: paper #F4EFE6, fluo pink #FF48B0, blue #0078BF, overlap purple from multiply.
+      Borders: flat 2px ink outline, optional registration-cross corner marks, no rounded gradients.
+      Shadows: a 1px ink-bleed text-shadow only, no smooth drop shadows.
+      Layering: stack two mix-blend-multiply ink layers with a 2-3px translate on top.
+      Type: condensed grotesque, tight tracking. Add a halftone grain slot and hover settle.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Risograph DESIGN-TOKEN system.
+      Colors: paper #F4EFE6, fluo pink #FF48B0, blue #0078BF, overlap purple from multiply blend.
+      Type scale: condensed grotesque display 60/44/30, body 16/14 tight tracking.
+      Spacing: 4px base, 8 / 12 / 24 / 40 rhythm. Radius: 0 to 4, mostly flat edges.
+      Elevation: no soft shadows, only a 1px ink-bleed text-shadow and layer-offset depth.
+      Recipes: two-layer multiply stack, halftone grain overlay, registration-cross mark, flat ink CTA.
+      A11y: text over flat ink at 4.5:1, reduced-motion fallback skips the settle, grain marked aria-hidden. Deliver responsive Tailwind.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Risograph BUTTONS and INPUTS gallery.
+      Buttons: flat fluo pink #FF48B0 primary, blue #0078BF secondary, purple multiply-overlap accent,
+      each with a 2px ink outline and 1px bleed shadow, plus hover and disabled states.
+      Inputs: warm paper #F4EFE6 fields with flat ink labels, halftone-grain fill, a 2px focus outline.
+      Include a registration-cross checkbox and an ink-swap toggle. Keep all text above 4.5:1.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the PRICING section to a Risograph look.
+      Render tiers as flat warm paper #F4EFE6 cards with 2px pink #FF48B0 and blue #0078BF ink
+      outlines and a multiply-overlap purple Popular tag. Set prices in a chunky condensed grotesque
+      with a 1px ink bleed and add halftone grain plus a 2px registration offset. Reuse the existing
+      pricing data and grid; only swap presentation, tokens and classes.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a Risograph LOGIN screen.
+      Center a flat warm paper #F4EFE6 card with a 2px blue #0078BF ink outline and a pink #FF48B0
+      multiply title. Email and password inputs use flat ink labels and a 2px focus outline over
+      halftone grain. Primary sign-in is a flat fluo pink button with a 1px bleed shadow, with a
+      blue Forgot link. Keep all copy on flat ink above 4.5:1.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a Risograph UI on warm paper #F4EFE6 with two spot inks, fluo pink #FF48B0 and blue
+      #0078BF, multiply overlaps yielding purple, halftone grain, and a 2px mis-registration offset.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the Risograph style with a Three-Ink Botanical twist. Add a fluo yellow #FFE000 third
+      pass to the pink and blue, build layered cut-paper leaves and stems whose overlaps blend into
+      greens and oranges, and keep the halftone grain and 2px hand-printed mis-registration.
+---
+
+## Origins & feel
+
+The Risograph is a Japanese stencil duplicator from the 1980s, prized by artists and small presses for cheap, fast runs in vivid soy-based spot inks. Because each color prints as a separate pass, sheets pick up grain, slight ink density shifts, and tell-tale mis-registration. The result feels handmade, energetic, and warm rather than clinical, which is why zinesters, illustrators, and indie studios adore it.
+
+## Signature traits
+
+- **Color:** A tiny palette of bright spot inks, especially fluorescent pink and blue, overprinted so overlaps create a third hue.
+- **Type:** Chunky condensed sans or quirky display faces with slightly inked, imperfect edges.
+- **Shape-shadow-texture:** Flat shapes, heavy halftone dot grain, paper fiber noise, no smooth gradients.
+- **Motifs:** Layered cut-paper illustration, visible registration crosses, deliberate 2-3px layer offsets.
+
+## How to build it
+
+```tsx
+<div className="relative bg-[#F4EFE6] p-10 isolate">
+  <h1 className="mix-blend-multiply text-[#0078BF] text-6xl font-extrabold uppercase">
+    Print Club
+  </h1>
+  <h1 className="absolute inset-0 p-10 mix-blend-multiply text-[#FF48B0]
+                 text-6xl font-extrabold uppercase translate-x-[2px] translate-y-[3px]">
+    Print Club
+  </h1>
+  <div className="pointer-events-none absolute inset-0
+                  [background:radial-gradient(circle,#0003_1px,transparent_1px)]
+                  [background-size:4px_4px] opacity-40" />
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines on posters, zines, and editorial covers where texture and personality beat precision.
+- Heavy grain and multiply overlaps can crush legibility, so keep body copy on flat ink and verify 4.5:1 contrast.
+- Mis-registration is charming but can read as broken if overdone; cap offsets at a few pixels.
+
+## Applying it across surfaces
+- **Hero:** Two-ink multiply title over halftone grain with a 2px hand-printed offset.
+- **Cards:** Flat paper cards with pink and blue ink outlines and registration-cross marks.
+- **Buttons & inputs:** Flat ink buttons and grain-filled paper fields with 2px focus outlines.
+- **Pricing / Auth:** Tier cards and login frames use a multiply-overlap Popular tag and ink-bleed prices.

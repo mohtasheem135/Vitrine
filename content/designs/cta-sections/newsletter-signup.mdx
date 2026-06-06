@@ -1,0 +1,149 @@
+---
+slug: newsletter-signup
+title: Newsletter Signup
+pillar: sections-blocks
+category: cta-sections
+subcategory: newsletter-signup
+tags: [newsletter, email, form, subscribe, section]
+summary: A centered headline with an inline labeled email input and a subscribe button for collecting addresses.
+difficulty: beginner
+stack: [react, tailwind]
+preview: newsletter-signup
+images:
+  cover: ""
+  gallery: []
+whatItIs: A centered section that pairs a short headline and supporting line with an inline email field and a subscribe button. It is the canonical pattern for growing a mailing list without leaving the page.
+whereToUse:
+  - Near the footer to capture readers before they leave
+  - On a blog or content site to grow a recurring audience
+  - Inside a product update or changelog page
+whenNotToUse:
+  - When you need multiple fields such as name and interests, where a fuller form fits better
+  - When the page goal is a purchase rather than list growth
+related: [waitlist-cta, cta-band, contact-cta]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a centered React + Tailwind newsletter signup section: headline,
+      one line of copy, and an inline email input with a labeled subscribe
+      button. Include a visually hidden label and semantic form markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete newsletter signup section in React and Tailwind.
+      Center a headline and subtext, then a <form> with an email <input> that
+      has an associated <label> (use sr-only for the visible design) and a
+      submit button reading Subscribe. Inline on desktop, stacked on mobile.
+      Add type=email, required, autoComplete=email, a focus ring, and a small
+      privacy note. Use realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an accessible newsletter signup as a self-contained React
+      component with Tailwind. Center the heading and description, then provide
+      an inline email field with a properly linked label and a subscribe button.
+      Explain why the label must be programmatically associated even when hidden,
+      handle the responsive stack on mobile, and add type and autoComplete
+      attributes plus a focus-visible ring.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React newsletter signup section with
+      Tailwind. Manage the email value with useState, validate on submit, and
+      expose an onSubscribe callback prop. Use a real label linked by htmlFor,
+      aria-describedby for the privacy note, an aria-live region for success and
+      error messages, dark-mode classes, responsive inline-to-stacked layout,
+      and handle the empty and invalid email edge cases.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean centered newsletter signup: bold headline, muted subtext,
+      a pill-shaped inline email field joined to a solid subscribe button,
+      subtle border and shadow. Dark-mode friendly, responsive, generous
+      whitespace. Tailwind only with an accessible hidden label.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a centered, accessible newsletter signup section with an inline
+      labeled email input and a subscribe button, stacking on mobile. React +
+      Tailwind, semantic form markup.
+---
+
+## What it is
+
+A newsletter signup section centers a headline over an inline email field and a subscribe button. It is small, focused, and form-based, so accessibility hinges on a real label tied to the input even when the label is visually hidden. Done well, it converts passive readers into subscribers in a single glance.
+
+## Build it
+
+```tsx
+"use client";
+import { useState } from "react";
+
+export function NewsletterSignup() {
+  const [email, setEmail] = useState("");
+  const [done, setDone] = useState(false);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email) return;
+    setDone(true);
+  }
+
+  return (
+    <section
+      aria-labelledby="news-heading"
+      className="bg-white px-4 py-16 dark:bg-neutral-950"
+    >
+      <div className="mx-auto max-w-xl text-center">
+        <h2
+          id="news-heading"
+          className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl dark:text-white"
+        >
+          Get the weekly digest
+        </h2>
+        <p className="mt-3 text-neutral-600 dark:text-neutral-400">
+          One short email every Friday — the best reads, no spam.
+        </p>
+        <form
+          onSubmit={handleSubmit}
+          className="mt-6 flex flex-col gap-3 sm:flex-row"
+        >
+          <label htmlFor="news-email" className="sr-only">
+            Email address
+          </label>
+          <input
+            id="news-email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            aria-describedby="news-privacy"
+            className="w-full flex-1 rounded-xl border border-neutral-300 bg-white px-4 py-3 text-neutral-900 placeholder-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950"
+          >
+            Subscribe
+          </button>
+        </form>
+        <p id="news-privacy" className="mt-3 text-sm text-neutral-500">
+          We respect your inbox. Unsubscribe anytime.
+        </p>
+        <p aria-live="polite" className="mt-2 text-sm text-green-600">
+          {done ? "Thanks — please check your inbox to confirm." : ""}
+        </p>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Always link the label to the input with `htmlFor`/`id`; `sr-only` keeps the design clean while screen readers still announce the field.
+- Set `type="email"`, `required`, and `autoComplete="email"` so browsers validate, prompt mobile email keyboards, and offer autofill.
+- Gotcha: report success and errors in an `aria-live` region — a status that only changes color is invisible to screen readers.

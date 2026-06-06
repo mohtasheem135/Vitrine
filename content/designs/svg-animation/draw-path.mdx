@@ -1,0 +1,102 @@
+---
+slug: draw-path
+title: Draw Path
+pillar: motion-animation
+category: svg-animation
+subcategory: draw-path
+tags: [svg, stroke, dashoffset, line-draw, vector]
+summary: Animate an SVG stroke so the path appears to draw itself by tweening stroke-dashoffset from its full length down to zero.
+difficulty: beginner
+stack: [css, tailwind]
+preview: draw-path
+images: { cover: "", gallery: [] }
+whatItIs: A self-drawing line effect built by setting stroke-dasharray to the path length and animating stroke-dashoffset from that length toward zero, revealing the stroke progressively.
+whereToUse:
+  - Signature or handwriting reveals on hero sections
+  - Underlines and decorative flourishes that animate on scroll
+  - Diagram or map routes that trace into view
+whenNotToUse:
+  - When the shape is filled rather than stroked, since dashoffset only affects the outline
+  - On very long or numerous paths where measuring length hurts performance
+related: [checkmark-draw, animated-line-icon, morph-shape]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an SVG path that draws itself using stroke-dasharray and
+      stroke-dashoffset animated from the full path length to zero.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-drawing SVG line in React + Tailwind. Set the path's
+      stroke-dasharray and stroke-dashoffset equal to its total length via
+      getTotalLength(), then animate stroke-dashoffset to 0 over ~1.2s with an
+      ease-out curve. Expose props for color, strokeWidth, and duration.
+      Wrap the animation in a prefers-reduced-motion guard that snaps the
+      stroke fully drawn. Keep it pure CSS keyframes where possible.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a "draw path" SVG animation. Measure the path length with
+      pathLength="1" so you can normalize stroke-dasharray:1 and
+      stroke-dashoffset:1, then keyframe dashoffset from 1 to 0. Explain why
+      pathLength normalization avoids manual length math, and provide CSS for
+      a 1.5s draw with a subtle delay before the stroke begins.
+  - tool: gemini
+    variant: production
+    body: |
+      Production-ready self-drawing SVG component. Compute getTotalLength() on
+      mount, set it as a CSS custom property --len, and drive
+      stroke-dashoffset via keyframes referencing var(--len). Trigger on
+      IntersectionObserver entry, run once, and respect
+      prefers-reduced-motion. Ensure SSR safety by gating length reads to the
+      client and avoiding layout thrash.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a draw-on-scroll SVG signature. Use stroke-dasharray and
+      stroke-dashoffset set to the path length, animate to zero on a 1s
+      ease-out, vector-effect non-scaling-stroke so width stays crisp, and
+      round linecaps. Tailwind for layout, scoped keyframes for the draw.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate an SVG path drawing itself by tweening stroke-dashoffset from
+      the path length to 0.
+---
+
+## How it works
+
+An SVG stroke can be turned into a dashed line via `stroke-dasharray`. If you make a single dash exactly as long as the entire path and offset it by that same amount with `stroke-dashoffset`, the visible stroke disappears. Animating the offset back to `0` slides the dash into view, making the line appear to draw. The path's length comes from `getTotalLength()` in JS, or you can set `pathLength="1"` and work in normalized 0–1 units.
+
+## Build it
+
+```tsx
+function DrawPath() {
+  const ref = useRef<SVGPathElement>(null);
+  useEffect(() => {
+    const len = ref.current!.getTotalLength();
+    ref.current!.style.setProperty("--len", `${len}`);
+  }, []);
+  return (
+    <svg viewBox="0 0 100 50">
+      <path ref={ref} className="draw" d="M5 25 Q 50 -10 95 25" fill="none" stroke="#111" strokeWidth="3" />
+    </svg>
+  );
+}
+```
+
+```css
+.draw {
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--len);
+  animation: draw 1.2s ease-out forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+```
+
+## Tips & gotchas
+
+- Use `pathLength="1"` to skip `getTotalLength()` and hardcode `dasharray:1; dashoffset:1`.
+- Add `stroke-linecap="round"` for a smoother leading edge as the line grows.
+- Under `prefers-reduced-motion: reduce`, set `stroke-dashoffset: 0` immediately so the artwork is shown fully drawn without motion.

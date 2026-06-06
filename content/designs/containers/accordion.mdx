@@ -1,0 +1,87 @@
+---
+slug: accordion
+title: Accordion (FAQ)
+pillar: components
+category: containers
+subcategory: accordions
+tags: [accordion, faq, collapse, disclosure, animation]
+summary: Stacked disclosure rows that expand one panel at a time with a smooth height animation and a rotating chevron.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: accordion
+images:
+  cover: ""
+  gallery: []
+whatItIs: A vertically stacked set of headers that reveal/hide their content, animating height and fading the body, with a chevron indicating state.
+whereToUse:
+  - FAQ sections
+  - Settings groups and filters
+  - Long content you want to chunk and collapse
+whenNotToUse:
+  - Content users need to compare side by side
+  - Very short content (just show it)
+  - When all panels are usually needed open at once
+related: [pricing-section, command-palette, toast-stack]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + framer-motion accordion. A list of {q,a}; clicking a header
+      toggles it open (only one at a time). Animate the panel height from 0 to auto
+      and rotate a chevron. Tailwind for styling.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an Accordion component (React + TypeScript + Tailwind + framer-motion):
+      - Props: items: { q, a }[]; allowMultiple?: boolean.
+      - Track open index/set; clicking toggles; chevron rotates 180deg when open.
+      - Animate with AnimatePresence: panel initial { height:0, opacity:0 } ->
+        { height:'auto', opacity:1 } -> exit. overflow-hidden on the panel.
+      - Dividers between rows; full-width clickable headers.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement an accessible Accordion in React + TypeScript following the WAI-ARIA
+      disclosure pattern: header is a <button> with aria-expanded and
+      aria-controls; panel has role=region and is hidden when collapsed; support
+      keyboard (Enter/Space, arrow navigation between headers). Respect
+      prefers-reduced-motion (skip the height animation). Provide single- and
+      multi-open modes.
+---
+
+## How it works
+
+Each row is a `<button>` header plus a collapsible panel. Track which index is
+open; clicking toggles it. `AnimatePresence` animates the panel's height from `0`
+to `auto` (with `overflow-hidden`), and the chevron rotates to signal state.
+
+```tsx
+const [open, setOpen] = useState<number | null>(0);
+
+{items.map((it, i) => (
+  <div key={i}>
+    <button onClick={() => setOpen(open === i ? null : i)}
+      className="flex w-full items-center justify-between p-4 text-left font-medium">
+      {it.q}
+      <ChevronDown className={`h-4 w-4 transition-transform ${open === i ? "rotate-180" : ""}`} />
+    </button>
+    <AnimatePresence initial={false}>
+      {open === i && (
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+          <p className="px-4 pb-4 text-slate-500">{it.a}</p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  </div>
+))}
+```
+
+## Tips & accessibility
+
+- Follow the **disclosure pattern**: header `<button>` with `aria-expanded` +
+  `aria-controls`; panel as `role="region"`.
+- Support keyboard: Enter/Space to toggle; arrow keys to move between headers.
+- Animating to `height: auto` requires Framer Motion's layout handling (or measure
+  the panel); don't animate raw `height` in plain CSS to `auto`.
+- Skip the animation under `prefers-reduced-motion`.

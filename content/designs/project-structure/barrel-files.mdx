@@ -1,0 +1,159 @@
+---
+slug: barrel-files
+title: Barrel Files
+pillar: frontend-architecture
+category: project-structure
+subcategory: barrel-files
+tags: [structure, imports, modules, public-api, performance]
+summary: Use an index file to re-export a module's public symbols so consumers import from one tidy entry point.
+difficulty: intermediate
+stack: [react, typescript]
+preview: barrel-files
+images:
+  cover: ""
+  gallery: []
+whatItIs: A barrel is an index.ts that re-exports selected symbols from a folder, giving the module a single public entry point while hiding its internal file layout from consumers.
+whereToUse:
+  - Defining a clean public API for a feature or component folder
+  - Shortening and stabilizing import paths
+  - Hiding internal file organization from outside code
+whenNotToUse:
+  - Hot paths where bundler tree-shaking and dev startup suffer
+  - Modules prone to circular imports through the barrel
+related: [module-boundaries, feature-based-structure]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain barrel files (index.ts re-exports) in a TypeScript project, with a
+      small example and the main pitfalls.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain barrel files as a module public-API pattern in React + TypeScript.
+      Show an index.ts that re-exports a folder's public symbols, the benefits
+      (clean imports, encapsulation), and the real pitfalls (tree-shaking misses,
+      slow dev startup, circular imports). Include guidance on when to use them and
+      when to avoid them.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Describe how barrel files work in TypeScript and why teams adopt them. Then
+      explain the performance and circular-dependency problems they can cause and
+      how to mitigate them (named re-exports, no barrel on hot paths, lint checks).
+      Include a before and after example.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide on barrel files for a large React + TypeScript
+      monorepo. Cover when a barrel earns its keep, conventions for what to export,
+      how barrels interact with tree-shaking and bundler startup, detecting and
+      breaking circular imports, and lint rules to keep them safe. Include a
+      decision checklist.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit this repo's barrel files. Find index.ts files that re-export entire
+      folders, identify circular imports and tree-shaking risks they introduce,
+      and refactor: keep barrels only as deliberate public APIs, replace
+      wildcard re-exports with explicit named ones, and update deep imports on hot
+      paths to bypass barrels. Work in small reviewable commits.
+  - tool: generic
+    variant: minimal
+    body: |
+      What is a barrel file and what are its benefits and risks? Give a short
+      TypeScript example.
+---
+
+## What it is
+
+A **barrel file** is an `index.ts` (or `index.js`) whose only job is to
+re-export symbols from sibling files, collapsing a folder of modules into a single
+import surface. Instead of consumers importing from `./components/Button`,
+`./components/Modal`, and `./hooks/useToast` separately, they import everything
+from the folder's `index.ts`.
+
+The barrel acts as the module's **public API**: it declares what is meant to be
+used from outside and quietly keeps everything else private.
+
+## The analogy
+
+A barrel is the reception desk of an office building. Visitors do not wander the
+hallways looking for individual offices — they go to one front desk that routes
+them to the right person. The desk decides who is reachable from outside and who
+is internal-only. Useful for a controlled lobby, but if *everyone* has to queue
+at one desk for everything, it becomes a bottleneck — which is exactly the barrel
+performance trap.
+
+## Why it matters
+
+- **Encapsulation.** The barrel is the seam between a module's internals and the
+  rest of the app. Move or rename internal files freely without breaking
+  consumers, as long as the barrel's exports stay stable.
+- **Clean, stable imports.** One short path instead of many deep ones, and one
+  place to see a module's surface.
+- **Enforced boundaries.** Combined with lint rules, a barrel lets you forbid
+  deep imports so other code *must* go through the public API.
+
+But barrels are not free, and overusing them causes real, measurable problems —
+the rest of this entry is mostly about respecting that.
+
+## How it works
+
+A deliberate, named-export barrel for a `ui` folder:
+
+```ts
+// src/ui/index.ts — explicit public API
+export { Button } from "./Button";
+export { Modal } from "./Modal";
+export type { ButtonProps } from "./Button";
+// internal helpers are NOT exported and stay private
+```
+
+Consumers import from the barrel, not internals:
+
+```ts
+import { Button, Modal } from "@/ui";   // good — public surface
+import { Button } from "@/ui/Button";   // bypasses barrel; allow only on hot paths
+```
+
+Avoid the lazy wildcard form, which is the source of most pain:
+
+```ts
+// avoid: drags in everything, defeats tree-shaking, invites cycles
+export * from "./Button";
+export * from "./Modal";
+```
+
+## Real-world examples
+
+- **Angular** popularized barrels for its module system; the term comes from that
+  ecosystem.
+- **Component libraries** (MUI, Chakra) expose a top-level barrel as the package
+  entry, while documenting deep import paths for tree-shaking-sensitive consumers.
+- **Next.js** added `optimizePackageImports` precisely because large barrels in
+  packages like icon libraries hurt dev startup and bundle size.
+- **bulletproof-react** uses a single `index.ts` per feature as its public API,
+  paired with ESLint boundaries that ban deep imports.
+
+## When to reach for it (and when not)
+
+Use a barrel when you want a deliberate public API for a feature or shared module
+and the export set is small and curated. Avoid blanket barrels in large folders,
+on performance-critical paths, and anywhere imports tend to form cycles. A barrel
+should be a *designed surface*, never an automatic "re-export the whole folder."
+
+## Pitfalls
+
+- **Tree-shaking misses.** Importing one symbol from a `export *` barrel can pull
+  the whole module graph into the bundle if the bundler cannot prove the rest is
+  side-effect-free. Use named re-exports and mark packages `sideEffects: false`.
+- **Slow dev startup and tests.** A barrel forces the bundler/test runner to load
+  every re-exported file even when one is needed, ballooning cold-start time in
+  big apps.
+- **Circular imports.** If two files both import through the same barrel that also
+  re-exports them, you create a cycle that can yield `undefined` at runtime in
+  hard-to-debug ways. Detect with `madge` or ESLint `import/no-cycle`.
+- **Hidden coupling and bloat.** A convenient barrel tempts everything to import
+  from one place, quietly fusing modules. Keep barrels narrow and lint deep-import
+  exceptions explicitly.

@@ -1,0 +1,124 @@
+---
+slug: pixel-art
+title: "Pixel Art / 8-bit"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: pixel-art
+tags: [8bit, lowres, palette, gameboy, pixelfont]
+summary: A low-resolution retro-gaming style built on hard pixels, limited palettes, Game Boy greens and blocky pixel fonts.
+difficulty: beginner
+stack: [css, tailwind]
+preview: pixel-art
+images: { cover: "", gallery: [] }
+whatItIs: An 8-bit gaming aesthetic using crisp square pixels, tight limited palettes and chunky bitmap typography.
+whereToUse: [Indie game landing pages, Playful 404 and easter-egg screens, Retro event or jam sites]
+whenNotToUse: [Formal enterprise or finance products, Text-heavy long-form reading sites]
+related: [y2k, hand-drawn-sketch, monospace-developer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch an 8-bit pixel-art card, Game Boy four-green palette of #0F380F, #306230,
+      #8BAC0F and #9BBC0F, a blocky bitmap pixel font, a hard-edged pixel button, and a
+      small pixel sprite, crisp with no anti-aliasing.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full pixel-art 8-bit hero section, retro-gaming mood.
+      - Game Boy palette, darkest #0F380F, dark #306230, light #8BAC0F, lightest #9BBC0F, keep to four shades
+      - A blocky bitmap pixel font with a Press Start 2P feel for the headline
+      - Hard-edged buttons with 4px chunky pixel borders, no rounded corners
+      - A small pixel sprite, heart, coin or character, as an accent
+      - image-rendering pixelated so nothing anti-aliases, sizes snapped to whole pixels
+      - A dotted pixel grid or scanline background texture, contrast above 4.5:1
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable pixel-art card component.
+      - Props, title, body, ctaLabel, sprite (heart | coin | character)
+      - Tokens, Game Boy greens #0F380F, #306230, #8BAC0F, #9BBC0F
+      - Borders, 4px chunky stepped pixel borders, no rounded corners
+      - Shadows, hard stepped pixel shadow, no blur, image-rendering pixelated
+      - A bitmap pixel-font heading slot and a sprite-icon decoration slot
+      - Snap all sizes to multiples of the base pixel, no gradients or curves
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production pixel-art 8-bit design-token system in React + Tailwind.
+      Colors, Game Boy greens #0F380F, #306230, #8BAC0F, #9BBC0F, keep to four shades.
+      Type scale, bitmap pixel font like Press Start 2P for headings and labels, with a readable font fallback for long text.
+      Spacing, base-pixel grid with 4/8/16/32 steps snapped to whole pixels; radius, 0, hard square corners only.
+      Elevation, stepped pixel shadows, no blur, image-rendering pixelated.
+      Recipes, tokens for blocky bordered panels, stepped pixel buttons, sprite icons, pixel grid background, optional scanline overlay.
+      Accessibility, generous size and spacing for the pixel font, contrast above 4.5:1 within the four shades, readable fallback for paragraphs.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a pixel-art 8-bit buttons and inputs gallery.
+      Buttons, light #8BAC0F fill with a 4px darkest #0F380F stepped pixel border and a hard stepped shadow, bitmap pixel-font labels.
+      Inputs, lightest #9BBC0F fields with a 4px pixel border that thickens on focus.
+      Include default, hover, focus and disabled states, all image-rendering pixelated with no anti-aliasing.
+      Keep contrast above 4.5:1 within the four greens and snap sizes to whole pixels.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into pixel-art 8-bit.
+      Reuse the current pricing data and tier structure, only change presentation.
+      Give each tier a blocky panel with a 4px stepped pixel border in the Game Boy greens, a bitmap pixel font for names and prices, and image-rendering pixelated throughout.
+      Mark the featured tier with a pixel sprite accent and a stepped-shadow CTA, snap sizes to whole pixels.
+      Preserve the existing CTA handlers, keep contrast above 4.5:1 and provide a readable fallback for long copy.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a pixel-art 8-bit login screen.
+      Center a blocky bordered panel on a lightest #9BBC0F page with a dotted pixel grid background and a small pixel sprite accent.
+      Email and password fields with 4px pixel borders that thicken on focus, a stepped-shadow light #8BAC0F sign-in button, and bitmap pixel-font labels.
+      Keep everything image-rendering pixelated, contrast above 4.5:1 within the four greens, with a readable fallback for any long text.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a pixel-art 8-bit UI, Game Boy four-green palette, blocky bitmap pixel font, 4px stepped pixel borders and sprite icons, image-rendering pixelated with no anti-aliasing, contrast above 4.5:1 and a readable fallback for long text.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix pixel-art with an arcade-CRT twist, keep the blocky pixels, sprites and bitmap font but swap the Game Boy greens for a neon arcade palette on near-black and layer a curved scanline-and-glow CRT overlay, while keeping contrast above 4.5:1 and offering a readable fallback for long text.
+---
+
+## Origins & feel
+
+Pixel art descends from 1980s and early-90s hardware like the NES, Game Boy and arcade boards, where tight memory forced artists to craft images pixel by pixel with tiny palettes. It feels nostalgic, playful and honest, celebrating the charm of visible, deliberate pixels.
+
+## Signature traits
+
+- **Color**: tight limited palettes, classic Game Boy four-green set.
+- **Type**: blocky bitmap pixel fonts like Press Start 2P.
+- **Shape-shadow-texture**: hard square pixels, no anti-aliasing or gradients.
+- **Motifs**: sprites, coins, hearts, tile patterns and scanlines.
+
+## How to build it
+
+```tsx
+<section className="bg-[#9BBC0F] p-12 text-center text-[#0F380F] [image-rendering:pixelated]">
+  <div className="mx-auto mb-6 grid h-12 w-12 grid-cols-3 grid-rows-3 gap-0">
+    <span className="bg-[#306230]" /><span /><span className="bg-[#306230]" />
+    <span /><span className="bg-[#0F380F]" /><span />
+    <span /><span /><span className="bg-[#306230]" />
+  </div>
+  <h1 className="font-mono text-3xl font-bold tracking-tight">PRESS START</h1>
+  <button className="mt-6 border-4 border-[#0F380F] bg-[#8BAC0F] px-6 py-3 font-mono text-sm text-[#0F380F]">
+    PLAY
+  </button>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for indie games, playful brands and retro event pages.
+- Pixel fonts and tiny sprites scale poorly, so snap sizes to whole pixel multiples.
+- Accessibility: bitmap fonts are hard to read small, so use generous sizing, keep contrast above 4.5:1, and provide a normal-font fallback for long passages.
+
+## Applying it across surfaces
+- **Hero:** A Game Boy-green scene with a bitmap headline, pixel sprite and dotted-grid background, all pixelated.
+- **Cards:** Blocky panels with 4px stepped pixel borders and hard stepped shadows, sizes snapped to whole pixels.
+- **Buttons & inputs:** Hard-edged pixel buttons and bordered fields that thicken the border on focus.
+- **Pricing / Auth:** Blocky tier and login panels with sprite accents, contrast above 4.5:1 and a readable fallback for long copy.

@@ -1,0 +1,154 @@
+---
+slug: scroll-snap-sections
+title: Scroll-Snap Sections
+pillar: sections-blocks
+category: scroll-sections
+subcategory: scroll-snap-sections
+tags: [scroll-snap, panels, fullscreen, pagination, css]
+summary: Full-height panels snap into place as the user scrolls with dot pagination tracking the active panel.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: scroll-snap-sections
+images:
+  cover: ""
+  gallery: []
+whatItIs: A vertical stack of full-viewport panels that snap into alignment using CSS scroll-snap, with a fixed dot pagination indicator that highlights and jumps to the current panel.
+whereToUse:
+  - Landing pages built as a sequence of distinct full-screen statements
+  - Story or pitch decks presented as scrollable slides
+  - Onboarding flows where each screen is one focused message
+whenNotToUse:
+  - Long-form articles or dense content that should flow continuously
+  - Pages with variable-height sections that resist a one-screen-per-panel model
+related: [sticky-scroll-narrative, horizontal-scroll-gallery]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind scroll-snap section. A scroll container with
+      snap-y snap-mandatory holds full-height panels, and a fixed dot pagination
+      tracks the active panel via IntersectionObserver. Clicking a dot scrolls to
+      that panel. Respect prefers-reduced-motion for the smooth scroll.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete scroll-snap sections component in React + Tailwind.
+      Requirements:
+      - A scroll container with h-screen overflow-y-scroll snap-y snap-mandatory.
+      - 4 panels, each h-screen snap-start, with realistic placeholder content.
+      - Fixed vertical dot pagination on the right; the active dot reflects the
+        visible panel using IntersectionObserver.
+      - Clicking a dot calls scrollIntoView on its panel.
+      - Honor prefers-reduced-motion by using behavior auto instead of smooth.
+      - Self-contained, accessible (dots are buttons with aria-labels and
+        aria-current), responsive. Tailwind only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a self-contained React + Tailwind full-page scroll-snap section. Use a
+      scroll container with snap-y snap-mandatory and several h-screen snap-start
+      panels. Add fixed dot pagination that tracks the active panel with an
+      IntersectionObserver and scrolls to a panel when a dot is clicked. Make the
+      dots real buttons with aria-current, keep it responsive, and use
+      scroll-behavior auto instead of smooth when prefers-reduced-motion is set.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind scroll-snap sections with dot
+      pagination. A snap-y snap-mandatory scroll container holds typed Panel items,
+      each h-screen snap-start. Track the active panel with a single
+      IntersectionObserver (threshold based) and a fixed dot rail. Requirements:
+      typed Panel interface, SSR safe (guard window/IO), a11y (dot buttons with
+      aria-label and aria-current, focusable panels with headings), keyboard
+      support, and a useReducedMotion check that switches scroll behavior from
+      smooth to auto and removes any motion. Handle the edge case of fewer than two
+      panels. Tailwind + JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a full-page scroll-snap section. Each panel fills the viewport and
+      snaps into place; a fixed vertical dot pagination on the right shows which
+      panel is active and jumps to it on click. Tailwind with dark-mode support,
+      bold full-bleed colors per panel, large centered headings. Responsive and
+      reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Stack full-height panels in a container with CSS scroll-snap and add dot
+      pagination that highlights the active panel and scrolls to it on click. Use
+      auto instead of smooth scrolling when prefers-reduced-motion is set.
+---
+
+## What it is
+
+A vertical sequence of full-viewport panels inside a scroll container that uses CSS `scroll-snap-type: y mandatory`, so each panel clicks into alignment as you scroll. A fixed dot rail tracks the active panel with an IntersectionObserver and scrolls to a panel when its dot is clicked.
+
+## Build it
+
+```tsx
+import { useEffect, useRef, useState } from "react";
+
+const panels = [
+  { title: "Welcome", bg: "bg-indigo-600" },
+  { title: "Why us", bg: "bg-emerald-600" },
+  { title: "How it works", bg: "bg-rose-600" },
+  { title: "Get started", bg: "bg-amber-600" },
+];
+
+export function ScrollSnapSections() {
+  const refs = useRef<(HTMLElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(Number(e.target.getAttribute("data-index")));
+        });
+      },
+      { threshold: 0.6 }
+    );
+    refs.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  const goTo = (i: number) => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    refs.current[i]?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  };
+
+  return (
+    <div className="relative h-screen snap-y snap-mandatory overflow-y-scroll">
+      {panels.map((p, i) => (
+        <section
+          key={p.title}
+          data-index={i}
+          ref={(el) => (refs.current[i] = el)}
+          className={`flex h-screen snap-start items-center justify-center ${p.bg}`}
+        >
+          <h2 className="text-4xl font-bold text-white md:text-6xl">{p.title}</h2>
+        </section>
+      ))}
+
+      <nav aria-label="Panels" className="fixed right-6 top-1/2 z-10 -translate-y-1/2 space-y-3">
+        {panels.map((p, i) => (
+          <button
+            key={p.title}
+            onClick={() => goTo(i)}
+            aria-label={`Go to ${p.title}`}
+            aria-current={active === i ? "true" : undefined}
+            className={`block size-3 rounded-full transition ${active === i ? "scale-125 bg-white" : "bg-white/40"}`}
+          />
+        ))}
+      </nav>
+    </div>
+  );
+}
+```
+
+## Tips
+
+- On touch devices, `snap-mandatory` can feel aggressive — consider `snap-proximity` if panels have content users might want to pause mid-scroll on.
+- Make pagination dots real `<button>` elements with `aria-label` and `aria-current` so the section is operable by keyboard and clear to screen readers.
+- For reduced motion, switch `scrollIntoView` from `smooth` to `auto` so dot navigation jumps instantly instead of animating.
+- Gotcha: a snap container needs a fixed height (`h-screen`) and its own scroll — if the whole document scrolls instead, the snap never engages.

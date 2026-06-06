@@ -1,0 +1,142 @@
+---
+slug: case-study-cards
+title: Case Study Cards
+pillar: sections-blocks
+category: social-proof
+subcategory: case-study-cards
+tags: [case-study, results, metrics, cards, social-proof]
+summary: Three cards each leading with a big result metric and a short blurb that turn outcomes into scannable proof.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: case-study-cards
+images:
+  cover: ""
+  gallery: []
+whatItIs: A row of three cards, each opening with an oversized result figure followed by a one-line customer outcome and a link to the full story. It frames social proof around concrete results rather than sentiment.
+whereToUse:
+  - On B2B pages where measurable outcomes drive decisions
+  - In a results or customers section linking to full case studies
+  - Below the fold to convert visitors who want evidence
+whenNotToUse:
+  - When you cannot back the metrics with real, citable stories
+  - When outcomes are too varied to compare on one number
+related: [stats-band, logo-cloud, rating-block]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a case study cards section in React and Tailwind. Three cards, each
+      leading with a big result number like plus 240 percent, then a short blurb,
+      a company name, and a read story link. Make it responsive.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a CaseStudyCards section in React + Tailwind. Render three cards in a
+      responsive grid that stacks on mobile and shows three columns on desktop.
+      Each card leads with a large highlighted result metric, then a one-line
+      outcome blurb, a company or logo label, and a read the story link with an
+      arrow. Mark each card as an article with an h3, keep equal heights via grid,
+      and use realistic placeholder companies and figures.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive CaseStudyCards React component with Tailwind. Accept a
+      caseStudies array of { metric, label, company, summary, href }. Render a grid
+      of cards (1 col mobile, 3 cols desktop) where each card shows the metric large
+      at the top, a short summary, the company name, and a link to the full story.
+      Keep cards equal height and make the whole card or its link keyboard
+      accessible.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production CaseStudyCards in React + TypeScript + Tailwind.
+      Define a CaseStudy type ({ id: string; metric: string; label: string;
+      company: string; summary: string; href: string }) and props with a
+      caseStudies array. Render a responsive grid of article cards, each with an
+      h3, the metric emphasized, a summary, and an accessible read-the-story link
+      whose label includes the company name so it is unique out of context. Keep
+      cards equal height via grid, handle an empty array, and support light and
+      dark modes with sufficient contrast.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sharp case study cards section in React + Tailwind with dark mode.
+      Three rounded cards, each opening with a bold gradient or accent-colored
+      result number, then a short outcome line, a small company label or logo, and
+      a read story link with an arrow that nudges on hover. Add a heading and
+      subheading above the row, use subtle borders and hover lift, and keep it
+      fully responsive.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive, accessible row of three case study cards in React and
+      Tailwind. Each card leads with a big result metric, a short blurb, a company
+      name, and a read story link.
+---
+
+## What it is
+
+Case study cards lead with the number. Each of three cards opens with an
+oversized result figure, follows with a one-line outcome and a company, and links
+to the full story. The pattern reframes proof around measurable results, which is
+exactly what an evidence-seeking buyer scans for.
+
+## Build it
+
+```tsx
+const caseStudies = [
+  { id: "1", metric: "+240%", label: "pipeline growth", company: "Northwind", summary: "Doubled qualified leads in two quarters after switching workflows.", href: "/case-studies/northwind" },
+  { id: "2", metric: "-65%", label: "support tickets", company: "Globex", summary: "Self-serve docs cut inbound volume without adding headcount.", href: "/case-studies/globex" },
+  { id: "3", metric: "12x", label: "faster onboarding", company: "Initech", summary: "New hires shipped on day one instead of week two.", href: "/case-studies/initech" },
+];
+
+export function CaseStudyCards() {
+  return (
+    <section aria-labelledby="cs-heading" className="bg-slate-50 py-16 dark:bg-slate-950">
+      <div className="mx-auto max-w-6xl px-4">
+        <h2 id="cs-heading" className="text-center text-3xl font-bold text-slate-900 dark:text-white">
+          Real results from real teams
+        </h2>
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {caseStudies.map((cs) => (
+            <article
+              key={cs.id}
+              className="flex flex-col rounded-2xl border border-black/5 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-white/10 dark:bg-slate-900"
+            >
+              <p className="text-4xl font-bold text-indigo-600 dark:text-indigo-400">
+                {cs.metric}
+                <span className="ml-1 block text-sm font-medium text-slate-500 dark:text-slate-400">
+                  {cs.label}
+                </span>
+              </p>
+              <h3 className="mt-4 text-sm font-semibold uppercase tracking-wide text-slate-900 dark:text-white">
+                {cs.company}
+              </h3>
+              <p className="mt-2 flex-1 text-sm text-slate-600 dark:text-slate-300">{cs.summary}</p>
+              <a
+                href={cs.href}
+                className="group mt-4 inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 dark:text-indigo-400"
+              >
+                Read the {cs.company} story
+                <span aria-hidden className="transition group-hover:translate-x-0.5">→</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use `flex flex-col` with `flex-1` on the summary so the read-story link pins to
+  the bottom and all three cards stay equal height regardless of blurb length.
+- Lead with the metric and keep it the largest, most colorful element — it is the
+  hook that makes the card worth reading.
+- Make each link label unique, like "Read the Northwind story," so a screen
+  reader scanning links out of context can tell them apart.
+- Gotcha: the hover lift (`hover:-translate-y-1`) is decorative; pair it with a
+  visible `focus-visible` ring on the link so keyboard users get equivalent
+  feedback.

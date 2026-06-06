@@ -1,0 +1,90 @@
+---
+slug: checkmark-draw
+title: Checkmark Draw
+pillar: motion-animation
+category: svg-animation
+subcategory: checkmark-draw
+tags: [svg, checkmark, success, stroke, confirmation]
+summary: A success checkmark that draws its stroke and pops its circle, confirming an action with a satisfying self-drawing motion.
+difficulty: beginner
+stack: [css, tailwind]
+preview: checkmark-draw
+images: { cover: "", gallery: [] }
+whatItIs: A confirmation animation where a circular ring scales in and a check stroke draws itself via stroke-dashoffset, signaling that an operation succeeded.
+whereToUse:
+  - Form submission and payment success states
+  - Toast notifications confirming a completed action
+  - Step completion in multi-step flows or checklists
+whenNotToUse:
+  - For errors or warnings where a check implies the wrong outcome
+  - On rapidly repeating events where the draw delay feels slow
+related: [draw-path, animated-line-icon, success-checkmark]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a success checkmark SVG whose stroke draws in with
+      stroke-dashoffset and whose circle scales up.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a success-checkmark component in React + Tailwind. Animate a circle
+      ring drawing via stroke-dashoffset, then the check stroke drawing on a
+      short delay so the ring completes first. Use round linecaps, green
+      currentColor, and a subtle scale pop on the whole group when finished.
+      Add a prefers-reduced-motion fallback that shows the completed check
+      with no drawing.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an animated success check. The ring and the check are two
+      stroked paths; set each one's stroke-dasharray and stroke-dashoffset to
+      its length, animate offset to 0, and delay the check so it draws after
+      the ring closes. Explain the timing and provide CSS keyframes plus the
+      check path "M14 27 L22 35 L38 17".
+  - tool: gemini
+    variant: production
+    body: |
+      Production success-checkmark with an onComplete callback. Sequence ring
+      draw then check draw using CSS animations and animationend events.
+      Support size and color props, keep strokes crisp with non-scaling-stroke,
+      and respect prefers-reduced-motion by rendering the final state instantly.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a confirmation check animation: a green circle that draws around
+      and a check stroke that draws inside, with a tiny spring scale pop at the
+      end. stroke-dashoffset keyframes, rounded caps, Tailwind shell.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a success checkmark by drawing its stroke with stroke-dashoffset
+      after the ring draws.
+---
+
+## How it works
+
+Two stroked paths share one SVG: a circle ring and the check itself. Each is given `stroke-dasharray` and `stroke-dashoffset` equal to its own length so both start invisible, then animate offset to `0` to draw. A short `animation-delay` on the check makes the ring close first, producing a natural "seal then confirm" rhythm. A final scale pop on the group adds a tactile flourish.
+
+## Build it
+
+```css
+.ring { stroke-dasharray: 166; stroke-dashoffset: 166; animation: draw .5s ease forwards; }
+.check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: draw .3s .45s ease forwards; }
+.success { animation: pop .3s .75s ease; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { 50% { transform: scale(1.08); } }
+```
+
+```html
+<svg class="success" viewBox="0 0 52 52" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round">
+  <circle class="ring" cx="26" cy="26" r="24" />
+  <path class="check" d="M14 27 L22 35 L38 17" />
+</svg>
+```
+
+## Tips & gotchas
+
+- Measure each path's length once (DevTools `getTotalLength()`) and hardcode it as the dasharray.
+- Delay the check until the ring is ~90% drawn so the two strokes don't compete.
+- For `prefers-reduced-motion: reduce`, set both offsets to `0` and skip the pop so the success state renders immediately.

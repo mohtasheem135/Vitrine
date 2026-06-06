@@ -1,0 +1,144 @@
+---
+slug: bauhaus
+title: "Bauhaus"
+pillar: design-styles
+category: art-movements
+subcategory: bauhaus
+tags: [bauhaus, geometric, primary-colors, modernist, functional]
+summary: A modernist style uniting primary colors basic geometry and form-follows-function clarity.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: bauhaus
+images: { cover: "", gallery: [] }
+whatItIs: A foundational modernist aesthetic built from primary colors pure geometric shapes and disciplined functional layouts.
+whereToUse: [Design studio and gallery sites, Education and cultural institutions, Brand systems wanting timeless modernism]
+whenNotToUse: [Playful childlike consumer apps, Ornate luxury or vintage brands]
+related: [constructivism, de-stijl, geometric]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a Bauhaus card on off-white #F4F1EA with a flat red #E63329 circle and a blue #0061A8 square as the only decoration. Set a Futura-style uppercase title in ink #1A1A1A with tight tracking, and let a thin black rule separate title from body. No shadows, no rounded corners except the true circle.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full Bauhaus hero section.
+      Layout: asymmetric but balanced 12-column grid; headline anchored left, a
+      cluster of primitives top-right, one diagonal bar slicing across.
+      Colors: off-white #F4F1EA canvas; primary triad red #E63329, blue #0061A8,
+      yellow #F6C026; black #1A1A1A for type and lines.
+      Type: geometric sans (Futura or ITC Avant Garde), uppercase headline,
+      tight tracking, 700 weight; quiet 400-weight subhead.
+      Motifs: overlapping flat circle, square, and triangle; one bold diagonal
+      accent bar; strict gridlines.
+      CTA: a solid black rectangular button with uppercase Futura label, no
+      radius, no shadow.
+      Rules: flat fills only, no gradients, no drop shadows.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable Bauhaus Card component.
+      Props: title, body, accent (red | blue | yellow), shape (circle | square | triangle).
+      Color tokens: paper #F4F1EA, red #E63329, blue #0061A8, yellow #F6C026, ink #1A1A1A.
+      Surface: paper background, 2px solid ink border, zero border-radius
+      (except when shape is circle), no box-shadow at all.
+      Accent: a flat primitive in the chosen accent color pinned to the top-right
+      corner; a 2px ink rule under the title.
+      Type: Futura-style geometric sans, uppercase title with tight tracking,
+      regular-weight body in ink.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Bauhaus design-token system (React + Tailwind).
+      Color tokens: --paper #F4F1EA, --red #E63329, --blue #0061A8, --yellow #F6C026, --ink #1A1A1A.
+      Type scale: Futura/geometric sans; display 4rem/700, h1 3rem/700, h2 2rem/700,
+      body 1rem/400; uppercase headings with tracking -0.02em.
+      Spacing: 8px base grid (4, 8, 16, 24, 48, 96).
+      Radius: 0 everywhere except true circles (9999px).
+      Elevation: none — depth comes from overlapping flat shapes, not shadows.
+      Component recipes: shape primitives (circle/square/triangle), diagonal accent
+      bar, solid black button, bordered card.
+      Accessibility: text/background contrast >=4.5:1, never yellow text on white,
+      aria-hidden on decorative shapes, logical heading order.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a Bauhaus style.
+      Buttons: solid fills in red #E63329, blue #0061A8, and ink #1A1A1A with
+      uppercase Futura-style labels, tight tracking, zero border-radius, no shadow;
+      include default, hover (invert to outline), and disabled states.
+      Inputs: text field, select, and checkbox on off-white #F4F1EA with 2px ink
+      borders, square corners, and a primary-color focus ring (no glow).
+      Add a small yellow #F6C026 circle as a decorative accent beside the gallery title.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this codebase, restyle the existing pricing section to a Bauhaus aesthetic.
+      Edit the pricing component and reuse our Tailwind color tokens (add paper
+      #F4F1EA, red #E63329, blue #0061A8, yellow #F6C026, ink #1A1A1A if missing).
+      Give each plan card a 2px ink border, square corners, and no shadow; mark
+      one plan with a flat red circle badge. Use uppercase Futura-style headings
+      and solid black CTA buttons. Keep the existing grid responsive — three
+      columns on desktop collapsing to one on mobile.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a Bauhaus style.
+      Full screen split: left panel off-white #F4F1EA with overlapping primitives
+      (red circle, blue square, yellow triangle) and a diagonal bar; right panel
+      holds the form.
+      Form: uppercase Futura-style title, email and password fields with 2px ink
+      borders and square corners, and a solid black "Sign in" primary button.
+      Add social login buttons (Google, GitHub) as outlined ink rectangles with
+      square corners. Flat fills, no shadows.
+  - tool: generic
+    variant: minimal
+    body: >
+      Use a Bauhaus look: off-white #F4F1EA canvas with the primary triad red #E63329, blue #0061A8, and yellow #F6C026 plus black. Compose with flat circles, squares, and triangles on a strict asymmetric grid. Set uppercase geometric-sans (Futura) headlines with tight tracking and use no gradients, shadows, or rounded corners except true circles.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Bauhaus with the twist "kinetic primitives" — tasteful motion.
+      Keep the off-white #F4F1EA canvas, primary triad, and uppercase Futura type,
+      but on load animate the circle, square, and triangle sliding into their grid
+      positions, and let the diagonal bar wipe across. On hover, a primitive rotates
+      90deg in one snappy step. Motion stays geometric and abrupt, never easing-soft,
+      and is fully disabled under prefers-reduced-motion.
+---
+
+## Origins & feel
+
+Bauhaus was the German school (1919-1933) that fused art, craft, and industry under the credo "form follows function." Figures like Kandinsky, Albers, and Moholy-Nagy reduced design to pure geometry and primary color. The feel is rational, optimistic, and timelessly modern.
+
+## Signature traits
+
+- **Color**: The primary triad red, blue, yellow plus black on warm off-white.
+- **Type**: Geometric sans-serifs such as Futura, uppercase and tightly tracked.
+- **Shape-shadow-texture**: Flat circles, squares, and triangles; diagonals for energy; no shadows or gradients.
+- **Motifs**: Overlapping primitives, strict grids, balanced asymmetry, functional composition.
+
+## How to build it
+
+```tsx
+<section className="relative min-h-screen overflow-hidden bg-[#F4F1EA] p-12">
+  <div className="absolute right-10 top-10 h-40 w-40 rounded-full bg-[#E63329]" />
+  <div className="absolute bottom-16 left-24 h-32 w-32 bg-[#0061A8]" />
+  <div className="h-0 w-0 border-x-[60px] border-b-[100px] border-x-transparent border-b-[#F6C026]" />
+  <h1 className="relative mt-8 text-6xl font-bold uppercase tracking-tight text-[#1A1A1A]">
+    Form Follows Function
+  </h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for cultural and design brands that want a disciplined, timeless modernist identity.
+- Pitfall: rigid geometry can feel cold, so balance shapes with breathing room and strong type.
+- Accessibility: never set body copy in yellow on white, mark decorative shapes aria-hidden, and preserve heading hierarchy.
+
+## Applying it across surfaces
+
+- **Hero:** Overlapping flat primitives and one diagonal bar frame an uppercase Futura headline on off-white, balanced asymmetrically across a strict grid.
+- **Cards:** 2px ink-bordered, square-cornered panels with a single primary-color primitive badge and a hairline rule under the title — no shadows.
+- **Buttons & inputs:** Solid red, blue, or black rectangles with uppercase tight-tracked labels; inputs get square corners and a primary-color focus ring.
+- **Pricing / Auth:** Plan and form panels stay flat and bordered, one element marked by a red circle badge, primary action as a solid black button.

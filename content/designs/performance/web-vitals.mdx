@@ -1,0 +1,157 @@
+---
+slug: web-vitals
+title: Web Vitals
+pillar: frontend-architecture
+category: performance
+subcategory: web-vitals
+tags: [performance, web-vitals, lcp, inp, cls]
+summary: The user-centric metrics LCP, INP, and CLS that quantify loading, responsiveness, and visual stability, plus how to measure and improve them.
+difficulty: intermediate
+stack: [react, typescript]
+preview: web-vitals
+images:
+  cover: ""
+  gallery: []
+whatItIs: Google's Core Web Vitals are three field metrics, Largest Contentful Paint, Interaction to Next Paint, and Cumulative Layout Shift, that measure perceived load speed, responsiveness, and visual stability from the user's point of view.
+whereToUse:
+  - Setting performance budgets and goals for a production app
+  - Diagnosing slow loads, laggy interactions, or jumpy layouts
+  - Tracking real-user performance over time in monitoring
+whenNotToUse:
+  - Micro-benchmarking a single function where lab profiling fits better
+  - Internal tools where field user experience is not a priority
+related: [code-splitting, avoiding-rerenders, list-virtualization]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain Core Web Vitals LCP, INP, and CLS and what moves each one, with a
+      web-vitals snippet in TypeScript.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain Core Web Vitals in a React 19 plus TypeScript app. Define LCP, INP, and
+      CLS, their good thresholds, and the main causes and fixes for each. Show how to
+      capture them with the web-vitals library and send them to an endpoint. Stress
+      measuring field data before optimizing.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Diagnose poor Core Web Vitals in a React plus TypeScript site. Walk through using
+      Lighthouse and the web-vitals library to find whether LCP, INP, or CLS is the
+      problem, then recommend targeted fixes such as image preloading, code splitting,
+      or reserving image dimensions. Provide typed measurement code.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for Core Web Vitals in React plus TypeScript and
+      Next.js. Cover LCP, INP, and CLS thresholds, lab versus field measurement,
+      capturing real-user metrics with the web-vitals library, the most impactful fix
+      for each metric, and setting a performance budget in CI. Measure first.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit my repo for the common causes of bad LCP, INP, and CLS, unsized images,
+      heavy upfront JS, and long tasks blocking interaction. Suggest and apply targeted
+      fixes, and add web-vitals reporting so we can confirm the field improvement.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain LCP, INP, and CLS, what each measures, and the top fix for each, with a
+      snippet to capture them in the browser.
+---
+
+## What it is
+
+Core Web Vitals are three metrics Google uses to quantify real user experience.
+**LCP (Largest Contentful Paint)** measures loading — when the biggest visible
+element finishes rendering. **INP (Interaction to Next Paint)** measures
+responsiveness — how long the page takes to visually respond to user input, across
+the whole visit. **CLS (Cumulative Layout Shift)** measures visual stability — how
+much content jumps around unexpectedly. Together they capture "did it load fast, does
+it respond, and does it stay still."
+
+## The analogy
+
+Think of arriving at a restaurant. **LCP** is how long until your food actually lands
+on the table — not the menu, the main dish. **INP** is how quickly the waiter reacts
+when you raise your hand; a good waiter responds before you get annoyed. **CLS** is
+whether the table stays steady or wobbles and spills your drink every time you reach
+for the salt. A great meal needs all three: prompt food, attentive service, and a
+table that does not move under you.
+
+## Why it matters
+
+Web Vitals encode the principle that **the user's perception is the only score that
+counts** — and that **the main thread is sacred**, since long tasks are the root of
+poor INP. They are field metrics gathered from real visitors, not just lab runs, so
+they reward fixes users actually feel. The payoff is concrete: better engagement,
+lower bounce, and, for public sites, search ranking signals. Above all they enforce
+**measure before optimizing** — you tune the metric the data says is failing.
+
+## How it works
+
+Capture the metrics from real users with the official `web-vitals` library and ship
+them to an analytics endpoint:
+
+```ts
+import { onLCP, onINP, onCLS, type Metric } from "web-vitals";
+
+function report(metric: Metric) {
+  navigator.sendBeacon(
+    "/analytics",
+    JSON.stringify({ name: metric.name, value: metric.value, id: metric.id })
+  );
+}
+
+onLCP(report);
+onINP(report);
+onCLS(report);
+```
+
+Two common fixes. Reserve image dimensions so the layout never shifts, killing a
+major CLS source:
+
+```tsx
+// Bad: no dimensions, content jumps when the image loads
+<img src="/hero.jpg" alt="Hero" />
+
+// Good: width and height (or aspect-ratio) reserve space up front
+<img src="/hero.jpg" alt="Hero" width={1200} height={630} />
+```
+
+Preload the LCP image and prioritize it so the largest element paints sooner:
+
+```tsx
+// In the document head
+<link rel="preload" as="image" href="/hero.jpg" fetchpriority="high" />
+```
+
+## Real-world examples
+
+The **web-vitals** library is the standard for real-user monitoring and is what tools
+like Vercel Analytics build on. **Lighthouse** and PageSpeed Insights provide lab and
+field readings with diagnostics. INP improvements usually come from cutting long
+tasks — code splitting heavy JS, deferring non-critical work, and reducing
+re-renders. CLS improvements come from sizing media and ads and avoiding inserting
+content above existing content. LCP improvements come from preloading the hero asset
+and trimming render-blocking resources.
+
+## When to reach for it (and when not)
+
+Reach for Web Vitals whenever you ship a user-facing web app and want an objective,
+user-centric performance target — they should drive your budgets and your
+prioritization. Lean on field data, since lab numbers can hide real-world variance.
+For pure micro-benchmarks of an isolated function, a lab profiler is the better
+tool; Web Vitals are about the experience, not a single code path.
+
+## Pitfalls
+
+- **Trusting lab over field.** Lighthouse runs on one fast machine; real users on slow
+  phones and networks tell a different story.
+- **Optimizing the wrong metric.** Chasing LCP when INP is failing wastes effort;
+  measure to learn which one is red.
+- **Ignoring INP's whole-visit scope.** INP reflects the worst interactions across the
+  session, not just load, so late-page handlers matter.
+- **CLS from late content.** Banners, fonts, and lazy images inserted without reserved
+  space cause shifts well after first paint.

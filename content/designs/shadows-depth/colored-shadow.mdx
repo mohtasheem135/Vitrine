@@ -1,0 +1,76 @@
+---
+slug: colored-shadow
+title: Colored Shadow
+pillar: visual-effects
+category: shadows-depth
+subcategory: colored-shadow
+tags: [shadow, colored, glow, brand, elevation]
+summary: A shadow tinted to match the element color so it reads as a soft glow-lift rather than a neutral gray drop.
+difficulty: intermediate
+stack: [css, tailwind]
+images:
+  cover: ""
+  gallery: []
+preview: colored-shadow
+whatItIs: A colored shadow swaps the usual black alpha for a tint drawn from the element fill, making vivid buttons and cards appear to cast their own light onto the surface.
+whereToUse:
+  - Primary brand buttons that want a confident glow
+  - Product cards echoing a dominant image color
+  - Call-to-action tiles that need to pop off the page
+whenNotToUse:
+  - On neutral or muted UIs where a tint looks like a bug
+  - When the surface contrast is already fragile and color bleed hurts legibility
+related: [soft-shadow, layered-shadow, inner-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Give my indigo button a matching colored shadow box-shadow 0 10px 25px rgba(99,102,241,0.45).
+  - tool: claude
+    variant: detailed
+    body: |
+      Style an indigo primary button with a colored shadow that echoes its fill. Use box-shadow 0 10px 25px rgba(99,102,241,0.45) so it glow-lifts off the page. Keep a generous blur and mid alpha. Deepen it slightly on hover for emphasis.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable colored-shadow utility. Recipe is box-shadow 0 10px 25px rgba(99,102,241,0.45) where the rgb matches the button background. Explain pulling the shadow hue from the fill and keeping alpha around 0.4 to 0.5 so it glows without smearing. Show CSS and markup.
+  - tool: gemini
+    variant: production
+    body: |
+      Define colored-shadow tokens keyed off each brand color, deriving the shadow rgb from the element fill at alpha 0.45, like 0 10px 25px rgba(99,102,241,0.45). Provide dark-mode variants with lower alpha so the tint does not bloom. For a11y warn the colored glow is decorative and must not be the only indicator of state or selection.
+  - tool: v0
+    variant: detailed
+    body: |
+      Build a Tailwind primary button with a colored shadow using shadow-[0_10px_25px_rgba(99,102,241,0.45)], bg-indigo-500, text-white, rounded-xl, and a hover that deepens the shadow.
+  - tool: generic
+    variant: minimal
+    body: |
+      Add a drop shadow tinted to the element color so it looks like a soft glow-lift instead of gray.
+---
+
+## How it works
+
+A colored shadow is an ordinary offset-and-blur drop, but the color comes from the element fill instead of black. The eye expects shadows to be neutral, so a matching tint reads as the object emitting light onto the surface. A wide blur and mid alpha (around 0.45) keep it as a glow-lift rather than a hard halo.
+
+## Build it
+
+```css
+.btn {
+  border-radius: 12px;
+  background: #6366f1;
+  color: #fff;
+  box-shadow: 0 10px 25px rgba(99, 102, 241, 0.45);
+}
+```
+
+```tsx
+<button className="rounded-xl bg-indigo-500 px-5 py-2 text-white shadow-[0_10px_25px_rgba(99,102,241,0.45)]">
+  Get started
+</button>
+```
+
+## Tips & gotchas
+
+- Derive the shadow rgb straight from the fill, and keep alpha around 0.4 to 0.5 so it glows without smearing color across the layout.
+- In dark mode lower the alpha, tinted shadows bloom on dark surfaces.
+- Avoid animating box-shadow on hover. A11y: the colored glow is decorative, never let it be the sole cue for selected or active state.

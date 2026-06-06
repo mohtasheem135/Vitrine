@@ -1,0 +1,98 @@
+---
+slug: rotating-words
+title: Rotating Words
+pillar: motion-animation
+category: text-motion
+subcategory: rotating-words
+tags: [rotating, words, cycle, slot, slide]
+summary: A fixed text slot cycles through a list of words, each sliding out as the next slides in on a timed loop.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: rotating-words
+images: { cover: "", gallery: [] }
+whatItIs: A swapping headline where one word in a sentence is replaced on a timer — the current word animates out (up) while the next animates in (from below) inside a clipped, fixed-height slot.
+whereToUse:
+  - Hero taglines like "Build faster / smarter / together"
+  - Value-prop rotators highlighting multiple benefits
+  - Feature lists condensed into a single animated line
+whenNotToUse:
+  - Critical information users must read fully before it changes
+  - Layouts where the slot width shift would cause reflow jitter
+related: [text-scramble, word-stagger, typewriter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a rotating word slot that cycles through a list, sliding the
+      current word up and out while the next slides in from below, on a timer.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a React + Framer Motion RotatingWords component. Hold an array
+      of words and an index advanced by setInterval every ~2s. Render the
+      active word inside an overflow-hidden, fixed-height slot. Use
+      AnimatePresence with mode "wait"; the entering word animates y: 20 ->0,
+      opacity 0 ->1 and the exiting word y: 0 -> -20, opacity ->0. Key the
+      motion element by the word so AnimatePresence swaps it. Wrap in a
+      role/aria-live region so the changing word is announced.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a cycling word slot. Use AnimatePresence with mode="wait" so
+      the old word fully exits before the new enters. Drive the index with a
+      setInterval cleared on unmount. The slot is overflow-hidden with a
+      fixed height so the vertical slide is clipped. Explain keying by the
+      word string and using initial/animate/exit y offsets in opposite
+      directions for a clean roll.
+  - tool: gemini
+    variant: production
+    body: |
+      Production RotatingWords with props words, interval, direction. Manage
+      index with useEffect + setInterval, cleanup on unmount. Use
+      AnimatePresence mode "wait" and an overflow-hidden slot. Under
+      prefers-reduced-motion, cross-fade with no y movement. Wrap in
+      aria-live="polite" so the current word is announced. TypeScript types;
+      avoid width reflow by setting min-width or measuring the longest word.
+  - tool: v0
+    variant: detailed
+    body: |
+      Hero line "Design ___ products" where the blank cycles through
+      Beautiful / Fast / Accessible. Framer Motion + Tailwind, the slot is
+      inline-flex overflow-hidden h-[1.2em]. New word slides up from below,
+      old slides out the top. Add a reduced-motion fallback that cross-fades.
+  - tool: generic
+    variant: minimal
+    body: |
+      Cycle a single word slot through a list on a timer, sliding the old
+      word out and the new word in from below.
+---
+
+## How it works
+
+One slot in the sentence holds the active word, kept inside an `overflow-hidden` box with a **fixed height** so vertical motion is clipped. A `setInterval` advances an index through the word array. Wrapping the active word in **`AnimatePresence` with `mode: "wait"`** ensures the exiting word finishes before the next mounts: the leaving word slides up and fades (`y: -20`), the entering word rises from below (`y: 20 -> 0`). Keying the motion element by the word string tells AnimatePresence a swap occurred.
+
+## Build it
+
+```tsx
+const [i, setI] = useState(0);
+useEffect(() => {
+  const id = setInterval(() => setI(v => (v + 1) % words.length), 2000);
+  return () => clearInterval(id);
+}, []);
+
+<span className="inline-flex overflow-hidden h-[1.2em]" aria-live="polite">
+  <AnimatePresence mode="wait">
+    <motion.span key={words[i]}
+      initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+      exit={{ y: -20, opacity: 0 }} transition={{ duration: 0.35 }}>
+      {words[i]}
+    </motion.span>
+  </AnimatePresence>
+</span>
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, swap the `y` slide for a plain cross-fade (or no animation).
+- **Accessibility:** wrap the slot in `aria-live="polite"` so screen readers announce each new word as it changes, and keep surrounding sentence text as normal readable markup.
+- Prevent horizontal reflow by giving the slot a `min-width` of the longest word (or measuring it), otherwise the line jitters as words swap.

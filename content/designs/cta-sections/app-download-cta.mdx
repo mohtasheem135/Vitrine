@@ -1,0 +1,118 @@
+---
+slug: app-download-cta
+title: App Download CTA
+pillar: sections-blocks
+category: cta-sections
+subcategory: app-download-cta
+tags: [cta, app, download, mobile, store-badges]
+summary: A call-to-action promoting app downloads with store badges and a device mockup.
+difficulty: beginner
+stack: [react, tailwind]
+preview: app-download-cta
+images:
+  cover: ""
+  gallery: []
+whatItIs: A conversion section that encourages visitors to download a mobile app, pairing a headline and supporting copy with App Store and Google Play badges next to a phone device mockup. It is the final nudge to move a visitor into the app ecosystem.
+whereToUse:
+  - Bottom of a marketing page for a mobile-first product
+  - Landing pages where the primary conversion is an app install
+  - Feature pages that culminate in getting the app
+whenNotToUse:
+  - When the product has no mobile app to download
+  - When the primary conversion is a web signup rather than an install
+related: [demo-request-cta, cta-band]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive app-download CTA section in React and Tailwind. Include a headline, short copy, App Store and Google Play badge buttons, and a phone device mockup image. Stack on mobile, side by side on desktop. Use semantic HTML, accessible labels, and realistic placeholder content.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a full app-download CTA section as a self-contained React + Tailwind component. Layout: copy column with a headline, a supporting sentence, and two store-badge links (App Store and Google Play) on one side, and a phone device mockup showing the app on the other. Use a two-column grid on desktop that stacks on mobile. Make the badges accessible anchor links with descriptive labels, use semantic HTML, and include realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive React + Tailwind app-download CTA section. It should have a headline, a brief value sentence, App Store and Google Play download badges as links, and a device mockup image of the app. Use a two-column layout that stacks on mobile, give the store badges accessible text, use semantic landmarks, and include realistic placeholder content. Return one complete component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready app-download CTA section in React with TypeScript and Tailwind CSS. Accept typed props for the headline, description, store links, and mockup image. Render a responsive two-column layout with a copy block, two accessible store-badge anchor links with descriptive labels, and a phone device mockup. Handle the edge case where one store link is missing by hiding that badge. Use semantic HTML, ensure the badges are keyboard focusable with visible focus rings, and make the layout responsive from mobile to desktop.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an eye-catching app-download CTA section with React and Tailwind. A bold headline and copy with two polished store badges sit beside a floating phone mockup on a soft gradient background. Support dark mode with dark: variants, add hover lift on the badges, and keep it fully responsive stacking on mobile. Include realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a complete responsive app-download CTA section in React and Tailwind with a headline, copy, App Store and Google Play badges as links, and a phone device mockup. Use semantic, accessible markup with placeholder content.
+---
+
+## What it is
+
+An app-download CTA is the section that converts an interested visitor into an installed user. It combines a punchy headline and brief value statement with recognizable App Store and Google Play badges, set beside a phone mockup that previews the app. The familiar badges and device imagery make the next step obvious.
+
+## Build it
+
+```tsx
+import { Apple, Play } from "lucide-react";
+
+export default function AppDownloadCta() {
+  return (
+    <section
+      className="bg-gradient-to-br from-indigo-600 to-violet-700 px-4 py-16 dark:from-indigo-800 dark:to-violet-900"
+      aria-labelledby="app-cta-heading"
+    >
+      <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-2">
+        <div className="text-center md:text-left">
+          <h2 id="app-cta-heading" className="text-3xl font-bold text-white sm:text-4xl">
+            Take it anywhere
+          </h2>
+          <p className="mt-4 text-lg text-indigo-100">
+            Download the app and pick up right where you left off, on any device.
+          </p>
+          <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row md:justify-start">
+            <a
+              href="#"
+              aria-label="Download on the App Store"
+              className="inline-flex items-center gap-2 rounded-xl bg-black px-5 py-3 text-white transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Apple className="h-6 w-6" aria-hidden="true" />
+              <span className="text-left text-sm leading-tight">
+                <span className="block text-xs text-gray-300">Download on the</span>
+                App Store
+              </span>
+            </a>
+            <a
+              href="#"
+              aria-label="Get it on Google Play"
+              className="inline-flex items-center gap-2 rounded-xl bg-black px-5 py-3 text-white transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Play className="h-6 w-6" aria-hidden="true" />
+              <span className="text-left text-sm leading-tight">
+                <span className="block text-xs text-gray-300">Get it on</span>
+                Google Play
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <div className="flex justify-center">
+          <img
+            src="https://placehold.co/280x560"
+            alt="The mobile app shown on a phone"
+            className="w-56 rounded-3xl border-8 border-slate-900 shadow-2xl"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Give each store badge a descriptive `aria-label` since the visible text alone may not read well to assistive tech.
+- Stack the copy and mockup with a single column on mobile and switch to `md:grid-cols-2` so the badges stay tappable.
+- Provide meaningful `alt` text on the device mockup describing what the app shows, not just decorative placeholder text.
+- The gotcha is link targets—wire the badges to real store URLs and avoid `#` placeholders in production so analytics and deep links work.

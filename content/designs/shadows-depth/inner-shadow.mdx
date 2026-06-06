@@ -1,0 +1,76 @@
+---
+slug: inner-shadow
+title: Inner Shadow
+pillar: visual-effects
+category: shadows-depth
+subcategory: inner-shadow
+tags: [shadow, inset, neumorphism, well, pressed]
+summary: An inset box-shadow that carves depth inward, used for wells, pressed buttons and neumorphic recessed surfaces.
+difficulty: beginner
+stack: [css, tailwind]
+images:
+  cover: ""
+  gallery: []
+preview: inner-shadow
+whatItIs: An inner shadow uses the inset keyword so the shadow falls inside the element box, making it appear sunken, hollowed, or pressed rather than raised.
+whereToUse:
+  - Input fields and search wells
+  - Pressed or active button states
+  - Neumorphic recessed panels and toggles
+whenNotToUse:
+  - When you want the element to appear raised above the surface
+  - On already low-contrast surfaces where the inset reads as dirt
+related: [soft-shadow, layered-shadow, hard-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Give my input an inset well using box-shadow inset 0 2px 4px rgba(0,0,0,0.12).
+  - tool: claude
+    variant: detailed
+    body: |
+      Style a sunken input well with an inner shadow. Use box-shadow inset 0 2px 4px rgba(0,0,0,0.12) so the top edge looks recessed, a light background and a subtle border. Add a focus state that deepens the inset slightly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable inset well class. Recipe is box-shadow inset 0 2px 4px rgba(0,0,0,0.12) on a light field. Explain that the inset keyword pushes the shadow inside the box and a positive Y darkens the top edge to read as depressed. Show CSS and an input example.
+  - tool: gemini
+    variant: production
+    body: |
+      Define inset-depth tokens for wells and pressed states, for example inset-sm inset 0 1px 2px rgba(0,0,0,0.1) and inset-md inset 0 2px 4px rgba(0,0,0,0.12). Provide neumorphic dual-inset dark-mode variants using a dark and a light inset. For a11y note pressed state must also set aria-pressed, not just the inner shadow.
+  - tool: v0
+    variant: detailed
+    body: |
+      Build a Tailwind search input with an inset well using shadow-[inset_0_2px_4px_rgba(0,0,0,0.12)], rounded-lg, bg-gray-50, and a focus ring.
+  - tool: generic
+    variant: minimal
+    body: |
+      Use an inset box-shadow so the element looks sunken into the surface, like a pressed well.
+---
+
+## How it works
+
+Adding the `inset` keyword flips a box-shadow inside the element. A positive Y offset then darkens the inner top edge and lightens the bottom, which the eye reads as a surface pressed below the plane. Pairing a dark inset with a light inset (neumorphism) sells the carved look further by simulating both occlusion and a highlight.
+
+## Build it
+
+```css
+.well {
+  border-radius: 8px;
+  background: #f9fafb;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+```
+
+```tsx
+<input
+  className="rounded-lg bg-gray-50 px-3 py-2 shadow-[inset_0_2px_4px_rgba(0,0,0,0.12)]"
+  placeholder="Search"
+/>
+```
+
+## Tips & gotchas
+
+- For a true neumorphic inset, stack two: a dark inset top-left and a light inset bottom-right.
+- Avoid animating the inset on focus, transition a transform or background instead, or accept a discrete state swap rather than tweening box-shadow.
+- A11y: a pressed visual must be backed by real state (aria-pressed) and a focus ring, since the inset alone is not perceivable to everyone.

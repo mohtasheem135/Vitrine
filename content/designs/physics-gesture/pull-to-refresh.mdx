@@ -1,0 +1,107 @@
+---
+slug: pull-to-refresh
+title: Pull to Refresh
+pillar: motion-animation
+category: physics-gesture
+subcategory: pull-to-refresh
+tags: [pull, drag, threshold, refresh, framer-motion]
+summary: Drag a list down past a threshold to reveal a spinner and trigger a refresh.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: pull-to-refresh
+images: { cover: "", gallery: [] }
+whatItIs: A gesture where pulling content downward past a distance threshold reveals a loading indicator and fires a refresh, then springs the content back into place.
+whereToUse:
+  - Mobile-style feeds and lists that reload on demand
+  - Inbox or timeline views refreshed by a downward drag
+  - Touch-first apps mirroring native pull-to-refresh
+whenNotToUse:
+  - Desktop interfaces where a visible refresh button is clearer
+  - Content already auto-updating in real time
+related: [swipe-card, drag-throw, spinner]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a framer-motion pull-to-refresh: drag y downward, on dragEnd if
+      past a threshold show a spinner and call onRefresh, else spring back.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion pull-to-refresh. Use a y
+      useMotionValue with drag="y", dragConstraints top 0 and dragElastic so
+      it resists past ~80px. useTransform y to a spinner opacity/rotate. On
+      onDragEnd, if offset.y > threshold set refreshing, await onRefresh, then
+      spring y back to 0. Respect useReducedMotion, set touchAction none.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a framer-motion pull-to-refresh component. A container drags on y
+      only with dragConstraints {top:0,bottom:0} and dragElastic 0.5 so it
+      rubber-bands down. useTransform maps pull distance to a spinner. Past an
+      80px threshold on release, trigger refresh and spring back. Explain the
+      threshold gate. Tailwind.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + Tailwind + framer-motion PullToRefresh. Typed props
+      for threshold and async onRefresh. y useMotionValue, drag y with elastic
+      top, useTransform to spinner rotate/opacity, spring back after the
+      promise resolves. Respect useReducedMotion and touchAction none. Export
+      reusable wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A pull-to-refresh list. Drag the list down with framer-motion (drag y,
+      elastic), a spinner fades and rotates in as you pull, and crossing the
+      threshold triggers a refresh before it springs back. Tailwind styling.
+  - tool: generic
+    variant: minimal
+    body: |
+      Pull-to-refresh: drag content down with framer-motion past a threshold
+      to show a spinner and trigger a refresh, then spring it back.
+---
+
+## How it works
+
+The scroll container is draggable on `y` only, with `dragConstraints` clamped at the top so it can't be pushed up and `dragElastic` letting it rubber-band downward with resistance. A `useTransform` maps the pull distance to a spinner's opacity and rotation, so the indicator reveals progressively. On `onDragEnd` you check `info.offset.y` against a **threshold** (say 80px): past it, set a `refreshing` flag, `await onRefresh()`, then spring `y` back to 0; below it, spring straight back with no refresh.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { motion, useMotionValue, useTransform, animate } from "framer-motion";
+
+export function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<void> }) {
+  const y = useMotionValue(0);
+  const spin = useTransform(y, [0, 80], [0, 1]);
+  const [busy, setBusy] = useState(false);
+  return (
+    <motion.div
+      drag="y"
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={0.5}
+      style={{ y, touchAction: "none" }}
+      onDragEnd={async (_, info) => {
+        if (info.offset.y > 80 && !busy) {
+          setBusy(true);
+          await onRefresh();
+          setBusy(false);
+        }
+        animate(y, 0, { type: "spring", stiffness: 300, damping: 30 });
+      }}
+      className="min-h-[300px] rounded-xl bg-slate-50"
+    >
+      <motion.div style={{ opacity: spin }} className="grid h-12 place-items-center">
+        ⟳
+      </motion.div>
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Clamp the top constraint to 0 and use `dragElastic` so the pull resists and feels rubber-banded as it nears the threshold.
+- Respect `prefers-reduced-motion`: with `useReducedMotion()` skip the spring-back animation and show a static spinner, snapping `y` instantly.
+- For touch/pointer, set `touchAction: "none"` and only enable the gesture when the list is scrolled to the top, so native scroll still works mid-list.

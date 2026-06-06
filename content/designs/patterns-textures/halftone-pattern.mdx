@@ -1,0 +1,70 @@
+---
+slug: halftone-pattern
+title: Halftone
+pillar: visual-effects
+category: patterns-textures
+subcategory: halftone-pattern
+tags: [halftone, dots, print, benday, css]
+summary: A Ben-Day style halftone built from radial-gradient dots whose size varies across offset tiles to mimic printed dot screens.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: halftone-pattern
+images: { cover: "", gallery: [] }
+whatItIs: A print-inspired dot screen where multiple radial-gradient layers of differing dot radii and offset positions interleave to suggest halftone shading.
+whereToUse:
+  - Comic, pop-art, and editorial hero sections
+  - Retro print-style posters and cards
+  - Accent overlays that want a tactile ink feel
+whenNotToUse:
+  - Behind body copy where dense dots reduce readability
+  - When a flat or single-size dot field reads cleaner
+related: [dot-pattern, duotone-image, dot-grid-background]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a CSS halftone background using radial-gradient dots with varied sizes (Ben-Day print look).
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Ben-Day style halftone background. Layer two or three radial-gradient dot fields tiled with background-size, giving each a different dot radius and an offset background-position so dot sizes vary like a print screen. Make dot color, sizes, and pitch easy to adjust and keep the effect from overwhelming layered content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Give me a reusable halftone CSS recipe. Stack radial-gradient(circle, #0f172a 3px, transparent 3px) and a second radial-gradient(circle, #0f172a 1.5px, transparent 1.5px), tile both with background-size 16px 16px and offset the second with background-position 8px 8px so large and small dots interleave. Explain how varying the gradient stop radius and the positions creates the Ben-Day dot-size variation.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production halftone themed with CSS variables. Expose --dot-ink, --dot-pitch, and dot radii, build two offset radial-gradient layers of different sizes tiled at var(--dot-pitch). Add a mask vignette or linear mask so the dots fade for a graded screen, and verify ink contrast stays controlled so content over it remains legible across themes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React pop-art section with a Tailwind halftone background. Layer two arbitrary radial-gradient dot images of different radii with bg-[size:16px_16px] and an offset position on one, behind slotted children. Keep ink color from overpowering content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a halftone dot screen from radial-gradient dots with varied sizes.
+---
+
+## How it works
+
+A halftone screen varies dot size to imply tone. Here, two `radial-gradient` dot fields share the same `background-size` pitch but differ in dot radius, and the smaller field is shifted with `background-position` to sit between the larger dots. The interleaving of big and small dots reads like a printed Ben-Day pattern. A mask can fade the dots to grade the shading.
+
+## Build it
+
+```css
+.halftone {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(circle, #0f172a 3px, transparent 3px),
+    radial-gradient(circle, #0f172a 1.5px, transparent 1.5px);
+  background-size: 16px 16px, 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+```
+
+## Tips & gotchas
+
+- Offset the secondary dots by half the pitch so they nest cleanly between the larger ones.
+- Keep ink contrast in check when content sits on top; a vignette or linear mask grades the screen and protects legibility.
+- All dots are gradients tiled natively, so it renders cheaply, vary radius and position rather than adding image assets.

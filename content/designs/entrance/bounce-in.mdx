@@ -1,0 +1,96 @@
+---
+slug: bounce-in
+title: Bounce In
+pillar: motion-animation
+category: entrance
+subcategory: bounce-in
+tags: [bounce, overshoot, spring, entrance, framer-motion]
+summary: An element scales up past its final size and settles back, creating a playful overshoot pop on entry.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: bounce-in
+images: { cover: "", gallery: [] }
+whatItIs: An energetic entrance where scale overshoots beyond 1 and springs back to rest, giving a lively, attention-grabbing pop.
+whereToUse:
+  - Success badges, toasts, and confirmation icons
+  - Playful CTAs or mascots that benefit from personality
+  - Notification dots or counters that should demand attention
+whenNotToUse:
+  - In formal or data-dense interfaces where overshoot feels gimmicky
+  - For frequently re-rendered elements where bouncing becomes annoying
+related: [scale-in, spring-motion, success-checkmark]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Framer Motion bounce-in: initial { opacity: 0, scale: 0.6 },
+      animate { opacity: 1, scale: 1 } with a bouncy spring
+      (stiffness 500, damping 14). React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a BounceIn component with framer-motion and Tailwind. initial
+      { opacity: 0, scale: 0.6 }, animate { opacity: 1, scale: 1 } using a spring
+      with stiffness 500 and damping 14 so it overshoots past 1 and settles.
+      transformOrigin center. Use whileInView viewport once:true. As an
+      alternative, support a keyframes scale [0.6, 1.1, 1] with easeOut. Under
+      prefers-reduced-motion, skip the bounce and only fade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + framer-motion BounceIn. Start at scale 0.6, opacity 0, and
+      animate to scale 1, opacity 1 with an underdamped spring (stiffness 500,
+      damping 14) that overshoots and settles. Center origin. Trigger once on
+      view. Offer a keyframe fallback scale [0.6, 1.1, 1]. Under reduced motion,
+      fade with no overshoot. Animate transform only to avoid layout shift.
+  - tool: gemini
+    variant: production
+    body: |
+      Production BounceIn for a React/Tailwind system. framer-motion initial
+      opacity 0 + scale 0.6, animate opacity 1 + scale 1 via spring stiffness 500
+      damping 14 (overshoot then settle). transformOrigin center, whileInView
+      once:true. useReducedMotion to drop the bounce and fade only. Animate only
+      transform + opacity so neighbors don't shift.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a BounceIn component. scale 0.6 to 1 + opacity 0 to 1 using a
+      bouncy spring (stiffness 500, damping 14) that overshoots. center origin,
+      whileInView once. Tailwind, reduced-motion safe. Demo with a success badge.
+  - tool: generic
+    variant: minimal
+    body: |
+      Pop an element in: scale from 0.6 to 1 overshooting past 1 and settling,
+      via an underdamped spring, while fading in. Trigger once; under reduced
+      motion, fade only.
+---
+
+## How it works
+
+A bounce-in scales the element from below its final size (around `0.6`) up past `1` and back to rest, producing an overshoot that reads as playful energy. The bounce comes from an underdamped spring — high `stiffness` with low `damping` — which naturally overshoots before settling, no manual keyframes required. Opacity fades in alongside so the element doesn't pop out of nowhere. Unlike scale-in's gentle critically-damped arrival, bounce-in deliberately oscillates once or twice to grab attention.
+
+## Build it
+
+```tsx framer-motion
+import { motion } from "framer-motion";
+
+export function BounceIn({ children }) {
+  return (
+    <motion.div
+      style={{ transformOrigin: "center" }}
+      initial={{ opacity: 0, scale: 0.6 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ type: "spring", stiffness: 500, damping: 14 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop the overshoot entirely and fade only — bouncy oscillation is exactly the kind of motion sensitive users opt out of.
+- Trigger once with `viewport={{ once: true }}` so the element doesn't re-bounce on every scroll, which quickly grows tiresome.
+- Animate `transform` only and keep the origin centered so the overshoot doesn't push neighboring content around or cause layout shift.

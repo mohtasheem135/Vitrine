@@ -1,0 +1,91 @@
+---
+slug: frosted-glass
+title: Frosted Glass
+pillar: visual-effects
+category: surfaces
+subcategory: frosted-glass
+tags: [glassmorphism, backdrop-blur, translucency, surfaces, depth]
+summary: A translucent panel that blurs whatever sits behind it for a frosted glass look.
+difficulty: beginner
+stack: [css, tailwind]
+preview: frosted-glass
+images: { cover: "", gallery: [] }
+whatItIs: A semi-transparent surface that frosts the background using a backdrop blur and a thin light border.
+whereToUse:
+  - Floating cards and modals over colorful or photographic backdrops
+  - Sticky navigation bars that overlay scrolling content
+  - Sidebars and overlays that need to feel layered and light
+whenNotToUse:
+  - Over flat solid backgrounds where there is nothing to blur
+  - On low-end devices where heavy backdrop filters drop frame rate
+related: [backdrop-blur, noise-texture, soft-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a frosted glass card over the colorful hero. Use a translucent
+      white fill around bg-white/10, backdrop-blur-xl, and a thin
+      border-white/20 with rounded corners.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a frosted glass panel inside the hero section. Requirements:
+      - Background must be colorful or an image so the blur is visible
+      - Panel fill bg-white/10 with backdrop-filter blur(20px)
+      - 1px border using border-white/20 plus a subtle inset highlight
+      - rounded-2xl corners and a soft drop shadow for separation
+      - Keep text contrast readable with a slightly darker overlay if needed
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable GlassCard React component. Props: blur (default 20px),
+      tint (default rgba(255,255,255,0.1)), radius (default 1rem). Apply
+      background: var(--tint); backdrop-filter: blur(var(--blur));
+      border: 1px solid rgba(255,255,255,0.2); plus an inset 0 1px 0
+      rgba(255,255,255,0.25) highlight. Include the -webkit-backdrop-filter
+      prefix.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production frosted glass surface. Use background
+      rgba(255,255,255,0.1) and backdrop-filter blur(20px) saturate(1.4).
+      Add an @supports fallback to a solid rgba(20,20,20,0.7) fill when
+      backdrop-filter is unsupported. Ensure WCAG AA text contrast against
+      the tint, and respect prefers-reduced-transparency by raising opacity.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showing a frosted glass card floating over a
+      vibrant gradient mesh. Card uses bg-white/10, backdrop-blur-xl,
+      border border-white/20, rounded-2xl, shadow-xl, with a heading and a
+      short paragraph inside.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a translucent card with background rgba(255,255,255,0.1),
+      backdrop-filter blur(20px), and a 1px white-ish border over a
+      colorful background.
+---
+
+## How it works
+
+Frosted glass layers a near-transparent fill over a `backdrop-filter: blur()`, so the colorful background behind the panel is sampled and blurred in place. The low-opacity white tint (`bg-white/10`) frosts the blur to a milky sheen, while a thin `border-white/20` and a subtle inset highlight catch light along the top edge to sell the glass illusion. The effect only reads if there is texture or color behind it to diffuse.
+
+## Build it
+
+```tsx
+export function GlassCard({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-white/20 bg-white/10 p-6 shadow-xl
+                    backdrop-blur-xl [box-shadow:inset_0_1px_0_rgba(255,255,255,0.25)]">
+      {children}
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Add the `-webkit-backdrop-filter` prefix; some Safari versions still need it.
+- Provide an `@supports not (backdrop-filter: blur(1px))` solid-fill fallback so content stays legible without the blur.
+- Backdrop filters are GPU-expensive; limit how many overlap on screen and avoid animating the blur radius on low-end devices.

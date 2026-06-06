@@ -1,0 +1,114 @@
+---
+slug: cta-band
+title: CTA Band
+pillar: sections-blocks
+category: cta-sections
+subcategory: cta-band
+tags: [cta, band, conversion, button, section]
+summary: A horizontal accent-colored band with a headline on the left and a primary button on the right.
+difficulty: beginner
+stack: [react, tailwind]
+preview: cta-band
+images:
+  cover: ""
+  gallery: []
+whatItIs: A compact, full-width call-to-action strip that pairs a short headline with a single decisive button. It sits between page sections to nudge visitors toward one clear next step.
+whereToUse:
+  - Between marketing sections to reinforce a single conversion goal
+  - Above the footer as a final prompt to sign up or start a trial
+  - On feature or pricing pages to push toward checkout
+whenNotToUse:
+  - When the page already has a strong hero CTA and a band would feel repetitive
+  - When you need to collect input inline rather than just send a click
+related: [gradient-cta, newsletter-signup, contact-cta]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind CTA band section: an accent-colored
+      full-width strip with a headline on the left and a primary button on the
+      right, stacking vertically on mobile. Use semantic section markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete CTA band section in React and Tailwind. Render a
+      full-width <section> with an indigo background, a rounded inner container,
+      a bold headline plus one supporting line on the left, and a single
+      high-contrast button on the right. Use flex with justify-between on desktop
+      and flex-col centered on mobile. Add realistic placeholder copy, a visible
+      focus ring on the button, and ensure text contrast meets WCAG AA.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained CTA band as a React component styled with
+      Tailwind. It should be a horizontal accent band, headline and subtext on
+      the left, one button on the right, responsive down to mobile where it
+      stacks. Explain the layout choices, keep the markup semantic with a
+      heading element, and give the button an accessible focus state and
+      adequate tap target size.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React CTA band section using Tailwind.
+      Expose props for heading, subtext, buttonLabel and href with sensible
+      defaults. Use semantic section and heading tags, an anchor styled as a
+      button with a focus-visible ring, responsive stacking, dark-mode classes,
+      and handle the edge case of a missing subtext gracefully. Ensure AA color
+      contrast and a large tap target.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a striking CTA band: a vivid indigo full-width strip with a rounded
+      inner card, large white headline left, a soft white button with hover
+      lift right. Responsive, dark-mode friendly, generous padding, subtle
+      shadow. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive accent-colored CTA band with a left headline and a right
+      button, stacking on mobile, semantic and accessible. React + Tailwind.
+---
+
+## What it is
+
+A CTA band is a slim, full-width strip in an accent color that carries one headline and one button. It interrupts the page flow just enough to restate the primary action without demanding a whole section of attention. Because it does exactly one thing, it converts well as a closing nudge.
+
+## Build it
+
+```tsx
+export function CtaBand() {
+  return (
+    <section
+      aria-labelledby="cta-band-heading"
+      className="bg-white px-4 py-12 dark:bg-neutral-950"
+    >
+      <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 rounded-2xl bg-indigo-600 px-6 py-8 text-center shadow-lg sm:flex-row sm:justify-between sm:px-10 sm:text-left dark:bg-indigo-500">
+        <div className="max-w-xl">
+          <h2
+            id="cta-band-heading"
+            className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
+          >
+            Ship your next idea this weekend
+          </h2>
+          <p className="mt-2 text-indigo-100">
+            Start free, invite your team, and launch in minutes — no credit card
+            required.
+          </p>
+        </div>
+        <a
+          href="/signup"
+          className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-6 py-3 text-base font-semibold text-indigo-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-600"
+        >
+          Get started free
+        </a>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- On mobile, stack the headline above the button and center both so neither feels cramped; `flex-col sm:flex-row` does the work.
+- Keep the button tap target at least 44px tall and give it a `focus-visible` ring with an offset that reads against the accent background.
+- Gotcha: light-on-accent text can fail contrast — verify the headline and supporting line both clear WCAG AA against your chosen band color, not just the headline.

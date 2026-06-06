@@ -1,0 +1,178 @@
+---
+slug: token-tiers
+title: Token Tiers
+pillar: frontend-architecture
+category: design-systems-tokens
+subcategory: token-tiers
+tags: [tokens, tiers, semantic, theming, design-systems]
+summary: The primitive then semantic then component-token hierarchy that adds a layer of indirection so themes can be reassigned without touching components.
+difficulty: advanced
+stack: [react, tailwind, css]
+preview: token-tiers
+images:
+  cover: ""
+  gallery: []
+whatItIs: Token tiers are a three-level hierarchy where raw primitive values feed semantic role tokens, which optionally feed component-specific tokens, so each layer can change independently.
+whereToUse:
+  - Design systems that must support multiple themes or brands
+  - Codebases where the same color plays different roles in light and dark
+  - Teams wanting components decoupled from raw palette values
+whenNotToUse:
+  - Tiny projects with a single fixed theme and no rebranding plans
+  - When the extra indirection genuinely confuses more than it helps
+related: [design-tokens, theming-architecture, multi-brand-theming]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the difference between primitive, semantic, and component tokens with a
+      short example of each.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a three-tier token system (primitive, semantic, component) for a button
+      and a card. Show the primitive palette, the semantic aliases that reference it,
+      and the component tokens that reference the semantic layer. Explain why the
+      indirection matters when adding dark mode.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      My components reference raw palette values like blue-500 directly. Help me
+      introduce a semantic tier between the primitives and the components. Propose
+      semantic names, rewire two components to use them, and explain how this unlocks
+      theming.
+  - tool: gemini
+    variant: production
+    body: |
+      Architect a production token-tier system. Author primitive, semantic, and
+      component tokens in JSON, enforce that components may only reference semantic or
+      component tokens (never primitives), generate CSS variables per tier, and add a
+      lint rule or convention to prevent primitive leakage. Document the theming story.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor this repo to a three-tier token model. Keep the existing palette as
+      primitives, add a semantic layer (background, foreground, primary, border), and
+      update components to read only semantic tokens. Show the file structure.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a primitive, semantic, and component token example as CSS variables.
+---
+
+## What it is
+
+Token tiers organize tokens into **layers that reference each other** rather than one
+flat list. There are three:
+
+- **Primitive (raw) tokens** — the literal palette: `blue.500 = #2563eb`, `gray.900`,
+  `size.16 = 16px`. Context-free values.
+- **Semantic tokens** — role-based aliases that *point at* primitives:
+  `color.bg.surface`, `color.text.primary`, `color.border.default`. They describe
+  *intent*, not appearance.
+- **Component tokens** — optional, the most specific: `button.bg`, `card.border`. They
+  point at semantic tokens and let one component diverge without forking the system.
+
+A component reads only the upper tiers; it never touches a primitive.
+
+## The analogy
+
+Think of a kitchen. **Primitives are raw ingredients** — flour, eggs, butter. They have
+no purpose on their own. **Semantic tokens are recipes** — "the batter," "the
+filling" — they assign ingredients to a role. **Component tokens are the plated
+dish** — "the wedding cake's frosting." When you decide the frosting should be lighter
+for a summer menu, you adjust the recipe, not the definition of butter. The chef
+plating dishes never reaches into the flour sack; they work with recipes. That
+separation is exactly what lets you swap an entire menu (a theme) without re-teaching
+anyone what flour is.
+
+## Why it matters
+
+- **Theming via reassignment.** In dark mode you don't change components — you point
+  `color.bg.surface` at `gray.900` instead of `white`. One semantic edit, every
+  component follows. Without the tier, you'd rewrite every component.
+- **Semantic naming survives redesigns.** A primitive named `blue.500` is meaningless
+  if the brand goes green. A semantic name like `color.action.primary` keeps its
+  meaning even as the underlying value changes.
+- **Indirection localizes change.** Each tier absorbs a different kind of change:
+  primitives absorb palette tweaks, semantics absorb theme switches, component tokens
+  absorb one-off exceptions.
+
+## How it works
+
+Author primitives, then alias them:
+
+```json
+{
+  "primitive": {
+    "blue": { "500": "#2563eb", "600": "#1d4ed8" },
+    "gray": { "0": "#ffffff", "100": "#f1f5f9", "900": "#0f172a" }
+  },
+  "semantic": {
+    "bg": { "surface": "{primitive.gray.0}", "muted": "{primitive.gray.100}" },
+    "text": { "primary": "{primitive.gray.900}" },
+    "action": { "primary": "{primitive.blue.500}", "primaryHover": "{primitive.blue.600}" }
+  },
+  "component": {
+    "button": { "bg": "{semantic.action.primary}", "bgHover": "{semantic.action.primaryHover}" }
+  }
+}
+```
+
+As CSS, each tier resolves into the next, and `.dark` only rewires the **semantic**
+layer:
+
+```css
+:root {
+  /* primitive */
+  --blue-500: #2563eb;
+  --gray-0:   #ffffff;
+  --gray-900: #0f172a;
+  /* semantic references primitives */
+  --bg-surface:  var(--gray-0);
+  --text-primary: var(--gray-900);
+  --action-primary: var(--blue-500);
+}
+
+.dark {
+  /* only semantics flip; components untouched */
+  --bg-surface:   var(--gray-900);
+  --text-primary: var(--gray-0);
+}
+```
+
+```tsx
+// Component reads semantic/component tokens only
+<button className="bg-[var(--action-primary)] text-[var(--bg-surface)] rounded-md px-4 py-2">
+  Continue
+</button>
+```
+
+## Real-world examples
+
+- **shadcn/ui** is the textbook semantic tier: `--background`, `--foreground`,
+  `--primary`, `--muted` alias an underlying palette and flip under `.dark`.
+- **Material Design 3** names these "reference" (primitive) and "system" (semantic)
+  tokens explicitly.
+- **Radix Colors** provides primitive scales; you build the semantic tier on top.
+- **GitHub Primer** layers base, functional, and component tokens.
+- **Style Dictionary** resolves `{aliases}` between tiers at build time, exactly as
+  shown above.
+
+## When to reach for it (and when not)
+
+Reach for tiers as soon as you need **more than one theme**, or when components keep
+referencing raw palette names. Multi-brand and dark mode are nearly impossible to do
+cleanly without a semantic tier. For a single fixed theme that will never change, two
+tiers (or even one) is fine — don't add a component tier "just in case."
+
+## Pitfalls
+
+- **Primitive leakage.** A component reading `blue.500` directly defeats the whole
+  system; it won't re-theme. Enforce semantic-only consumption with convention or lint.
+- **Over-tiering.** Not every component needs component tokens. Add the third tier only
+  when a component genuinely needs to diverge.
+- **Naming by appearance.** A semantic token called `bg.white` is a contradiction — it
+  can't go dark. Name by role (`bg.surface`), never by value.
+- **Contrast across themes.** Reassigning semantics for dark mode can break contrast;
+  verify each role pair (`text.primary` on `bg.surface`) in every theme.

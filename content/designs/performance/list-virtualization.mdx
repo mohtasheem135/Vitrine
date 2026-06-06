@@ -1,0 +1,175 @@
+---
+slug: list-virtualization
+title: List Virtualization
+pillar: frontend-architecture
+category: performance
+subcategory: list-virtualization
+tags: [performance, virtualization, lists, react, dom]
+summary: Rendering only the rows currently visible in the viewport instead of the whole list so the DOM stays small and scrolling stays smooth.
+difficulty: advanced
+stack: [react, typescript]
+preview: list-virtualization
+images:
+  cover: ""
+  gallery: []
+whatItIs: A technique that mounts only the handful of list items inside or near the viewport and recycles them as the user scrolls, keeping the DOM node count tiny regardless of how many records exist.
+whereToUse:
+  - Long lists or feeds with hundreds or thousands of rows
+  - Large data tables and grids with many cells
+  - Chat logs, logs viewers, and infinite-scroll timelines
+whenNotToUse:
+  - Short lists where the full render is already cheap
+  - Content that must be fully present for in-page find or SEO
+related: [code-splitting, memoization, avoiding-rerenders]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain list virtualization and show a virtualized list with TanStack Virtual in
+      React plus TypeScript.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain list virtualization in React 19 plus TypeScript. Describe why a 10000-row
+      list freezes the browser, then show a before with a plain map and an after using
+      TanStack Virtual with a scroll container, measured offsets, and absolutely
+      positioned rows. Cover variable row heights and how to confirm the DOM node count
+      dropped.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a virtualized table of 50000 rows in React plus TypeScript using
+      react-window or TanStack Virtual. Render only visible rows, support a sticky
+      header, and keep keyboard and scroll behavior intact. Explain the spacer and
+      transform math.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for list virtualization in React plus TypeScript.
+      Cover fixed versus dynamic row heights, overscan tuning, accessibility for
+      screen readers and in-page find, integration with infinite scroll, and how to
+      measure DOM node count and frame rate before and after. Profile first.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Find long lists in my repo that render every item and cause jank. Convert the
+      worst one to a virtualized list with TanStack Virtual, preserve styling and
+      behavior, and report the before and after DOM node count and scroll frame rate.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show how to render only the visible rows of a very long list so the DOM stays
+      small and scrolling stays smooth.
+---
+
+## What it is
+
+List virtualization, sometimes called windowing, renders only the rows that fit in
+or near the viewport rather than the entire data set. As the user scrolls, rows
+that leave the window are unmounted and new ones are mounted in their place, while a
+tall spacer element preserves the correct scrollbar size and offset. A list of
+50,000 records might keep only 15 to 20 DOM nodes alive at any moment.
+
+## The analogy
+
+Imagine reading a very long scroll of parchment through a small magnifying glass.
+You never see the whole scroll at once — only the patch under the lens. As you slide
+the lens down, the parchment underneath rolls past, but your eyes still process just
+that one small patch. The scroll can be a mile long; the work your eyes do stays
+constant. Virtualization is that magnifying glass for the DOM.
+
+## Why it matters
+
+The principle is **do less work**: the cost of rendering, laying out, and painting a
+list should scale with what is visible, not with how many records exist. **The main
+thread is sacred** — mounting thousands of nodes blocks it, causing dropped frames
+and unresponsive input. The user-facing payoff is instant initial render and
+buttery scrolling on lists that would otherwise freeze the tab. As always,
+**measure before optimizing**: confirm the node count and frame drops in DevTools
+before adding the machinery.
+
+## How it works
+
+Before — every record becomes a DOM node, so 10,000 rows means 10,000 nodes:
+
+```tsx
+function Feed({ items }: { items: Item[] }) {
+  return (
+    <div className="h-96 overflow-auto">
+      {items.map((item) => (
+        <Row key={item.id} item={item} />
+      ))}
+    </div>
+  );
+}
+```
+
+After — TanStack Virtual renders only the visible window with a spacer for scroll
+size:
+
+```tsx
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useRef } from "react";
+
+function Feed({ items }: { items: Item[] }) {
+  const parentRef = useRef<HTMLDivElement>(null);
+  const rowVirtualizer = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 48,
+    overscan: 6,
+  });
+
+  return (
+    <div ref={parentRef} className="h-96 overflow-auto">
+      <div
+        style={{ height: rowVirtualizer.getTotalSize(), position: "relative" }}
+      >
+        {rowVirtualizer.getVirtualItems().map((virtualRow) => (
+          <div
+            key={virtualRow.key}
+            style={{
+              position: "absolute",
+              top: 0,
+              transform: `translateY(${virtualRow.start}px)`,
+              width: "100%",
+            }}
+          >
+            <Row item={items[virtualRow.index]} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+The total-size spacer keeps the scrollbar honest, and each visible row is absolutely
+positioned via a `translateY` offset the virtualizer computes.
+
+## Real-world examples
+
+`@tanstack/react-virtual` is the modern, headless choice and handles dynamic row
+heights via measurement. `react-window` is a lighter, simpler option for
+fixed-height rows and grids. Both pair naturally with `React.memo` on the row
+component to avoid re-rendering visible rows unnecessarily, and with infinite-scroll
+loaders that fetch the next page as the window nears the end of the data.
+
+## When to reach for it (and when not)
+
+Reach for it when a list is genuinely long — hundreds to thousands of rows — and you
+have seen the DOM balloon or scrolling stutter. Skip it for short or moderate lists;
+the spacer math, absolute positioning, and measurement add complexity that is not
+worth it under a few hundred cheap rows. If content must be fully crawlable or
+searchable with the browser's in-page find, weigh that against the savings.
+
+## Pitfalls
+
+- **In-page find and SEO break.** Off-screen rows do not exist in the DOM, so the
+  browser's find and crawlers miss them; provide alternatives if needed.
+- **Variable heights misjudged.** A wrong `estimateSize` causes scroll jumps until
+  rows are measured; use dynamic measurement for uneven content.
+- **Accessibility gaps.** Screen readers and keyboard navigation can lose context;
+  set correct ARIA roles and ensure focus management survives recycling.
+- **Too little overscan.** With zero overscan, fast scrolling shows blank gaps before
+  rows mount; a small buffer smooths it out.

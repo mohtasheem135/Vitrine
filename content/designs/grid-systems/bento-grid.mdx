@@ -1,0 +1,72 @@
+---
+slug: bento-grid
+title: Bento Grid
+pillar: layout-structure
+category: grid-systems
+subcategory: bento
+tags: [grid, bento, layout, cards, feature-section]
+summary: A modular grid of differently-sized cards — like a bento box — used to showcase features with visual rhythm.
+difficulty: beginner
+stack: [react, tailwind]
+preview: bento-grid
+images:
+  cover: ""
+  gallery: []
+whatItIs: A CSS-grid layout where cards span different numbers of rows/columns to create an asymmetric, magazine-like composition.
+whereToUse:
+  - Feature sections on landing pages
+  - Product overview / "everything in one place" sections
+  - Dashboards and portfolio highlights
+whenNotToUse:
+  - Uniform lists where consistency matters
+  - Content that must be read in strict order
+related: [neo-brutalism-card, glassmorphism-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Tailwind "bento grid": a responsive CSS grid (grid-cols-3) where
+      some cards use col-span-2 or row-span-2 to vary their size. Rounded cards,
+      subtle borders, a couple with accent backgrounds.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a BentoGrid feature section (React + Tailwind):
+      - grid grid-cols-1 md:grid-cols-3 with gap-4 and auto-rows of equal height.
+      - At least one card spans 2 columns, one spans 2 rows.
+      - Each card: rounded-2xl, border, padding, an icon, a title, and a line of
+        copy; one "hero" card has a gradient background.
+      - Fully responsive: collapse to a single column on mobile.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a data-driven BentoGrid in React + TypeScript. Accept an array of
+      items each with { span: {col, row}, title, body, accent }. Map spans to
+      Tailwind classes via a safe lookup (avoid dynamic class strings).
+      Ensure keyboard focus order matches visual order and the layout reflows
+      gracefully at sm/md/lg breakpoints.
+---
+
+## How it works
+
+A bento layout is just a CSS grid where individual items opt into larger spans.
+Define a base grid, then let a few cards take `col-span-2` or `row-span-2` to
+break the uniformity and create focal points.
+
+```tsx
+<div className="grid auto-rows-[160px] grid-cols-1 gap-4 md:grid-cols-3">
+  <div className="rounded-2xl border p-5 md:col-span-2 md:row-span-2 bg-gradient-to-br from-indigo-500 to-purple-600 text-white">
+    Hero feature
+  </div>
+  <div className="rounded-2xl border p-5">Fast</div>
+  <div className="rounded-2xl border p-5">Secure</div>
+  <div className="rounded-2xl border p-5 md:col-span-2">Wide highlight</div>
+</div>
+```
+
+## Tips
+
+- Map spans through a **static lookup** so Tailwind can see the classes (never
+  build class strings dynamically).
+- Give exactly **one** card the strongest treatment so the eye has an anchor.
+- Keep `auto-rows` a fixed height for predictable spanning.

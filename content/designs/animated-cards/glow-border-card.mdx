@@ -1,0 +1,128 @@
+---
+slug: glow-border-card
+title: Glow Border Card
+pillar: sections-blocks
+category: animated-cards
+subcategory: glow-border-card
+tags: [glow, conic-gradient, framer-motion, border, animation]
+summary: A card wrapped in an animated rotating conic-gradient glow border, with a reduced-motion fallback that shows a static gradient ring.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: glow-border-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A card framed by a conic-gradient layer that rotates continuously behind it, creating a sweeping glow around the edge. A blurred copy of the same gradient adds the outer bloom.
+whereToUse:
+  - Featured or premium plan cards that need to stand out
+  - Hero or spotlight cards on dark backgrounds
+  - Promotional or beta-access callouts wanting a lively frame
+whenNotToUse:
+  - Calm, content-dense layouts where a constant loop competes for attention
+  - Light backgrounds where the glow reads as muddy rather than vivid
+related: [tilt-card, zoom-reveal-cards, flip-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion card with an animated rotating
+      conic-gradient glow border. Put a gradient layer behind the card and animate
+      its rotation in a loop. Add a prefers-reduced-motion fallback that shows a
+      static gradient ring.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a GlowBorderCard component in React with Tailwind and framer-motion.
+      A relative wrapper holds an absolutely positioned conic-gradient layer that
+      framer-motion rotates from 0 to 360 degrees on an infinite linear loop, plus
+      a blurred copy of the same gradient for the outer bloom. The actual content
+      card sits inset above the gradient so only a thin glowing ring shows. Use
+      useReducedMotion to stop the rotation and render the gradient statically.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + framer-motion glow-border card and explain the mechanic. A
+      conic-gradient element sits behind the content and framer-motion animates its
+      rotate from 0 to 360 on an infinite linear loop, so the bright stop sweeps
+      around the edge. A blurred duplicate behind it creates the bloom, and the
+      content card is inset on top to leave only a glowing ring. When prefers-reduced-motion
+      is reduced, stop the loop and show the gradient frozen.
+  - tool: gemini
+    variant: production
+    body: |
+      Production GlowBorderCard in TypeScript for a React/Tailwind system. Relative
+      wrapper, absolute conic-gradient layer rotated 0 to 360 via framer-motion
+      with repeat Infinity and linear ease, plus a blurred bloom copy. Inset content
+      card on top. useReducedMotion stops the loop and renders a static gradient for
+      accessibility. Dark-mode tokens, semantic markup, visible focus styles, and
+      avoid animating layout so it stays on the compositor.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a card with a glowing animated border on a dark background. Tailwind,
+      rounded-2xl, a rotating conic-gradient ring with a blurred bloom behind it,
+      framer-motion infinite rotation. Content card inset on top. Reduced-motion
+      safe with a static gradient ring when motion is off.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a card framed by a rotating conic-gradient glow border that loops. Under
+      prefers-reduced-motion, freeze the gradient and show a static glowing ring.
+---
+
+## What it is
+
+The Glow Border Card frames content with a conic-gradient layer that rotates behind it in an infinite loop, sweeping a bright stop around the edge. A blurred duplicate of the same gradient adds an outer bloom, and the content card is inset on top so only a thin glowing ring shows.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+
+export function GlowBorderCard() {
+  const reduce = useReducedMotion();
+  const gradient =
+    "conic-gradient(from 0deg, #6366f1, #ec4899, #f59e0b, #6366f1)";
+
+  const spin = reduce
+    ? {}
+    : {
+        animate: { rotate: 360 },
+        transition: { duration: 6, repeat: Infinity, ease: "linear" as const },
+      };
+
+  return (
+    <div className="grid place-items-center bg-zinc-950 p-12">
+      <div className="relative h-56 w-80 rounded-2xl p-[2px]">
+        <motion.div
+          {...spin}
+          aria-hidden
+          className="absolute inset-0 rounded-2xl"
+          style={{ background: gradient }}
+        />
+        <motion.div
+          {...spin}
+          aria-hidden
+          className="absolute inset-0 rounded-2xl blur-2xl opacity-70"
+          style={{ background: gradient }}
+        />
+        <div className="relative grid h-full w-full place-items-center rounded-[14px] bg-zinc-900 p-6 text-center">
+          <div>
+            <h3 className="text-lg font-semibold text-zinc-50">Pro</h3>
+            <p className="mt-2 text-sm text-zinc-400">
+              Everything you need to scale, framed in light.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## Tips
+
+- When `useReducedMotion` is true, drop the `animate`/`transition` so the gradient is frozen and you still get a static glowing ring instead of a blank border.
+- Animate only `rotate` on the gradient layers; keep the content card static so text stays crisp and on the compositor.
+- The ring thickness comes from the wrapper's `p-[2px]` padding plus the inset content card — adjust both together to thicken or thin the glow.
+- Mark the gradient layers `aria-hidden` since they are decorative, and keep enough contrast on the inner card for readable text.

@@ -1,0 +1,142 @@
+---
+slug: monochrome
+title: "Monochrome"
+pillar: design-styles
+category: minimal-functional
+subcategory: monochrome
+tags: [grayscale, contrast, tonal, single-hue, restrained]
+summary: Monochrome design builds an entire interface from tints and shades of one color or pure grayscale.
+difficulty: beginner
+stack: [css, tailwind]
+whatItIs: A single-hue approach where hierarchy and depth come from tonal variation rather than multiple colors.
+whereToUse:
+  - Photography and gallery sites that must not compete with imagery
+  - High-contrast brand statements and editorial covers
+  - Interfaces aiming for a sophisticated, focused mood
+whenNotToUse:
+  - Dashboards needing color-coded status or categories
+  - Playful products that rely on a vibrant multicolor identity
+related: [minimalism, duotone, editorial-minimal]
+preview: monochrome
+images:
+  cover: ""
+  gallery: []
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a monochrome card in Tailwind using only grayscale. Pure black
+      #000000 headline on white, mid-gray #808080 supporting text, and a black
+      button with a white label. Convey depth through tonal steps, not color.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full monochrome hero section in React and Tailwind using grayscale.
+      - Palette limited to #000000, #404040, #808080, #D4D4D4, #FFFFFF
+      - One sans-serif family, hierarchy from weight and size alone
+      - Layered gray surfaces to suggest depth without colored shadow
+      - A pure-black headline, mid-gray subline, and stacked tonal panels
+      - Black solid CTA and a ghost secondary outlined in #404040
+      - Optional grayscale photo with a subtle overlay, elegant and dramatic
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable monochrome panel component in React and Tailwind.
+      - Props for title, body, tone level, and a primary action
+      - One sans-serif family, weight contrast carrying the hierarchy
+      - Token ramp ink-900 #000000, ink-700 #404040, ink-500 #808080,
+        ink-200 #D4D4D4, paper #FFFFFF
+      - Depth from layered gray surfaces and 1px #D4D4D4 borders, no colored shadow
+      - Black solid CTA, ghost secondary outlined in #404040
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production monochrome design-token system in React and Tailwind.
+      Color ramp ink-900 #000000, ink-700 #404040, ink-500 #808080, ink-200
+      #D4D4D4, paper #FFFFFF. Type scale one sans-serif 14 / 16 / 20 / 32 / 48px
+      with weight-driven hierarchy. Spacing on an 8px grid, radius 0 to 4px,
+      elevation expressed as tonal surface steps and gray borders rather than
+      colored shadows. Recipes for hero, panel, and button pair. A11y: every
+      text-on-surface pairing at 4.5:1, never rely on tone alone for meaning,
+      visible focus rings, and keep any grayscale image filter off under
+      reduced-data.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a monochrome buttons and inputs gallery in React and Tailwind
+      using only grayscale. Show a solid #000000 primary with white label, a
+      ghost secondary outlined in #404040, and a #808080 disabled state. Show
+      text inputs and a select on white with 1px #D4D4D4 borders, #000000 text,
+      #808080 placeholders, and a black focus ring. Depth from tone and weight,
+      never color.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section in pure monochrome.
+      Keep current tiers and billing logic; change only presentation. Use the
+      ramp #000000, #404040, #808080, #D4D4D4, #FFFFFF, layering gray surfaces to
+      separate plans without colored shadows. Set the featured tier on a darker
+      panel with inverted white text, use weight for hierarchy, and give it a
+      solid black CTA with #404040 ghost secondaries elsewhere.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in pure monochrome. Center a card on white
+      with a bold #000000 welcome heading, #808080 helper text, and email and
+      password inputs bordered in 1px #D4D4D4 with #000000 text. One solid black
+      sign-in button with a white label, a #404040 ghost secondary, a visible
+      black focus ring, and depth conveyed only through tonal layering.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a monochrome interface from a single grayscale ramp #000000, #404040, #808080, #D4D4D4, #FFFFFF. Hierarchy from weight and tone, depth from layered gray surfaces not colored shadow, a black solid CTA, and never tone alone for meaning.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix monochrome with a high-contrast brutalist twist. Keep the grayscale
+      ramp and weight-driven hierarchy, but go hard-edged: thick #000000 borders,
+      oversized black display type, sharp inverted black panels with white text,
+      and zero radius. Stark, graphic, dramatic, still built from tone alone.
+---
+
+## Origins & feel
+Monochrome design draws on black-and-white photography, fine-art printmaking, and editorial covers where a single tonal range conveys mood. By removing hue, attention shifts entirely to contrast, texture, and composition. The effect is elegant, focused, and quietly dramatic.
+
+## Signature traits
+- Color: one hue or pure grayscale, expressed as a ladder of tints and shades.
+- Type: a single sans-serif or serif, using weight and size for hierarchy.
+- Shape / shadow / texture: depth from tonal layering and grain rather than colored shadows.
+- Motifs: high black-to-white contrast, grayscale imagery, and tonal surface stacking.
+
+## How to build it
+```tsx
+export function MonochromeHero() {
+  return (
+    <section className="bg-white text-black">
+      <div className="mx-auto max-w-4xl px-6 py-24">
+        <h1 className="text-6xl font-bold tracking-tight">In shades of one.</h1>
+        <p className="mt-4 text-lg text-[#808080]">
+          Hierarchy from tone, never from color.
+        </p>
+        <div className="mt-8 flex gap-4">
+          <button className="bg-black px-6 py-3 text-white">Primary</button>
+          <button className="border border-[#404040] px-6 py-3 text-[#404040]">
+            Secondary
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Ideal when imagery or content must lead and color would distract.
+- Risk: without color cues, status and category information can become ambiguous.
+- Accessibility: never rely on tone alone to signal meaning, and verify mid-grays still hit 4.5:1 against their background.
+
+## Applying it across surfaces
+- **Hero:** A pure-black headline and mid-gray subline on white with depth from stacked tonal panels, not color.
+- **Cards:** Layered gray surfaces and 1px #D4D4D4 borders separate cards, with weight carrying the hierarchy.
+- **Buttons & inputs:** A solid black primary, #404040 ghost secondary, and #D4D4D4-bordered inputs with a black focus ring.
+- **Pricing / Auth:** Set featured tiers on darker inverted panels and keep auth fields grayscale, signaling state with labels not tone alone.

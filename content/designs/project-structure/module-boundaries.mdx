@@ -1,0 +1,160 @@
+---
+slug: module-boundaries
+title: Module Boundaries
+pillar: frontend-architecture
+category: project-structure
+subcategory: module-boundaries
+tags: [architecture, boundaries, modularity, lint, dependencies]
+summary: Enforce what each module is allowed to import so layers and features stay decoupled and the dependency graph stays clean.
+difficulty: advanced
+stack: [react, typescript]
+preview: module-boundaries
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of rules and tooling that defines which modules may import which others, typically through public APIs, layer ordering, and lint rules, so the codebase does not collapse into a tangle of cross-imports.
+whereToUse:
+  - Large apps or monorepos with multiple features or layers
+  - Codebases where teams own separate areas
+  - Anywhere you need to prevent architectural drift over time
+whenNotToUse:
+  - Small single-purpose apps with few modules
+  - Early prototypes where boundaries would slow exploration
+related: [feature-based-structure, barrel-files]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain module boundaries in a React + TypeScript codebase and show one lint
+      rule that stops cross-feature deep imports.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain how to enforce module boundaries in a React + TypeScript app. Cover
+      public APIs via index.ts, allowed dependency direction between layers
+      (shared, entities, features, app), and concrete tooling (ESLint
+      import/no-restricted-paths or boundaries plugin, Nx project tags). Show a
+      config snippet that forbids one feature from importing another's internals.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Describe module boundaries as an architecture practice. Explain public APIs,
+      layered dependency direction, and how to enforce both with lint rules so the
+      build fails on violations. Include an example ESLint config and a short
+      description of how it would catch a bad import.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for enforcing module boundaries in a large React +
+      TypeScript monorepo. Cover defining public APIs, declaring allowed dependency
+      direction, tagging modules, lint and CI enforcement (eslint-plugin-boundaries,
+      import/no-restricted-paths, Nx tags and dep-constraints), and a rollout plan
+      that starts with warnings. Include common pitfalls.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add and enforce module boundaries in this repo. Define a public index.ts per
+      feature, add an ESLint rule (import/no-restricted-paths or
+      eslint-plugin-boundaries) that forbids cross-feature deep imports and wrong
+      layer direction, fix existing violations by routing them through public APIs,
+      and wire the lint into CI. Work in small reviewable commits.
+  - tool: generic
+    variant: minimal
+    body: |
+      What are module boundaries and how do you enforce them with lint rules? Give
+      a short example.
+---
+
+## What it is
+
+Module boundaries are the **rules about who may import whom**. A module exposes a
+narrow public API and declares which other modules are allowed to depend on it.
+Boundaries are usually expressed two ways: **layers** (lower layers like `shared`
+never import higher ones like `features`) and **siblings** (one feature may not
+reach into another feature's internals). Crucially, real boundaries are
+*enforced by tooling* — a convention nobody can break by accident.
+
+## The analogy
+
+Boundaries are the walls, doors, and keycards of a building. A wall without a door
+is useless; a door without a lock is just a suggestion. The public API is the
+labeled front door; the lint rule is the keycard reader that *actually stops*
+someone walking into the server room. A floor plan pinned to the wall (a
+convention in a README) is not a boundary — anyone can ignore it. The keycard is.
+
+## Why it matters
+
+- **Low coupling at scale.** Unrestricted imports let any file reach any other,
+  producing a hairball where nothing can change in isolation. Boundaries keep the
+  dependency graph sparse and intentional.
+- **Dependency direction.** Healthy architecture has dependencies pointing one
+  way — toward stable, generic code (`shared`) and away from volatile, specific
+  code (`features`). Enforced direction prevents cycles and keeps lower layers
+  reusable.
+- **Separation of concerns.** A boundary is the seam between two concerns; routing
+  imports through a public API keeps internals refactorable.
+- **Drift resistance.** Architecture decays one "just this once" import at a time.
+  A failing lint rule turns that erosion into a blocked PR.
+
+## How it works
+
+Declare allowed direction over the layers, then enforce it. With
+`import/no-restricted-paths`, forbid `shared` from importing `features`:
+
+```js
+// eslint.config.js (flat) — excerpt
+"import/no-restricted-paths": ["error", {
+  zones: [
+    { target: "./src/shared",   from: "./src/features", message: "shared must not import features" },
+    { target: "./src/features", from: "./src/app",      message: "features must not import app" },
+  ],
+}]
+```
+
+Pair that with a public-API rule so cross-feature imports go through `index.ts`,
+never deep paths:
+
+```text
+src/
+  shared/     <- lowest layer; depends on nothing above it
+  entities/   <- may import shared
+  features/   <- may import entities + shared, NOT other features' internals
+  app/        <- top; wires everything together
+```
+
+```ts
+// allowed: through the public API
+import { useSession } from "@/features/auth";
+// blocked by lint: reaching into another feature's internals
+import { useSession } from "@/features/auth/hooks/useSession";
+```
+
+## Real-world examples
+
+- **Nx** assigns *tags* to projects and enforces `@nx/enforce-module-boundaries`,
+  e.g. `type:feature` may depend on `type:ui` but not vice versa, failing the
+  build on violations.
+- **eslint-plugin-boundaries** lets you define element types and an allow-list of
+  dependencies between them — the most common standalone enforcement tool.
+- **Feature-Sliced Design** codifies strict layer import direction
+  (`shared < entities < features < pages < app`) and only-public-API access.
+- **bulletproof-react** ships ESLint `import/no-restricted-paths` config banning
+  cross-feature and wrong-direction imports out of the box.
+
+## When to reach for it (and when not)
+
+Reach for boundaries once an app has multiple features or layers, more than one
+contributor, or a multi-package monorepo — the cost is config, the payoff is
+durable structure. Skip them on small single-purpose apps and early prototypes,
+where the rules add ceremony before there is any tangle to prevent.
+
+## Pitfalls
+
+- **Convention without enforcement.** A boundary documented but not linted is
+  ignored within weeks. If it is not in CI, it does not exist.
+- **Over-restriction.** Rules so tight that legitimate work requires constant
+  exceptions train people to disable the linter. Calibrate to real needs.
+- **Leaky public APIs.** If the barrel re-exports internals anyway, the boundary
+  is cosmetic. Keep the public surface deliberately minimal.
+- **Big-bang rollout.** Turning on `error` across a legacy repo buries the team in
+  violations. Start with `warn`, fix incrementally, then flip to `error` in CI.

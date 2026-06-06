@@ -1,0 +1,146 @@
+---
+slug: de-stijl
+title: "De Stijl / Mondrian"
+pillar: design-styles
+category: art-movements
+subcategory: de-stijl
+tags: [de-stijl, mondrian, grid, primary-colors, neoplasticism]
+summary: A neoplastic style of black grid lines white fields and blocks of pure primary color.
+difficulty: beginner
+stack: [css, tailwind]
+preview: de-stijl
+images: { cover: "", gallery: [] }
+whatItIs: A reductive grid aesthetic built from thick black lines white space and rectangles of red blue and yellow.
+whereToUse: [Art and museum microsites, Minimalist portfolios, Geometric brand identities]
+whenNotToUse: [Organic nature-themed brands, Photo-heavy storytelling sites]
+related: [bauhaus, constructivism, geometric]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a Mondrian-style card: a small rectangular grid divided by 8px black lines, with one cell filled red #DD0100 and one blue #0040A0, the rest white #FAFAFA. Put the title and body in white cells in a quiet geometric sans. Only rectangles, flat fills, no shadows.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full De Stijl / Mondrian hero section.
+      Layout: a CSS-grid canvas with uneven rows and columns, divided by thick
+      black bars (6-10px); asymmetric yet balanced cells, only rectangles.
+      Colors: white #FAFAFA base, black #111 lines, accents red #DD0100, blue
+      #0040A0, yellow #FFD500 filling three cells.
+      Type: neutral geometric sans, quiet and secondary, placed only inside
+      white cells.
+      Motifs: thick black gridlines, blocks of pure primary color, generous
+      white space.
+      CTA: a button living in its own white cell with a black underline, or a
+      single solid primary-color cell acting as the action.
+      Rules: no diagonals, no curves, flat fills, no shadows.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable De Stijl card/panel component.
+      Props: title, body, accent (red | blue | yellow), accentEdge (top | left | right).
+      Color tokens: white #FAFAFA, line #111, red #DD0100, blue #0040A0, yellow #FFD500.
+      Surface: white cell wrapped in 8px black borders; one adjacent strip filled
+      with the accent color on the chosen edge. Only rectangles, zero radius, no shadow.
+      Type: quiet geometric sans, kept readable on white only.
+      The accent strip is decorative — never place body copy on it.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production De Stijl design-token system (React + Tailwind, CSS grid).
+      Color tokens: --white #FAFAFA, --line #111111, --red #DD0100, --blue #0040A0, --yellow #FFD500.
+      Type scale: neutral geometric sans; h1 3rem, h2 1.75rem, body 1rem — kept
+      secondary to the composition; placed only in white cells.
+      Spacing: 8px base; gridlines rendered as 8px black gaps/borders.
+      Radius: 0 everywhere — only rectangles.
+      Elevation: none; structure comes from the black grid, not shadows.
+      Component recipes: grid hero, bordered card with accent strip, white-cell
+      button, primary-color action cell.
+      Accessibility: never place text on saturated red/blue fills without checking
+      4.5:1 (keep copy in white cells), aria-hidden on purely decorative color
+      cells, logical reading order across grid cells.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a De Stijl style.
+      Buttons: each button is a white #FAFAFA cell framed by 8px black borders,
+      with the label in a quiet geometric sans; a primary variant fills the cell
+      with red #DD0100, blue #0040A0, or yellow #FFD500 (label stays high-contrast).
+      Include default, hover (cell fills with accent), and disabled states.
+      Inputs: text field, select, and checkbox as white cells with 8px black
+      borders and square corners; focus shows a thick black inner edge. Only
+      rectangles, flat fills, no shadows.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this codebase, restyle the existing pricing section to a De Stijl /
+      Mondrian aesthetic. Edit the pricing component and lay the plans out as a
+      CSS-grid of uneven rectangular cells separated by 8px black lines; reuse our
+      Tailwind tokens (add white #FAFAFA, line #111, red #DD0100, blue #0040A0,
+      yellow #FFD500 if missing). Keep plan copy inside white cells and color one
+      featured cell solid. Keep it responsive — the grid collapses to stacked
+      full-width cells on mobile.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a De Stijl / Mondrian style.
+      Full screen: a grid of rectangular cells divided by 8px black lines; a few
+      cells filled red #DD0100, blue #0040A0, and yellow #FFD500, the rest white
+      #FAFAFA.
+      Form: title and email/password fields placed inside white cells with 8px
+      black borders and square corners; the "Sign in" primary action is a solid
+      blue cell.
+      Add social login (Google, GitHub) as two bordered white cells. Only
+      rectangles, flat fills, no shadows.
+  - tool: generic
+    variant: minimal
+    body: >
+      Use a De Stijl / Mondrian look: a white #FAFAFA canvas divided by thick black gridlines into asymmetric rectangular cells, with a few cells filled in pure red #DD0100, blue #0040A0, and yellow #FFD500. Keep type a quiet geometric sans inside white cells only. Only rectangles, flat fills, no diagonals, curves, or shadows.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix De Stijl with the twist "living grid" — tasteful motion.
+      Keep the white #FAFAFA canvas, 8px black gridlines, and pure red/blue/yellow
+      cells, but on load animate the black lines drawing in sequence and the colored
+      cells flooding with fill. On hover, a white cell briefly swaps to a primary
+      color and back. Transitions stay rectangular and linear, never bouncy, and are
+      fully disabled under prefers-reduced-motion.
+---
+
+## Origins & feel
+
+De Stijl ("The Style"), led by Piet Mondrian and Theo van Doesburg in the 1910s-20s, sought universal harmony through pure abstraction. Its neoplasticism reduced art to straight lines, right angles, and primary color. The feel is balanced, serene, and rigorously geometric.
+
+## Signature traits
+
+- **Color**: Pure red, blue, and yellow as accents on white, separated by black.
+- **Type**: Quiet geometric sans, kept secondary to the composition.
+- **Shape-shadow-texture**: Thick black lines, rectangular fields, flat fills, no curves or shadows.
+- **Motifs**: Asymmetric grids, balanced uneven cells, generous white space.
+
+## How to build it
+
+```tsx
+<section className="grid min-h-screen grid-cols-4 grid-rows-3 gap-2 bg-[#111] p-2">
+  <div className="col-span-3 row-span-2 flex items-end bg-[#FAFAFA] p-8">
+    <h1 className="text-5xl font-bold text-[#111]">Pure Form</h1>
+  </div>
+  <div className="bg-[#DD0100]" />
+  <div className="row-span-2 bg-[#0040A0]" />
+  <div className="col-span-2 bg-[#FAFAFA]" />
+  <div className="bg-[#FFD500]" />
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for art-led microsites and identities wanting a calm, iconic geometric statement.
+- Pitfall: the rigid grid offers little room for long content, so use it for sparse hero moments.
+- Accessibility: keep readable copy inside white cells, mark purely decorative color blocks aria-hidden, and verify grid reading order is logical.
+
+## Applying it across surfaces
+
+- **Hero:** A CSS grid of uneven rectangles split by thick black lines, with the headline in a white cell and a few cells flooded in pure primaries.
+- **Cards:** A white cell framed in 8px black borders with one accent-color strip on a single edge — copy stays on white, never on the fill.
+- **Buttons & inputs:** Bordered white cells where a primary variant fills with red, blue, or yellow; inputs share the 8px frame with a thick black focus edge.
+- **Pricing / Auth:** Plans and form fields are laid out as bordered white cells in one grid, with the featured plan or primary action rendered as a solid color cell.

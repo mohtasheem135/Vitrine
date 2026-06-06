@@ -1,0 +1,114 @@
+---
+slug: minimal-hero
+title: Minimal Hero
+pillar: sections-blocks
+category: heroes
+subcategory: minimal-hero
+tags: [hero, minimal, landing, cta, whitespace]
+summary: An ultra-minimal centered hero with one bold headline, a line of subcopy, and a single call to action surrounded by generous whitespace.
+difficulty: beginner
+stack: [react, tailwind]
+preview: minimal-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: A stripped-back, centered hero section that leads with a single bold headline, a short supporting line, and one primary call to action. It relies on whitespace and typography rather than imagery.
+whereToUse:
+  - Landing pages for early-stage products that need a focused message
+  - Personal portfolios or launch announcements
+  - Marketing pages where a single conversion action matters most
+whenNotToUse:
+  - When you need to showcase a product screenshot or visual demo
+  - When the page must surface multiple competing actions at once
+related: [product-hero, centered-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive, accessible ultra-minimal centered hero section in React and Tailwind. It has one bold headline, a single line of subcopy, and one primary CTA button, with lots of whitespace. Use semantic HTML and realistic placeholder copy. Stack cleanly on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete minimal hero section as a self-contained React + Tailwind component.
+
+      Requirements:
+      - A centered column with a single bold headline, one line of subcopy beneath it, and exactly one primary CTA button.
+      - Lean heavily on whitespace; constrain text width for readability.
+      - Use semantic HTML: a section with an h1 and a descriptive paragraph.
+      - Fully responsive; fluid type that scales down on mobile and stacks naturally.
+      - Accessible focus styles on the CTA and sufficient color contrast.
+      - Realistic placeholder copy for a product launch.
+
+      Return one component with no external dependencies beyond React and Tailwind.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, composed minimal hero SECTION (not a button widget) in React with Tailwind CSS.
+
+      The section should contain only: one large bold headline, a short single-line subheading, and a single primary call-to-action. Use generous vertical padding and centered alignment so whitespace carries the design. Write it as semantic HTML using a section and h1, make it responsive so type scales down and remains centered on small screens, and ensure the CTA is keyboard-focusable with a visible focus ring. Include realistic placeholder text.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready minimal hero section as a single TypeScript React component styled with Tailwind.
+
+      - Strongly typed props for headline, subcopy, and CTA label/href, with sensible defaults so it renders standalone.
+      - Semantic structure: section > centered container > h1 + p + anchor styled as a button.
+      - Responsive: fluid heading sizes via Tailwind breakpoints, comfortable padding on all viewports, content centered and max-width constrained.
+      - Accessibility: visible focus-visible ring on the CTA, aria-label where useful, adequate contrast, respects reduced motion.
+      - Handle edge cases like long headlines wrapping gracefully and an optional missing subcopy.
+      - Realistic placeholder content. No dependencies beyond React and Tailwind.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a beautiful ultra-minimal centered hero in React + Tailwind. One bold headline, a single muted line of subcopy, and one primary CTA. Whitespace is the hero. Add tasteful dark-mode support using dark: variants so background, text, and the CTA all adapt. Keep it responsive with fluid typography that centers and shrinks on mobile. Use realistic placeholder copy and a clean, modern type scale.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible minimal centered hero section in React and Tailwind with one bold headline, one line of subcopy, and a single CTA button. Lots of whitespace, semantic HTML, stacks on mobile, realistic placeholder text.
+---
+
+## What it is
+
+The Minimal Hero is a centered, whitespace-driven opening section that communicates a single message and offers one clear action. It deliberately omits imagery, secondary links, and decoration so the headline and CTA carry all the weight. This makes it ideal when focus and conversion clarity matter more than visual richness.
+
+## Build it
+
+```tsx
+export default function MinimalHero() {
+  return (
+    <section className="relative isolate bg-white dark:bg-neutral-950">
+      <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-6 py-24 text-center sm:py-32">
+        <span className="mb-6 inline-flex items-center rounded-full border border-neutral-200 px-3 py-1 text-xs font-medium tracking-wide text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
+          Now in public beta
+        </span>
+
+        <h1 className="text-balance text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl md:text-6xl dark:text-white">
+          Ship calmer software, faster.
+        </h1>
+
+        <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
+          One workspace for planning, building, and shipping — without the
+          tab-switching chaos.
+        </p>
+
+        <div className="mt-10">
+          <a
+            href="#get-started"
+            className="inline-flex items-center justify-center rounded-full bg-neutral-900 px-7 py-3 text-base font-semibold text-white transition-colors hover:bg-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 dark:focus-visible:ring-white dark:focus-visible:ring-offset-neutral-950"
+          >
+            Get started free
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Constrain the headline with `max-w-3xl` and the subcopy with `max-w-xl` so lines stay readable on wide screens while still centering on mobile.
+- Use `text-balance` on the headline and `text-pretty` on the paragraph to avoid awkward orphan words across breakpoints.
+- Keep exactly one primary CTA — adding competing buttons defeats the focus the minimal layout is built for.
+- Ensure the CTA has a visible `focus-visible:ring` so keyboard users can see it; a hover-only state is not accessible.
+- Gotcha: a fixed `min-h-screen` can trap content awkwardly on short landscape phones; prefer `min-h-[70vh]` plus padding so the section breathes without overflowing.

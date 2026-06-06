@@ -1,0 +1,133 @@
+---
+slug: alternating-feature-rows
+title: Alternating Feature Rows
+pillar: sections-blocks
+category: feature-sections
+subcategory: alternating-feature-rows
+tags: [features, rows, alternating, zigzag, landing]
+summary: Stacked feature rows that alternate the image and copy from side to side down the page.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: alternating-feature-rows
+images:
+  cover: ""
+  gallery: []
+whatItIs: A sequence of full-width rows where each feature pairs a large visual with explanatory copy, alternating image-left and image-right to create a rhythmic zigzag down the page. On mobile every row stacks vertically with the image on top.
+whereToUse:
+  - Landing pages that need room to explain a few flagship features
+  - Product tours walking through capabilities one at a time
+  - Storytelling sections where each feature deserves a visual
+whenNotToUse:
+  - When you have many short features (use a grid or icon list)
+  - When visuals are weak or unavailable
+related: [feature-grid, feature-with-screenshot, bento-features]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an Alternating Feature Rows section in React and Tailwind. Three
+      rows, each with a placeholder image on one side and a heading plus
+      paragraph plus link on the other. Alternate the image side per row on
+      desktop and stack everything on mobile. Use semantic, accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained AlternatingFeatureRows section in React and
+      Tailwind. Map over a features array (title, body, bullets, image alt).
+      Each row is a two-column grid on lg screens and a single stacked column on
+      mobile. Alternate the column order on every other row using order classes
+      so odd rows put the image left and even rows put it right, but keep the
+      image first in the DOM on mobile for a natural reading order. Use a section
+      landmark, h2 per row, an image placeholder div with aspect-ratio, and a
+      learn-more link with an accessible label. Include realistic placeholder
+      copy for three features.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Alternating Feature Rows section in React and Tailwind
+      as one component. Render three feature rows from an array. On desktop each
+      row is a 2-column grid with the image and the text swapping sides every
+      other row; on mobile each row stacks with the image above the copy. Each
+      text block has an eyebrow, heading, paragraph, a short checklist, and a
+      link. Keep DOM order accessible, use semantic tags, and add placeholder
+      content.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production AlternatingFeatureRows in React with TypeScript and
+      Tailwind. Accept rows: { id; eyebrow; title; body; bullets: string[];
+      imageAlt }[]. Render each as a 2-column grid on lg and stacked on mobile,
+      alternating the visual side with order utilities while preserving a logical
+      reading order in the DOM. Use section/article landmarks, an h2 per row, and
+      descriptive image alt text. Handle an empty bullets list, ensure focus
+      styles on links, and confirm WCAG AA contrast. Provide default placeholder
+      data.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a refined Alternating Feature Rows section with Tailwind. Generous
+      vertical spacing between rows, a rounded image panel with a subtle gradient
+      and ring, and copy with a small uppercase eyebrow, bold heading, muted
+      paragraph, and a link with an arrow. Alternate image left/right on desktop,
+      stack on mobile. Support dark mode and keep markup semantic and accessible.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible alternating feature rows section in
+      React and Tailwind. Three rows that alternate image-left and image-right on
+      desktop and stack on mobile.
+---
+
+## What it is
+
+Alternating Feature Rows give each feature its own full-width band, pairing a large visual with focused copy. Flipping the image and text sides on every other row creates a zigzag rhythm that keeps the page from feeling monotonous. On mobile the rows collapse into a clean vertical stack with the visual on top.
+
+## Build it
+
+```tsx
+import { Check, ArrowRight } from "lucide-react";
+
+const rows = [
+  { eyebrow: "Collaborate", title: "Work together in real time", body: "Edits sync instantly across every device so your team is never out of step.", bullets: ["Live cursors", "Inline comments", "Version history"] },
+  { eyebrow: "Automate", title: "Let the busywork run itself", body: "Build rules once and watch repetitive tasks disappear from your day.", bullets: ["No-code triggers", "Scheduled runs", "Audit logs"] },
+  { eyebrow: "Analyze", title: "See the whole picture", body: "Dashboards turn raw activity into decisions you can act on today.", bullets: ["Custom metrics", "Shareable reports", "Live alerts"] },
+];
+
+export default function AlternatingFeatureRows() {
+  return (
+    <section aria-labelledby="afr-heading" className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+      <h2 id="afr-heading" className="sr-only">Product features</h2>
+      <div className="space-y-16 sm:space-y-24">
+        {rows.map((row, i) => (
+          <article key={row.title} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+            <div className={`aspect-[4/3] rounded-2xl bg-gradient-to-br from-indigo-100 to-sky-100 ring-1 ring-slate-900/5 dark:from-indigo-500/10 dark:to-sky-500/10 dark:ring-white/10 ${i % 2 === 1 ? "lg:order-2" : ""}`} role="img" aria-label={`Illustration of ${row.title}`} />
+            <div className={i % 2 === 1 ? "lg:order-1" : ""}>
+              <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">{row.eyebrow}</p>
+              <h3 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{row.title}</h3>
+              <p className="mt-3 text-slate-600 dark:text-slate-400">{row.body}</p>
+              <ul className="mt-5 space-y-2">
+                {row.bullets.map((b) => (
+                  <li key={b} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                    <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />{b}
+                  </li>
+                ))}
+              </ul>
+              <a href="#" className="mt-6 inline-flex items-center gap-1.5 font-medium text-indigo-600 hover:gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-indigo-400">
+                Learn more <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use `order` utilities for the visual swap on `lg`, but keep the image first in the DOM so screen readers and mobile users hit a consistent reading order.
+- Give image panels a fixed `aspect-ratio` so rows stay balanced even before assets load; a placeholder with `role="img"` and an `aria-label` keeps it meaningful.
+- Add generous vertical spacing between rows so each feature reads as its own beat rather than a wall of content.
+- Gotcha: alternating only matters on wide screens — on mobile every row stacks identically, so don't rely on left/right to convey meaning.
+- Keep link labels descriptive ("Learn more about collaboration") if a row's context isn't obvious from the visible text alone.

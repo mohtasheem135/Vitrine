@@ -1,0 +1,79 @@
+---
+slug: spotlight-beam
+title: Spotlight Beam
+pillar: visual-effects
+category: glow-light
+subcategory: spotlight-beam
+tags: [conic-gradient, clip-path, spotlight, beam, dark-ui]
+summary: A clipped cone of light descending from the top spotlights a focal element against a dark stage.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+whatItIs: A trapezoidal or conic light shape, anchored at the top edge and widening downward, clipped and blurred to read as a single theatrical spotlight beam over a dark background.
+preview: spotlight-beam
+whereToUse:
+  - Highlighting a hero product, avatar, or headline on a dark stage
+  - Theatrical or award-style reveal sections
+  - Pricing or feature cards you want to single out
+whenNotToUse:
+  - When several elements need equal emphasis and one beam creates false hierarchy
+  - On light pages where the cone lacks dark contrast to stand out
+related: [light-beams, ambient-glow, lens-flare]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      provider: claude style: minimal body: | Give me CSS for a spotlight beam shining down from the top using a clip-path cone and a soft gradient over a dark background.
+  - tool: claude
+    variant: detailed
+    body: |
+      provider: claude style: detailed body: | Build a dark stage section with a spotlight-beam from the top center onto a product. Use a clip-path polygon that narrows at the top and widens at the bottom, fill it with a top-to-bottom white-to-transparent linear-gradient, blur the edges, and add a soft pooled glow where it hits. Provide CSS and markup.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      provider: chatgpt style: detailed body: | Write a reusable .spotlight component: a beam element clipped with clip-path polygon plus a linear-gradient fill, and a separate radial pool at the base. Give exact polygon points, gradient stops, blur and positioning, plus the HTML.
+  - tool: gemini
+    variant: production
+    body: |
+      provider: gemini style: production body: | Production spotlight-beam. Mark the beam aria-hidden and pointer-events none, ensure the spotlit text still meets 4.5:1 contrast, and avoid animating clip-path. Note GPU cost of filter:blur on the cone. Provide CSS and accessibility notes.
+  - tool: v0
+    variant: detailed
+    body: |
+      provider: v0 style: detailed body: | Create a showcase dark stage with a single spotlight cone from the top onto a centered avatar, plus a variant where the beam sweeps left-right via a slow transform animation.
+  - tool: generic
+    variant: minimal
+    body: |
+      provider: generic style: minimal body: | Make a spotlight beam coming down from the top onto an element on a dark background.
+---
+
+## How it works
+
+A spotlight is a cone of light, so the beam element is `clip-path`-ed into a trapezoid that is narrow at the top and wide at the bottom. Filling it with a vertical white-to-transparent `linear-gradient` gives the falloff of distance, a `filter: blur()` feathers the cone edges, and a separate `radial-gradient` pool at the base shows where the light lands.
+
+## Build it
+
+```css
+.spotlight {
+  position: absolute; top: 0; left: 50%;
+  width: 60%; height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom,
+    rgba(255,255,255,.28), transparent 70%);
+  filter: blur(8px);
+}
+.spotlight-pool {
+  position: absolute; bottom: 8%; left: 50%;
+  width: 50%; height: 30%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, rgba(255,255,255,.18), transparent 70%);
+  filter: blur(12px);
+}
+```
+
+## Tips & gotchas
+
+- Mark beam and pool `aria-hidden` with `pointer-events: none`; they are pure decoration.
+- Brightening the spotlit area can crush text contrast — check the lit content still meets 4.5:1.
+- `filter: blur()` on the full-height cone is GPU-heavy; keep the beam element as small as the layout allows and avoid animating `clip-path`.

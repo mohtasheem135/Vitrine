@@ -1,0 +1,126 @@
+---
+slug: maximalism
+title: "Maximalism"
+pillar: design-styles
+category: bold-expressive
+subcategory: maximalism
+tags: [maximalism, pattern, dense, eclectic, ornate]
+summary: A more-is-more aesthetic stacking clashing colors, layered patterns, and dense ornament into joyful visual overload.
+difficulty: advanced
+stack: [css, tailwind]
+preview: maximalism
+images: { cover: "", gallery: [] }
+whatItIs: A deliberately overloaded style that piles on color, pattern, and decoration to celebrate abundance over restraint.
+whereToUse:
+  - Fashion, music, and lifestyle brands that want personality
+  - Editorial features and zines wanting a loud, curated-chaos feel
+  - Event or festival landing pages that need energy
+whenNotToUse:
+  - Data-dense dashboards or tools where focus matters
+  - Accessibility-critical flows needing predictable scanning
+related: [memphis, pop-art, collage-cutout]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a maximalist card that layers polka dots, zigzags and florals behind
+      a bold headline, clashing hot pink #ff2d95 with lime #b6ff3c, electric blue
+      #2b6cff and tangerine #ff7a18, with the title on a solid ink panel.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full maximalist hero section.
+      Layout: oversized rotated headline overlapping a framed image, badges and stickers scattered around.
+      Color: clash hot pink #ff2d95, lime #b6ff3c, electric blue #2b6cff and tangerine #ff7a18 on ink #1a1a1a.
+      Type: multiple display faces mixed at once, oversized and overlapping.
+      Motifs: 3-plus stacked repeating patterns, polka dots, squiggles, florals, ornamental frames, rotated scraps, hard drop shadows.
+      CTA: a chunky rotated badge button on a solid ink panel for legibility.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable maximalist Card component.
+      Props: title, body, patterns, badge, rotation, href.
+      Colors: pink token #ff2d95, lime token #b6ff3c, blue token #2b6cff, tangerine token #ff7a18, ink token #1a1a1a.
+      Treatment: 3-plus layered SVG pattern fills with mix-blend-mode and a slight rotation per layer.
+      Borders and shadows: thick ornamental borders and hard offset drop shadows, no soft blur.
+      Anchor headline and body on a solid ink panel so text meets contrast.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production maximalist design-token system.
+      Color tokens: --pink #ff2d95, --lime #b6ff3c, --blue #2b6cff, --tangerine #ff7a18, --ink #1a1a1a.
+      Type scale: caption 14, body 16, h3 28, h2 44, hero 72, multiple mixed display faces.
+      Spacing: intentionally varied 4 8 16 24 40 64 with asymmetric gaps; radius 0 to 12 mixed.
+      Elevation: hard offset drop shadows, no soft blur.
+      Recipes: stacked pattern fills with mix-blend-mode, rotated badge, framed image, ornamental border.
+      A11y: body copy inside an opaque card at WCAG AA, animated patterns frozen under prefers-reduced-motion, focus-visible rings, a calm fallback theme toggle.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a maximalist style.
+      Buttons: chunky rotated badges in pink #ff2d95, lime #b6ff3c, blue #2b6cff and tangerine #ff7a18 with hard offset shadows.
+      Inputs: bordered fields on patterned backgrounds with bold mixed-font labels and a lime focus ring.
+      Include default, hover, focus and disabled states; anchor labels on solid ink panels for AA.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a maximalist look.
+      Edit the pricing files and reuse our Tailwind tokens mapped to pink #ff2d95, lime #b6ff3c, blue #2b6cff and tangerine #ff7a18 on ink #1a1a1a.
+      Each plan card stacks clashing patterns with a rotated badge, the price on a solid ink panel and a chunky CTA.
+      Keep it responsive, stacked on mobile and three columns on desktop, and freeze animated patterns under prefers-reduced-motion.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a maximalist style.
+      Background: stacked clashing patterns in pink #ff2d95, lime #b6ff3c, blue #2b6cff and tangerine #ff7a18.
+      Form: a solid ink #1a1a1a panel with bold mixed-font labels, bordered inputs and a chunky rotated sign-in badge button.
+      Keep all form text on the opaque ink panel for AA and freeze any animated patterns under prefers-reduced-motion.
+  - tool: generic
+    variant: minimal
+    body: |
+      A maximalist style piles on clashing saturated hues, stacked patterns and ornament, hot pink
+      with lime, blue and tangerine, mixing oversized display fonts while anchoring key text on solid
+      panels so it stays readable.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the maximalist style with a parallax sticker-scroll twist.
+      Keep the pink #ff2d95, lime #b6ff3c, blue #2b6cff and tangerine #ff7a18 clash but drift the pattern layers and badges at different parallax speeds on scroll.
+      Add a dark-mode variant that deepens the ground and brightens the neons.
+      Freeze all parallax and pattern motion under prefers-reduced-motion.
+---
+
+## Origins & feel
+
+Maximalism is the deliberate rejection of minimalism's restraint, drawing on Memphis, postmodern decor, and zine culture. It feels abundant, personal, and a little chaotic, like a room where every surface tells a story. The mood is celebratory and unapologetic.
+
+## Signature traits
+
+- **Color:** Clashing saturated hues used together, hot pink with lime, electric blue with tangerine.
+- **Type:** Multiple display faces mixed at once, oversized and overlapping.
+- **Shape-shadow-texture:** Dense layered patterns, stickers, hard drop shadows, ornamental frames.
+- **Motifs:** Polka dots, squiggles, florals, badges, and rotated scraps everywhere.
+
+## How to build it
+
+```tsx
+<section className="relative overflow-hidden bg-[#ff2d95] p-12">
+  <div className="absolute inset-0 bg-[radial-gradient(circle,#b6ff3c_2px,transparent_2px)] [background-size:24px_24px] opacity-60 mix-blend-multiply" />
+  <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,#2b6cff_0_12px,transparent_12px_24px)] opacity-40" />
+  <h1 className="relative max-w-xl bg-[#1a1a1a] p-4 text-5xl font-black text-[#b6ff3c] -rotate-2">
+    More Is More
+  </h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- **Shines** for expressive brands wanting maximum personality and shareability.
+- **Pitfall:** Visual overload can bury the message, so anchor key text on solid panels.
+- **Accessibility:** Clashing colors easily fail contrast and overwhelm users with low vision or vestibular sensitivity. Keep readable text on opaque backgrounds and freeze patterns under prefers-reduced-motion.
+
+## Applying it across surfaces
+- **Hero:** An oversized rotated headline overlapping a framed image amid stacked patterns, anchored on an ink panel.
+- **Cards:** Layered clashing patterns with ornamental borders, hard offset shadows and a rotated badge.
+- **Buttons & inputs:** Chunky rotated badge buttons and bordered inputs with bold mixed-font labels on ink panels.
+- **Pricing / Auth:** Plan cards and login panels keep prices and form copy on solid ink while patterns clash around them.

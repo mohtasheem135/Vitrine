@@ -1,0 +1,78 @@
+---
+slug: dark-mode-toggle
+title: Dark Mode Toggle
+pillar: color-theming
+category: color-systems
+subcategory: multi-theme-switching
+tags: [theme, dark-mode, toggle, switch]
+summary: An animated sun/moon switch that flips the theme, with the icon sliding and crossfading.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: dark-mode-toggle
+images:
+  cover: ""
+  gallery: []
+whatItIs: A toggle that swaps the document theme class and animates a sun/moon knob between states.
+whereToUse:
+  - App headers and settings
+  - Docs and marketing sites
+whenNotToUse:
+  - Apps with a single enforced theme
+related: [gradient-text]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + Tailwind dark mode toggle: a pill switch with a knob that
+      slides left/right and crossfades a sun and moon icon. Toggle the `dark`
+      class on <html>.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ThemeToggle (React + Tailwind + framer-motion):
+      - A rounded track; a knob animated with layout/spring between two positions.
+      - Sun icon in light, moon in dark, crossfaded.
+      - Reads/writes theme to localStorage and toggles documentElement.classList
+        'dark'. Avoid hydration flash by setting the class before paint.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a ThemeToggle in React + TypeScript supporting 'light' | 'dark' |
+      'system'. Persist preference, sync across tabs (storage event), and inject a
+      tiny pre-hydration script to prevent FOUC. Fully keyboard accessible with
+      role=switch and aria-checked. Respect prefers-reduced-motion for the knob.
+---
+
+## How it works
+
+Animate a knob between two x-positions with a spring, crossfading sun/moon icons.
+On toggle, flip the `dark` class on `<html>` and persist the choice. A tiny inline
+script applied before hydration prevents a flash of the wrong theme.
+
+```tsx
+"use client";
+import { motion } from "framer-motion";
+import { useState } from "react";
+import { Sun, Moon } from "lucide-react";
+
+export function ThemeToggle() {
+  const [dark, setDark] = useState(true);
+  return (
+    <button
+      onClick={() => { setDark(v => !v); document.documentElement.classList.toggle("dark"); }}
+      className="flex h-9 w-16 items-center rounded-full bg-slate-300 p-1 dark:bg-slate-700"
+    >
+      <motion.span layout className="grid h-7 w-7 place-items-center rounded-full bg-white shadow"
+        style={{ marginLeft: dark ? "auto" : 0 }}>
+        {dark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+      </motion.span>
+    </button>
+  );
+}
+```
+
+## Tips
+
+- Set the theme class **before paint** to avoid FOUC.
+- Offer a **system** option that follows `prefers-color-scheme`.
+- Use `role="switch"` + `aria-checked` for accessibility.

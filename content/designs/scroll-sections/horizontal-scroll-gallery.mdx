@@ -1,0 +1,148 @@
+---
+slug: horizontal-scroll-gallery
+title: Horizontal Scroll Gallery
+pillar: sections-blocks
+category: scroll-sections
+subcategory: horizontal-scroll-gallery
+tags: [horizontal, pinned, gallery, usescroll, translatex]
+summary: A pinned section translates a row of cards sideways as the user scrolls vertically down the page.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: horizontal-scroll-gallery
+images:
+  cover: ""
+  gallery: []
+whatItIs: A full section that pins to the viewport and converts vertical scroll into horizontal travel, sliding a row of gallery cards from right to left. It pairs a tall outer wrapper with a sticky inner viewport.
+whereToUse:
+  - Portfolio or case-study strips that read left to right
+  - Product or feature showcases with several wide cards
+  - Editorial galleries that want native scroll momentum without a carousel library
+whenNotToUse:
+  - Content users must scan freely, search, or deep-link within
+  - Mobile-first flows where redirecting scroll direction confuses users
+related: [scroll-snap-sections, sticky-scroll-narrative]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion horizontal scroll gallery. A tall
+      wrapper pins an inner h-screen viewport with sticky, and useScroll +
+      useTransform map scroll progress to a negative translateX on a flex row of
+      cards. Add a prefers-reduced-motion fallback to native horizontal scroll.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete horizontal scroll gallery section in React + Tailwind with
+      framer-motion. Requirements:
+      - Outer wrapper tall enough to provide scroll distance (e.g. h-[300vh]).
+      - Inside, a sticky top-0 h-screen overflow-hidden viewport.
+      - useScroll({ target: outerRef }) gives scrollYProgress.
+      - useTransform maps [0,1] to ["0%","-66%"] for the row translateX so the
+        last card reaches the edge.
+      - Render 5 full-height cards with realistic placeholder titles and tags.
+      - Under prefers-reduced-motion, drop the transform and let the row be a
+        native overflow-x-auto scroller so the user keeps control.
+      Self-contained, responsive, accessible. Tailwind only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a self-contained React + Tailwind horizontal scroll gallery using
+      framer-motion. A tall outer section provides scroll length, a sticky inner
+      h-screen container pins the viewport, useScroll tracks scrollYProgress, and
+      useTransform converts it to a negative translateX on a flex row of cards.
+      Keep the animation on the x axis for GPU compositing. Include placeholder
+      gallery content, make it responsive, and fall back to normal overflow-x
+      scrolling under prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind + framer-motion horizontal scroll
+      gallery. Tall outer container + sticky h-screen viewport + flex track of
+      typed Card items. useScroll on the outer ref; useTransform from
+      scrollYProgress to a translateX computed from the measured track overflow
+      width (recompute on resize via ResizeObserver). Animate only x with
+      will-change transform. Requirements: SSR safe, responsive (card width in vw),
+      a11y (role/aria-label on the gallery, focusable cards), and a useReducedMotion
+      branch that swaps to native overflow-x-auto with scroll-snap. Handle the edge
+      case of an empty or single-card list. Tailwind + JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a horizontal scroll gallery section where scrolling down slides a
+      row of cards left. Use a tall wrapper, a sticky full-height viewport, and
+      framer-motion useScroll + useTransform mapping vertical progress to
+      translateX. Tailwind with dark-mode support, rounded image cards, captions,
+      and tag pills. Responsive and reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Pin a section with sticky and turn vertical scroll into horizontal movement
+      by translating an inner row of cards on the x axis based on scroll progress.
+      Provide a prefers-reduced-motion fallback to native horizontal scrolling.
+---
+
+## What it is
+
+A pinned gallery section that turns downward scroll into sideways travel. A tall outer wrapper supplies the scroll distance while a `position: sticky` inner viewport stays fixed; `useScroll` reads the wrapper's progress and `useTransform` maps it to a negative `translateX` on the flex row, so the cards slide left as you scroll down.
+
+## Build it
+
+```tsx
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+
+const cards = [
+  { title: "Northwind", tag: "Brand" },
+  { title: "Atlas App", tag: "Product" },
+  { title: "Field Notes", tag: "Editorial" },
+  { title: "Pulse", tag: "Dashboard" },
+  { title: "Lumen", tag: "Identity" },
+];
+
+export function HorizontalScrollGallery() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref });
+  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-66%"]);
+
+  if (reduce) {
+    return (
+      <ul className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 py-12">
+        {cards.map((c) => (
+          <li key={c.title} className="snap-center shrink-0">
+            <Card {...c} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <div ref={ref} className="h-[300vh]">
+      <section aria-label="Project gallery" className="sticky top-0 flex h-screen items-center overflow-hidden">
+        <motion.ul style={{ x }} className="flex gap-6 pl-6 will-change-transform">
+          {cards.map((c) => (
+            <li key={c.title}><Card {...c} /></li>
+          ))}
+        </motion.ul>
+      </section>
+    </div>
+  );
+}
+
+function Card({ title, tag }: { title: string; tag: string }) {
+  return (
+    <figure className="flex h-[70vh] w-[78vw] shrink-0 flex-col justify-end rounded-3xl bg-neutral-200 p-6 dark:bg-neutral-800 md:w-[42vw]">
+      <span className="text-xs uppercase tracking-wide text-neutral-500">{tag}</span>
+      <figcaption className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">{title}</figcaption>
+    </figure>
+  );
+}
+```
+
+## Tips
+
+- Keep the outer wrapper height in proportion to the track's real overflow width; if the `-66%` range and card count drift apart, the last card never fully reaches the edge.
+- Animate only `translateX` (with `will-change: transform`) so the work stays on the compositor — avoid animating `left` or `width`.
+- For accessibility and reduced motion, fall back to a native `overflow-x-auto` row with `scroll-snap` so keyboard and touch users keep direct control of direction.
+- Gotcha: nested sticky/overflow ancestors can break `position: sticky`; make sure no parent sets `overflow: hidden` on the scroll axis.

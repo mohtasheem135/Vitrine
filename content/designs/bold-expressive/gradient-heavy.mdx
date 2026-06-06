@@ -1,0 +1,125 @@
+---
+slug: gradient-heavy
+title: "Gradient-Heavy"
+pillar: design-styles
+category: bold-expressive
+subcategory: gradient-heavy
+tags: [gradient, glassmorphism, vivid, modern, saas]
+summary: A vibrant modern style built on vivid multi-stop gradients, glassy frosted cards, and soft glowing depth.
+difficulty: beginner
+stack: [css, tailwind]
+preview: gradient-heavy
+images: { cover: "", gallery: [] }
+whatItIs: A bright contemporary aesthetic using rich multi-stop gradient backdrops with translucent glass cards floating on top.
+whereToUse:
+  - Modern SaaS and developer-tool landing pages
+  - Fintech and AI product marketing sites
+  - App onboarding and feature showcases
+whenNotToUse:
+  - Dense text or data interfaces needing flat calm surfaces
+  - Print-first or low-color-budget contexts
+related: [aurora-ui, holographic, duotone]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a gradient-heavy card floating on an indigo #6366f1 to violet #a855f7
+      to pink #ec4899 backdrop, frosted with backdrop-blur, a subtle white border
+      and a glowing pill CTA, with readable text over a soft scrim.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full gradient-heavy hero section.
+      Layout: centered glass card on a vivid backdrop, headline, subcopy, glowing CTA, floating blurred orbs.
+      Color: conic or layered gradient through indigo #6366f1, violet #a855f7, pink #ec4899, amber #f59e0b.
+      Type: clean geometric sans, medium weight, generous size, white over the color.
+      Motifs: frosted glass cards, soft glows, rounded corners, blurred mesh blobs, subtle noise.
+      CTA: a white pill button with indigo label and a soft glow halo.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable gradient-heavy GlassCard component.
+      Props: title, body, ctaLabel, blur, glow, href.
+      Colors: gradient tokens g1 #6366f1, g2 #a855f7, g3 #ec4899, g4 #f59e0b, surface white at 15 percent.
+      Treatment: backdrop-blur-xl, white border at 30 percent, rounded-3xl corners.
+      Borders and shadows: subtle white hairline plus a large soft outer glow shadow.
+      Add a solid scrim behind copy so text passes contrast over the blurred gradient.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production gradient-heavy design-token system.
+      Color tokens: --g1 #6366f1, --g2 #a855f7, --g3 #ec4899, --g4 #f59e0b, --surface rgba white 15.
+      Type scale: caption 13, body 16, h3 24, h2 36, hero 56, clean geometric sans medium.
+      Spacing: 4 8 16 24 40 64 scale; radius 16 to 24 for soft glass.
+      Elevation: soft layered glows instead of hard shadows, backdrop-blur surfaces.
+      Recipes: conic gradient backdrop, frosted glass card, glowing pill button, blurred orb.
+      A11y: solid scrim behind card text for WCAG AA, reduced-transparency fallback, paused gradient animation under prefers-reduced-motion, focus-visible rings.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a gradient-heavy style.
+      Buttons: white pill with indigo #6366f1 label and soft glow, plus a gradient-fill variant through #a855f7 and #ec4899.
+      Inputs: frosted glass fields with backdrop-blur, white border, a violet focus glow and rounded corners.
+      Include default, hover, focus and disabled states; keep label text on a scrim so it passes AA.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a gradient-heavy look.
+      Edit the pricing files and reuse our Tailwind tokens mapped to g1 #6366f1, g2 #a855f7, g3 #ec4899 and g4 #f59e0b.
+      Each plan is a frosted glass card on the gradient backdrop with a glowing CTA and a scrim behind the price.
+      Keep it responsive, stacked on mobile and three columns on desktop, and pause any gradient animation under prefers-reduced-motion.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a gradient-heavy style.
+      Background: a vivid conic gradient through indigo #6366f1, violet #a855f7, pink #ec4899 and amber #f59e0b with floating blurred orbs.
+      Form: a frosted glass card with backdrop-blur, email and password inputs, and a glowing white pill sign-in button.
+      Place a soft scrim behind the form text for AA contrast and add a reduced-transparency fallback.
+  - tool: generic
+    variant: minimal
+    body: |
+      A gradient-heavy style layers vivid multi-stop gradients through indigo, violet, pink and
+      amber under frosted glass cards with soft glows and rounded corners, using a scrim behind copy
+      so text stays readable.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the gradient-heavy style with an animated aurora motion twist.
+      Keep the indigo #6366f1 to violet #a855f7 to pink #ec4899 to amber #f59e0b palette but slowly drift the gradient like an aurora behind the glass.
+      Add a dark-mode variant where the glass deepens and the glow intensifies on a near-black ground.
+      Pause the drift under prefers-reduced-motion and fall back to a static gradient.
+---
+
+## Origins & feel
+
+Gradient-heavy design rose with Stripe, Spline, and the 2020s SaaS wave, blending Aurora UI glow with glassmorphism. The mood is fresh, optimistic, and premium-modern. Color does the emotional work while glass adds depth.
+
+## Signature traits
+
+- **Color:** Vivid multi-stop gradients spanning indigo, violet, pink, and amber.
+- **Type:** Clean geometric sans, medium weight, generous size.
+- **Shape-shadow-texture:** Frosted glass cards, soft glows, rounded corners, blurred orbs.
+- **Motifs:** Floating mesh blobs, conic sweeps, subtle noise over color.
+
+## How to build it
+
+```tsx
+<section className="relative grid min-h-[60vh] place-items-center bg-[conic-gradient(at_top_left,#6366f1,#a855f7,#ec4899,#f59e0b,#6366f1)] p-12">
+  <div className="rounded-3xl border border-white/30 bg-white/15 p-10 shadow-2xl backdrop-blur-xl">
+    <h1 className="text-4xl font-semibold text-white drop-shadow">Ship faster.</h1>
+    <button className="mt-6 rounded-full bg-white px-6 py-2 font-medium text-indigo-600">Get started</button>
+  </div>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- **Shines** for modern products wanting an instantly premium, vibrant first impression.
+- **Pitfall:** Busy gradients can sabotage text legibility, so add a scrim behind copy.
+- **Accessibility:** Text over translucent glass and shifting color often fails contrast. Place a solid scrim behind text for AA, offer a reduced-transparency fallback, and pause animated gradients under prefers-reduced-motion.
+
+## Applying it across surfaces
+- **Hero:** A frosted glass card on a vivid conic gradient with a glowing pill CTA and floating blurred orbs.
+- **Cards:** Backdrop-blur glass panels with white hairline borders and a soft outer glow.
+- **Buttons & inputs:** White glow pills and gradient-fill buttons, frosted inputs with a violet focus glow.
+- **Pricing / Auth:** Plan cards and login panels are glass on the gradient, with a scrim behind prices and form copy for AA.

@@ -1,0 +1,134 @@
+---
+slug: icon-feature-list
+title: Icon Feature List
+pillar: sections-blocks
+category: feature-sections
+subcategory: icon-feature-list
+tags: [features, list, icons, compact, landing]
+summary: A compact two-column list pairing an icon with a title and one-line description for each feature.
+difficulty: beginner
+stack: [react, tailwind]
+preview: icon-feature-list
+images:
+  cover: ""
+  gallery: []
+whatItIs: A dense, scannable section that lists many features as icon plus title plus one-liner items arranged in two columns. It trades large visuals for breadth, making it ideal when you have a long list of capabilities to communicate quickly.
+whereToUse:
+  - Summarizing a long list of capabilities or included features
+  - Plan or product comparison support sections
+  - Compact feature recaps lower on a long landing page
+whenNotToUse:
+  - When features need images or deep explanation
+  - When you only have two or three points to make
+related: [feature-grid, bento-features, feature-with-screenshot]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a compact Icon Feature List section in React and Tailwind. A
+      heading and a two-column list of items, each with a lucide-react icon, a
+      title, and a one-line description. One column on mobile, two on desktop.
+      Use semantic, accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained IconFeatureList section in React and Tailwind. Render
+      a heading and supporting line, then a list mapped from an array of items
+      with icon, title, and description. Lay the list out as grid-cols-1 on mobile
+      and sm:grid-cols-2 on larger screens with a comfortable gap. Each item is a
+      flex row with a small tinted icon badge on the left and the title plus a
+      muted one-liner stacked on the right. Use a ul/li structure, an h3 per item
+      title, a section landmark with aria-labelledby, and aria-hidden on the
+      decorative icons. Include realistic placeholder copy for eight features.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a compact Icon Feature List section in React and Tailwind as one
+      component. Header plus a two-column list of eight items mapped from an
+      array. Each item is a horizontal row with an icon chip and a title and
+      one-line description beside it. Single column on mobile, two columns on
+      desktop, tight but readable spacing. Use a semantic list, accessible
+      contrast, and placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production IconFeatureList in React with TypeScript and
+      Tailwind. Accept items: { id; icon; title; description }[] and an optional
+      heading. Render a section with aria-labelledby and an h2, then a ul that is
+      grid-cols-1 on mobile and sm:grid-cols-2 on desktop. Each li is a flex row
+      with an icon badge and an h3 title plus a one-line description. Mark icons
+      aria-hidden, ensure WCAG AA contrast, handle long titles with wrapping, and
+      cope with an empty items array. Provide default placeholder items.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean, compact Icon Feature List with Tailwind. A centered header
+      and a two-column list where each row has a rounded icon chip in a soft
+      accent color, a bold title, and a muted one-liner. Keep spacing tight but
+      airy, add a faint divider feel, and support dark mode. Single column on
+      mobile, two on desktop, with semantic and accessible markup.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible compact icon feature list in React and
+      Tailwind. Two-column list of icon-title-one-liner items that stacks to one
+      column on mobile.
+---
+
+## What it is
+
+An Icon Feature List packs many capabilities into a tight, scannable format: each item is just an icon, a title, and a single line of supporting text. Laid out in two columns on desktop, it lets you communicate breadth without the page weight of large cards or images, then folds to one column on mobile.
+
+## Build it
+
+```tsx
+import { Check, Bell, Cloud, Lock, Users, Search, Code, Gauge } from "lucide-react";
+
+const items = [
+  { icon: Check, title: "99.99% uptime", desc: "Backed by a financially-protected SLA." },
+  { icon: Bell, title: "Smart alerts", desc: "Get notified before issues reach users." },
+  { icon: Cloud, title: "Auto backups", desc: "Point-in-time recovery for every project." },
+  { icon: Lock, title: "SSO and SCIM", desc: "Enterprise identity, zero friction." },
+  { icon: Users, title: "Unlimited seats", desc: "Invite the whole team at no extra cost." },
+  { icon: Search, title: "Full-text search", desc: "Find anything across your workspace." },
+  { icon: Code, title: "Open API", desc: "Automate everything with a typed SDK." },
+  { icon: Gauge, title: "Usage limits", desc: "Set guardrails to keep spend predictable." },
+];
+
+export default function IconFeatureList() {
+  return (
+    <section aria-labelledby="ifl-heading" className="mx-auto max-w-5xl px-4 py-16 sm:py-24">
+      <div className="max-w-2xl">
+        <h2 id="ifl-heading" className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          Everything included, nothing held back
+        </h2>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
+          One plan, every capability you need to run in production.
+        </p>
+      </div>
+
+      <ul className="mt-10 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2">
+        {items.map(({ icon: Icon, title, desc }) => (
+          <li key={title} className="flex items-start gap-4">
+            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+              <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+            </span>
+            <div>
+              <h3 className="font-semibold text-slate-900 dark:text-white">{title}</h3>
+              <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{desc}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use `items-start` and a `shrink-0` icon badge so multi-line titles don't push the icon out of alignment.
+- Two columns work best with an even item count; an odd count leaves a lonely last item in one column, which is fine but worth eyeing.
+- Keep each description to one line and trim copy ruthlessly — this section earns its keep by being skimmable.
+- Gotcha: wide `gap-x` looks great on desktop but can feel empty on narrow tablets; the single-column mobile fallback avoids cramped wrapping.
+- Wrap the list in a real `ul`/`li` and hide decorative icons from assistive tech with `aria-hidden`.

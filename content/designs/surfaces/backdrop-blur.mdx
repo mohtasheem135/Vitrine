@@ -1,0 +1,87 @@
+---
+slug: backdrop-blur
+title: Backdrop Blur
+pillar: visual-effects
+category: surfaces
+subcategory: backdrop-blur
+tags: [backdrop-filter, blur, overlay, navbar, depth]
+summary: An overlay or bar that blurs the content scrolling behind it for soft separation.
+difficulty: beginner
+stack: [css, tailwind]
+preview: backdrop-blur
+images: { cover: "", gallery: [] }
+whatItIs: A surface that applies a blur to everything rendered behind it so foreground content stays legible.
+whereToUse:
+  - Sticky headers and bottom tab bars over scrolling pages
+  - Modal scrims that soften the page underneath
+  - Dropdowns and command palettes layered above content
+whenNotToUse:
+  - When the layer sits on a solid color with no content behind it
+  - On performance-critical lists where many blurred layers stack
+related: [frosted-glass, soft-shadow, ambient-glow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make the sticky navbar use backdrop-blur-md with a faint
+      bg-background/70 tint so page content frosts as it scrolls under it.
+  - tool: claude
+    variant: detailed
+    body: |
+      Apply a backdrop blur to the sticky header. Requirements:
+      - position sticky top-0 with z-index above content
+      - backdrop-filter blur(12px) plus a translucent bg-background/70 tint
+      - a 1px bottom border that fades in only after scroll
+      - keep nav link contrast AA against blurred content
+      - include the -webkit-backdrop-filter prefix
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable BlurBar component. Props: strength (default 12px),
+      tint (default rgba(0,0,0,0.4)), position (top or bottom). CSS:
+      backdrop-filter: blur(var(--strength)); background: var(--tint);
+      border-bottom 1px solid rgba(255,255,255,0.08). Add the
+      -webkit-backdrop-filter prefix and a sticky wrapper.
+  - tool: gemini
+    variant: production
+    body: |
+      Create a production sticky header with backdrop-filter blur(12px).
+      Add an @supports fallback to an opaque background when backdrop-filter
+      is unsupported. Promote the layer with will-change backdrop-filter only
+      while scrolling, ensure AA contrast for links, and avoid blurring on
+      prefers-reduced-transparency by switching to a solid tint.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 page with a long scrollable article and a sticky top nav
+      that uses backdrop-blur-md and bg-white/70 so the article text frosts
+      as it passes beneath the bar.
+  - tool: generic
+    variant: minimal
+    body: |
+      Add a sticky bar with backdrop-filter blur(12px) and a translucent
+      background so the content behind it blurs.
+---
+
+## How it works
+
+Unlike a normal `filter`, `backdrop-filter: blur()` blurs the pixels *behind* the element rather than the element itself. Pairing it with a low-opacity tint (`bg-background/70`) keeps foreground text crisp while the scrolling content beneath dissolves into a soft wash. This is what gives sticky navbars and modal scrims their sense of depth and layering without hiding the page entirely.
+
+## Build it
+
+```css
+.blur-bar {
+  position: sticky;
+  top: 0;
+  background: rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+```
+
+## Tips & gotchas
+
+- A tint is required; pure `backdrop-filter` with no background often looks dirty over busy content.
+- Wrap in `@supports (backdrop-filter: blur(1px))` and ship an opaque fallback for unsupported browsers.
+- Stacking many blur layers tanks scroll performance; keep it to one or two and consider disabling under `prefers-reduced-transparency`.

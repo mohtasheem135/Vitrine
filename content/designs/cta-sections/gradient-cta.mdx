@@ -1,0 +1,121 @@
+---
+slug: gradient-cta
+title: Gradient CTA Card
+pillar: sections-blocks
+category: cta-sections
+subcategory: gradient-cta
+tags: [cta, gradient, card, buttons, section]
+summary: A rounded vivid-gradient card with a headline and two buttons for a primary and a secondary action.
+difficulty: beginner
+stack: [react, tailwind]
+preview: gradient-cta
+images:
+  cover: ""
+  gallery: []
+whatItIs: A bold, rounded card filled with a vivid gradient that holds a headline, a line of copy, and two buttons for a primary and a secondary action. It draws the eye and offers visitors a clear main path plus a softer alternative.
+whereToUse:
+  - Mid-page or pre-footer to spotlight a high-priority action
+  - Landing pages that want a vivid, modern conversion moment
+  - Offering a primary signup alongside a secondary learn-more link
+whenNotToUse:
+  - On dense dashboards or utilitarian pages where a loud gradient clashes
+  - When a single action is enough and a second button would split focus
+related: [cta-band, waitlist-cta, contact-cta]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind gradient CTA card: a rounded card with a vivid
+      diagonal gradient, a centered headline, a line of copy, and two buttons
+      for a primary and secondary action. Responsive and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete gradient CTA card section in React and Tailwind. Center
+      a rounded-3xl card with a vivid bg-gradient-to-br from indigo via purple
+      to pink, white headline, supporting line, and two buttons — a solid white
+      primary and an outlined secondary. Stack the buttons on mobile and place
+      them side by side on larger screens. Use semantic section and heading
+      tags, realistic copy, and visible focus rings that read against the
+      gradient.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained gradient CTA card React component with
+      Tailwind. A rounded card with a vivid multi-stop gradient holds a heading,
+      subtext, and two buttons. Explain how to keep white-on-gradient text
+      accessible, how to give both buttons distinct focus-visible rings against
+      the busy background, and how the buttons stack responsively on mobile.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React gradient CTA card with Tailwind.
+      Accept props for heading, subtext, and two action objects each with a
+      label and href. Render the primary and secondary buttons as semantic
+      anchors with focus-visible rings, fall back gracefully if the secondary
+      action is omitted, include dark-mode tuning of the gradient, ensure AA
+      contrast for the white text, and stack buttons on mobile.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a vivid gradient CTA card: a large rounded-3xl card with a glowing
+      indigo-to-purple-to-pink diagonal gradient, big white headline, soft
+      subtext, a solid white primary button and a glassy outlined secondary
+      button. Subtle inner glow and shadow, responsive, dark-mode aware.
+      Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a rounded vivid-gradient CTA card with a headline and two buttons,
+      stacking on mobile, semantic and accessible. React + Tailwind.
+---
+
+## What it is
+
+A gradient CTA card is a single rounded panel filled with a vivid multi-stop gradient that carries a headline and two buttons. The gradient does the attention-grabbing while the dual buttons give a confident primary path and a low-pressure alternative. The main accessibility challenge is keeping text and focus rings legible against the busy fill.
+
+## Build it
+
+```tsx
+export function GradientCta() {
+  return (
+    <section
+      aria-labelledby="grad-cta-heading"
+      className="bg-white px-4 py-16 dark:bg-neutral-950"
+    >
+      <div className="mx-auto max-w-4xl overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 px-6 py-14 text-center shadow-xl sm:px-12">
+        <h2
+          id="grad-cta-heading"
+          className="text-3xl font-bold tracking-tight text-white sm:text-4xl"
+        >
+          Build something people love
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-lg text-white/90">
+          Spin up a project in minutes and ship with confidence. Start free —
+          upgrade only when you are ready.
+        </p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <a
+            href="/signup"
+            className="inline-flex items-center justify-center rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-purple-600"
+          >
+            Get started free
+          </a>
+          <a
+            href="/demo"
+            className="inline-flex items-center justify-center rounded-xl border border-white/60 px-7 py-3 font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-purple-600"
+          >
+            Book a demo
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Stack the two buttons vertically on mobile with `flex-col sm:flex-row` so they stay full-width and easy to tap.
+- Give focus rings a `ring-offset` colored to match the gradient region behind each button so the ring stays visible against the fill.
+- Gotcha: white text over a light gradient stop can dip below AA — check the lightest part of the gradient, and add a subtle `text-white/90` only where contrast still holds.

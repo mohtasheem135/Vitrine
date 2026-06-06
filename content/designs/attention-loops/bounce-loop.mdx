@@ -1,0 +1,88 @@
+---
+slug: bounce-loop
+title: Bounce
+pillar: motion-animation
+category: attention-loops
+subcategory: bounce-loop
+tags: [bounce, loop, scroll-cue, translatey, keyframes]
+summary: A gentle continuous vertical bounce that nudges a scroll-down chevron or hint, signalling there is more content below.
+difficulty: beginner
+stack: [css, tailwind]
+preview: bounce-loop
+images: { cover: "", gallery: [] }
+whatItIs: A soft looping motion that lifts an element a few pixels and drops it back with an eased ease-in-out, repeating forever to imply downward direction without demanding a click.
+whereToUse:
+  - Scroll-down chevrons or mouse hints at the bottom of a hero
+  - A subtle cue pointing toward the next section
+  - Floating action buttons inviting a tap
+whenNotToUse:
+  - Above critical reading content where motion competes for attention
+  - On many elements simultaneously, which reads as jitter rather than guidance
+related: [float-loop, pulse-loop, wiggle]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a CSS bounce loop on a chevron: translateY 0 to -10px and back,
+      ease-in-out, infinite, around 1.4s. Transform-only for performance.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a scroll-down cue: a downward chevron that gently bounces
+      forever. Use @keyframes bounce { 0%, 100% { transform: translateY(0) }
+      50% { transform: translateY(-10px) } } at 1.4s ease-in-out infinite.
+      Keep the amplitude small so it reads as a hint, not a jump. Animate
+      only transform. Disable under prefers-reduced-motion and mark the
+      icon aria-hidden since the label conveys meaning.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a continuous bounce for a scroll hint. Compare ease-in-out
+      (smooth float) versus a custom cubic-bezier that snaps at the bottom
+      for a more physical drop. Use translateY between 0 and -8px on an
+      infinite loop and explain why translateY beats animating top or
+      margin. Add a slight animation-delay if stacking with a fade-in.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ScrollCue component. Props: distance, duration. Animate
+      translateY in a keyframe at infinite ease-in-out. Wrap the whole
+      animation in a prefers-reduced-motion media query so it is fully
+      disabled when requested. Expose a paused prop via animation-play-state.
+      Provide TypeScript types and keep the icon aria-hidden with a
+      visually-hidden Scroll down label nearby.
+  - tool: v0
+    variant: detailed
+    body: |
+      Hero scroll cue: a centered ChevronDown that bounces. Tailwind
+      animate-bounce is too aggressive, so define a custom keyframe in the
+      config that moves translateY -8px at 50% over 1.4s ease-in-out
+      infinite. Add a motion-reduce variant that removes the animation.
+      Transform-only.
+  - tool: generic
+    variant: minimal
+    body: |
+      A downward arrow that gently bounces up and down forever. Move it a
+      few pixels up at the midpoint and back, easing smoothly, looping.
+      Use a vertical transform only.
+---
+
+## How it works
+
+A bounce loop animates a single property — `transform: translateY()` — between a resting `0` and a small negative offset, returning to the start at the end of each cycle. An `ease-in-out` timing function makes the rise and fall feel weighty and smooth, like a soft hover; swapping in a custom `cubic-bezier` can give a more physical, snapping drop. Keeping the amplitude tiny (6–10px) is what separates a *cue* from a distraction: the eye registers downward intent without the element appearing to leap. Because it is transform-only, the loop runs on the compositor with no layout or paint cost.
+
+## Build it
+
+```css
+.cue { animation: bounce 1.4s ease-in-out infinite; }
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+```
+
+## Tips & gotchas
+
+- **Honor `prefers-reduced-motion: reduce`** by removing the animation entirely — vestibular users can find repeating vertical motion nauseating.
+- An infinite bounce is **accessibility-sensitive and easily distracting**: limit it to one guidance element, keep amplitude small, and consider stopping it once the user scrolls or after a few seconds.
+- Animate `translateY` rather than `top`/`margin` so each frame stays on the GPU and avoids reflow.

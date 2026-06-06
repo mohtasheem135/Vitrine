@@ -1,0 +1,130 @@
+---
+slug: retrofuturism
+title: "Retro-Futurism"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: retrofuturism
+tags: [atomic, space-age, raygun-gothic, teal-orange, mid-century]
+summary: Mid-century space-age optimism rendered in atomic motifs, raygun gothic type, and teal-orange palettes.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: retrofuturism
+images: { cover: "", gallery: [] }
+whatItIs: A nostalgic vision of "the future as imagined in the past," blending atomic-age motifs, space-age curves, and raygun gothic lettering.
+whereToUse: [Sci-fi event branding, Nostalgic product launches, Themed entertainment sites]
+whenNotToUse: [Modern minimalist SaaS dashboards, Conservative financial brands]
+related: [mid-century-modern, synthwave, art-deco]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a retro-futurist CARD on cream #F2E8D5 with atomic-age teal #1FA8A0 and burnt
+      orange #E2622A, a starburst and atom-orbit accent, and a wide raygun gothic title with
+      a chrome edge. Make it feel like a 1950s vision of tomorrow.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full retro-futurism HERO section.
+      Palette: teal #1FA8A0, burnt orange #E2622A, mustard #E0A92E, cream #F2E8D5, charcoal #2B2B2B.
+      Type: wide raygun gothic headline with a chrome linear-gradient fill and thin charcoal outline.
+      Motifs: starbursts, boomerang shapes, orbiting electron rings, a faint dotted blueprint grid.
+      Layout: rounded space-age panels, a capsule CTA, supporting blurb and orbit decoration.
+      Keep body copy on flat cream or charcoal at 4.5:1 and give chrome headlines a solid fallback.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable retro-futurism CARD component.
+      Props: title, body, ctaLabel, accent (teal | orange | mustard), showOrbit.
+      Tokens: teal #1FA8A0, burnt orange #E2622A, mustard #E0A92E, cream #F2E8D5, charcoal #2B2B2B.
+      Borders: rounded space-age panel with a 2px accent ring and capsule button shape.
+      Shadows: soft inner highlight on buttons, a low panel drop shadow.
+      Type: raygun gothic title with chrome gradient fill; charcoal sans body.
+      Include starburst and atom-orbit SVG slots and a hover lift.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production retro-futurism DESIGN-TOKEN system.
+      Colors: teal #1FA8A0, burnt orange #E2622A, mustard #E0A92E, cream #F2E8D5, charcoal #2B2B2B.
+      Type scale: raygun gothic display 52/40/30, charcoal sans 16/14/12 labels.
+      Spacing: 4px base, 8 / 16 / 24 / 48 rhythm. Radius: 24 panels, 9999 capsules and orbits.
+      Elevation: low panel shadow ramp e1 to e3 plus a button inner highlight.
+      Recipes: starburst badge, boomerang shape, atom-orbit ring, capsule CTA, blueprint grid.
+      A11y: chrome headlines keep a solid fallback color, body on flat cream or charcoal at 4.5:1, orbital decor aria-hidden. Deliver responsive Tailwind.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a retro-futurism BUTTONS and INPUTS gallery.
+      Buttons: capsule primary in burnt orange #E2622A, teal #1FA8A0 secondary, mustard outline,
+      each with a soft inner highlight, plus hover and disabled states.
+      Inputs: cream #F2E8D5 fields with charcoal #2B2B2B labels, rounded space-age frame,
+      teal focus ring. Include an atom-orbit toggle and a starburst checkbox.
+      Use cream surfaces and keep all text above 4.5:1.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the PRICING section to a retro-futurism look.
+      Render tiers as rounded space-age cream #F2E8D5 panels with teal #1FA8A0 rings and a
+      burnt orange #E2622A Popular capsule badge. Set prices in a wide raygun gothic headline
+      with a chrome edge and add an atom-orbit accent per card. Reuse the existing pricing data
+      and grid; only swap presentation, tokens and classes.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a retro-futurism LOGIN screen.
+      Center a cream #F2E8D5 space-age panel with a teal #1FA8A0 ring and a starburst above the
+      title. Email and password inputs use charcoal labels and teal focus rings. The primary
+      sign-in is a burnt orange #E2622A capsule button with an inner highlight, beside a faint
+      atom-orbit motif. Keep all copy on flat surfaces above 4.5:1.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a retro-futurism UI on cream #F2E8D5 with teal #1FA8A0 and burnt orange #E2622A,
+      a wide raygun gothic headline, capsule buttons and atom-orbit and starburst motifs.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix retro-futurism with a Googie Roadside Sign twist. Keep the teal, burnt orange and
+      cream palette and raygun gothic type, but add an angled boomerang signpost, a neon-tube
+      outline on the headline, and a starburst-topped arrow pointing to the CTA.
+---
+
+## Origins & feel
+
+Retro-futurism captures how the 1940s through 1960s imagined the coming century: jet packs, ray guns, atoms, and gleaming rockets. Born from World's Fairs, sci-fi pulps, and Googie architecture, it radiates atomic-age optimism. The aesthetic, sometimes called raygun gothic, mixes streamlined space-age curves with mid-century color, evoking a tomorrow that never quite arrived but still feels thrillingly hopeful.
+
+## Signature traits
+
+- **Color:** Mid-century teal and burnt orange with mustard and cream, occasionally chrome accents.
+- **Type:** Wide, confident raygun gothic display faces, sometimes with metallic chrome fills.
+- **Shape-shadow-texture:** Starbursts, boomerangs, orbiting atom rings, smooth streamlined panels.
+- **Motifs:** Rockets, atoms, satellites, dotted blueprint grids, Googie signage.
+
+## How to build it
+
+```tsx
+<div className="relative overflow-hidden rounded-3xl bg-[#F2E8D5] p-10">
+  <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full
+                  border-2 border-[#1FA8A0]" />
+  <div className="absolute right-6 top-10 h-3 w-3 rounded-full bg-[#E2622A]" />
+  <h1 className="text-5xl font-black uppercase tracking-wide
+                 [background:linear-gradient(#fff,#9aa7ad)] bg-clip-text text-transparent
+                 [-webkit-text-stroke:1px_#2B2B2B]">
+    The Future
+  </h1>
+  <button className="mt-6 rounded-full bg-[#E2622A] px-6 py-2 font-bold text-white">
+    Launch
+  </button>
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines on sci-fi events, nostalgic launches, and themed entertainment wanting optimistic flair.
+- Chrome-gradient headlines can vanish at small sizes, so provide a solid color fallback for legibility.
+- Keep body copy on flat cream or charcoal at 4.5:1 contrast and mark orbital decor aria-hidden.
+
+## Applying it across surfaces
+- **Hero:** Wide raygun gothic headline with a chrome edge over starbursts and an atom-orbit grid.
+- **Cards:** Rounded space-age cream panels with teal rings and boomerang accents.
+- **Buttons & inputs:** Burnt orange capsule buttons and cream fields with teal focus rings.
+- **Pricing / Auth:** Tier panels and login frames carry a Popular capsule badge and orbit motif.

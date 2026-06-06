@@ -1,0 +1,101 @@
+---
+slug: parallax-scroll
+title: Parallax
+pillar: motion-animation
+category: scroll
+subcategory: parallax-scroll
+tags: [parallax, useScroll, useTransform, depth, layers]
+summary: Background and foreground layers move at different speeds to create a sense of depth while scrolling.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: parallax-scroll
+images: { cover: "", gallery: [] }
+whatItIs: A depth effect where multiple layers translate vertically at different rates, mapped from scroll progress via useScroll and useTransform.
+whereToUse:
+  - Hero banners where a background image drifts slower than the headline
+  - Editorial covers that want a layered, cinematic feel
+  - Product showcases separating a backdrop from a floating product shot
+whenNotToUse:
+  - Content-heavy pages where misaligned layers hurt readability
+  - Low-end or battery-sensitive devices sensitive to continuous transforms
+related: [scroll-reveal, scrollytelling, sticky-stack]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Framer Motion parallax hero. Use useScroll on the section
+      and useTransform to map scrollYProgress to a y offset, moving the background
+      slower than the foreground. Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a parallax section in React + TypeScript with Framer Motion.
+      Requirements:
+      - useScroll({ target: ref, offset: ["start end", "end start"] }) on the
+        section so progress runs from before-enter to after-exit.
+      - Background layer: useTransform(scrollYProgress, [0,1], ["-20%","20%"]).
+      - Foreground layer moves opposite or faster for depth contrast.
+      - Apply transforms to motion.div translateY only (GPU friendly).
+      - Skip the effect under useReducedMotion (static layers).
+      Tailwind for layout. Include two stacked layers and a headline.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a Framer Motion parallax hero in React. Use useScroll targeting the
+      hero ref with offset ["start end","end start"], then useTransform to map
+      scrollYProgress to multiple y values so each layer drifts at its own rate.
+      Keep transforms on the y axis for performance. Tailwind styling, and freeze
+      layers when prefers-reduced-motion is set.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Framer Motion parallax. useScroll with a
+      section ref and offset ["start end","end start"]. Derive per-layer y via
+      useTransform with configurable speed multipliers. Constrain transforms to
+      translateY (avoid layout-triggering props), set will-change on layers, and
+      cap motion under useReducedMotion. Make it SSR-safe and responsive. Tailwind
+      plus JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a parallax hero. A background image and a foreground card move at
+      different speeds as you scroll, using Framer Motion useScroll + useTransform
+      on y. Tailwind, full-bleed, responsive, reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make layered parallax where a background moves slower than foreground while
+      scrolling. Map scroll progress to vertical translate per layer (useScroll +
+      useTransform).
+---
+
+## How it works
+
+`useScroll` reports `scrollYProgress`, a 0→1 value tracking how far a target element has moved through the viewport. `useTransform` maps that progress onto a `y` value for each layer. Give layers different output ranges and they translate at different speeds — the background drifts slowly while the foreground moves faster, producing parallax depth. Transforms stay on the GPU-friendly `translateY`.
+
+## Build it
+
+```tsx
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+
+export function Parallax() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const bgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-20%", "20%"]);
+
+  return (
+    <div ref={ref} className="relative h-screen overflow-hidden">
+      <motion.div style={{ y: bgY }} className="absolute inset-0 bg-cover" />
+      <h1 className="relative z-10">Parallax</h1>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, collapse the transform range to a constant so layers sit still — `useReducedMotion` gates the output values.
+- `useScroll` reads scroll once per frame via the motion value loop, not a layout-thrashing scroll listener; keep transforms on `translate` only and avoid animating `top`/`margin`.
+- Set the `offset` to `["start end","end start"]` so progress spans the entire on-screen lifetime of the section rather than clipping early.

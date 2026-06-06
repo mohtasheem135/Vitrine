@@ -1,0 +1,70 @@
+---
+slug: topographic
+title: Topographic
+pillar: visual-effects
+category: patterns-textures
+subcategory: topographic
+tags: [topographic, contour, lines, radial, css]
+summary: Concentric contour rings drawn with repeating-radial-gradient to evoke a topographic map texture.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: topographic
+images: { cover: "", gallery: [] }
+whatItIs: A map-like contour texture where a repeating-radial-gradient draws evenly spaced concentric rings around a point, like elevation lines.
+whereToUse:
+  - Outdoor, travel, or data-mapping hero sections
+  - Backgrounds that want an organic, cartographic feel
+  - Decorative panels behind large headings
+whenNotToUse:
+  - Behind dense text where ring lines compete for attention
+  - When a simple linear texture suits the layout better
+related: [radial-gradient, grid-pattern, stripes]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a CSS topographic background using a repeating-radial-gradient for concentric contour lines.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a topographic contour background with a repeating-radial-gradient that draws thin concentric rings using hard color stops. Make the ring color, ring spacing, and center position easy to adjust, and keep the lines faint so any content layered on top stays readable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Give me a reusable topographic CSS recipe. Use repeating-radial-gradient(circle at 50% 50%, transparent 0 18px, #cbd5e1 18px 19px) so a 1px ring repeats every 19px outward from the center, forming contour lines. Explain how the paired radius stops set ring spacing and line weight, and how moving the center at value shifts the contours.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production topographic texture themed with CSS variables. Expose --contour-line, --contour-gap, and a center position, and drive a repeating-radial-gradient from them. Add a mask vignette so rings fade outward, and verify the line tint keeps low contrast over content so text stays legible in light and dark themes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React hero with a Tailwind topographic background. Use an arbitrary bg-[repeating-radial-gradient(...)] with transparent then thin line stops to make contour rings, behind slotted children. Keep ring tint faint for contrast over content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a topographic contour background with a repeating-radial-gradient.
+---
+
+## How it works
+
+`repeating-radial-gradient` repeats a radial color sequence outward from a center. By keeping most of each step transparent and adding a single thin colored band with hard stops, each repetition draws one ring. Because the gradient repeats at a fixed radius interval, you get evenly spaced concentric contours, like elevation lines on a map. The center position controls where the rings originate.
+
+## Build it
+
+```css
+.topo {
+  background-color: #ffffff;
+  background-image: repeating-radial-gradient(
+    circle at 50% 50%,
+    transparent 0 18px,
+    #cbd5e1 18px 19px
+  );
+}
+```
+
+## Tips & gotchas
+
+- The transparent range sets ring spacing; the narrow colored range sets line weight, keep it around 1px for fine contours.
+- Keep the ring tint low-contrast so the texture supports rather than fights content above it.
+- One gradient tiles for free, so use a mask vignette to fade rings outward instead of stacking layers.

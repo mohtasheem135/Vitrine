@@ -1,0 +1,79 @@
+---
+slug: duotone-image
+title: Duotone Image
+pillar: visual-effects
+category: image-treatments
+subcategory: duotone-image
+tags: [duotone, filter, mix-blend-mode, grayscale, color]
+summary: Map a photo onto two brand colors by stacking a grayscale base with a colored mix-blend overlay.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: duotone-image
+images: { cover: "", gallery: [] }
+whatItIs: A treatment that collapses an image to two tones — a shadow color and a highlight color — using grayscale plus blend modes or an SVG feColorMatrix gradient map.
+whereToUse:
+  - Editorial hero images that must match a strict brand palette
+  - Team or portfolio grids where consistency matters more than realism
+  - Marketing sections layering text over photography
+whenNotToUse:
+  - When accurate product or skin-tone color is required
+  - On busy collages where two tones flatten important detail
+related: [grayscale-hover, mix-blend, duotone-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a duotone image card. Wrap an <img> with filter grayscale(1) contrast(1.1),
+      then overlay a div of a purple-to-orange linear-gradient with mix-blend-mode screen.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a duotone image component. Render the photo with filter grayscale(1) brightness(1.05)
+      so it becomes the luminance map. Stack two absolutely positioned gradient overlays — one with
+      mix-blend-mode multiply tinting shadows in deep indigo, one with mix-blend-mode screen tinting
+      highlights in warm coral. Keep the wrapper relative and overflow-hidden so blends clip to the frame.
+      Expose shadow and highlight color props.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable React Duotone component with props src, alt, shadow, highlight. Use exact CSS —
+      img { filter grayscale(1) contrast(1.1) } and two ::before / sibling overlays using
+      mix-blend-mode multiply and screen with background built from the shadow and highlight props.
+      Show the full tsx plus CSS module.
+  - tool: gemini
+    variant: production
+    body: |
+      Production duotone image. Provide an SVG feColorMatrix fallback for browsers without reliable
+      mix-blend-mode. Ensure the <img> keeps a meaningful alt attribute. Add loading lazy and decoding async
+      for perf, and document that the effect is purely decorative so it never hides content from assistive tech.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Tailwind duotone image card. Apply grayscale contrast-125 on the img, then absolutely
+      positioned overlays with mix-blend-multiply and mix-blend-screen carrying a bg-gradient between two
+      arbitrary color values. Round the corners and clip with overflow-hidden.
+  - tool: generic
+    variant: minimal
+    body: |
+      Tint a grayscale image with two colors using stacked gradient overlays and mix-blend-mode.
+---
+
+## How it works
+
+A duotone effect remaps every pixel's brightness onto a two-color ramp. First the photo is desaturated with `filter: grayscale(1)` so only luminance remains. Then colored layers are blended on top: a `mix-blend-mode: multiply` overlay darkens shadows toward one hue, while a `mix-blend-mode: screen` overlay lifts highlights toward another. The browser composites both against the grayscale base to produce the classic two-tone look. An SVG `feColorMatrix` gradient map achieves the same result in a single filter when blend support is shaky.
+
+## Build it
+
+```css
+.duotone { position: relative; overflow: hidden; }
+.duotone img { filter: grayscale(1) contrast(1.1); display: block; }
+.duotone::before, .duotone::after { content: ""; position: absolute; inset: 0; }
+.duotone::before { background: #1e1b4b; mix-blend-mode: multiply; }
+.duotone::after { background: #fb7185; mix-blend-mode: screen; }
+```
+
+## Tips & gotchas
+
+- Keep a real `<img alt="...">` — the duotone is decorative, so the alt must still describe the photo for screen readers.
+- `mix-blend-mode` is GPU-accelerated but forces a stacking context; add `loading="lazy"` and `decoding="async"` so heavy hero images don't block paint.
+- Test contrast: deep multiply colors can crush detail, so tune `contrast()` rather than stacking more overlays.

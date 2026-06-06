@@ -1,0 +1,151 @@
+---
+slug: local-vs-global-state
+title: Local vs Global State
+pillar: frontend-architecture
+category: state-management
+subcategory: local-vs-global-state
+tags: [state, react, architecture, scope, colocation]
+summary: Deciding which state lives inside one component and which is shared app-wide, and why reaching for global state too early hurts.
+difficulty: intermediate
+stack: [react, typescript]
+preview: local-vs-global-state
+images:
+  cover: ""
+  gallery: []
+whatItIs: A decision discipline for placing each piece of state at the narrowest scope that still satisfies every reader, so most state stays local and only genuinely shared values become global.
+whereToUse:
+  - A form input or toggle used by a single component
+  - Auth, theme, or feature flags read across many routes
+  - Deciding where a new piece of state should be introduced
+whenNotToUse:
+  - When the value is server data that a cache library should own
+  - When two siblings need the same value and lifting one level suffices
+related: [lifting-state-up, context-pattern, external-store]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain how to decide whether a piece of React state should be local to a
+      component or global to the app. Give a short checklist and a TypeScript example
+      of each.
+  - tool: claude
+    variant: detailed
+    body: |
+      Walk me through the local-vs-global state decision in React + TypeScript.
+      Define the scopes (component-local, lifted, context, external store, URL,
+      server cache). Give a decision flow that starts local and only promotes when a
+      second reader appears. Show a typed example where a modal's open state stays
+      local while the current user is global, and explain the cost of premature
+      globalization.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a small React + TypeScript example demonstrating local vs global
+      state. Keep a search input local with useState, share the authenticated user
+      via a typed context, and explain in comments why each choice was made. Include a
+      checklist for promoting state from local to global.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for choosing state scope in a React + TypeScript app.
+      Cover edge cases such as derived values that should not be stored, server data
+      that belongs in a cache, and state that belongs in the URL. Include guidance on
+      avoiding a single mega-store, plus a test outline that asserts local state does
+      not leak across unrelated components.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor state in my repo. Find useState and context usage that has drifted to
+      the wrong scope. Move single-reader state back into its component, lift state
+      that two siblings share to their common parent, and only keep truly app-wide
+      values in context. Preserve types and behavior and explain each move.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain when React state should be local versus global, with a short decision
+      checklist and one example of each.
+---
+
+## What it is
+
+Every piece of state in a React app has a natural **scope** — the set of components
+that need to read or write it. Local-vs-global state is the discipline of placing each
+value at the narrowest scope that still serves all its readers. Most state is local to
+one component; a small minority is genuinely shared and earns a global home.
+
+## The analogy
+
+Think of state like supplies in a building. A stapler belongs on your own desk, not in
+the lobby. Putting every desk's stapler in a shared lobby cabinet means every trip
+crosses the whole floor, everyone competes for the same drawer, and a change in one
+person's needs disturbs all. The lobby is for things everyone truly shares — the fire
+exits, the clock. Global state is the lobby cabinet. Keep it small.
+
+## Why it matters
+
+The core principle is **colocation**: state should live as close as possible to where
+it is used. Colocation keeps reasoning local — you can understand a component without a
+map of the whole app. It also supports **minimizing shared mutable state**: the fewer
+places that can change a value, the fewer ways it can break. Premature globalization
+violates both. It couples unrelated components, widens re-render blast radius, and turns
+a simple feature into an app-wide concern. A related principle is **single source of
+truth**: if a value is global, exactly one store should own it.
+
+## How it works
+
+Start local. Promote only when a second reader genuinely appears.
+
+```tsx
+// Naive: a single mega-context holds everything, so every component re-renders
+// when anything changes and the modal's open state is now app-wide concern.
+type AppState = { user: User | null; modalOpen: boolean; searchTerm: string };
+const AppContext = createContext<AppState | null>(null);
+```
+
+```tsx
+// Better: keep single-reader state local. The search input owns its own value.
+function Search() {
+  const [term, setTerm] = useState("");
+  return <input value={term} onChange={(e) => setTerm(e.target.value)} />;
+}
+```
+
+```tsx
+// Global only for genuinely shared values, with one owner.
+type AuthValue = { user: User | null; signOut: () => void };
+const AuthContext = createContext<AuthValue | null>(null);
+
+export function useAuth(): AuthValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  return ctx; // the single source of truth for the current user
+}
+```
+
+## Real-world examples
+
+`useState`/`useReducer` cover the local case — the vast majority of state. **Context**
+distributes a small set of cross-cutting values like the authenticated user, theme, or
+locale. **Redux Toolkit**, **Zustand**, and **Jotai** are external stores for shared
+client state that outgrows context. **React Query**/**TanStack Query** and **SWR** own
+server data, which is not really client state at all. **URLSearchParams**/**nuqs** keep
+shareable, linkable state such as filters and tabs in the URL. The skill is matching the
+value to the right tool rather than defaulting everything to one global store.
+
+## When to reach for it (and when not)
+
+Apply the discipline always — it is a way of thinking, not a library. Begin with local
+state and promote when a real second reader appears. Do not globalize on a hunch that
+something "might be needed elsewhere". And do not put server data in a client store; let
+a cache library own it.
+
+## Pitfalls
+
+- **Premature globalization.** Moving state up "just in case" couples components that
+  were independent and inflates re-renders.
+- **The mega-store.** One context or store holding everything means any change can
+  re-render the whole tree.
+- **Storing derived values.** If a value can be computed from others, compute it; do not
+  give it a second source of truth.
+- **Mislabeling server data as global client state.** Fetched data has staleness and
+  invalidation needs that a plain store ignores.

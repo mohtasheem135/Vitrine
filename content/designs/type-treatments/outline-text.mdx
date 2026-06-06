@@ -1,0 +1,72 @@
+---
+slug: outline-text
+title: Outline / Stroke Text
+pillar: typography
+category: type-treatments
+subcategory: gradient-outline-stroke-text
+tags: [text, outline, stroke, typography, hollow]
+summary: Hollow headline type using a text stroke with transparent fill — bold, editorial, and great over imagery.
+difficulty: beginner
+stack: [react, tailwind, css]
+preview: outline-text
+images:
+  cover: ""
+  gallery: []
+whatItIs: Text rendered as an outline by setting a `-webkit-text-stroke` and a transparent fill, optionally filling on hover.
+whereToUse:
+  - Oversized display headlines
+  - Editorial / fashion / poster aesthetics
+  - Layering type over photos or video
+whenNotToUse:
+  - Small text or body copy (illegible)
+  - Low-contrast backgrounds (the thin stroke vanishes)
+related: [gradient-text, text-split-reveal, mesh-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create hollow "outline" heading text in CSS: color transparent +
+      -webkit-text-stroke: 1.5px currentColor. Make it large and bold. Optionally
+      fill the text on hover with a transition.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an OutlineText component (React + Tailwind/CSS):
+      - text-transparent with style WebkitTextStroke: '1.5px #fff'.
+      - Large, extrabold, tight tracking.
+      - Variant that transitions to a solid fill on hover (animate the fill color
+        and reduce stroke).
+      - Provide strokeWidth and color props.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement OutlineText in React + TypeScript with a solid-color fallback where
+      -webkit-text-stroke is unsupported, an option to combine stroke with a
+      gradient fill, and guidance on minimum size/contrast for legibility. Keep it
+      real selectable text (not an image) for accessibility and SEO.
+---
+
+## How it works
+
+Set the text `color` to transparent and add a `-webkit-text-stroke`. The glyphs
+render as hollow outlines. A hover variant can transition to a solid fill for a
+nice reveal. The text stays real and selectable.
+
+```tsx
+<h1 className="text-6xl font-extrabold text-transparent"
+    style={{ WebkitTextStroke: "1.5px #fff" }}>
+  OUTLINE
+</h1>
+```
+
+```css
+/* fill on hover */
+.outline:hover { color: #fff; -webkit-text-stroke-width: 0; transition: .3s; }
+```
+
+## Tips & accessibility
+
+- Use it **big and bold** — thin strokes need large glyphs to read.
+- Ensure the stroke color has strong **contrast** with the background.
+- It's still real text — keep it as an `<h1>`/`<h2>` for **SEO + screen readers**.
+- Provide a **solid fallback** for browsers lacking `-webkit-text-stroke`.

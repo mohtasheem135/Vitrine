@@ -1,0 +1,92 @@
+---
+slug: heartbeat
+title: Heartbeat
+pillar: motion-animation
+category: attention-loops
+subcategory: heartbeat
+tags: [heartbeat, pulse, scale, loop, keyframes]
+summary: A double-thump scale pulse that mimics a real heartbeat to draw warm, organic attention to a like, favorite, or live element.
+difficulty: beginner
+stack: [css, tailwind]
+preview: heartbeat
+images: { cover: "", gallery: [] }
+whatItIs: A looping scale animation that beats twice in quick succession then rests, recreating the lub-dub rhythm of a heart so an icon feels alive and emotionally inviting.
+whereToUse:
+  - A like or favorite heart inviting interaction
+  - A live or "now" indicator that should feel organic
+  - A donation or health element where warmth matters
+whenNotToUse:
+  - On many elements at once, which feels frantic rather than warm
+  - Where a steady mechanical pulse already fits better than an organic beat
+related: [pulse-loop, like-heart-burst, wiggle]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a heartbeat: two quick scale bumps (1 to 1.25) close together,
+      then a longer rest, looping. ease-in-out, ~1.4s. Transform-only.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a heartbeat pulse on a heart icon. The rhythm is two beats then
+      a pause: @keyframes heartbeat { 0% { transform: scale(1) }
+      14% { transform: scale(1.25) } 28% { transform: scale(1) }
+      42% { transform: scale(1.2) } 56%, 100% { transform: scale(1) } }
+      at 1.4s ease-in-out infinite. The clustered keyframes early plus the
+      flat tail create the lub-dub-rest feel. Scale only. Disable under
+      prefers-reduced-motion and mark the icon aria-hidden.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a heartbeat animation. The trick is keyframe spacing: two
+      scale peaks bunched in the first ~half of the timeline, then a long
+      flat stretch to 100% for the rest between beats. Use ease-in-out and
+      a modest scale (1.2 to 1.25) so it reads as a pulse, not a throb.
+      Explain why uneven keyframe distribution, not equal spacing, sells
+      the lub-dub. Transform-only and infinite.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Heartbeat component. Props: scale, duration. Applies an
+      infinite ease-in-out keyframe with two clustered scale peaks and a
+      flat rest. Disable the loop under prefers-reduced-motion via a media
+      query and render the static icon. Add a paused prop using
+      animation-play-state. Provide TypeScript types and keep the icon
+      aria-hidden so the beat is not announced.
+  - tool: v0
+    variant: detailed
+    body: |
+      Like button with a heartbeat. Tailwind: define a heartbeat keyframe
+      with scale peaks at 14% and 42% and a flat tail, 1.4s ease-in-out
+      infinite, in the config. Apply to the Heart icon. Add a motion-reduce
+      variant that removes the animation. Scale-only, transform-based.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a heart icon beat like a real heartbeat: two quick size pulses
+      close together, then a pause, repeating forever. Scale it up slightly
+      and back, using scale only.
+---
+
+## How it works
+
+A heartbeat differs from a plain pulse by its **rhythm**: two quick scale bumps in close succession (the "lub-dub"), followed by a longer flat rest before the cycle repeats. You achieve this not with evenly spaced keyframes but by **clustering** the two `scale()` peaks in the first portion of the timeline and holding `scale(1)` across the remaining stretch. A modest scale (1.2–1.25) and `ease-in-out` keep it reading as a warm beat rather than a throb. It loops infinitely and changes only `transform: scale()`, so it stays GPU-composited.
+
+## Build it
+
+```css
+.heartbeat { animation: heartbeat 1.4s ease-in-out infinite; }
+@keyframes heartbeat {
+  0%        { transform: scale(1); }
+  14%       { transform: scale(1.25); }
+  28%       { transform: scale(1); }
+  42%       { transform: scale(1.2); }
+  56%, 100% { transform: scale(1); }
+}
+```
+
+## Tips & gotchas
+
+- **Respect `prefers-reduced-motion: reduce`** — stop the beat and show the static icon, since a constant pulsing element can be distracting or uncomfortable.
+- This is an **infinite, accessibility-sensitive loop**: use a single heartbeat sparingly, never a wall of them, and ideally allow it to pause (`animation-play-state`) so it does not pull focus forever.
+- The lub-dub comes from **uneven keyframe spacing** plus the flat tail — equal spacing flattens it into an ordinary pulse. Animate `scale` only.

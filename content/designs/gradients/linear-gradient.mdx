@@ -1,0 +1,69 @@
+---
+slug: linear-gradient
+title: Linear Gradient
+pillar: visual-effects
+category: gradients
+subcategory: linear-gradient
+tags: [gradient, css, background, color, ui]
+summary: A directional blend of two or more colors along a straight axis defined by an angle.
+difficulty: beginner
+stack: [css, tailwind]
+preview: linear-gradient
+images:
+  cover: ""
+  gallery: []
+whatItIs: A background that transitions smoothly between color stops along a single straight line set by an angle or side keyword.
+whereToUse:
+  - Hero and section backgrounds that need depth without imagery
+  - Buttons and cards that want a subtle two-tone fill
+  - Overlays on photos to keep text legible
+whenNotToUse:
+  - When you need a centered glow or vignette, where radial fits better
+  - When a flat brand color is required for strict accessibility tokens
+related: [radial-gradient, animated-gradient, grainy-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      id: minimal tool: claude label: Quick prompt body: | Give me a CSS linear-gradient background that goes 135deg from #6366f1 to #ec4899. Apply it to a full-width hero div. Keep it to a single background property.
+  - tool: claude
+    variant: detailed
+    body: |
+      id: detailed tool: claude label: Hero background body: | Build a hero section background using a CSS linear-gradient. Requirements: - Use linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #ec4899 100%) with three stops. - Make the gradient cover the full viewport height with min-height 100vh. - Layer a semi-transparent dark linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.4)) on top so headline text stays readable. - Center white heading and subhead over it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      id: detailed tool: chatgpt label: Reusable util body: | Create a reusable React GradientBox component. Props: from (hex), to (hex), angle (number, default 135), and an optional mid stop. Render a div whose style sets background to linear-gradient with those values, e.g. background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%). Expose a className passthrough and forward refs. Include TypeScript types.
+  - tool: gemini
+    variant: production
+    body: |
+      id: production tool: gemini label: Production body: | Ship a production linear-gradient hero. - Define stops via CSS custom properties so themes can swap colors. - Provide a solid background-color fallback (#4f46e5) for old browsers before the gradient line. - Gradients are static so no prefers-reduced-motion concern, but if you add motion gate it. - Verify text contrast over the lightest stop hits WCAG AA (4.5:1); darken the overlay if not.
+  - tool: v0
+    variant: detailed
+    body: |
+      id: detailed tool: v0 label: Showcase body: | Generate a v0 showcase page displaying eight linear-gradient swatches in a grid. Each card shows the gradient (varying angles and stop counts), its label, and the exact linear-gradient() CSS in a copyable code block. Include one angle slider demo.
+  - tool: generic
+    variant: minimal
+    body: |
+      id: minimal tool: generic label: One-shot body: | Write CSS for a 90deg linear-gradient from #06b6d4 to #3b82f6 applied to .banner as the background.
+---
+
+## How it works
+
+`linear-gradient()` paints color along a straight line. The first argument is the direction — either an angle like `135deg` (0deg points up, increasing clockwise) or a keyword like `to right`. After that come color stops, each an optional position: `#4f46e5 0%, #ec4899 100%`. The browser interpolates between adjacent stops, so closely spaced stops create sharp bands while far ones blend softly. It is purely a paint operation on the background layer, so it is cheap and resolution-independent.
+
+## Build it
+
+```css
+.hero {
+  min-height: 100vh;
+  background-color: #4f46e5; /* fallback */
+  background-image: linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #ec4899 100%);
+}
+```
+
+## Tips & gotchas
+
+- Add a `background-color` fallback before the gradient for ancient browsers and during paint.
+- Banding shows on subtle two-stop blends; a faint noise overlay or a third mid stop hides it.
+- Check text contrast against the lightest stop, not the average, to hit WCAG AA.

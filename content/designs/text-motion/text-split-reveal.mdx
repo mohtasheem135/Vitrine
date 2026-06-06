@@ -1,0 +1,82 @@
+---
+slug: text-split-reveal
+title: Text Split Reveal
+pillar: motion-animation
+category: text-motion
+subcategory: split-char-reveal
+tags: [text, animation, stagger, reveal, framer-motion]
+summary: A headline that animates in word-by-word (or letter-by-letter) with a staggered rise-and-fade.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: text-split-reveal
+images:
+  cover: ""
+  gallery: []
+whatItIs: A heading split into words/characters that each animate from offset+transparent to in-place, staggered by index.
+whereToUse:
+  - Hero headlines
+  - Section intros on scroll
+  - Loading-to-content transitions
+whenNotToUse:
+  - Body/paragraph text (slows reading)
+  - Frequently re-rendered or changing strings
+related: [magnetic-button, aurora-background]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + framer-motion component that splits a heading into words
+      and animates each word from y:20, opacity:0 to y:0, opacity:1 with a stagger
+      using a parent variant + staggerChildren.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a SplitReveal component (React + TypeScript + framer-motion):
+      - Props: text, as (tag), by ('word' | 'char'), stagger, delay.
+      - Split the text, wrap each token in an inline-block motion.span.
+      - Parent uses variants with staggerChildren; children rise + fade in.
+      - Trigger on mount or when in view (whileInView).
+      - Preserve spaces and avoid breaking words awkwardly.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement an accessible SplitReveal in React + TypeScript. Render the full
+      text in a visually-hidden element for screen readers and aria-hidden the
+      animated tokens, so assistive tech reads the heading normally. Respect
+      prefers-reduced-motion (render instantly). Memoize the split. Document
+      layout-shift avoidance.
+---
+
+## How it works
+
+Split the string into tokens, wrap each in an `inline-block` `motion.span`, and
+drive them from a **parent variant** that sets `staggerChildren`. Each child rises
+from a small `y` offset while fading in.
+
+```tsx
+"use client";
+import { motion } from "framer-motion";
+
+const parent = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
+const child = {
+  hidden: { y: 20, opacity: 0 },
+  show: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 300, damping: 24 } },
+};
+
+export function SplitReveal({ text }: { text: string }) {
+  return (
+    <motion.h2 variants={parent} initial="hidden" animate="show" className="text-4xl font-bold">
+      {text.split(" ").map((w, i) => (
+        <motion.span key={i} variants={child} className="mr-2 inline-block">{w}</motion.span>
+      ))}
+    </motion.h2>
+  );
+}
+```
+
+## Tips
+
+- Keep stagger around **0.04–0.08s** per token.
+- For accessibility, expose the full string to screen readers and `aria-hidden`
+  the animated tokens.
+- Use `whileInView` to trigger on scroll instead of mount.

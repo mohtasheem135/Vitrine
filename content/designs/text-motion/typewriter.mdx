@@ -1,0 +1,96 @@
+---
+slug: typewriter
+title: Typewriter
+pillar: motion-animation
+category: text-motion
+subcategory: typewriter
+tags: [typewriter, text, caret, steps, typing]
+summary: Text that types out one character at a time with a blinking caret, mimicking a terminal or live-typing effect.
+difficulty: beginner
+stack: [css, tailwind]
+preview: typewriter
+images: { cover: "", gallery: [] }
+whatItIs: A typing animation where characters appear sequentially as if typed in real time, usually paired with a blinking block or bar caret at the end of the visible text.
+whereToUse:
+  - Hero headlines that reveal a tagline word by word
+  - Terminal or code-style UI mockups and landing demos
+  - Onboarding hints that draw attention to a single line of copy
+whenNotToUse:
+  - Long paragraphs where slow reveal frustrates readers
+  - Content that must be instantly scannable or SEO-critical above the fold
+related: [text-scramble, word-stagger, kinetic-typography]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a typewriter effect that types a string character-by-character
+      with a blinking caret at the end. Use a CSS steps() animation on width
+      with a monospace font, or a JS interval that slices the string.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a React typewriter component for the text "Build faster.".
+      Use a JS interval (or useEffect with setTimeout) to reveal one char
+      every 70ms by slicing the source string into state. Render a caret
+      span (a 1ch-wide block) that blinks via a CSS keyframe toggling
+      opacity 1 -> 0 on a 1s steps(2) loop. Pause ~600ms once the line is
+      complete. Expose props for text, speed, and caret character. Keep the
+      full string in an aria-label so screen readers read it instantly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a pure-CSS typewriter for a single fixed line. Wrap the text
+      in an element with white-space: nowrap and overflow: hidden, then
+      animate width from 0 to its full character count using
+      steps(N, end) where N is the number of characters. Add a right border
+      as the caret and animate border-color with a separate blink keyframe.
+      Note the ch-unit width trick and the monospace requirement.
+  - tool: gemini
+    variant: production
+    body: |
+      Production typewriter hook useTypewriter(text, { speed, startDelay }).
+      Track an index with requestAnimationFrame timestamps so timing stays
+      stable across frame rates. Return the visible substring plus a done
+      flag. Respect prefers-reduced-motion by returning the full text
+      immediately. Clean up the rAF loop on unmount. Provide TypeScript types
+      and a caret component with a blink that pauses while typing.
+  - tool: v0
+    variant: detailed
+    body: |
+      Typewriter hero: large heading types "Ship it." then a blinking caret
+      stays. Tailwind only — font-mono, tracking-tight. Use a steps() width
+      animation and an after: pseudo caret element. Include a reduced-motion
+      variant that shows the final text with no animation.
+  - tool: generic
+    variant: minimal
+    body: |
+      Type a string out one character at a time with a blinking caret.
+      Reveal a new character on a fixed interval and loop the caret opacity.
+---
+
+## How it works
+
+A typewriter reveals the source string progressively. Two common approaches: a **CSS `steps()`** animation that grows the container `width` from `0` to its full `ch` count (one step per character) on a `white-space: nowrap` monospace element, or a **JS interval** that increments an index and renders `text.slice(0, i)` into state. A caret — a block or bar — sits at the visible edge and blinks via a separate `opacity` keyframe so the cursor pulse is independent of the typing speed.
+
+## Build it
+
+```tsx
+function useTypewriter(text: string, speed = 70) {
+  const [out, setOut] = useState("");
+  useEffect(() => {
+    let i = 0;
+    const id = setInterval(() => {
+      setOut(text.slice(0, ++i));
+      if (i >= text.length) clearInterval(id);
+    }, speed);
+    return () => clearInterval(id);
+  }, [text, speed]);
+  return out;
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, skip the loop and render the full string instantly so the line is readable.
+- **Accessibility:** put the complete text in an `aria-label` (and `aria-hidden` the animated nodes) so screen readers announce the whole sentence at once, not one letter at a time.
+- The CSS `steps()` route needs a **monospace** font and exact `ch` width, otherwise characters clip; the JS route works with any font.

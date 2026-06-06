@@ -1,0 +1,147 @@
+---
+slug: video-bg-hero
+title: Video / Background Hero
+pillar: sections-blocks
+category: heroes
+subcategory: video-bg-hero
+tags: [hero, video, background, overlay, contrast]
+summary: A full-bleed video or gradient background with a darkening overlay, a centered white headline, and a play button that keeps text readable over moving media.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: video-bg-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: An immersive full-bleed hero where a looping video or rich gradient fills the background and the message sits centered on top. A contrast overlay sits between the media and the text so the headline stays legible no matter what frame is playing.
+whereToUse:
+  - Brand, agency, and lifestyle sites that lead with mood
+  - Event, film, or product reveals with atmospheric footage
+  - Landing pages that want an emotional first impression
+whenNotToUse:
+  - When the page must stay lightweight on slow connections
+  - When dense information needs to be readable above the fold
+related: [gradient-mesh-hero, centered-hero, screenshot-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a full-bleed background hero in React and Tailwind. Use an absolutely
+      positioned background (a looping muted video or a gradient) with a dark overlay,
+      then center a white headline, subcopy, and a play button on top. Ensure text
+      contrast and use semantic HTML.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained Video / Background Hero as a React + Tailwind
+      component. Requirements:
+      - A relative <section> at least min-h-[80vh] with overflow hidden.
+      - An absolutely positioned, object-cover background layer: a muted, looping,
+        autoplaying, playsInline <video> with a poster, falling back to a gradient.
+      - A dark gradient overlay (e.g. black/50 to black/20) between media and content
+        for contrast.
+      - Centered content above the overlay: an <h1>, subcopy, and a round play button
+        with an accessible label that reveals the trailer.
+      - White text with a subtle drop shadow for legibility.
+      - Realistic placeholder copy for a travel brand and a descriptive video aria-label.
+      Return one component with no dependencies beyond React, Tailwind, and lucide-react.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in two sentences why a background video hero needs a contrast overlay, then
+      build it. Output one React + Tailwind component: a full-bleed section with a muted
+      looping autoplay video (object-cover) behind a dark gradient overlay, with a
+      centered white headline, subcopy, and a circular play button. Keep text readable
+      with the overlay and a text shadow, make it responsive, and use semantic HTML with
+      an accessible label on the play button.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready VideoHero component in React with TypeScript and
+      Tailwind. Type the props: title, subtitle, videoSrc, posterSrc, and onPlay handler.
+      Render a min-h-screen <section> with an object-cover background <video> (muted,
+      loop, autoPlay, playsInline, with poster) and a dark gradient overlay for contrast.
+      Respect prefers-reduced-motion by pausing the video and showing the poster instead.
+      Handle edge cases: missing videoSrc (fall back to a gradient background) and a
+      failed video load. Provide a labeled circular play button, ensure WCAG-AA contrast
+      via the overlay, link the section to its h1 with aria-labelledby, and supply default
+      props so it renders unconfigured.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a cinematic, dark-mode-native Video Background Hero. Full-bleed looping video
+      under a layered overlay (a dark vertical gradient plus a faint vignette) so white
+      text pops. Centered: an oversized headline with a soft drop shadow, light muted
+      subcopy, and a glassy circular play button with a play glyph that scales up on hover.
+      Tasteful, moody palette. Responsive: huge type on desktop, tighter on mobile, with
+      the play button always tappable. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind hero with a full-bleed looping
+      background video (or gradient fallback), a dark overlay for contrast, and a centered
+      white headline, subcopy, and circular play button. Use semantic HTML and placeholders.
+---
+
+## What it is
+
+A Video / Background Hero fills the viewport with a looping video or a rich gradient and lays the message on top. A darkening overlay sits between the media and the text, which is the non-negotiable trick that keeps a white headline readable no matter which frame of the video is on screen.
+
+## Build it
+
+```tsx
+import { Play } from "lucide-react";
+
+export default function VideoBgHero() {
+  return (
+    <section
+      aria-labelledby="hero-title"
+      className="relative flex min-h-[80vh] items-center justify-center overflow-hidden"
+    >
+      {/* Background media (video, with a gradient as the visible fallback) */}
+      <video
+        className="absolute inset-0 h-full w-full object-cover"
+        autoPlay
+        loop
+        muted
+        playsInline
+        poster="https://placehold.co/1280x720/png"
+        aria-label="Aerial footage of a coastline at sunset"
+      >
+        <source src="/media/coast.mp4" type="video/mp4" />
+      </video>
+      <div
+        className="absolute inset-0 bg-gradient-to-b from-slate-900/40 via-slate-900/50 to-slate-900/70"
+        aria-hidden="true"
+      />
+
+      {/* Foreground content */}
+      <div className="relative mx-auto max-w-2xl px-6 text-center">
+        <h1
+          id="hero-title"
+          className="text-balance text-4xl font-bold tracking-tight text-white drop-shadow sm:text-6xl"
+        >
+          Find your next escape
+        </h1>
+        <p className="mx-auto mt-5 max-w-lg text-lg text-white/80 drop-shadow">
+          Hand-picked stays in the world's most beautiful places, booked in minutes.
+        </p>
+        <button
+          type="button"
+          className="mt-9 inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          aria-label="Play the destination trailer"
+        >
+          <Play className="h-6 w-6 translate-x-0.5" aria-hidden="true" />
+        </button>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- The overlay is what makes the text accessible. Tune its opacity until the headline clears WCAG-AA contrast against the brightest frame of the video, not just a dark one.
+- Always set `muted`, `playsInline`, and `loop` on the video — browsers block autoplay for unmuted video, and `playsInline` stops iOS from going fullscreen.
+- Honor `prefers-reduced-motion` by pausing the video and showing the `poster`; some users get motion sick from looping footage.
+- Gotcha: background video is heavy. Provide a poster image so the hero renders instantly, and consider skipping the video entirely on slow connections or small screens.
+- Give the play button a real `aria-label` and a visible focus ring — an icon-only control with no text is invisible to assistive tech otherwise.

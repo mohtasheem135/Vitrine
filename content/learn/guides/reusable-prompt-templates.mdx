@@ -1,0 +1,89 @@
+---
+slug: reusable-prompt-templates
+title: Reusable Prompt Templates
+summary: Build personal scaffolds you paste every time so the boring parts of a prompt are already written and only the variables change.
+kind: guide
+order: 10
+tags: [workflow, templates, reuse, productivity]
+---
+
+If you write the same constraints into every prompt by hand, you will eventually forget one — usually the reduced-motion guard, right before you ship. The fix is to stop writing prompts from zero. Keep a small set of templates: a constraints block you always paste, a component scaffold with variables to swap, and a review prompt. The repeatable parts stay consistent and correct; you only think about what is actually different this time.
+
+## A personal constraints block
+
+This is the highest-leverage template. It encodes your quality bar once, so every prompt inherits it. Write it to your stack and standards, save it, paste it at the end of any UI prompt:
+
+```text
+Constraints (apply to all of the above):
+- Stack: React + Tailwind + framer-motion. No new dependencies.
+- Responsive from 320px; design mobile-first.
+- Semantic landmarks; exactly one h1; ARIA only where it adds meaning.
+- Keyboard operable; visible focus rings; 4.5:1 text contrast.
+- All motion behind a prefers-reduced-motion guard with a static fallback.
+- Transform/opacity-only animation; no layout-thrashing properties.
+- Output: one self-contained component file with realistic placeholder copy.
+- Briefly note the key decisions you made at the end.
+```
+
+Because it lives in one place, fixing it once fixes it everywhere. Found a tool that keeps forgetting focus rings? Strengthen the line; every future prompt benefits.
+
+## A component template with variables
+
+For the surfaces you build often, keep a scaffold with `[BRACKETED]` slots. Filling it is faster and more complete than free-typing, because the structure reminds you what to decide:
+
+```text
+Build a [SURFACE] whose job is to [OUTCOME].
+
+Structure: [LAYOUT — e.g. split-screen, copy left / visual right];
+stacks to one column below [BREAKPOINT].
+
+Style: [AESTHETIC IN REAL TERMS — accent color, whitespace, type hierarchy].
+
+Motion: [NAMED TECHNIQUE WITH TIMING — e.g. staggered character reveal,
+40ms stagger, ease-out].
+
+Background: [SURFACE TREATMENT, OR "none"].
+
+<paste your constraints block here>
+```
+
+Filled in for a pricing section, the brackets become decisions, not guesses:
+
+```text
+Build a pricing section whose job is to get visitors onto the Pro plan.
+
+Structure: three tiers side by side, middle (Pro) highlighted; stacks to
+one column below md. Accessible monthly/annual toggle above the cards.
+
+Style: clean and minimal, one indigo accent, rounded-2xl cards, soft
+shadow on the highlighted tier, generous whitespace.
+
+Motion: cards fade and rise 12px on scroll into view, 60ms stagger, ease-out.
+
+Background: none — plain surface.
+
+Constraints (apply to all of the above): ...
+```
+
+## A review template
+
+After the model returns code, run a second, reusable prompt that audits it against your bar instead of eyeballing it:
+
+```text
+Review the component above against these criteria and list any failures
+with the specific line or element, then propose the minimal fix for each:
+- Responsive from 320px with no horizontal overflow.
+- One h1; landmarks present; interactive elements keyboard reachable.
+- Visible focus on every focusable element; 4.5:1 contrast.
+- Every animation has a prefers-reduced-motion fallback.
+- No new dependencies introduced.
+Do not rewrite the whole file — only report and propose targeted fixes.
+```
+
+This catches the things that are easy to miss visually — contrast, focus order, a missing motion guard — and keeps the model honest about its own output.
+
+## Keep them where you can paste them
+
+Store these in a notes file, a snippets manager, or your editor's snippet feature so they are one keystroke away. Treat them as living documents: when a follow-up correction keeps recurring, fold it into the template so you never type it again.
+
+The [Playground](/learn/playground) assembles a constraints block for you the same way — toggling responsiveness, accessibility, reduced-motion, and performance composes the exact block above and tunes the output format to your target tool. Use it to generate a strong starting constraints block, then save it as your personal template and refine it over time. The [glossary](/learn/glossary) is where you source the precise technique terms that fill the bracketed motion and style slots.

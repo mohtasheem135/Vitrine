@@ -1,0 +1,101 @@
+---
+slug: circular-progress
+title: Circular Progress
+pillar: motion-animation
+category: loading
+subcategory: circular-progress
+tags: [circular, progress, svg, stroke-dasharray, determinate]
+summary: An SVG ring whose fill is driven by stroke-dasharray and stroke-dashoffset, mapping a percentage onto the circumference.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: circular-progress
+images: { cover: "", gallery: [] }
+whatItIs: A two-circle SVG where a colored stroke is drawn around a track. The visible arc length is controlled by stroke-dashoffset relative to the circumference, so the ring fills as the percentage rises.
+whereToUse:
+  - Compact determinate indicators inside cards, tiles, or buttons
+  - Dashboards showing a single metric like storage used or score
+  - Upload/download widgets where a circular gauge reads cleaner than a bar
+whenNotToUse:
+  - When the duration is unknown — use a spinner or indeterminate bar
+  - When precise numeric reading matters more than the gauge shape
+related: [progress-bar, spinner, number-counter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an SVG circular progress ring. Two circles share radius r; compute
+      circumference = 2*PI*r. The progress circle uses stroke-dasharray=C and
+      stroke-dashoffset = C * (1 - value/100). Rotate -90deg to start at top. Add
+      role=progressbar with aria-valuenow/min/max.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a React + Tailwind CircularProgress.
+      - Props: value (0–100), size, strokeWidth.
+      - r = (size - strokeWidth) / 2; C = 2 * Math.PI * r.
+      - Render a track circle (muted stroke) and a progress circle stacked at the same cx/cy.
+      - Progress circle: fill none, strokeLinecap round, strokeDasharray={C},
+        strokeDashoffset={C * (1 - clamp(value)/100)}, transition on stroke-dashoffset 300ms.
+      - Rotate the SVG -90deg so 0% starts at 12 o'clock.
+      - Accessibility: role=progressbar with aria-valuenow/min/max and an accessible name.
+      - prefers-reduced-motion: remove the dashoffset transition.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an SVG circular progress component in React + Tailwind. Compute the
+      circumference from the radius, set stroke-dasharray to the full circumference, and
+      drive fill via stroke-dashoffset = C * (1 - value/100). Use stroke-linecap=round and
+      transition stroke-dashoffset for smooth changes. Rotate -90deg to start at the top.
+      Add role=progressbar with aria-valuenow/min/max and a reduced-motion fallback.
+  - tool: gemini
+    variant: production
+    body: |
+      Production circular progress ring (SVG). Derive circumference from radius; animate
+      stroke-dashoffset (transform/stroke only, compositor-friendly) with a 300ms transition.
+      Round linecaps, -90deg rotation so it starts at top. Full ARIA: role=progressbar,
+      aria-valuenow/min/max, accessible name. Include prefers-reduced-motion (snap) and skip
+      rendering for sub-200ms loads.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a CircularProgress (React + Tailwind, SVG). Track circle plus a progress
+      circle using strokeDasharray = circumference and strokeDashoffset = C*(1 - value/100),
+      strokeLinecap round, rotated -90deg, with a dashoffset transition. Props: value, size,
+      strokeWidth. Add role=progressbar with aria-valuenow/min/max and a reduced-motion path.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make an SVG ring that fills with progress using stroke-dasharray (full circumference)
+      and stroke-dashoffset = C*(1 - percent/100). Start at top via -90deg rotation. Include
+      role=progressbar with aria-valuenow/min/max.
+---
+
+## How it works
+
+Two concentric SVG `<circle>`s share a center and radius: a muted track and a colored progress stroke on top. Set the progress circle's `stroke-dasharray` to the full circumference `C = 2πr` so the dash is exactly one loop long. Then `stroke-dashoffset` slides that dash: at `0%` the offset equals `C` (nothing drawn), and as it shrinks toward `0` the arc fills. The mapping is `offset = C * (1 - value/100)`. Rotating the SVG `-90deg` moves the start point to 12 o'clock, and a transition on `stroke-dashoffset` animates value changes smoothly.
+
+## Build it
+
+```tsx
+function CircularProgress({ value = 0, size = 64, strokeWidth = 6 }) {
+  const r = (size - strokeWidth) / 2;
+  const C = 2 * Math.PI * r;
+  const pct = Math.min(100, Math.max(0, value));
+  const offset = C * (1 - pct / 100);
+  return (
+    <svg width={size} height={size} className="-rotate-90"
+      role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#e2e8f0" strokeWidth={strokeWidth} />
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#6366f1"
+        strokeWidth={strokeWidth} strokeLinecap="round" strokeDasharray={C}
+        strokeDashoffset={offset} className="transition-[stroke-dashoffset] duration-300" />
+    </svg>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `@media (prefers-reduced-motion: reduce)` remove the `stroke-dashoffset` transition so it snaps to the value.
+- Use `role="progressbar"` with `aria-valuenow/valuemin/valuemax` and an accessible name; the SVG is otherwise decorative.
+- Don't show the ring for sub-200ms loads — mount it only once the operation is meaningfully slow.

@@ -1,0 +1,151 @@
+---
+slug: screenshot-hero
+title: Hero with Screenshot
+pillar: sections-blocks
+category: heroes
+subcategory: screenshot-hero
+tags: [hero, screenshot, browser-frame, saas, cta]
+summary: A centered headline and CTA sitting above a large app screenshot framed in a faux browser window to show the product immediately.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: screenshot-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: A hero that pairs a concise centered pitch with a large product screenshot mounted inside a mock browser chrome. Showing the real interface up front lets visitors evaluate the product before they read a single feature.
+whereToUse:
+  - SaaS dashboards and web apps with a strong visual interface
+  - Product pages where seeing the UI is the fastest sell
+  - Launch announcements that want to feature a polished screenshot
+whenNotToUse:
+  - When the product has no visually compelling screen to show
+  - When the interface is unfinished or changes too often to maintain
+related: [centered-hero, split-hero, video-bg-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a hero in React and Tailwind with a centered eyebrow, headline, subcopy, and
+      primary CTA, followed by a large app screenshot inside a faux browser frame (a top
+      bar with three dots). Make it responsive and use semantic HTML.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained Hero with Screenshot section as a React +
+      Tailwind component. Requirements:
+      - A <section> with centered text up top inside a max-w-3xl column: eyebrow, <h1>,
+        subcopy paragraph, and a single primary CTA (a secondary text link is fine too).
+      - Below the text, a wider max-w-5xl figure holding a browser mockup: a rounded top
+        bar with three colored dots and a faux address pill, then the screenshot image.
+      - Round the whole frame, add a ring and a large soft shadow so it floats.
+      - Use an <figure> with a <figcaption> (sr-only is fine) describing the screenshot.
+      - Realistic placeholder copy for a project-management app and descriptive alt text.
+      - Logical heading order and a visible focus ring on the CTA.
+      Return one component with no dependencies beyond React and Tailwind.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in two sentences why showing a framed screenshot builds confidence, then
+      build it. Output one React + Tailwind component: a centered eyebrow, h1, subcopy,
+      and primary CTA, followed by a large app screenshot inside a mock browser window
+      (top bar with three dots and a fake URL pill). Make the frame float with a ring and
+      shadow, keep it responsive so the screenshot scales down cleanly on mobile, and use
+      semantic figure/figcaption plus a visible focus state on the button.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready ScreenshotHero component in React with TypeScript and
+      Tailwind. Type the props: eyebrow, title, subtitle, cta ({ label, href }), and
+      screenshot ({ src, alt, url }) where url is the faux address-bar text. Render a
+      semantic <section> with centered copy and a <figure> containing browser chrome (a
+      bar with three dots and the url pill) plus the image. Handle edge cases: missing
+      screenshot (render a skeleton placeholder), missing url (omit the address pill), and
+      very tall images via a max-height with object-cover. Meet WCAG-AA contrast, mark the
+      dots and chrome as aria-hidden, give the image real alt text, add a visible focus
+      ring on the CTA, and provide default props so it renders unconfigured.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek, dark-mode-friendly Hero with Screenshot. Centered: a pill eyebrow,
+      a bold headline with one gradient-accented word, muted subcopy, and a solid primary
+      CTA. Below, a large product screenshot in a glassy browser frame: a translucent top
+      bar with red/yellow/green dots, a rounded address pill, a subtle ring, and a soft
+      glow beneath the frame so it appears to float. Neutral palette, one accent, full
+      dark: variants. Responsive: the frame shrinks gracefully and keeps its aspect ratio
+      on mobile. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind hero: a centered headline,
+      subcopy, and a CTA button above a large app screenshot inside a faux browser frame
+      with three dots. Use semantic HTML and placeholder content.
+---
+
+## What it is
+
+A Screenshot Hero leads with a tight centered pitch, then drops a large product screenshot into a mock browser frame right beneath it. The browser chrome — three dots and a faux address bar — signals "this is the real app", so visitors can judge the product on sight instead of waiting for a features section.
+
+## Build it
+
+```tsx
+export default function ScreenshotHero() {
+  return (
+    <section
+      aria-labelledby="hero-title"
+      className="mx-auto max-w-5xl px-6 py-20 text-center sm:py-28"
+    >
+      <div className="mx-auto max-w-3xl">
+        <span className="inline-block rounded-full bg-violet-50 px-3 py-1 text-sm font-medium text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
+          Project management, simplified
+        </span>
+        <h1
+          id="hero-title"
+          className="mt-6 text-balance text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white"
+        >
+          Plan the work. Watch it ship.
+        </h1>
+        <p className="mx-auto mt-5 max-w-xl text-lg text-slate-600 dark:text-slate-300">
+          Boards, timelines, and automations in one place — so every task has an owner
+          and a due date.
+        </p>
+        <a
+          href="#"
+          className="mt-8 inline-flex items-center justify-center rounded-lg bg-violet-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-violet-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+        >
+          Try it free
+        </a>
+      </div>
+
+      <figure className="mx-auto mt-14 max-w-4xl overflow-hidden rounded-xl ring-1 ring-slate-200 shadow-2xl dark:ring-slate-800">
+        <div
+          aria-hidden="true"
+          className="flex items-center gap-2 border-b border-slate-200 bg-slate-100 px-4 py-3 dark:border-slate-800 dark:bg-slate-900"
+        >
+          <span className="h-3 w-3 rounded-full bg-red-400" />
+          <span className="h-3 w-3 rounded-full bg-yellow-400" />
+          <span className="h-3 w-3 rounded-full bg-green-400" />
+          <span className="ml-3 flex-1 rounded-md bg-white px-3 py-1 text-left text-xs text-slate-400 dark:bg-slate-800">
+            app.example.com/board
+          </span>
+        </div>
+        <img
+          src="https://placehold.co/960x540/png"
+          alt="Kanban board with tasks grouped into Backlog, In Progress, and Done columns"
+          className="block w-full object-cover"
+        />
+        <figcaption className="sr-only">
+          The app dashboard showing a project board with active tasks.
+        </figcaption>
+      </figure>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Wrap the screenshot in `<figure>`/`<figcaption>` so it is announced as a labeled image group; an `sr-only` caption keeps the visual layout clean.
+- Mark the browser chrome (`dots` and address pill) `aria-hidden` — it is decoration and should not add noise for screen reader users.
+- Constrain the image with `object-cover` and a max width; oversized screenshots otherwise push the whole hero far below the fold on laptops.
+- Gotcha: a real screenshot can look blurry on high-DPI screens. Export it at 2x the displayed size and let the frame scale it down.
+- Keep the text column narrower (`max-w-3xl`) than the frame (`max-w-4xl`) so the screenshot reads as the visual payoff to the copy above it.

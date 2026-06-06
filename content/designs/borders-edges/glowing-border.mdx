@@ -1,0 +1,70 @@
+---
+slug: glowing-border
+title: Glowing Border
+pillar: visual-effects
+category: borders-edges
+subcategory: glowing-border
+tags: [border, glow, box-shadow, neon, accent]
+summary: A colored border paired with a matching box-shadow halo and optional inset glow for a luminous, energized edge.
+difficulty: beginner
+stack: [css, tailwind]
+preview: glowing-border
+images: { cover: "", gallery: [] }
+whatItIs: A border whose color is echoed by an outer box-shadow halo and a subtle inset shadow, making the edge appear to emit light.
+whereToUse:
+  - Highlighting an active or focused card in a dashboard
+  - Drawing attention to a primary CTA or pricing tier
+  - Framing avatars or media in a dark-themed UI
+whenNotToUse:
+  - On dense text-heavy layouts where the halo competes with content
+  - When the brand favors flat, neutral, low-chroma surfaces
+related: [neon-glow, colored-shadow, beam-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a glowing border on a card using a 1px solid accent border plus a matching colored box-shadow halo.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a glowing border component with a bright border color, an outer box-shadow glow, and a faint inset box-shadow so the inner edge also lights up. Keep the radius rounded.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write reusable CSS for a glowing border. Use border 1px solid hsl(190 90% 60%) and box-shadow 0 0 12px hsl(190 90% 60% / 0.6), inset 0 0 8px hsl(190 90% 60% / 0.25). Expose the hue as a CSS variable so the glow recolors easily.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production glowing border. Layer the colored box-shadow halo behind content with will-change limited, gate any pulsing under prefers-reduced-motion, and ensure the border still meets contrast as a non-color focus cue for accessibility.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React card with a glowing border driven by a color prop, applying border and box-shadow with the hue interpolated into hsl values.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a box with a colored border and a soft matching glow around it.
+---
+
+## How it works
+
+The effect stacks three light sources on the same accent hue. A solid `border` defines the crisp edge, an outer `box-shadow` with zero spread and a generous blur paints a soft halo around the box, and an `inset` box-shadow bleeds the same color inward so the interior edge glows too. Driving all three from one CSS variable keeps them perfectly color-matched.
+
+## Build it
+
+```css
+.glow {
+  --hue: 190;
+  border: 1px solid hsl(var(--hue) 90% 60%);
+  border-radius: 16px;
+  box-shadow:
+    0 0 12px hsl(var(--hue) 90% 60% / 0.6),
+    inset 0 0 8px hsl(var(--hue) 90% 60% / 0.25);
+}
+```
+
+## Tips & gotchas
+
+- Keep blur modest; large blurred shadows are fill-rate heavy and can jank on scroll.
+- Use the border itself, not only color, as a focus indicator so it survives forced-colors mode.
+- Wrap any pulsing animation in `@media (prefers-reduced-motion: reduce)` and disable it.

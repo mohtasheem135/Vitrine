@@ -1,0 +1,183 @@
+---
+slug: theming-architecture
+title: Theming Architecture
+pillar: frontend-architecture
+category: design-systems-tokens
+subcategory: theming-architecture
+tags: [theming, dark-mode, css-variables, tokens, semantic]
+summary: Implement light, dark, and brand themes by reassigning semantic tokens through CSS variables instead of rewriting or duplicating components.
+difficulty: advanced
+stack: [react, tailwind, css]
+preview: theming-architecture
+images:
+  cover: ""
+  gallery: []
+whatItIs: Theming architecture is the pattern of expressing every theme as a set of semantic-token values scoped to a selector, so switching themes is a CSS-variable reassignment rather than a component change.
+whereToUse:
+  - Apps that ship light and dark modes
+  - Products offering user-selectable accent or brand themes
+  - Any UI built on semantic tokens that must restyle globally at runtime
+whenNotToUse:
+  - A single immutable theme with no dark mode or customization
+  - Static marketing pages where a media query alone suffices
+related: [token-tiers, multi-brand-theming, design-tokens]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain how to implement light and dark themes by reassigning CSS variables, and
+      show a :root plus .dark example.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement theming for a React + Tailwind app using CSS custom properties. Define
+      semantic tokens on :root for light mode, override them under .dark, and add a
+      no-flash theme toggle that respects the system preference and persists the choice.
+      Explain why components stay untouched.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      My app duplicates components for dark mode with dark: utilities everywhere. Help
+      me refactor to a CSS-variable theming architecture where one .dark block reassigns
+      semantic tokens. Show the variable setup, the toggle, and a migrated component.
+  - tool: gemini
+    variant: production
+    body: |
+      Build a production theming system. Define semantic tokens, support light, dark,
+      and a high-contrast theme via data-theme attributes, prevent the flash of wrong
+      theme with an inline script, persist user choice, fall back to prefers-color-scheme,
+      and verify WCAG contrast for each theme. Document the toggle and SSR considerations.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add dark mode to this repo using CSS variables. Create semantic tokens on :root,
+      override them under .dark, wire a toggle that toggles the class on html and stores
+      the choice, and add a no-flash inline script in the document head.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a CSS-variable theming setup with a light :root and a .dark override.
+---
+
+## What it is
+
+Theming architecture is the discipline of treating a theme as **data, not code**. Every
+theme — light, dark, a brand accent, high contrast — is just a different set of values
+for the same **semantic tokens**. Components reference the tokens; switching themes
+means reassigning those tokens under a selector (`.dark`, `[data-theme="..."]`). The
+component tree never changes; only the variable values do.
+
+## The analogy
+
+Think of a theatre stage with **swappable lighting gels**. The set, props, and actors
+(your components) stay exactly where they are. The lighting designer slides a different
+colored gel in front of the same lamps and the entire scene reads as midnight, dawn, or
+a warning red. You don't rebuild the set for each mood — you change the light. Semantic
+tokens are the lamps; themes are the gels. A `.dark` block is just sliding the dark gel
+into place.
+
+## Why it matters
+
+- **Theming via reassignment, not rewriting.** The whole point of semantic tokens is
+  realized here: one override block restyles the entire app. The alternative —
+  `dark:` variants on every element — scatters theme logic across thousands of call
+  sites and is brutal to keep consistent.
+- **Single source of truth per theme.** Each theme's identity lives in one block. A
+  designer can audit "what does dark mode look like" by reading one file.
+- **Runtime switching.** Because it's CSS, themes flip instantly with no re-render and
+  no JS recompute — you only toggle a class or attribute.
+- **Composability.** Themes nest. A `[data-theme="brand-b"]` section inside a dark page
+  is just a more specific override.
+
+## How it works
+
+Define semantic tokens for the default (light) theme, then override the same names for
+dark:
+
+```css
+:root {
+  --bg: #ffffff;
+  --fg: #0f172a;
+  --primary: #2563eb;
+  --border: #e2e8f0;
+}
+
+.dark {
+  --bg: #0f172a;
+  --fg: #f1f5f9;
+  --primary: #3b82f6; /* nudged lighter for contrast on dark */
+  --border: #1e293b;
+}
+```
+
+In Tailwind v4, map those variables into the theme so utilities resolve to them:
+
+```css
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-primary: var(--primary);
+}
+```
+
+```tsx
+<div className="bg-bg text-fg">
+  <button className="bg-primary text-bg rounded-md px-4 py-2">Action</button>
+</div>
+```
+
+A no-flash toggle sets the class before paint and persists the choice:
+
+```tsx
+function ThemeToggle() {
+  const [dark, setDark] = useState(
+    () => document.documentElement.classList.contains("dark")
+  );
+  const toggle = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("theme", next ? "dark" : "light");
+  };
+  return <button onClick={toggle}>{dark ? "Light" : "Dark"}</button>;
+}
+```
+
+```html
+<!-- inline in <head> to avoid the flash of wrong theme -->
+<script>
+  const t = localStorage.theme ??
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.classList.toggle("dark", t === "dark");
+</script>
+```
+
+## Real-world examples
+
+- **shadcn/ui** is the reference implementation: semantic variables on `:root`, a
+  `.dark` override, utilities mapped through `@theme`.
+- **Tailwind v4** ships `@custom-variant dark` and CSS-variable-backed colors.
+- **next-themes** handles the class toggle, system preference, and SSR no-flash script.
+- **Radix Themes** exposes appearance and accent via data attributes.
+- **GitHub** ships light, dark, dark-dimmed, and high-contrast — all token reassignments
+  behind `data-color-mode`.
+
+## When to reach for it (and when not)
+
+Reach for it the instant you need **dark mode or any second theme**. It's the only sane
+way to keep N themes consistent. If you truly have one fixed appearance forever, the
+architecture is overhead — but that's rarer than teams assume.
+
+## Pitfalls
+
+- **Flash of wrong theme (FOUC).** Reading `localStorage` in React runs after first
+  paint; set the class with an inline head script before hydration.
+- **`dark:` everywhere.** If you find yourself writing `dark:` on individual elements,
+  your tokens aren't semantic enough — push the decision into the variable.
+- **Contrast regressions.** A color that passes WCAG on white can fail on dark; tune
+  per-theme values (note `--primary` shifts lighter above) and re-test each theme.
+- **Forgetting non-color tokens.** Shadows and borders also need theme-aware values; a
+  light-mode shadow is invisible on a dark surface.

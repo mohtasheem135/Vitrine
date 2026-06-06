@@ -1,0 +1,172 @@
+---
+slug: presentational-container
+title: Presentational vs Container
+pillar: frontend-architecture
+category: component-architecture
+subcategory: presentational-container
+tags: [architecture, react, separation-of-concerns, data, testing]
+summary: A split where presentational components handle how things look from props while container components handle data fetching and state.
+difficulty: intermediate
+stack: [react, typescript]
+preview: presentational-container
+images:
+  cover: ""
+  gallery: []
+whatItIs: A structural pattern that divides components into presentational ones that render UI purely from props and container ones that source data, manage state, and pass it down.
+whereToUse:
+  - Screens where data fetching is tangled with rendering and you want to test the view in isolation
+  - Reusing the same visual component with different data sources
+  - Building a Storybook or component catalog driven entirely by props
+whenNotToUse:
+  - Tiny components where the split adds indirection without payoff
+  - When hooks already cleanly co-locate data and view in one readable file
+related: [headless-components, component-api-design, atomic-design]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the presentational vs container pattern in React and show a UserCardView
+      that renders only from props plus a UserCardContainer that fetches the user and
+      passes it down. Type both.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a presentational/container split in React + TypeScript for a todo list.
+      - TodoListView is pure, takes todos, loading, error, and onToggle as props, renders
+        UI with no fetching or global state.
+      - TodoListContainer owns the data hook, derives the props, and renders the view.
+      - Keep the view trivially testable and storybook-friendly. Explain the boundary.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a dashboard widget in React + TypeScript using the container/presentational
+      split. The container subscribes to a query and a store selector and maps state to
+      view props. The presentational component is a pure function of props with no
+      imports from the data layer. Show how this enables snapshot tests and reuse with a
+      second data source.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide for the container vs presentational pattern in React +
+      TypeScript. Cover where to draw the boundary in a hooks era, how to avoid prop
+      drilling, loading and error prop shaping, memoization of the view, and a testing
+      strategy that tests views by props and containers by mocking the data hook.
+      Include a tests outline and edge cases.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor the components in my repo that fetch data inside the same file that
+      renders complex markup. Extract a pure presentational component that takes data and
+      callbacks as props, and a thin container that owns the data hook and passes props
+      down. Keep behavior identical and update imports.
+  - tool: generic
+    variant: minimal
+    body: |
+      Split a React + TypeScript ProductPage into a pure ProductPageView driven by props
+      and a ProductPageContainer that fetches the product and handles loading and error.
+---
+
+## What it is
+
+The **presentational vs container** pattern separates components by responsibility. A
+**presentational** component cares only about *how things look*: it receives data and
+callbacks via props and renders markup, holding no application state and knowing nothing
+about where data comes from. A **container** cares about *how things work*: it fetches
+data, subscribes to stores, derives state, and feeds a presentational component its
+props. One is a pure function of its inputs; the other is the wiring behind it.
+
+## The analogy
+
+Picture a restaurant. The **dining room** is presentational — plated food arrives, it is
+arranged on the table, the guest sees a finished experience, and the room has no idea
+which farm the tomatoes came from. The **kitchen** is the container — it sources
+ingredients, manages stock, and decides what goes on each plate. Swap the supplier or
+re-stock the pantry and the dining room never changes. Redecorate the dining room and
+the kitchen keeps cooking.
+
+## Why it matters
+
+This is the textbook case of **separation of concerns** and **single responsibility**:
+rendering and data orchestration change for different reasons and at different speeds.
+Because the view is a **pure function of props**, it is trivially testable, easy to
+render in Storybook, and reusable with any data source — an application of **dependency
+inversion**, since the view depends on a prop shape rather than a concrete fetch. The
+payoff is isolation: you can redesign the UI without touching fetching logic, and swap
+data sources without touching pixels.
+
+## How it works
+
+Naively, fetching, state, and markup all live together, so the view cannot be reused or
+tested without a network.
+
+```tsx
+// Naive: view is entangled with fetching and can't be tested in isolation.
+function UserCard({ id }: { id: string }) {
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+    fetch(`/api/users/${id}`).then((r) => r.json()).then(setUser);
+  }, [id]);
+  if (!user) return <p>Loading…</p>;
+  return <article><h2>{user.name}</h2><p>{user.email}</p></article>;
+}
+```
+
+The presentational component becomes a pure function of props:
+
+```tsx
+type UserCardViewProps = {
+  user: User | null;
+  loading: boolean;
+  error?: string;
+};
+
+function UserCardView({ user, loading, error }: UserCardViewProps) {
+  if (loading) return <p>Loading…</p>;
+  if (error) return <p role="alert">{error}</p>;
+  if (!user) return null;
+  return (
+    <article>
+      <h2>{user.name}</h2>
+      <p>{user.email}</p>
+    </article>
+  );
+}
+```
+
+The container owns the data and maps it to view props:
+
+```tsx
+function UserCardContainer({ id }: { id: string }) {
+  const { data, isLoading, error } = useUser(id); // any data layer
+  return <UserCardView user={data ?? null} loading={isLoading} error={error?.message} />;
+}
+```
+
+## Real-world examples
+
+The pattern was popularized by Dan Abramov for **Redux** apps, where `connect()`
+produced container components that injected store slices into presentational ones.
+**Storybook** is built on the assumption that components can be driven purely by props —
+presentational components are exactly its sweet spot. **Apollo Client** and **TanStack
+Query** encourage thin containers that own a query and render a pure view. Component
+libraries publish presentational components precisely because they take no opinions on
+data.
+
+## When to reach for it (and when not)
+
+Reach for it when a view is reused, complex enough to test on its own, or needs to live
+in a catalog. Hooks have softened the hard rule — co-locating a `useQuery` and its JSX
+in one file is often fine and more readable for small components. Don't split for the
+sake of it; an extra file per component adds indirection that only pays off when the view
+genuinely benefits from isolation.
+
+## Pitfalls
+
+- **Over-splitting.** Creating a container for every leaf node buries logic in a maze of
+  one-line wrappers. Reserve the split for views worth isolating.
+- **Leaking the data layer into the view.** If the presentational component imports
+  `useQuery` or a store selector, it is no longer pure and the boundary is fiction.
+- **Prop explosion.** Passing dozens of individual props is a smell; group related data
+  into objects or consider context for deeply shared state.
+- **Forgetting loading and error props.** A pure view must represent every state, or the
+  container ends up rendering conditionally and the responsibilities blur again.

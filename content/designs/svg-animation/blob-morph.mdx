@@ -1,0 +1,88 @@
+---
+slug: blob-morph
+title: Blob Morph
+pillar: motion-animation
+category: svg-animation
+subcategory: blob-morph
+tags: [svg, blob, morph, organic, loop]
+summary: An organic blob that continuously morphs its outline by looping between several soft path shapes for a living, gooey backdrop.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: blob-morph
+images: { cover: "", gallery: [] }
+whatItIs: A perpetually shifting organic shape created by animating an SVG path's d-attribute (or a div's border-radius) through a loop of rounded keyframe shapes.
+whereToUse:
+  - Soft animated backgrounds behind hero copy or avatars
+  - Decorative accents that add life without demanding attention
+  - Masks for images that gently wobble at the edges
+whenNotToUse:
+  - When precise, geometric edges are required by the design
+  - As a foreground element competing with primary content for focus
+related: [morph-shape, draw-path, animated-line-icon]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a blob that endlessly morphs by animating border-radius (or an SVG
+      path d) between several organic shapes on a loop.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a continuously morphing blob in React + Tailwind. Use the
+      8-value border-radius trick on a div, keyframing through 4 organic radius
+      sets over ~8s with alternate direction and ease-in-out. Add a slow
+      rotation for extra life and a soft gradient fill. Include a
+      prefers-reduced-motion guard that freezes the blob on a single shape.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an organic blob morph using the CSS border-radius technique
+      with eight comma/slash separated values. Explain how the horizontal and
+      vertical radii create asymmetry, provide 3 to 4 keyframe shapes for a
+      smooth loop, and add a paired rotation so the blob never looks static.
+  - tool: gemini
+    variant: production
+    body: |
+      Production blob-morph background. Animate an SVG path d between several
+      rounded blob shapes with equal point counts using SMIL or CSS, loop
+      infinitely with ease-in-out, layer a subtle gradient, and respect
+      prefers-reduced-motion by rendering a static blob. Keep it GPU-friendly.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a gooey morphing blob backdrop. Use the multi-value
+      border-radius animation looping through organic shapes over 8s, a slow
+      counter-rotation, a soft gradient, and Tailwind for sizing and placement.
+  - tool: generic
+    variant: minimal
+    body: |
+      Loop an organic blob shape by animating border-radius or SVG path d
+      between several soft forms.
+---
+
+## How it works
+
+A blob is an organic, off-round shape. The cheapest approach uses CSS `border-radius` with eight values — four horizontal and four vertical radii separated by a slash — which lets each corner bulge differently. Keyframing through several radius sets makes the outline ooze between shapes. For crisper or masked blobs, animate an SVG path's `d` between several rounded forms with matching point counts. A slow paired rotation keeps the motion from looking mechanical.
+
+## Build it
+
+```css
+.blob {
+  width: 12rem; height: 12rem;
+  background: linear-gradient(135deg, #818cf8, #ec4899);
+  border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+  animation: morph 8s ease-in-out infinite, spin 16s linear infinite;
+}
+@keyframes morph {
+  0%,100% { border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; }
+  33%     { border-radius: 65% 35% 40% 60% / 60% 30% 70% 40%; }
+  66%     { border-radius: 35% 65% 55% 45% / 40% 60% 40% 60%; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+```
+
+## Tips & gotchas
+
+- Keep all keyframe radii in the 30–70% range so the shape stays a believable blob.
+- For SVG path morphing, ensure every keyframe path has identical command counts to avoid snapping.
+- Under `prefers-reduced-motion: reduce`, drop the `morph` and `spin` animations and leave a single static blob shape.

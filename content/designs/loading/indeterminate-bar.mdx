@@ -1,0 +1,95 @@
+---
+slug: indeterminate-bar
+title: Indeterminate Bar
+pillar: motion-animation
+category: loading
+subcategory: indeterminate-bar
+tags: [indeterminate, bar, loader, translate, keyframes]
+summary: A track with a short segment that slides back and forth via translateX, signalling activity when the duration is unknown.
+difficulty: beginner
+stack: [css, tailwind]
+preview: indeterminate-bar
+images: { cover: "", gallery: [] }
+whatItIs: A horizontal track holding a partial-width segment animated with translateX so it sweeps across continuously — the linear equivalent of a spinner for loads with no measurable percentage.
+whereToUse:
+  - Initial page or route loads before total size or time is known
+  - Waiting on a request whose duration cannot be predicted
+  - Top-of-page loading bars during navigation transitions
+whenNotToUse:
+  - When you can compute progress — use a determinate progress bar
+  - For sub-200ms operations where any indicator just flickers
+related: [progress-bar, spinner, dots-loader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an indeterminate bar: a track with overflow-hidden and an inner segment ~40%
+      wide that translateX from off-left to off-right via a `slide` keyframe (1.5s ease-in-out
+      infinite). Add role=progressbar with no aria-valuenow.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Tailwind indeterminate loading bar.
+      - Outer track: full width, rounded-full, muted bg, overflow-hidden, relative.
+      - Inner segment: absolute, ~40% width, accent bg, rounded-full.
+      - Keyframe `indeterminate`: 0% { transform: translateX(-100%) } 100% { transform: translateX(250%) },
+        1.5s cubic-bezier(0.4,0,0.2,1) infinite.
+      - Animate transform only (compositor-friendly).
+      - Accessibility: outer element role=progressbar WITHOUT aria-valuenow (omitting it signals
+        indeterminate), plus an accessible name; or use aria-busy on the region.
+      - prefers-reduced-motion: replace the slide with a subtle opacity pulse.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an indeterminate progress bar in React + Tailwind. A clipped track contains a
+      partial-width segment that sweeps across using translateX (from off-screen left to
+      off-screen right), looping infinitely with an ease. Animate transform only. Mark it
+      role=progressbar and intentionally omit aria-valuenow to convey indeterminate state;
+      give it an accessible name. Provide a prefers-reduced-motion pulse fallback.
+  - tool: gemini
+    variant: production
+    body: |
+      Production indeterminate bar. Single segment sweeping via translateX, 1.5s eased infinite,
+      transform-only for compositor performance, overflow-hidden track. ARIA: role=progressbar
+      with no aria-valuenow (indeterminate) and an accessible name. Add a prefers-reduced-motion
+      opacity-pulse fallback and avoid mounting for sub-200ms loads.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate an IndeterminateBar (React + Tailwind): rounded-full overflow-hidden track with
+      a ~40%-wide accent segment that translateX sweeps across infinitely via a custom keyframe.
+      role=progressbar with no aria-valuenow, accessible name, and a reduced-motion pulse variant.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make an indeterminate loading bar: a clipped track with a short segment that slides across
+      forever using translateX keyframes. Use role=progressbar without aria-valuenow.
+---
+
+## How it works
+
+The track is `overflow-hidden`, and inside sits a segment roughly 40% of the track's width. A keyframe animates only `transform: translateX()` — starting fully off the left edge (`-100%`) and ending past the right (`~250%`) — so the segment sweeps across and disappears, then restarts. Because there's no percentage, this is the *indeterminate* state: semantically a `progressbar` with `aria-valuenow` deliberately omitted, which is how assistive tech recognizes "in progress, amount unknown." Animating transform only keeps it on the compositor and jank-free.
+
+## Build it
+
+```css
+.track { position: relative; overflow: hidden; border-radius: 9999px; background: #e2e8f0; height: 4px; }
+.segment { position: absolute; inset-block: 0; width: 40%; border-radius: 9999px;
+  background: #6366f1; animation: indeterminate 1.5s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+```
+
+```tsx
+<div role="progressbar" aria-label="Loading" className="track">
+  <span className="segment" />
+</div>
+```
+
+## Tips & gotchas
+
+- Provide a `@media (prefers-reduced-motion: reduce)` fallback that swaps the slide for a gentle opacity pulse.
+- Use `role="progressbar"` and intentionally omit `aria-valuenow` to mark it indeterminate; set `aria-busy="true"` on the loading region.
+- Don't mount it for sub-200ms work, where the sweep barely begins before unmounting.

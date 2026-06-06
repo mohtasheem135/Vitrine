@@ -1,0 +1,122 @@
+---
+slug: timeline-steps
+title: Timeline / Steps
+pillar: sections-blocks
+category: content-sections
+subcategory: timeline-steps
+tags: [timeline, steps, process, connectors, vertical, onboarding]
+summary: A numbered process timeline with connector lines linking each step in sequence.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: timeline-steps
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed section that presents a sequence of numbered steps joined by connector lines, reading vertically on mobile and horizontally on wider screens. It communicates a process, history, or onboarding flow in one ordered block.
+whereToUse:
+  - On a how-it-works section to walk users through a multi-step flow
+  - On an onboarding or getting-started page to set expectations
+  - On an about page to show company milestones along a timeline
+whenNotToUse:
+  - When the items have no inherent order and a plain grid is clearer
+  - When there are many steps with long copy that would overflow a horizontal track
+related: [team-grid, blog-listing, contact-section]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind timeline section. Render a heading and
+      a numbered list of process steps connected by lines, vertical on mobile and
+      horizontal on desktop. Use semantic ordered-list markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete timeline steps section in React and Tailwind. Render a
+      <section> with a heading and an ordered list of about four steps. Each step
+      has a numbered circle marker, a title, and a short description, joined by a
+      connector line. Lay it out vertically on mobile and horizontally on
+      desktop. Add realistic placeholder copy, mark up the steps as an ordered
+      list, and keep the connector decorative so it is not announced.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained process timeline as a React component styled
+      with Tailwind. Show numbered step markers connected by lines, a title and
+      description per step, vertical on small screens and horizontal on large.
+      Explain the connector technique, use an ordered list for semantics, and
+      mark the connector lines as decorative with aria-hidden so screen readers
+      hear a clean ordered sequence.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React timeline section using Tailwind.
+      Accept a typed array of steps with title and description, rendering an
+      ordered list with numbered markers and connectors. Use semantic ol and li
+      tags, responsive vertical-to-horizontal layout, dark-mode classes, and
+      aria-hidden on decorative connectors. Handle the edge case of the last
+      step by omitting its trailing connector. Ensure AA contrast.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an elegant process timeline: gradient-filled numbered circles, thin
+      connector lines that run between them, bold step titles, and muted
+      descriptions. Vertical stacked on mobile, horizontal track on desktop.
+      Hover lift on each step, dark-mode friendly, generous spacing. Tailwind
+      only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive numbered timeline section with connectors between steps,
+      vertical on mobile and horizontal on desktop, semantic ordered list and
+      accessible. React + Tailwind.
+---
+
+## What it is
+
+A timeline steps section lines up an ordered sequence of stages, each anchored by a numbered marker and joined by connector lines. It tells the reader both what happens and in what order, switching from a vertical column on phones to a horizontal track on desktops. The numbered markers make the progression unmistakable at a glance.
+
+## Build it
+
+```tsx
+const steps = [
+  { title: "Create an account", desc: "Sign up in seconds with just your email address." },
+  { title: "Set up your workspace", desc: "Invite teammates and connect the tools you use." },
+  { title: "Build your first project", desc: "Start from a template or a blank canvas." },
+  { title: "Ship and share", desc: "Publish your work and gather feedback fast." },
+];
+
+export function TimelineSteps() {
+  return (
+    <section aria-labelledby="timeline-heading" className="bg-white px-4 py-16 dark:bg-neutral-950">
+      <div className="mx-auto max-w-5xl">
+        <h2 id="timeline-heading" className="text-center text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+          How it works
+        </h2>
+        <ol className="mt-12 flex flex-col gap-10 md:flex-row md:gap-0">
+          {steps.map((step, i) => (
+            <li key={step.title} className="relative flex-1 pl-16 md:pl-0 md:pt-0 md:text-center">
+              <div className="absolute left-0 top-0 flex h-12 w-12 items-center justify-center rounded-full bg-indigo-600 text-lg font-bold text-white md:relative md:mx-auto">
+                {i + 1}
+              </div>
+              {i < steps.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-6 top-12 h-[calc(100%+2.5rem)] w-px bg-neutral-200 md:left-1/2 md:top-6 md:h-px md:w-full md:translate-x-6 dark:bg-neutral-800"
+                />
+              )}
+              <h3 className="mt-1 text-lg font-semibold text-neutral-900 md:mt-4 dark:text-white">{step.title}</h3>
+              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{step.desc}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use an `<ol>` so the order is conveyed semantically rather than relying on the rendered numbers alone.
+- Mark the connector line `aria-hidden` — it is purely decorative and would otherwise add noise for screen reader users.
+- Gotcha: the horizontal connector must not draw after the final step; gate it on `i < steps.length - 1` or the track runs off the edge.

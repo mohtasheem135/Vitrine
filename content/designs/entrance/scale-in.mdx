@@ -1,0 +1,98 @@
+---
+slug: scale-in
+title: Scale In
+pillar: motion-animation
+category: entrance
+subcategory: scale-in
+tags: [scale, zoom, entrance, framer-motion, spring]
+summary: An element grows from a slightly smaller scale into full size with a soft ease or spring, drawing focus to its center.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: scale-in
+images: { cover: "", gallery: [] }
+whatItIs: A center-anchored entrance where scale animates from below 1 up to 1, optionally with a spring, while opacity fades in.
+whereToUse:
+  - Modals, dialogs, and popovers appearing in place
+  - Cards or thumbnails revealing in a grid
+  - Badges or icons that should pop into focus
+whenNotToUse:
+  - For long text blocks where scaling distorts readability mid-animation
+  - When an edge-anchored entrance is needed, where slide-in fits better
+related: [bounce-in, fade-in, modal-enter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Framer Motion scale-in: initial { opacity: 0, scale: 0.92 },
+      animate { opacity: 1, scale: 1 }, duration 0.4, easeOut. React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a ScaleIn component with framer-motion and Tailwind. initial
+      { opacity: 0, scale: 0.92 }, animate { opacity: 1, scale: 1 }. Offer two
+      transition modes: an ease mode (duration 0.4, ease [0.16,1,0.3,1]) and a
+      spring mode (stiffness 260, damping 22) with no overshoot beyond 1. Default
+      transformOrigin center. Use whileInView viewport once:true and skip the
+      scale under prefers-reduced-motion, keeping the fade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + framer-motion ScaleIn. Start at scale 0.92 and opacity 0,
+      animate to scale 1 and opacity 1. Support an easeOut variant over 400ms and
+      a gentle spring variant (stiffness 260, damping 22). Keep transform-origin
+      centered. Trigger once on view. Under reduced motion, fade only. Animate
+      transform/opacity to avoid layout shift.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ScaleIn for a React/Tailwind system. Typed `spring` boolean.
+      framer-motion initial opacity 0 + scale 0.92, animate opacity 1 + scale 1.
+      Ease mode [0.16,1,0.3,1] 0.4s; spring mode stiffness 260 damping 22.
+      transformOrigin center, whileInView once:true, useReducedMotion to drop
+      scale. Only transform + opacity animate, no CLS.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a ScaleIn component. scale 0.92 to 1 + opacity 0 to 1, easeOut
+      0.4s with an optional soft spring (stiffness 260, damping 22). center
+      origin, whileInView once. Tailwind, reduced-motion safe. Demo with a card.
+  - tool: generic
+    variant: minimal
+    body: |
+      Grow an element from scale 0.92 to 1 while fading in, 0.4s easeOut or a
+      soft spring. Center origin, trigger once; under reduced motion, fade only.
+---
+
+## How it works
+
+A scale-in animates `scale` from a value just under 1 (around `0.92`) up to `1`, anchored at the element's center, while opacity fades in. Because growth radiates outward from the middle, the eye is drawn to the element's center — ideal for modals and popovers. Keep the starting scale close to 1 so the element never looks tiny; a soft `easeOut` or a critically-damped spring (no overshoot) keeps the arrival gentle. For an overshoot-driven pop, see bounce-in.
+
+## Build it
+
+```tsx framer-motion
+import { motion } from "framer-motion";
+
+export function ScaleIn({ children, spring = false }) {
+  return (
+    <motion.div
+      style={{ transformOrigin: "center" }}
+      initial={{ opacity: 0, scale: 0.92 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={
+        spring
+          ? { type: "spring", stiffness: 260, damping: 22 }
+          : { duration: 0.4, ease: [0.16, 1, 0.3, 1] }
+      }
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, skip the scale and keep only the fade — scaling motion can feel disorienting for sensitive users.
+- Trigger once with `viewport={{ once: true }}` so the element doesn't re-pop on every scroll pass.
+- Animate `transform` only and avoid scaling containers that affect siblings, so neighboring content doesn't shift during the grow.

@@ -1,0 +1,168 @@
+---
+slug: build-a-dashboard
+title: Build a Dashboard, Step by Step
+summary: Take an app dashboard from a blank page to a shipped shell with stat cards, a chart, a data table, loading states, and dark mode.
+kind: walkthrough
+order: 5
+tags: [dashboard, layout, data, states, dark-mode]
+---
+
+## The goal
+
+We're building an application dashboard in Next.js (App Router) with React, TypeScript, and Tailwind: a collapsible sidebar, a sticky top bar, and a content area holding a responsive grid of stat cards, a chart placeholder, and a data table. We'll define typed data shapes, add loading skeletons and empty states, make the navigation keyboard-accessible, and support dark mode. The order matters — shell first, then data shapes, then the pieces that render data, then the states that handle the absence of data.
+
+## The plan
+
+- Step 1 — Build the app shell (sidebar + top bar + content area).
+- Step 2 — Make the sidebar collapsible and keyboard-accessible.
+- Step 3 — Define typed data shapes.
+- Step 4 — Build the responsive stat-card grid.
+- Step 5 — Add the chart placeholder.
+- Step 6 — Build the data table.
+- Step 7 — Add loading skeletons and empty states.
+- Step 8 — Wire dark mode and do a final review.
+
+### Step 1 — The app shell
+
+Start with the structural layout: a fixed-width sidebar, a sticky top bar, and a scrollable main area. Get the landmarks and the grid right before any content goes in. See [/design/sticky-header](/design/sticky-header) for the top-bar pattern.
+
+```text
+You are a senior front-end engineer in a Next.js 14 App Router + Tailwind + TypeScript project.
+Build a dashboard shell in app/(dashboard)/layout.tsx. Do not build content widgets yet.
+Layout: CSS grid — a left <aside> sidebar (w-64) as a vertical <nav> landmark, and a right column containing a sticky <header> top bar (top-0, h-16, border-b, backdrop-blur) above a scrollable <main>.
+Sidebar: brand at top, a nav list of links with icon + label, active item highlighted. Top bar: page title left, a search input, and a user menu button right.
+Use neutral surface tokens (bg, surface, border, fg, muted). On lg the sidebar is fixed; below lg the main spans full width (sidebar handled in the next step).
+Exactly one <main>; focus-visible rings on all interactive elements.
+```
+
+**What you get:** A two-region layout with a sticky top bar, a sidebar nav, and a scrollable content area — all proper landmarks.
+
+**Check & refine:** Confirm there's one `<main>`, the top bar actually sticks on scroll, and the sidebar is a `<nav>`. Follow-up tweak: "Pull the nav items into a typed array and map over them so adding a route is one line."
+
+### Step 2 — Collapsible, keyboard-accessible sidebar
+
+A dashboard sidebar must collapse on small screens and be fully operable by keyboard.
+
+```text
+Make the sidebar from the previous step collapsible.
+Desktop (lg+): a collapse toggle that shrinks the sidebar to an icon rail (w-16) showing icons only, with accessible tooltips/labels; persist the state in localStorage.
+Mobile (<lg): the sidebar becomes an off-canvas drawer opened by a hamburger in the top bar — aria-expanded/aria-controls on the trigger, a backdrop, Esc to close, focus trapped in the drawer while open, focus restored to the trigger on close.
+Nav links operable with Tab; arrow keys move between items within the nav. Respect prefers-reduced-motion on the slide transition.
+```
+
+**What you get:** A sidebar that rails on desktop and drawers on mobile, fully keyboard-operable.
+
+**Check & refine:** Tab and arrow through it; open the mobile drawer and confirm focus is trapped then restored. Follow-up tweak: "When collapsed to the rail, keep the active-item highlight visible and expose the label via aria-label."
+
+### Step 3 — Typed data shapes
+
+Define the data contracts before building anything that renders data, so cards, chart, and table all agree.
+
+```text
+Create lib/types.ts with TypeScript types for the dashboard data:
+- Stat: { id: string; label: string; value: number; format: "currency" | "number" | "percent"; trend: { direction: "up" | "down" | "flat"; pct: number } }
+- SeriesPoint: { date: string; value: number } and ChartSeries: { name: string; points: SeriesPoint[] }
+- TableRow: { id: string; name: string; status: "active" | "pending" | "churned"; mrr: number; createdAt: string }
+Also export a DashboardData type aggregating stats: Stat[], chart: ChartSeries, rows: TableRow[].
+Add a lib/mock.ts exporting realistic mock DashboardData for development.
+```
+
+**What you get:** A single source of truth for the dashboard's data, plus mock data to build against.
+
+**Check & refine:** Make sure every widget you build later imports from these types instead of redeclaring shapes. Follow-up tweak: "Add a `loading` and `error` union so components can model fetch states explicitly."
+
+### Step 4 — The stat-card grid
+
+Now the first data widget. Reference the typed `Stat` shape; see [/design/stat-card](/design/stat-card) and [/design/metrics-section](/design/metrics-section).
+
+```text
+Build components/StatGrid.tsx that takes stats: Stat[] from lib/types.
+Layout: responsive grid — grid-cols-1 sm:grid-cols-2 xl:grid-cols-4, gap-4.
+Each StatCard (components/StatCard.tsx): surface bg, border, rounded, p-5. Shows the label in muted, the value formatted per stat.format (currency/number/percent via Intl.NumberFormat), and a trend pill: up = green with ▲, down = red with ▼, flat = neutral; always pair color with the arrow icon and a text pct so state is never color-only.
+Equal-height cards; no layout shift. Aria: each card is a <article> with the label as its accessible name.
+```
+
+**What you get:** A responsive 4-up grid of formatted stat cards with accessible trend indicators.
+
+**Check & refine:** Verify trend never relies on color alone and values format correctly per type. Follow-up tweak: "Add a tiny inline sparkline to each card and feed it the last 7 points from the matching series."
+
+### Step 5 — The chart placeholder
+
+Don't pull in a charting library yet — scaffold a typed placeholder that's swap-ready.
+
+```text
+Build components/ChartCard.tsx taking series: ChartSeries.
+A surface card with a header (title + a range selector: 7d/30d/90d, aria-pressed on the active option) and a chart body area with a fixed aspect-ratio.
+For now render an accessible placeholder: a min/max/latest summary derived from series.points, plus a visually simple bar/line representation using divs sized from the data (no external chart lib). Include a comment marking where a real chart (e.g. Recharts) plugs in, consuming the same series prop.
+Respect prefers-reduced-motion; provide a text summary for screen readers.
+```
+
+**What you get:** A chart card with a range selector and a data-driven placeholder that a real chart can replace without changing the prop contract.
+
+**Check & refine:** Confirm it reads the typed `ChartSeries` and exposes a screen-reader summary. Follow-up tweak: "Wire the range selector to filter series.points and recompute the summary."
+
+### Step 6 — The data table
+
+A sortable, responsive table over the typed rows.
+
+```text
+Build components/DataTable.tsx taking rows: TableRow[].
+A semantic <table> in a scroll container: columns Name, Status, MRR, Created. Status as a colored badge that also carries text (active/pending/churned). MRR formatted as currency; Created as a relative date.
+Sortable headers: clickable <th> with aria-sort reflecting asc/desc/none; sort handled client-side. Zebra rows via surface tints; sticky <thead> within the scroll area.
+Responsive: below md, allow horizontal scroll with an accessible scroll region (role="region", aria-label, tabindex=0). Row hover/focus highlight.
+```
+
+**What you get:** An accessible, sortable, responsive data table with status badges.
+
+**Check & refine:** Check `aria-sort` updates on click and the status badge carries text, not just color. Follow-up tweak: "Add row selection with a header 'select all' checkbox and announce the selected count."
+
+### Step 7 — Loading skeletons and empty states
+
+Every data widget needs a no-data and a loading variant. Handle them together for consistency.
+
+```text
+Add loading and empty states to StatGrid, ChartCard, and DataTable.
+Loading: skeleton placeholders matching each component's real layout (pulsing surface blocks at the right sizes); disable the pulse under prefers-reduced-motion. Drive them from a `loading?: boolean` prop.
+Empty: when the data array is empty, render a centered empty state — icon, a short message, and a primary action (e.g. "Add your first customer" for the table). Use role="status" so screen readers hear the state.
+Show how the parent page chooses between loading / empty / data states from the DashboardData (using the loading/error union from Step 3).
+```
+
+**What you get:** Skeleton loaders and friendly empty states wired into each widget, plus parent logic to switch between them.
+
+**Check & refine:** Toggle each state manually and confirm layout doesn't jump between skeleton and loaded. Follow-up tweak: "Add an error state with a retry button that re-triggers the fetch."
+
+### Step 8 — Dark mode + final review
+
+Bring it together with dark mode and a review pass.
+
+```text
+Enable dark mode (Tailwind class strategy) across the whole dashboard.
+Define dark values for every surface/border/fg/muted/accent token; ensure stat trend colors, status badges, and chart elements keep WCAG AA contrast in both themes. Add a theme toggle in the top bar (aria-pressed, persists to localStorage, respects prefers-color-scheme on first load).
+
+Then assemble app/(dashboard)/page.tsx rendering StatGrid, ChartCard, and DataTable from lib/mock data, and run a review: report any color-only state, off-token color, missing focus ring, missing skeleton/empty variant, or contrast failure in either theme — and fix what you find.
+```
+
+**What you get:** A dark-mode-capable dashboard assembled from mock data, plus a fixed review report.
+
+**Check & refine:** Toggle the theme and tab through everything once. Try refinements in [/learn/playground](/learn/playground) and check terms in [/learn/glossary](/learn/glossary). Follow-up tweak: "Add a keyboard shortcut (Cmd/Ctrl+B) to toggle the sidebar and document it in the user menu."
+
+## The finished prompt
+
+```text
+You are a senior front-end engineer in a Next.js 14 App Router + Tailwind + TypeScript project. Build an application dashboard.
+
+1. SHELL: app/(dashboard)/layout.tsx — CSS-grid layout with a left <aside>/<nav> sidebar (w-64), a right column with a sticky <header> top bar (h-16, border-b, backdrop-blur) over a scrollable <main>. Exactly one <main>; neutral surface tokens; focus-visible everywhere.
+2. SIDEBAR: collapsible to an icon rail on lg (persisted), an off-canvas drawer below lg (aria-expanded/controls, backdrop, Esc, focus trap+restore). Tab + arrow-key nav. prefers-reduced-motion safe.
+3. TYPES: lib/types.ts — Stat (label/value/format/trend), ChartSeries (SeriesPoint[]), TableRow (status union, mrr, createdAt), DashboardData, plus loading/error union; lib/mock.ts with realistic data.
+4. STAT GRID: responsive 1/2/4-col grid of StatCards; Intl.NumberFormat per stat.format; trend pill with arrow + pct + color (never color-only); each card an <article>.
+5. CHART: ChartCard with range selector (aria-pressed) and a data-driven, swap-ready placeholder + screen-reader summary.
+6. TABLE: semantic sortable <table> (aria-sort), status badges with text, currency MRR, relative dates, sticky thead, accessible horizontal scroll region below md.
+7. STATES: skeleton loading (reduced-motion safe) and empty states (role="status", primary action) for grid/chart/table; parent switches loading/empty/data.
+8. DARK MODE: class strategy, dark token values, AA contrast in both themes, top-bar theme toggle (aria-pressed, persisted, respects prefers-color-scheme). Assemble page.tsx from mock data and run a review for color-only state, off-token colors, missing focus rings, missing states, and contrast — fixing what you find.
+```
+
+## What you learned
+
+- Build a dashboard **shell-first, then data shapes, then widgets** — typed `lib/types.ts` is the contract that keeps cards, chart, and table consistent.
+- **Loading and empty states are first-class**, not afterthoughts — prompt them alongside the real component so layouts never jump.
+- State must survive **keyboard nav and dark mode**: arrow-key sidebars, `aria-sort`, color-plus-icon trends, and AA contrast in both themes are part of "done."

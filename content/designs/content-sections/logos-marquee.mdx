@@ -1,0 +1,120 @@
+---
+slug: logos-marquee
+title: Logos Marquee
+pillar: sections-blocks
+category: content-sections
+subcategory: logos-marquee
+tags: [logos, marquee, marquee-scroll, social-proof, animation]
+summary: An infinite horizontally scrolling band of customer logos with edge fade masks and a reduced-motion fallback.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: logos-marquee
+images:
+  cover: ""
+  gallery: []
+whatItIs: A continuously scrolling marquee of customer or partner logos that loops seamlessly, framed by fade masks at each edge. It conveys social proof while keeping a small footprint.
+whereToUse:
+  - A trusted-by band beneath a landing page hero
+  - Partner or integration showcases on a marketing page
+  - Press or sponsor strips on event sites
+whenNotToUse:
+  - When you only have a handful of logos that fit statically
+  - When the audience prefers reduced motion and no static fallback exists
+related: [logo-cloud]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React, Tailwind, and framer-motion "logos marquee" that scrolls a row of customer logos infinitely. Duplicate the track so the loop is seamless, add left and right fade masks, and pause the animation when prefers-reduced-motion is set. Use semantic HTML and placeholder logos.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained, responsive Logos Marquee section in React, Tailwind, and framer-motion.
+      Animation: render the logo track twice back to back and animate the container with a continuous, linear, infinitely looping horizontal translation so the seam is invisible.
+      Visuals: apply a horizontal mask or gradient overlays so logos fade out at the left and right edges.
+      Reduced motion: detect prefers-reduced-motion and pause or disable the animation, falling back to a static, scrollable row.
+      Accessibility: wrap in a section, give it an accessible label such as "Trusted by leading teams", and provide alt text on each logo. Use grayscale placeholder logos and ensure the band looks right on mobile and desktop.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete responsive Logos Marquee React component using Tailwind and framer-motion. Render a horizontal strip of customer logos that scrolls infinitely; duplicate the set of logos so the loop has no visible jump. Add gradient fade masks on the left and right edges. Respect prefers-reduced-motion by pausing the animation and leaving a static row. Use a section with an aria-label, alt text on every logo image, and realistic placeholder brand names.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready Logos Marquee as a typed React function component using TypeScript, Tailwind, and framer-motion.
+      Requirements:
+      - Accept a typed logos array (name plus src) and duplicate it to form a seamless track.
+      - Animate the track with framer-motion using an infinite linear loop over the negative half-width translation.
+      - Use a useReducedMotion hook so that when reduced motion is preferred the animation is disabled and the row becomes a static, horizontally scrollable list.
+      - Apply left and right fade masks via a mask-image or gradient overlays.
+      - Handle edge cases such as very few logos (still fills the width) and missing images (alt fallback).
+      - Use a labeled section landmark, alt text on each logo, and realistic placeholder data.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished Logos Marquee band in React, Tailwind, and framer-motion with dark-mode support. A single row of grayscale logos that brighten on hover scrolls infinitely; duplicate the track for a seamless loop and fade both edges with gradient masks that match light and dark backgrounds via the dark class. Pause the animation under prefers-reduced-motion. Add a small "Trusted by" caption above and use realistic placeholder logos.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible React, Tailwind, and framer-motion section with an infinitely scrolling marquee of customer logos. Duplicate the track for a seamless loop, fade the edges, and pause on prefers-reduced-motion. Placeholder logos and alt text.
+---
+
+## What it is
+
+Logos Marquee is a continuously scrolling band of customer or partner logos that loops seamlessly across the viewport. By duplicating the logo track and animating it with a linear infinite translation, the seam stays invisible, while edge fade masks keep the motion feeling soft. It is a compact way to show social proof.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+
+const logos = [
+  "Acme", "Globex", "Initech", "Umbrella", "Soylent", "Hooli", "Stark", "Wayne",
+];
+
+export default function LogosMarquee() {
+  const reduce = useReducedMotion();
+  const track = [...logos, ...logos];
+
+  return (
+    <section aria-label="Trusted by leading teams" className="bg-white py-12">
+      <p className="mb-8 text-center text-sm font-medium uppercase tracking-widest text-slate-500">
+        Trusted by leading teams
+      </p>
+      <div
+        className="relative overflow-hidden"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
+        }}
+      >
+        <motion.ul
+          className="flex w-max items-center gap-16"
+          animate={reduce ? undefined : { x: ["0%", "-50%"] }}
+          transition={{ duration: 24, ease: "linear", repeat: Infinity }}
+        >
+          {track.map((name, i) => (
+            <li key={`${name}-${i}`} className="shrink-0" aria-hidden={i >= logos.length}>
+              <img
+                src={`https://placehold.co/140x48?text=${name}`}
+                alt={i < logos.length ? `${name} logo` : ""}
+                className="h-8 w-auto opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
+              />
+            </li>
+          ))}
+        </motion.ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Animate from `0%` to `-50%`, not the full width: because the track is duplicated, half a loop returns to an identical frame, making the seam invisible.
+- Respect `prefers-reduced-motion` with `useReducedMotion` and skip the animation; the duplicated row still reads fine as a static strip.
+- The fade is done with `maskImage` plus the `-webkit-` prefix so logos dissolve at both edges instead of cutting off hard.
+- Mark the duplicated half of the track `aria-hidden` and give it empty `alt` so screen readers do not announce every logo twice.
+- Use `w-max` on the flex track so it sizes to its content rather than the container, which the translation needs to loop correctly.

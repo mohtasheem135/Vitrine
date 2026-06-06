@@ -1,0 +1,71 @@
+---
+slug: shimmer-button
+title: Shimmer Button
+pillar: components
+category: actions
+subcategory: buttons
+tags: [button, shimmer, gradient, animation, cta]
+summary: A button with a light streak that sweeps across its surface on a loop or on hover.
+difficulty: beginner
+stack: [react, tailwind, css]
+preview: shimmer-button
+images:
+  cover: ""
+  gallery: []
+whatItIs: A button with an animated highlight (a moving gradient/mask) that travels across it to draw attention.
+whereToUse:
+  - Primary CTAs ("Get started", "Upgrade")
+  - Waitlist / launch buttons
+  - Highlighting a single key action
+whenNotToUse:
+  - Secondary/neutral actions
+  - Multiple shimmer buttons on one screen
+related: [magnetic-button, animated-gradient-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Tailwind shimmer button: a dark pill with an absolutely-positioned
+      gradient streak (via background-image + a keyframe moving background
+      position) that sweeps left-to-right on a loop.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ShimmerButton (React + Tailwind + CSS):
+      - Pill button, relative + overflow-hidden.
+      - An ::before/overlay with a linear-gradient highlight (transparent ->
+        white/40 -> transparent) that translates across on a 2.5s loop.
+      - Highlight only the streak, keep the label crisp above it.
+      - Variant prop to trigger the sweep on hover instead of looping.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a ShimmerButton in React + TypeScript using a masked gradient for
+      the streak so it composites cheaply. Pause the loop under
+      prefers-reduced-motion and when offscreen. Expose speed and tint props and
+      forward all button props/ref. Maintain AA contrast and a visible focus ring.
+---
+
+## How it works
+
+Put the label above an overlay that carries a diagonal highlight gradient. Animate
+the overlay's `background-position` (or translate) so the streak sweeps across,
+clipped by `overflow-hidden`.
+
+```tsx
+<button className="relative overflow-hidden rounded-full bg-slate-900 px-6 py-3 font-medium text-white">
+  <span className="relative z-10">Get started</span>
+  <span className="absolute inset-0 -translate-x-full animate-[shimmer_2.5s_infinite]
+                   bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+</button>
+```
+
+```css
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+```
+
+## Tips
+
+- Keep the streak **subtle** (`white/30`–`white/40`) so it reads as light, not a flash.
+- Use it on **one** button per view — it's an attention magnet.
+- Pause under `prefers-reduced-motion`.

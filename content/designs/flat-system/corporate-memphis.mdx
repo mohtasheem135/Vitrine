@@ -1,0 +1,130 @@
+---
+slug: corporate-memphis
+title: "Corporate Memphis"
+pillar: design-styles
+category: flat-system
+subcategory: corporate-memphis
+tags: [illustration, flat, startup, humanist]
+summary: The friendly flat-illustration style of leggy abstract people that defined 2010s startup branding.
+difficulty: beginner
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: corporate-memphis
+whatItIs: A flat vector illustration trend featuring simplified bendy figures and cheerful pastel scenes on tech landing pages.
+whereToUse:
+  - SaaS and fintech marketing pages wanting an approachable tone
+  - Onboarding flows that need warm human imagery
+  - Empty states and feature explainers
+whenNotToUse:
+  - When a brand wants to feel distinctive rather than generic
+  - When a serious, premium, or editorial tone is required
+related: [flat-design, memphis, big-type]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a Corporate Memphis card on soft lavender #EDE7FF with a flat
+      bendy figure in teal #2BC8B5 and coral #FF7A85, a rounded Poppins
+      heading, and a pill-shaped #6C5CE7 purple button.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Corporate Memphis hero section.
+      - Pastel lavender #EDE7FF background, accent purple #6C5CE7, coral #FF7A85, teal #2BC8B5
+      - Large flat illustration of faceless bendy people with oversized limbs collaborating
+      - Floating geometric blobs and gentle foliage behind the figures
+      - Rounded geometric sans (Poppins) heading 600, friendly body copy 400
+      - Pill-shaped primary button 9999px radius and a ghost secondary, fully flat
+      - No gradients, no shadows, cheerful and low-detail throughout
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable Corporate Memphis feature card component.
+      - Props for icon or blob illustration, heading, body, and accent color
+      - Color tokens: bg #EDE7FF, primary #6C5CE7, coral #FF7A85, teal #2BC8B5, ink #2D2A45
+      - Pill 9999px radius on buttons, soft 24px radius on cards, no drop shadows
+      - Rounded Poppins type, generous padding, flat blob accent in a corner
+      - Keep it fully flat with no gradients and a visible #6C5CE7 focus ring
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Corporate Memphis design-token system.
+      Colors: bg #EDE7FF, primary #6C5CE7, primary-dark #5A4BD6, coral #FF7A85, teal #2BC8B5, ink #2D2A45.
+      Type scale: Poppins 14/16/18/24/32/44, heading 600, body 400, line-height 1.6.
+      Spacing: 8px base grid, roomy section padding for an airy feel.
+      Radius: pill 9999px for buttons, 24px for cards. Elevation: flat, none, blobs carry depth.
+      Component recipes: hero figure, feature card, pill button, blob divider, badge.
+      A11y: illustrations get empty or descriptive alt, text contrast 4.5:1 against pastel, visible focus ring #6C5CE7, tap targets 44px.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a buttons and inputs gallery in Corporate Memphis style.
+      - Pill-shaped buttons 9999px radius, primary #6C5CE7, coral #FF7A85 secondary, teal #2BC8B5 ghost
+      - Rounded 16px inputs with soft #EDE7FF fill, #6C5CE7 focus ring, no shadows
+      - Friendly Poppins type, cheerful placeholder copy, rounded checkbox and toggle
+      - Show default, hover, focus, and disabled states on a lavender background
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into Corporate Memphis.
+      - Reuse current pricing data and structure, only change the presentation
+      - Place tiers on soft #EDE7FF cards with 24px radius and floating blob accents
+      - Add small faceless figure illustrations per tier in teal and coral
+      - Use pill-shaped #6C5CE7 CTAs and rounded Poppins type, fully flat no shadows
+      - Highlight the featured tier with a coral #FF7A85 badge and accent border
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a friendly login screen in Corporate Memphis style.
+      - Soft lavender #EDE7FF page with a centered white card at 24px radius
+      - A faceless bendy figure illustration waving beside the form
+      - Rounded 16px email and password inputs with #6C5CE7 focus rings
+      - Pill-shaped primary "Sign in" button in #6C5CE7, ghost "Create account"
+      - Cheerful Poppins copy, coral and teal blob accents, no shadows
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a cheerful Corporate Memphis interface on soft lavender #EDE7FF with flat faceless bendy figures in teal and coral. Use rounded Poppins type, floating blobs, and pill-shaped #6C5CE7 purple buttons. Keep everything fully flat with no gradients or shadows.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Corporate Memphis with a "midnight neon" twist.
+      - Keep the bendy faceless figures, blobs, and pill buttons
+      - Move to a deep #1A1633 night background with glowing neon coral and teal figures
+      - Add soft outer glow on shapes and buttons, swap pastels for saturated neons
+      - Keep Poppins rounded type and full flatness, just luminous instead of pastel
+---
+
+## Origins & feel
+Corporate Memphis, also called Alegria or Big Tech style, exploded between 2017 and 2020 after Facebook and Slack popularized it. It pairs flat vector scenes of abstract, rubber-limbed people with soft pastel palettes to signal friendliness and inclusivity. The feel is upbeat, unthreatening, and instantly readable as a tech startup.
+
+## Signature traits
+- Color: muted pastels plus a couple of confident accents like purple and coral
+- Type: rounded geometric sans-serif, warm and approachable
+- Shape / shadow / texture: fully flat figures with bendy oversized limbs, floating blobs, no shadows
+- Motifs: faceless people, geometric foliage, gentle scenes of collaboration
+
+## How to build it
+```tsx
+export function MemphisHero() {
+  return (
+    <section className="bg-[#EDE7FF] px-8 py-16 text-center text-[#2D2A45]">
+      <h1 className="text-4xl font-semibold">Work, but friendly</h1>
+      <button className="mt-6 rounded-full bg-[#6C5CE7] px-7 py-3 font-medium text-white hover:bg-[#5A4BD6]">
+        Try it free
+      </button>
+    </section>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Quick to deploy and feels welcoming for broad audiences
+- Pitfall: it is now visually exhausted and reads as generic
+- A11y: keep pastel text contrast at 4.5:1 and give illustrations correct alt text
+
+## Applying it across surfaces
+- **Hero:** A flat scene of faceless bendy figures collaborating over lavender #EDE7FF with floating blobs.
+- **Cards:** Soft 24px-radius cards with small figure illustrations and coral or teal blob accents.
+- **Buttons & inputs:** Pill-shaped #6C5CE7 buttons and rounded 16px inputs with cheerful Poppins copy.
+- **Pricing / Auth:** Tiers and login forms paired with friendly waving figures and flat blob decoration.

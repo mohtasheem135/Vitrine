@@ -1,0 +1,176 @@
+---
+slug: islands-architecture
+title: Islands Architecture
+pillar: frontend-architecture
+category: rendering-data
+subcategory: islands-architecture
+tags: [islands, partial-hydration, astro, performance, javascript, ssr]
+summary: A pattern where the page is mostly static server-rendered HTML with small interactive regions that hydrate independently instead of hydrating the whole page.
+difficulty: intermediate
+stack: [react, typescript, next]
+preview: islands-architecture
+images:
+  cover: ""
+  gallery: []
+whatItIs: An architecture that renders a page as static HTML and hydrates only small isolated interactive components — the islands — each shipping just the JavaScript it needs rather than booting the entire page.
+whereToUse:
+  - Content-heavy sites like blogs, docs, and marketing pages with a few interactive widgets
+  - Squeezing JavaScript down on pages that are mostly read-only text and images
+  - Deferring or skipping hydration of below-the-fold or rarely-used widgets
+whenNotToUse:
+  - Highly interactive app shells where most of the screen is dynamic anyway
+  - Apps where shared client state must flow freely across many regions
+related: [react-server-components, rendering-strategies, streaming-suspense]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain islands architecture and partial hydration. Contrast it with full-page
+      hydration and give one example of a static page with a single interactive search
+      island.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me islands architecture using Astro as the reference. Show a mostly static
+      page with two islands, one hydrated immediately and one hydrated only when visible,
+      and explain how partial hydration cuts JavaScript versus a single-page app, plus how
+      the RSC server-and-client split achieves a similar goal in Next.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Compare islands architecture with traditional SPA hydration and with React Server
+      Components. Explain partial hydration, the client directives that control when an
+      island boots, and the trade-offs for shared state. Include an Astro example.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide to islands architecture. Cover choosing what becomes an
+      island, hydration timing strategies like on load on idle and on visible, passing
+      props from the static page into islands, the limits on cross-island state, and how
+      to measure the JavaScript savings. Include pitfalls.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Review my content site and identify which interactive components could become
+      isolated islands so the rest of the page ships zero JavaScript. Suggest hydration
+      timing for each and note any that share state and therefore resist the island split.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show an Astro page that is static HTML except for a Counter island hydrated on
+      visible and a Search island hydrated on idle. Explain partial hydration briefly.
+---
+
+## What it is
+
+**Islands architecture** renders a page as **mostly static HTML** and sprinkles in small,
+independent **interactive regions** — the islands — each of which hydrates on its own. Instead
+of shipping one giant JavaScript bundle that boots the entire page, you ship a tiny bundle
+*per island*. The static "ocean" between islands stays pure HTML with no JavaScript at all.
+This is **partial hydration**: only the parts that need to be interactive ever wake up in the
+browser.
+
+The term was popularized by **Astro**, but the underlying idea — keep most of the page static,
+hydrate selectively — now shows up across the ecosystem.
+
+## The analogy
+
+Picture a **printed newspaper** with a few **interactive kiosks** standing in front of
+specific articles. The paper itself needs no power; you just read it. Only the kiosks plug
+into electricity, and each one boots independently — the weather widget can come alive while
+the crossword kiosk is still off. Full-page hydration, by contrast, is like wiring the entire
+newspaper with electronics just to make two widgets work. Islands keep the paper a paper and
+electrify only what must move.
+
+## Why it matters
+
+The principle is **default to static, pay for interactivity only where you use it**.
+Traditional SPAs hydrate the whole tree: even a page that is 95% text downloads, parses, and
+boots JavaScript for all of it, delaying interactivity and inflating bundles. Islands invert
+this — the **cost scales with the number and size of interactive regions**, not page size.
+
+On the **freshness/speed/cost** triangle, islands push hard toward speed and cost: minimal
+JavaScript means fast **TTI** (time to interactive) and cheap delivery. The work runs on the
+**server at build or request time** to produce HTML, and the **client** only hydrates the
+islands. The trade-off is **state isolation** — islands are independent by design, so sharing
+reactive state across them is awkward and usually routed through a small external store or URL
+state.
+
+## How it works
+
+In Astro, components are static unless you add a **client directive** that controls *when* the
+island hydrates:
+
+```astro
+---
+// src/pages/index.astro — rendered to static HTML
+import Counter from "../components/Counter.tsx";
+import Search from "../components/Search.tsx";
+const posts = await getPosts();
+---
+<h1>Blog</h1>
+<ul>{posts.map((p) => <li>{p.title}</li>)}</ul>
+
+<!-- island: hydrate only when scrolled into view -->
+<Counter client:visible />
+
+<!-- island: hydrate when the main thread is idle -->
+<Search client:idle />
+```
+
+The island itself is an ordinary React component — only it ships JavaScript:
+
+```tsx
+// src/components/Counter.tsx
+import { useState } from "react";
+
+export default function Counter({ start = 0 }: { start?: number }) {
+  const [n, setN] = useState(start);
+  return <button onClick={() => setN((c) => c + 1)}>Count {n}</button>;
+}
+```
+
+The **RSC** model in Next reaches a similar end through the server/client boundary: the page is
+a server component (no JavaScript) and only `"use client"` leaves hydrate.
+
+```tsx
+// app/page.tsx — server component, ships no JS for itself
+import { Counter } from "./counter"; // counter.tsx starts with "use client"
+
+export default async function Page() {
+  const posts = await getPosts();
+  return (
+    <>
+      <PostList posts={posts} /> {/* static */}
+      <Counter /> {/* the only hydrated island */}
+    </>
+  );
+}
+```
+
+## Real-world examples
+
+**Astro** is the canonical islands framework with `client:load`, `client:idle`, and
+`client:visible` directives. **Next.js RSC** achieves partial hydration via `"use client"`
+boundaries. **Marko** and **Qwik** push further with resumability and near-zero hydration.
+**Eleventy** plus the `is-land` web component bolts islands onto static HTML. **Vercel** hosts
+all of these as static-plus-edge deployments.
+
+## When to reach for it (and when not)
+
+Reach for islands on **content-dominant** pages — blogs, docs, marketing, e-commerce listing
+pages — where most pixels are read-only and a handful of widgets need interactivity. Reach for
+it when JavaScript weight is hurting performance. Avoid it for **app-shell-heavy** products —
+editors, dashboards, design tools — where most of the screen is dynamic and **shared client
+state** must flow everywhere; full client rendering fits those better.
+
+## Pitfalls
+
+- **State silos.** Islands cannot easily share React state; coordinating them needs a tiny
+  store, events, or URL/query state, which adds complexity.
+- **Over-islanding.** Turning every button into an island multiplies small bundles and boot
+  costs; group interactivity into fewer, coherent islands.
+- **Wrong hydration timing.** `client:load` on a below-the-fold widget wastes startup budget;
+  prefer `client:visible` or `client:idle` for non-critical islands.
+- **Hydration mismatch.** Server-rendered island markup that diverges from the client render
+  causes warnings; keep initial props deterministic.

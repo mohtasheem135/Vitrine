@@ -1,0 +1,92 @@
+---
+slug: fade-in
+title: Fade In
+pillar: motion-animation
+category: entrance
+subcategory: fade-in
+tags: [fade, opacity, entrance, framer-motion, reveal]
+summary: An element eases from fully transparent to opaque, optionally paired with a small upward rise for a clean reveal.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: fade-in
+images: { cover: "", gallery: [] }
+whatItIs: The simplest entrance — opacity animates from 0 to 1, often with a subtle translateY so content gently settles into place.
+whereToUse:
+  - Hero headlines and paragraphs on first paint
+  - Cards or sections revealed as they scroll into view
+  - Soft reveals after async content loads
+whenNotToUse:
+  - When you need a directional or spatial cue, where slide-in reads clearer
+  - For high-frequency UI updates where any delay feels sluggish
+related: [slide-in, scale-in, scroll-reveal]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Framer Motion fade-in: initial opacity 0, animate opacity 1,
+      duration 0.5s, easeOut. Add a 12px upward rise (y: 8 to 0). React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a reusable FadeIn React component using framer-motion and Tailwind.
+      initial { opacity: 0, y: 8 }, animate { opacity: 1, y: 0 },
+      transition { duration: 0.5, ease: [0.16, 1, 0.3, 1] }.
+      Support a `delay` prop and use whileInView with viewport { once: true }
+      so it triggers a single time on scroll. Wrap a prefers-reduced-motion
+      check that disables the transform but keeps the opacity change instant.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + framer-motion fade-in wrapper. Animate opacity 0 to 1 with
+      an optional 8px translateY rise, easeOut over 500ms. Expose delay and
+      distance props. Gate the motion behind useReducedMotion. Avoid layout shift
+      by reserving space and only animating opacity/transform.
+  - tool: gemini
+    variant: production
+    body: |
+      Production FadeIn for a React/Tailwind design system. Typed props
+      (delay, y, duration). framer-motion: initial opacity 0 + y 8,
+      animate to opacity 1 + y 0, ease [0.16,1,0.3,1]. Trigger once via
+      whileInView viewport once:true. Respect prefers-reduced-motion by
+      skipping the transform. No CLS — only opacity/transform animate.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a FadeIn component. opacity 0 to 1 with subtle y: 8 to 0 rise,
+      duration 0.5, easeOut. delay prop, whileInView once. Tailwind classes,
+      reduced-motion safe. Demo with a heading and paragraph.
+  - tool: generic
+    variant: minimal
+    body: |
+      Fade an element from opacity 0 to 1 over 0.5s easeOut, with a small
+      upward rise. Trigger once on enter; respect prefers-reduced-motion.
+---
+
+## How it works
+
+A fade-in animates `opacity` from `0` to `1`. On its own it reads as a soft appearance with no spatial direction. Pairing it with a tiny `translateY` (around 8px) adds a sense of the content settling downward into place without implying a strong direction — that subtlety is what separates it from a full slide-in. An `easeOut` curve makes the element decelerate as it arrives, which feels natural to the eye.
+
+## Build it
+
+```tsx framer-motion
+import { motion } from "framer-motion";
+
+export function FadeIn({ children, delay = 0 }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Wrap the transform in a `prefers-reduced-motion` check (or `useReducedMotion`) and keep only the opacity change so the content still appears for motion-sensitive users.
+- Use `viewport={{ once: true }}` so the fade plays a single time and doesn't replay every time it re-enters the viewport.
+- Animate only `opacity` and `transform` — never `height`, `margin`, or `top` — to avoid layout shift and keep the animation on the compositor.

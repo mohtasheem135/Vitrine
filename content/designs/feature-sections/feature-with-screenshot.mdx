@@ -1,0 +1,143 @@
+---
+slug: feature-with-screenshot
+title: Feature with Screenshot
+pillar: sections-blocks
+category: feature-sections
+subcategory: feature-with-screenshot
+tags: [features, screenshot, checklist, product, landing]
+summary: A two-column feature section with copy and a checklist on one side and an app screenshot on the other.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: feature-with-screenshot
+images:
+  cover: ""
+  gallery: []
+whatItIs: A focused section that sells one capability by pairing persuasive copy and a benefit checklist with a framed product screenshot. The two columns sit side by side on desktop and stack with the screenshot below the copy on mobile.
+whereToUse:
+  - Highlighting a single flagship feature with proof
+  - Product pages that need to show the actual UI
+  - Sections that combine a value pitch with a visual
+whenNotToUse:
+  - When you have no real product visual to show
+  - When several features share equal importance (use a grid)
+related: [alternating-feature-rows, feature-grid, tabbed-features]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Feature with Screenshot section in React and Tailwind. Two
+      columns: on the left a heading, paragraph, and a checklist of benefits with
+      check icons; on the right a framed placeholder screenshot. Side by side on
+      desktop, stacked on mobile. Use semantic, accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained FeatureWithScreenshot section in React and Tailwind.
+      Left column has an eyebrow, h2, a paragraph, and a checklist mapped from an
+      array of strings, each with a lucide-react check icon, plus a CTA button.
+      Right column is a framed screenshot using a rounded panel with a faux
+      browser bar and an image placeholder with a fixed aspect ratio. Use a
+      lg:grid-cols-2 layout that stacks on mobile with the screenshot after the
+      copy. Use a section landmark with aria-labelledby, a real ul for the
+      checklist, and descriptive alt text on the placeholder. Include realistic
+      placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Feature with Screenshot section in React and Tailwind as
+      one component. Two-column layout: copy plus a benefit checklist on one
+      side, a framed app screenshot on the other. Use check icons in the list and
+      a primary CTA below it. Frame the screenshot in a rounded card with a small
+      window chrome bar. Side by side on desktop, stacked on mobile with the
+      image last. Use semantic tags, a real list, and accessible contrast with
+      placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production FeatureWithScreenshot in React with TypeScript and
+      Tailwind. Accept props { eyebrow; title; body; checklist: string[]; ctaLabel;
+      imageSrc; imageAlt }. Render a lg:grid-cols-2 section that stacks on mobile,
+      with copy and a checklist ul on one side and a framed screenshot on the
+      other. Use a section landmark with aria-labelledby and an h2. Provide
+      meaningful alt text, focus styles on the CTA, graceful handling of an empty
+      checklist, and a placeholder block when imageSrc is missing. Verify WCAG AA
+      contrast and supply default content.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished Feature with Screenshot section with Tailwind. Left side
+      has an uppercase eyebrow, bold heading, muted paragraph, a check-marked
+      benefit list, and a solid CTA button. Right side shows a screenshot framed
+      in a rounded card with a faux browser top bar, soft shadow, and a subtle
+      gradient backdrop. Side by side on desktop, stacked on mobile. Support dark
+      mode with semantic, accessible markup.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible feature-with-screenshot section in React
+      and Tailwind. Copy and a benefit checklist on one side, a framed app
+      screenshot on the other, stacking on mobile.
+---
+
+## What it is
+
+Feature with Screenshot is the classic "tell and show" section: persuasive copy plus a checklist of benefits on one side, and a real product screenshot on the other. The visual provides proof that backs up the claims, and the checklist makes the payoff scannable. On desktop the columns sit side by side; on mobile they stack with the screenshot below the pitch.
+
+## Build it
+
+```tsx
+import { Check } from "lucide-react";
+
+const benefits = [
+  "Drag-and-drop board that anyone can master in minutes",
+  "Automations that move cards when work moves forward",
+  "Real-time sync so the team always sees the latest",
+  "Reports that turn activity into clear progress",
+];
+
+export default function FeatureWithScreenshot() {
+  return (
+    <section aria-labelledby="fws-heading" className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Project boards</p>
+          <h2 id="fws-heading" className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+            See every task at a glance
+          </h2>
+          <p className="mt-4 text-slate-600 dark:text-slate-400">
+            A flexible board that adapts to how your team actually works, from quick sprints to long roadmaps.
+          </p>
+          <ul className="mt-6 space-y-3">
+            {benefits.map((b) => (
+              <li key={b} className="flex items-start gap-3 text-slate-700 dark:text-slate-300">
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+          <a href="#" className="mt-8 inline-flex rounded-xl bg-indigo-600 px-5 py-2.5 font-medium text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2">
+            Start free trial
+          </a>
+        </div>
+
+        <figure className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-1.5 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+            <span className="h-3 w-3 rounded-full bg-red-400" />
+            <span className="h-3 w-3 rounded-full bg-amber-400" />
+            <span className="h-3 w-3 rounded-full bg-emerald-400" />
+          </div>
+          <div className="aspect-[16/10] bg-gradient-to-br from-indigo-50 to-sky-50 dark:from-indigo-500/10 dark:to-sky-500/10" role="img" aria-label="Screenshot of the project board interface" />
+        </figure>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Put the screenshot after the copy in the DOM so mobile users read the pitch first, then meet the proof; `lg:grid-cols-2` handles the side-by-side desktop layout.
+- Give the screenshot frame a fixed `aspect-ratio` to prevent layout shift while the real image loads, and use a faux window bar to read as a genuine app.
+- Keep the checklist to three to five concrete benefits — vague bullets undercut the credibility the screenshot is meant to lend.
+- Gotcha: a decorative placeholder needs `role="img"` and an `aria-label`; a real `<img>` needs descriptive `alt` text, not "screenshot".
+- Ensure the CTA has visible focus styles and a label that names the action, like "Start free trial".

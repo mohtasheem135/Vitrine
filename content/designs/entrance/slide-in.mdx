@@ -1,0 +1,96 @@
+---
+slug: slide-in
+title: Slide In
+pillar: motion-animation
+category: entrance
+subcategory: slide-in
+tags: [slide, translate, entrance, framer-motion, direction]
+summary: An element travels from a chosen direction into its final position while fading in, giving a clear directional cue.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: slide-in
+images: { cover: "", gallery: [] }
+whatItIs: A directional entrance where the element starts offset along one axis and translates into place, usually fading in over the same window.
+whereToUse:
+  - Drawers, sidebars, and toast notifications entering from an edge
+  - List items sliding in to suggest flow or sequence
+  - Panels that should feel connected to the edge they came from
+whenNotToUse:
+  - When direction carries no meaning, where a plain fade-in is calmer
+  - For centered hero content where a scale-in or fade reads better
+related: [fade-in, stagger-children, scale-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Framer Motion slide-in from the left: initial { opacity: 0, x: -24 },
+      animate { opacity: 1, x: 0 }, duration 0.45, easeOut. React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a directional SlideIn component with framer-motion and Tailwind.
+      Accept a `direction` prop (left | right | up | down) that sets the initial
+      offset on x or y (24px). initial offsets to opacity 0, animate to
+      opacity 1 and zero offset, transition duration 0.45 ease [0.16,1,0.3,1].
+      Use whileInView with viewport once:true. When prefers-reduced-motion is
+      set, drop the translate and only fade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + framer-motion SlideIn that enters from left, right, up,
+      or down. Map the direction to an initial x/y offset of 24px with opacity 0,
+      then animate to neutral position and opacity 1 over 450ms easeOut. Trigger
+      once on scroll into view. Disable the transform under reduced motion and
+      only animate transform/opacity to avoid layout shift.
+  - tool: gemini
+    variant: production
+    body: |
+      Production SlideIn for a React/Tailwind system. Typed `direction` prop
+      computing initial x/y offset (24px). framer-motion initial opacity 0 +
+      offset, animate opacity 1 + 0, ease [0.16,1,0.3,1], duration 0.45.
+      whileInView viewport once:true. useReducedMotion to skip translate.
+      Animate only transform + opacity, no CLS.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a SlideIn component with a direction prop (left/right/up/down).
+      Initial 24px offset + opacity 0, animate into place + opacity 1, 0.45s
+      easeOut, whileInView once. Tailwind, reduced-motion safe. Demo all four
+      directions.
+  - tool: generic
+    variant: minimal
+    body: |
+      Slide an element 24px from a given direction into place while fading in,
+      0.45s easeOut. Trigger once; under prefers-reduced-motion, fade only.
+---
+
+## How it works
+
+A slide-in starts the element offset along one axis — `x` for horizontal, `y` for vertical — and animates that offset back to `0` while opacity rises from `0` to `1`. The offset direction is the whole point: an element entering from the left implies it came from off-screen on that side. Keep the distance modest (16–32px) so the motion reads as a settle, not a long flight. An `easeOut` curve lands it smoothly.
+
+## Build it
+
+```tsx framer-motion
+import { motion } from "framer-motion";
+
+const offset = { left: { x: -24 }, right: { x: 24 }, up: { y: -24 }, down: { y: 24 } };
+
+export function SlideIn({ children, direction = "left" }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, ...offset[direction] }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop the translate and keep only the fade so the directional motion doesn't trigger discomfort.
+- Use `viewport={{ once: true }}` so each element slides in exactly once rather than replaying on re-scroll.
+- Animate `transform`, never `left`/`margin`, to stay on the compositor and avoid reflow-driven layout shift.

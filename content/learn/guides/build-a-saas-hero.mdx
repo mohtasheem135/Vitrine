@@ -1,0 +1,155 @@
+---
+slug: build-a-saas-hero
+title: Build a SaaS Hero, Step by Step
+summary: Take a split-screen SaaS hero from a blank page to a shipped section with aurora background, staggered text, and a magnetic CTA.
+kind: walkthrough
+order: 1
+tags: [hero, motion, accessibility, walkthrough]
+---
+
+## The goal
+
+We are building the hero that sits at the top of a SaaS landing page: a bold headline, a line of subcopy, and two CTAs on the left, with a product screenshot on the right. Behind it sits a soft [aurora background](/design/aurora-background); the headline reveals as a [staggered character animation](/design/text-split-reveal); the primary CTA is a [magnetic button](/design/magnetic-button). The finished section is fully responsive and respects `prefers-reduced-motion`. Rather than prompt for all of that at once, we will grow it one layer at a time so you can see what each instruction buys you.
+
+## The plan
+
+- Step 1 — Scaffold the split-screen structure with placeholder content.
+- Step 2 — Style the layout, type hierarchy, and the aurora background.
+- Step 3 — Add the staggered headline reveal.
+- Step 4 — Wire the magnetic primary CTA and interactive states.
+- Step 5 — Polish responsiveness, accessibility, and reduced-motion.
+
+### Step 1 — Scaffold the structure
+
+Start with structure only. We want the two-column grid and all the content slots in place before any styling or motion, so we can verify the layout before complicating it. See the [split hero pattern](/design/split-hero) for the target shape.
+
+```text
+You are an expert front-end engineer. Build a hero section as a single React
+component using Tailwind. Structure only, no fancy styling yet.
+
+Layout: a two-column grid. Left column holds an h1 headline, a paragraph of
+subcopy, and a row of two buttons (a primary "Start free" and a secondary
+"Book a demo"). Right column holds a product screenshot (use a placeholder
+img with a 16:10 aspect ratio).
+
+Use semantic markup: a <section> landmark, one <h1>. Add realistic
+placeholder copy for a developer-analytics SaaS. One self-contained file.
+```
+
+**What you get:** A `<section>` with a `grid grid-cols-2`, an `<h1>`, a `<p>`, two `<button>`/`<a>` elements, and a placeholder image — unstyled but complete and correctly structured.
+
+**Check & refine:** Confirm there is exactly one `h1` and the buttons are real focusable elements, not styled `div`s. If the columns are uneven, follow up: "Make the two columns equal width with `items-center` so the screenshot aligns vertically with the copy block."
+
+### Step 2 — Style it and add the aurora background
+
+Now we make it look like a real hero. We name the type hierarchy explicitly and describe the [aurora background](/design/aurora-background) in concrete terms (blurred mesh of color blobs) so the model does not reach for a flat gradient.
+
+```text
+Style the hero. Set generous vertical padding and a max-w-6xl centered
+container. Type hierarchy: the h1 is large and tight (text-5xl/text-6xl,
+font-semibold, tracking-tight), the subcopy is muted (text-lg,
+text-slate-400, max-w-prose). Primary button is a solid indigo pill with
+white text; secondary button is a ghost/outline pill.
+
+Add an aurora background: position-absolute, behind the content, made of two
+or three large radial-gradient blobs in indigo and violet, heavily blurred
+(blur-3xl) at low opacity, on a near-black base. Keep it pointer-events-none
+and overflow-hidden so it never interferes with the content.
+```
+
+**What you get:** A styled hero with a clear headline, muted subcopy, two pill buttons, and a soft glowing aurora bleeding behind everything.
+
+**Check & refine:** Check contrast — the subcopy against the dark base should still clear 4.5:1; bump it to `text-slate-300` if it looks dim. If the aurora is too loud, follow up: "Lower each blob to opacity-30 and increase blur so the gradient reads as ambient, not as distinct circles."
+
+### Step 3 — Add the staggered headline reveal
+
+Time for motion. We add a [split-character reveal](/design/text-split-reveal) on the headline. Naming the per-character transform, the stagger, and the easing keeps the result tasteful instead of jittery.
+
+```text
+Animate the h1 as a staggered character reveal with framer-motion. Split the
+headline into individual characters. Each character starts at opacity 0 and
+y: 16px and animates to opacity 1, y: 0. Use a parent variant with
+staggerChildren of 0.03s and an ease-out cubic curve, duration 0.5s per
+character. Trigger on mount. Preserve spaces and keep the heading a single
+accessible string for screen readers (use aria-label on the h1 with the full
+text, and aria-hidden on the per-character spans).
+```
+
+**What you get:** The headline assembles character by character on load, each letter rising and fading in, with the screen-reader text intact via `aria-label`.
+
+**Check & refine:** Verify the `aria-label` carries the full sentence so assistive tech does not read it letter by letter. If the stagger feels slow on a long headline, follow up: "Stagger by word instead of character to keep the total reveal under 800ms."
+
+### Step 4 — Wire the magnetic CTA and states
+
+The primary CTA becomes a [magnetic button](/design/magnetic-button) that eases toward the cursor on hover, plus we make sure both buttons have real hover, focus, and active states.
+
+```text
+Make the primary "Start free" button magnetic with framer-motion: on
+pointer move within the button, translate it toward the cursor by up to 8px
+using a spring (stiffness ~150, damping ~15), and spring back to center on
+pointer leave. Disable the magnetic effect for touch / coarse pointers.
+
+Give both buttons interactive states: hover brightens the fill, active
+scales to 0.98, and focus-visible shows a 2px offset ring in the accent
+color. Keep transitions transform- and opacity-only.
+```
+
+**What you get:** The primary button subtly follows the cursor and snaps back, both buttons respond to hover/active, and keyboard focus draws a visible ring.
+
+**Check & refine:** Tab to each button and confirm the focus ring appears (not just on mouse hover). If the magnet drifts too far, follow up: "Cap the translation at 6px and reduce spring stiffness so the motion feels anchored, not floaty."
+
+### Step 5 — Polish responsiveness and reduced-motion
+
+Last layer: make it stack on small screens and add a static fallback for users who opt out of motion.
+
+```text
+Make the hero responsive and accessible. Below the md breakpoint, stack to a
+single column: copy first, screenshot below, center-aligned, with the h1
+scaled down to text-4xl. Ensure no horizontal overflow from 320px up.
+
+Wrap all motion in a prefers-reduced-motion guard: when reduced motion is
+preferred, render the headline fully visible with no per-character animation
+and disable the magnetic effect, so the hero is static but complete. Confirm
+4.5:1 text contrast throughout and visible focus on all interactive elements.
+```
+
+**What you get:** A hero that collapses cleanly to one column on phones and, under reduced-motion, shows the full headline immediately with a stationary CTA.
+
+**Check & refine:** Toggle "Reduce motion" in your OS and reload — the headline should be there instantly with nothing animating. If it still flickers, follow up: "Skip the framer-motion variants entirely when reduced motion is set; do not just shorten the duration."
+
+## The finished prompt
+
+```text
+You are an expert front-end engineer and designer. Build a SaaS hero as one
+self-contained React component using Tailwind and framer-motion.
+
+Layout: a two-column grid in a max-w-6xl centered container with generous
+vertical padding. Left column: an h1 headline (text-5xl/6xl, font-semibold,
+tracking-tight), muted subcopy (text-lg, text-slate-300, max-w-prose), and a
+row of two buttons — a solid indigo pill "Start free" and a ghost pill "Book
+a demo". Right column: a product screenshot placeholder at 16:10. Below md,
+stack to one column (copy then screenshot, centered, h1 at text-4xl), no
+horizontal overflow from 320px.
+
+Background: an aurora made of two or three large indigo/violet radial-
+gradient blobs, blur-3xl, opacity-30, on a near-black base, absolutely
+positioned behind the content, pointer-events-none and overflow-hidden.
+
+Motion: animate the h1 as a staggered character reveal — each character from
+opacity 0 / y:16 to opacity 1 / y:0, parent staggerChildren 0.03s, ease-out,
+0.5s. Keep the h1 accessible via aria-label with the full text and aria-hidden
+spans. Make the primary CTA magnetic: translate toward the cursor up to 8px on
+a spring (stiffness 150, damping 15), spring back on leave, disabled for
+coarse pointers. Give both buttons hover/active(0.98)/focus-visible ring
+states; transform- and opacity-only transitions.
+
+Accessibility: section landmark with one h1, 4.5:1 contrast, visible focus.
+Wrap every animation in a prefers-reduced-motion guard with a static fallback
+(headline fully visible, no magnetic effect).
+```
+
+## What you learned
+
+- Build in layers — structure, then style, then motion, then states, then polish — so you can verify each stage instead of debugging a wall of generated code.
+- Motion instructions land best when you name the transform, stagger, easing, and trigger; vague "animate it" prompts produce vague results.
+- Accessibility is not a final coat of paint: the `aria-label` on a split headline and the `prefers-reduced-motion` fallback have to be requested explicitly, or the model will skip them.

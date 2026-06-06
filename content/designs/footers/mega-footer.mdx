@@ -1,0 +1,145 @@
+---
+slug: mega-footer
+title: Mega Footer
+pillar: sections-blocks
+category: footers
+subcategory: mega-footer
+tags: [footer, mega, columns, locale, social]
+summary: A large footer with five or more link columns and a bottom bar carrying a locale selector and social icons.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: mega-footer
+images:
+  cover: ""
+  gallery: []
+whatItIs: A large enterprise-style footer that spreads five or more columns of grouped links across the page and closes with a bottom bar holding a locale selector and social icons. The dense grid collapses to a two-column then single-column layout on smaller screens.
+whereToUse:
+  - Large products and enterprise sites with deep navigation
+  - Multi-region sites that need a locale or language selector
+  - Platforms whose footer doubles as a full sitemap
+whenNotToUse:
+  - When the site has only a handful of links and looks empty in a wide grid
+  - When a compact or minimal footer better fits the brand
+related: [multi-column-footer, newsletter-footer, app-footer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a large responsive React + Tailwind footer with five or more columns of grouped links and a bottom bar containing a locale select and social icons. Use a semantic footer element with nav landmarks, and collapse the grid to two then one column on smaller screens.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained mega footer as a single React component styled with Tailwind. Requirements.
+      - Five or six link columns (Product, Solutions, Developers, Company, Resources, Legal) each with a heading and four to five placeholder links.
+      - A bottom bar with a logo wordmark, a locale select element with a label, a copyright line, and a row of social icons from lucide-react.
+      - Use a semantic footer element, nav landmarks with aria-labels per column, and a labeled select, all with hover and focus-visible states.
+      - The grid spreads across the page on large screens and collapses to two columns then one on smaller screens. Return the full component.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a single self-contained React functional component for a large mega footer using Tailwind CSS. Render five or six columns of grouped links, each with a heading and several placeholder links, and a bottom bar with a wordmark, a labeled locale select, a copyright line, and social icons. Use a semantic footer landmark, nav elements with aria-labels around the columns, an associated label for the select, and visible focus states. Collapse the grid from many columns to two then one as the screen narrows. Use realistic placeholder labels and return complete code.
+  - tool: gemini
+    variant: production
+    body: |
+      Generate a production-ready mega footer as a typed React + TypeScript component using Tailwind CSS. Requirements.
+      - A typed columns config array mapped to render five or more link groups, plus a default export.
+      - A semantic footer landmark, nav elements with aria-labels per group, a locale select associated to a visible or sr-only label, and social icon links with accessible names.
+      - A responsive grid that goes from five or six columns on large screens to two on tablet and one on mobile.
+      - Handle edge cases such as a column with more links than others and a controlled locale value via useState.
+      - Keyboard navigable with focus-visible rings and lucide-react icons. Return the full TypeScript component.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished mega footer in React + Tailwind with strong visual craft and dark-mode support. Spread six tidy link columns across the page, then a bottom bar with a wordmark on the left and a rounded locale select plus circular social icon buttons on the right, divided by a subtle border. Use dark: variants throughout, generous spacing, hover and focus states, and lucide-react icons. Keep it semantic with a footer element and nav landmarks, and collapse the grid to two then one column on smaller screens.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a large responsive footer component in React and Tailwind with five or more columns of grouped links and a bottom bar with a locale select and social icons. Use a semantic footer element with nav landmarks and a labeled select, keyboard-accessible focus states, and collapse the grid on smaller screens.
+---
+
+## What it is
+
+A large, enterprise-style footer that spreads five or more columns of grouped links across the page and closes with a bottom bar holding a locale selector and social icons. It often doubles as a full sitemap for products with deep navigation. The dense grid collapses to two columns and then one as the screen narrows.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { Github, Twitter, Linkedin, Youtube } from "lucide-react";
+
+const columns = [
+  { title: "Product", links: ["Overview", "Features", "Pricing", "Releases"] },
+  { title: "Solutions", links: ["Startups", "Enterprise", "Agencies", "Education"] },
+  { title: "Developers", links: ["Docs", "API", "SDKs", "Status"] },
+  { title: "Company", links: ["About", "Careers", "Blog", "Press"] },
+  { title: "Resources", links: ["Guides", "Community", "Support", "Webinars"] },
+  { title: "Legal", links: ["Privacy", "Terms", "Security", "Cookies"] },
+];
+
+export default function MegaFooter() {
+  const [locale, setLocale] = useState("en-US");
+
+  return (
+    <footer className="border-t border-gray-200 bg-white text-gray-600">
+      <div className="mx-auto max-w-7xl px-4 py-14">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-6">
+          {columns.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h2 className="text-sm font-semibold text-gray-900">{col.title}</h2>
+              <ul className="mt-3 space-y-2">
+                {col.links.map((link) => (
+                  <li key={link}>
+                    <a href="#" className="text-sm transition hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                      {link}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-gray-200 pt-6 sm:flex-row">
+          <div className="flex items-center gap-4">
+            <span className="text-lg font-bold text-gray-900">Vitrine</span>
+            <label htmlFor="locale" className="sr-only">Select region</label>
+            <select
+              id="locale"
+              value={locale}
+              onChange={(e) => setLocale(e.target.value)}
+              className="rounded-lg border border-gray-300 px-2 py-1 text-sm text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <option value="en-US">English (US)</option>
+              <option value="en-GB">English (UK)</option>
+              <option value="de-DE">Deutsch</option>
+              <option value="fr-FR">Français</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <p className="text-sm">© {new Date().getFullYear()} Vitrine, Inc.</p>
+            {[Github, Twitter, Linkedin, Youtube].map((Icon, i) => (
+              <a
+                key={i}
+                href="#"
+                aria-label={["GitHub", "Twitter", "LinkedIn", "YouTube"][i]}
+                className="rounded-full p-1.5 text-gray-500 transition hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                <Icon size={18} />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+```
+
+## Tips
+
+- Drive the grid with `grid-cols-2 md:grid-cols-3 lg:grid-cols-6` so a wide column set degrades to two columns on mobile instead of squashing.
+- Give each column its own `nav` with an `aria-label` so the many groups stay individually navigable.
+- Pair the locale `select` with a label, using `sr-only` when the design hides it, so the control has an accessible name.
+- Keep social icon links to `aria-label` only and a `focus-visible` ring; dense bottom bars are easy to lose focus in.
+- Gotcha: a mega footer empties out fast if the site has few links, so only reach for it when you genuinely have deep navigation.

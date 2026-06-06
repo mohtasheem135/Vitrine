@@ -1,0 +1,86 @@
+---
+slug: checkbox-check
+title: Checkbox Check
+pillar: motion-animation
+category: micro-interactions
+subcategory: checkbox-check
+tags: [checkbox, checkmark, svg, stroke, draw]
+summary: A checkbox whose checkmark draws itself in via animated stroke-dashoffset when checked.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+images: { cover: "", gallery: [] }
+preview: checkbox-check
+whatItIs: A checkbox where the tick is an SVG path that appears to be drawn stroke-first as stroke-dashoffset animates to zero.
+whereToUse:
+  - Forms and settings where confirming a choice should feel deliberate
+  - Todo lists and onboarding checklists that reward completion
+  - Custom checkboxes that need brand-consistent styling beyond the native control
+whenNotToUse:
+  - In high-density tables where dozens of checks animating at once is distracting
+  - When instant feedback matters more than polish, such as bulk select-all
+related: [success-checkmark, toggle-switch, checkmark-draw]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a React checkbox whose SVG checkmark draws in using stroke-dashoffset when checked. Use framer-motion to animate pathLength 0 to 1.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a custom checkbox. The box fills indigo when checked and the tick is an svg polyline animated with framer-motion pathLength 0 to 1 over 300ms easeOut. Unchecking reverses pathLength to 0. Use a hidden native input for a11y or role checkbox with aria-checked.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable AnimatedCheckbox React component in TypeScript with checked and onChange. Box is 20px rounded; on check, backgroundColor goes to #4f46e5 and an svg path "M5 12 L10 17 L19 7" animates pathLength 0 to 1, duration 0.3, ease easeOut. strokeWidth 2.5, strokeLinecap round. Reverse on uncheck.
+  - tool: gemini
+    variant: production
+    body: |
+      Production animated checkbox with framer-motion. Tick svg path draws via pathLength 0 to 1 over 300ms easeOut; box fills indigo. Under prefers-reduced-motion show the tick instantly. Pair with a visually hidden native input for keyboard and screen reader support; animate stroke only.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a checkbox where the checkmark is drawn stroke-first when toggled on, fading the box to a filled color. Show a short checklist of four items.
+  - tool: generic
+    variant: minimal
+    body: |
+      A checkbox whose tick is drawn line-first via an animated SVG stroke when checked, with the box filling in.
+---
+
+## How it works
+
+The tick is an SVG path, not an icon font. By animating `pathLength` from `0` to `1` (Framer Motion's friendly wrapper over `stroke-dasharray` / `stroke-dashoffset`), the line appears to draw itself from start to finish. A short ease-out over ~300ms reads as confident. The box background fills in parallel so the two cues land together; unchecking simply reverses `pathLength` back to zero.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+import { useState } from "react";
+
+export function AnimatedCheckbox() {
+  const [checked, setChecked] = useState(false);
+  return (
+    <button role="checkbox" aria-checked={checked} onClick={() => setChecked((v) => !v)}>
+      <motion.span
+        className="flex h-5 w-5 items-center justify-center rounded border-2 border-indigo-600"
+        animate={{ backgroundColor: checked ? "#4f46e5" : "rgba(0,0,0,0)" }}
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4">
+          <motion.path
+            d="M5 12 L10 17 L19 7"
+            fill="none" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"
+            initial={false}
+            animate={{ pathLength: checked ? 1 : 0 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+          />
+        </svg>
+      </motion.span>
+    </button>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, set `pathLength` instantly (duration 0) so the tick appears without the drawing motion.
+- Use `strokeLinecap="round"` and `strokeLinejoin="round"` — sharp caps make the drawn line look frayed at the elbow.
+- Keep the draw under ~350ms; slower makes simple confirmations feel sluggish.

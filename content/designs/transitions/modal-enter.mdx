@@ -1,0 +1,113 @@
+---
+slug: modal-enter
+title: Modal Enter / Exit
+pillar: motion-animation
+category: transitions
+subcategory: modal-enter
+tags: [modal, dialog, animatepresence, spring, backdrop]
+summary: A dialog springs and scales in over a fading backdrop, then reverses cleanly on close using AnimatePresence.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+images:
+  cover: ""
+  gallery: []
+whatItIs: A modal transition that coordinates two animations on open and close — a backdrop fade and a dialog that scales and springs in from slightly small and offset — kept mounted through its exit by AnimatePresence so closing animates too.
+whereToUse:
+  - Confirmation dialogs and forms in an overlay
+  - Lightboxes and detail popovers
+  - Command palettes or quick-action sheets
+whenNotToUse:
+  - Frequent, transient toasts where a slide or fade alone is calmer
+  - When a full-page route is more appropriate than an overlay
+related: [shared-element, accordion-expand, scale-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React modal with framer-motion: backdrop fades in and the dialog
+      springs and scales in, reversing on close via AnimatePresence. Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a modal in React, Tailwind, framer-motion. Wrap the whole overlay
+      in AnimatePresence so close animations run. Backdrop: motion.div fading
+      opacity 0 to 1. Dialog: motion.div from opacity 0, scale 0.95, y 8 to
+      opacity 1, scale 1, y 0 with a spring (stiffness ~300, damping ~25), exit
+      reversing. Close on backdrop click and Escape, trap focus, and respect
+      prefers-reduced-motion with a plain fade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an animated modal with framer-motion. Explain why the overlay
+      must sit inside AnimatePresence for the exit to play, and how to coordinate
+      a backdrop fade with a spring-scaled dialog. Build it with a portal,
+      Escape-to-close, focus trapping, and aria-modal/role dialog. Use a spring
+      for the dialog and a short tween for the backdrop.
+  - tool: gemini
+    variant: production
+    body: |
+      Production modal for React with framer-motion. AnimatePresence-wrapped
+      portal overlay: backdrop opacity tween plus dialog spring scale/translate.
+      Cover focus trap and restore, Escape and backdrop-click close, body scroll
+      lock, aria-modal semantics, and a prefers-reduced-motion fallback that
+      removes scale/translate and uses opacity only. Avoid stuck state on rapid
+      open/close.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a clean modal: dimmed backdrop fade, card that springs and
+      scales in, close button plus backdrop-click and Escape. framer-motion
+      AnimatePresence, Tailwind, dark-mode friendly, centered and responsive.
+  - tool: generic
+    variant: minimal
+    body: |
+      Fade a backdrop and spring-scale a dialog in, reversing on close, using
+      framer-motion AnimatePresence. Add a reduced-motion opacity-only fallback.
+---
+
+## How it works
+
+A modal needs both halves of its lifecycle animated. `AnimatePresence` wraps the entire overlay so that when the open flag flips to false, the backdrop and dialog stay mounted long enough to run their `exit` variants before React removes them. The backdrop uses a quick opacity tween; the dialog uses a spring on `scale` and `y` so it settles with a little life rather than a linear glide. Rendering through a portal keeps it above stacking contexts.
+
+## Build it
+
+```tsx
+import { AnimatePresence, motion } from "framer-motion";
+
+export function Modal({ open, onClose, children }: {
+  open: boolean; onClose: () => void; children: React.ReactNode;
+}) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 grid place-items-center bg-black/50"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0, scale: 0.95, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            className="rounded-2xl bg-white p-6 shadow-xl"
+          >
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, drop the `scale` and `y` and animate opacity only — a spring zoom is exactly the kind of motion that triggers discomfort.
+- Keep the overlay inside `AnimatePresence`; mounting it conditionally outside skips the exit and the modal vanishes instantly.
+- Stop click propagation on the dialog so a backdrop-click handler does not fire when interacting with content, and restore focus on close.

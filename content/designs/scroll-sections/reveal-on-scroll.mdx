@@ -1,0 +1,135 @@
+---
+slug: reveal-on-scroll
+title: Reveal on Scroll
+pillar: sections-blocks
+category: scroll-sections
+subcategory: reveal-on-scroll
+tags: [reveal, whileinview, intersectionobserver, fade, stagger]
+summary: Cards and elements fade and slide into place as they enter the viewport while scrolling.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: reveal-on-scroll
+images:
+  cover: ""
+  gallery: []
+whatItIs: A section whose cards or elements start hidden and animate into view as they cross into the viewport, typically with a fade and a short upward slide. The trigger is an IntersectionObserver or framer-motion whileInView.
+whereToUse:
+  - Feature grids and card sections that benefit from a sense of arrival
+  - Marketing pages where staggered entrances add polish
+  - Long pages where progressive reveals keep the scroll feeling alive
+whenNotToUse:
+  - Above-the-fold content that must be visible instantly on load
+  - Dense or data-heavy lists where animating every item feels noisy
+related: [sticky-scroll-narrative, scroll-snap-sections]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion reveal-on-scroll section. A grid of
+      cards fades and slides up as each enters the viewport using whileInView with
+      a stagger. Disable the motion under prefers-reduced-motion so cards show
+      immediately.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete reveal-on-scroll section in React + Tailwind with
+      framer-motion. Requirements:
+      - A responsive grid of 6 cards with realistic placeholder titles and copy.
+      - Use a parent motion.ul with staggerChildren and child motion.li that
+        animate opacity and y from hidden to visible via whileInView.
+      - viewport once true with a small negative margin so reveals fire slightly
+        before fully on screen.
+      - Under prefers-reduced-motion, render cards fully visible with no animation.
+      - Self-contained, accessible, responsive. Tailwind only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a self-contained React + Tailwind reveal-on-scroll section using
+      framer-motion. A responsive grid of cards fades and slides up as they enter
+      the viewport. Use a container with staggerChildren and items that animate
+      opacity and y via whileInView with once true. Keep it accessible and
+      responsive, and when prefers-reduced-motion is set, skip the animation and
+      show the cards immediately in their final position.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind + framer-motion reveal-on-scroll
+      grid. A typed Card array renders into a motion.ul with staggerChildren;
+      children animate opacity and y on whileInView (once true, viewport margin).
+      Provide an IntersectionObserver-based alternative note in comments.
+      Requirements: typed Card interface, SSR safe, responsive grid (1/2/3 cols),
+      a11y (real list semantics, heading hierarchy, no content hidden from AT before
+      reveal), and a useReducedMotion branch that disables animation and shows final
+      state. Handle the edge case of fast scrolling so items never stay invisible.
+      Tailwind + JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a reveal-on-scroll feature grid. Cards fade and slide up with a
+      stagger as they scroll into view. Use framer-motion whileInView. Tailwind
+      with dark-mode support, rounded cards, soft shadows, icon placeholders, and a
+      responsive 1/2/3 column grid. Reduced-motion safe so cards appear instantly.
+  - tool: generic
+    variant: minimal
+    body: |
+      Fade and slide elements into place as they enter the viewport using an
+      IntersectionObserver or whileInView, with a stagger across a card grid. Show
+      everything immediately when prefers-reduced-motion is set.
+---
+
+## What it is
+
+A section whose cards begin hidden and animate in — fading and sliding up — as each crosses into the viewport while scrolling. framer-motion's `whileInView` (backed by an IntersectionObserver) fires the entrance, and a container stagger offsets the cards so they arrive in sequence rather than all at once.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+
+const cards = [
+  { title: "Fast setup", body: "Be live in minutes with sensible defaults." },
+  { title: "Composable", body: "Mix and match blocks to fit any layout." },
+  { title: "Accessible", body: "Keyboard and screen-reader friendly out of the box." },
+  { title: "Themeable", body: "Tune tokens to match your brand instantly." },
+  { title: "Responsive", body: "Looks right from phone to ultrawide." },
+  { title: "Documented", body: "Clear examples for every pattern." },
+];
+
+export function RevealOnScroll() {
+  const reduce = useReducedMotion();
+
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-16">
+      <h2 className="mb-10 text-3xl font-bold text-neutral-900 dark:text-neutral-100">Why teams choose us</h2>
+      <motion.ul
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "-10%" }}
+        variants={{ show: { transition: { staggerChildren: reduce ? 0 : 0.08 } } }}
+        className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {cards.map((c) => (
+          <motion.li
+            key={c.title}
+            variants={{
+              hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 24 },
+              show: { opacity: 1, y: 0 },
+            }}
+            className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
+          >
+            <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">{c.title}</h3>
+            <p className="mt-2 text-neutral-600 dark:text-neutral-400">{c.body}</p>
+          </motion.li>
+        ))}
+      </motion.ul>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use `viewport={{ once: true }}` so cards don't re-hide and re-animate every time they scroll back into view, which feels jittery on long pages.
+- Keep the real DOM content present and unhidden from assistive tech — the reveal should be a visual `opacity`/`transform` effect only, never `display: none` until scroll.
+- Under `prefers-reduced-motion`, set the hidden variant to full opacity and zero the stagger so cards appear instantly in their final positions.
+- Gotcha: a large positive `viewport.margin` can delay reveals until items are well past the fold; a small negative margin like `-10%` triggers them just before they're fully visible.

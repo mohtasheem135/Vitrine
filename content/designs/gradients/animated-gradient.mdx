@@ -1,0 +1,73 @@
+---
+slug: animated-gradient
+title: Animated Gradient
+pillar: visual-effects
+category: gradients
+subcategory: animated-gradient
+tags: [gradient, animation, keyframes, background, motion]
+summary: A gradient that shifts continuously to create a living, breathing background.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: animated-gradient
+images:
+  cover: ""
+  gallery: []
+whatItIs: A gradient given motion by oversizing the background and animating its position, or by tweening a hue with @property.
+whereToUse:
+  - Eye-catching landing and hero backgrounds
+  - Loading and waiting states that feel alive
+  - CTA buttons that subtly shimmer to draw clicks
+whenNotToUse:
+  - On text-dense reading surfaces where motion distracts
+  - When the audience needs reduced motion and no static fallback exists
+related: [linear-gradient, grainy-gradient, conic-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      id: minimal tool: claude label: Quick prompt body: | Give me an animated CSS gradient that loops. Use a 135deg linear-gradient with four stops, background-size 300% 300%, and a keyframe animating background-position from 0% 50% to 100% 50%.
+  - tool: claude
+    variant: detailed
+    body: |
+      id: detailed tool: claude label: Hero background body: | Build a living hero background with an animated gradient. Requirements: - background linear-gradient(135deg, #4f46e5, #06b6d4, #ec4899, #4f46e5). - background-size 400% 400% so there is room to pan. - Animate background-position across a 12s ease-in-out infinite alternate loop. - Keep the motion slow and subtle; place readable white text in a frosted card on top.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      id: detailed tool: chatgpt label: Reusable util body: | Create a reusable React AnimatedGradient component. Props: colors (array of hex), angle (default 135), duration (seconds, default 12). Inject a keyframe panning background-position 0% 50% to 100% 50% and set background-size 400% 400%. Expose className passthrough and TypeScript types. Document the exact CSS it generates.
+  - tool: gemini
+    variant: production
+    body: |
+      id: production tool: gemini label: Production body: | Ship a production animated gradient hero. - Prefer animating background-position (compositor-friendly) over repainting colors. - Provide a static gradient fallback and wrap motion in @media (prefers-reduced-motion no-preference). - Consider @property --hue with hue-rotate for a smoother loop where supported. - Verify text contrast across every frame of the loop, not just the first, to hold WCAG AA.
+  - tool: v0
+    variant: detailed
+    body: |
+      id: detailed tool: v0 label: Showcase body: | Generate a v0 showcase with three animated gradients side by side: a slow pan, a hue rotation, and a fast shimmer button. Each card shows live motion and its exact CSS keyframes in a copy block.
+  - tool: generic
+    variant: minimal
+    body: |
+      id: minimal tool: generic label: One-shot body: | Write CSS animating .bg with a 135deg gradient, background-size 300% 300%, and a 10s infinite alternate position loop.
+---
+
+## How it works
+
+Gradients themselves cannot animate, so you animate what paints them. The classic trick oversizes the canvas with `background-size: 400% 400%`, then keyframes `background-position` so the visible window slides across the gradient — colors appear to drift. A modern alternative registers a custom property with `@property --hue` and animates it inside `hsl()`, letting the browser tween a real number for a perfectly smooth hue cycle. Position animation is widely supported; `@property` is newer but cleaner.
+
+## Build it
+
+```css
+.bg {
+  background: linear-gradient(135deg, #4f46e5, #06b6d4, #ec4899, #4f46e5);
+  background-size: 400% 400%;
+  animation: pan 12s ease-in-out infinite alternate;
+}
+@keyframes pan {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+```
+
+## Tips & gotchas
+
+- Animating `background-position` repaints; keep durations long and sizes sane to avoid jank.
+- Always gate motion behind `prefers-reduced-motion` and ship a static gradient fallback.
+- Re-check text contrast across the whole loop, since the color under your text changes.

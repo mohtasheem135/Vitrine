@@ -1,0 +1,127 @@
+---
+slug: tilt-card
+title: 3D Tilt Card
+pillar: sections-blocks
+category: animated-cards
+subcategory: tilt-card
+tags: [tilt, 3d, framer-motion, spring, pointer]
+summary: A card that tilts in 3D toward the cursor using spring-driven rotateX and rotateY, with a reduced-motion fallback that stays flat.
+difficulty: advanced
+stack: [react, tailwind, framer-motion]
+preview: tilt-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A card that maps pointer position over its surface to rotateX and rotateY, springing toward the cursor for a tactile 3D feel and easing back to flat on leave. Perspective on the wrapper gives the tilt real depth.
+whereToUse:
+  - Hero or feature cards that reward hover with playful depth
+  - Product or pricing highlight cards on desktop
+  - Portfolio tiles where pointer interaction adds delight
+whenNotToUse:
+  - Touch-first interfaces where there is no hover to drive the tilt
+  - Dense layouts where moving cards distract from reading
+related: [flip-card, glow-border-card, zoom-reveal-cards]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion card that tilts in 3D toward the
+      cursor. Map pointer x and y to rotateX and rotateY with a spring, reset on
+      leave, add perspective on the wrapper. Add a prefers-reduced-motion fallback
+      that keeps the card flat.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a TiltCard component in React with Tailwind and framer-motion. Use
+      motion values for rotateX and rotateY wrapped in useSpring for smooth easing.
+      On pointer move, read offsetX and offsetY relative to the card, normalize to
+      a range like -8 to 8 degrees, and set the springs. On pointer leave, reset to
+      0. Put perspective 800px and transform-style preserve-3d on the wrapper. Gate
+      everything with useReducedMotion so the card stays flat and ignores pointer
+      tilt for motion-sensitive users.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + framer-motion 3D tilt card and explain the mechanic. The
+      wrapper sets a CSS perspective, and pointer movement over the card is mapped
+      to rotateX and rotateY motion values, smoothed with useSpring so the tilt
+      chases the cursor instead of snapping. On leave the springs return to zero.
+      When prefers-reduced-motion is reduced, ignore pointer events and keep the
+      card perfectly flat so nothing tilts.
+  - tool: gemini
+    variant: production
+    body: |
+      Production TiltCard in TypeScript for a React/Tailwind system. useMotionValue
+      and useSpring for rotateX and rotateY, a pointer handler that normalizes
+      offset to a degree range, and a leave handler that resets to zero. Wrapper
+      with perspective and transform-style preserve-3d. useReducedMotion must
+      disable the pointer tilt and render a flat card for accessibility. Keep the
+      handler lightweight, include keyboard focus styles and dark-mode tokens.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a 3D tilt card that follows the cursor. Tailwind, dark-mode,
+      rounded-2xl with shadow and a subtle highlight. framer-motion useSpring on
+      rotateX and rotateY from pointer position, perspective wrapper, reset on
+      leave. Reduced-motion safe so the card stays flat when motion is off.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a card that tilts in 3D toward the cursor with a spring and resets on
+      leave. Keep it flat and non-interactive under prefers-reduced-motion.
+---
+
+## What it is
+
+The 3D Tilt Card is a pointer-driven entrance into depth: a perspective wrapper plus `rotateX`/`rotateY` motion values let the card lean toward the cursor. Smoothing those values with `useSpring` makes the tilt chase the pointer rather than snap, and the springs ease back to flat on leave.
+
+## Build it
+
+```tsx
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+
+const MAX = 8; // degrees
+
+export function TiltCard() {
+  const reduce = useReducedMotion();
+  const rx = useSpring(useMotionValue(0), { stiffness: 200, damping: 18 });
+  const ry = useSpring(useMotionValue(0), { stiffness: 200, damping: 18 });
+
+  function handleMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (reduce) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    ry.set(px * MAX * 2);
+    rx.set(-py * MAX * 2);
+  }
+
+  function reset() {
+    rx.set(0);
+    ry.set(0);
+  }
+
+  return (
+    <div className="grid place-items-center p-10" style={{ perspective: 800 }}>
+      <motion.div
+        onPointerMove={handleMove}
+        onPointerLeave={reset}
+        style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
+        className="w-72 rounded-2xl border border-zinc-200 bg-white p-8 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+      >
+        <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Tilt me</h3>
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+          Move your cursor across the card to feel the depth.
+        </p>
+      </motion.div>
+    </div>
+  );
+}
+```
+
+## Tips
+
+- When `useReducedMotion` is true, return early in the move handler and drop the rotate style so the card stays flat for motion-sensitive users.
+- Keep the max tilt small (6–10 degrees) — large angles distort text and break the illusion.
+- `perspective` belongs on the wrapper, not the card; without it the rotations look flat and orthographic.
+- Tilt has no touch equivalent, so treat the depth as progressive enhancement and ensure the card is fully usable without it.

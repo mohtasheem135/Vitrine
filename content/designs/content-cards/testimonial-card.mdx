@@ -1,0 +1,132 @@
+---
+slug: testimonial-card
+title: Testimonial Card
+pillar: sections-blocks
+category: content-cards
+subcategory: testimonial-card
+tags: [testimonial, card, quote, rating, social-proof]
+summary: A standalone quote card with a star rating, the quote, and an avatar with name and role.
+difficulty: beginner
+stack: [react, tailwind]
+preview: testimonial-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A self-contained card that frames a single customer quote with a star rating and an author block containing an avatar, name, and role. It packages social proof into a reusable unit you can drop into grids or carousels.
+whereToUse:
+  - Inside a testimonials grid or carousel
+  - Beside a pricing table to reinforce a plan
+  - On a case study or landing page as a pull quote
+whenNotToUse:
+  - When you need a single large hero testimonial rather than a compact card
+  - When you have no real customer quote to display
+related: [single-testimonial, product-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React and Tailwind testimonial card with a star rating, a quote, and an avatar with name and role. Semantic and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained testimonial card in React and Tailwind. Show a row of five stars (some filled), a customer quote in a blockquote, then an author row with a circular avatar, name, and role. Make it responsive, use semantic HTML (figure, blockquote, figcaption), expose the rating to screen readers, and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, responsive, accessible testimonial card using React and Tailwind. Include a star rating, a quoted testimonial, and an author block with avatar, name, and role. Use semantic figure and blockquote markup, give the rating an accessible text equivalent, and ship a single component with realistic placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready React and TypeScript testimonial card styled with Tailwind. Define a typed Testimonial interface (quote, rating, author name, role, avatar) and render it. Handle edge cases like a missing avatar (initials fallback), zero stars, and a very long quote, ensure the rating is announced to screen readers, and use realistic placeholder content.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished testimonial card in React and Tailwind with light and dark mode. Use a soft shadow, rounded corners, gold star icons, an italic quote, and a clean author row with a circular avatar. Make it responsive, semantic, and accessible with placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible testimonial card with stars, a quote, and an avatar with name and role using React and Tailwind. Single self-contained component, semantic HTML, placeholder content.
+---
+
+## What it is
+
+Testimonial Card is a compact, reusable unit that presents one customer endorsement: a star rating, a quote, and an author identity. Built on semantic figure and blockquote markup, it slots cleanly into grids, carousels, or sidebars wherever you want concentrated social proof.
+
+## Build it
+
+```tsx
+import { Star } from "lucide-react";
+
+interface Testimonial {
+  quote: string;
+  rating: number;
+  authorName: string;
+  role: string;
+  avatar?: string;
+}
+
+const data: Testimonial = {
+  quote:
+    "Switching over paid for itself in the first month. Our team ships twice as fast and the support is genuinely excellent.",
+  rating: 5,
+  authorName: "Maya Okonkwo",
+  role: "Head of Product, Northwind",
+  avatar: "/avatars/maya.jpg",
+};
+
+export default function TestimonialCard({ t = data }: { t?: Testimonial }) {
+  const initials = t.authorName
+    .split(" ")
+    .map((n) => n[0])
+    .join("");
+
+  return (
+    <figure className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div
+        className="flex gap-0.5"
+        role="img"
+        aria-label={`${t.rating} out of 5 stars`}
+      >
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Star
+            key={i}
+            aria-hidden="true"
+            className={`h-5 w-5 ${
+              i < t.rating ? "fill-amber-400 text-amber-400" : "text-slate-300"
+            }`}
+          />
+        ))}
+      </div>
+      <blockquote className="mt-4 text-slate-700">
+        <p className="italic">&ldquo;{t.quote}&rdquo;</p>
+      </blockquote>
+      <figcaption className="mt-6 flex items-center gap-3">
+        {t.avatar ? (
+          <img
+            src={t.avatar}
+            alt=""
+            className="h-10 w-10 rounded-full object-cover"
+          />
+        ) : (
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+            {initials}
+          </span>
+        )}
+        <span>
+          <span className="block text-sm font-semibold text-slate-900">
+            {t.authorName}
+          </span>
+          <span className="block text-sm text-slate-500">{t.role}</span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+```
+
+## Tips
+
+- Wrap the stars in a single element with `role="img"` and an `aria-label` like "5 out of 5 stars" so the rating reads as one phrase, not five icons.
+- Provide an initials fallback when the avatar is missing so the author row never collapses or shows a broken image.
+- Gotcha: the decorative avatar image uses an empty `alt` because the adjacent name already conveys the author; a duplicated alt would be read twice.
+- Use `max-w-md` so the card keeps a comfortable line length in a grid and the quote stays readable.

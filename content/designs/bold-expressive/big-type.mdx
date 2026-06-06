@@ -1,0 +1,153 @@
+---
+slug: big-type
+title: "Big Type / Typographic"
+pillar: design-styles
+category: bold-expressive
+subcategory: big-type
+tags: [typography, oversized, big-type, tracking, editorial]
+summary: A typography-first style where oversized type becomes the layout itself with tight tracking and minimal other elements.
+difficulty: beginner
+stack: [css, tailwind]
+preview: big-type
+images: { cover: "", gallery: [] }
+whatItIs: A bold approach that uses huge headline type as the primary visual structure, letting words carry the composition.
+whereToUse:
+  - Agency, studio, and portfolio landing pages
+  - Editorial features and manifesto-style intros
+  - Bold product statements and campaign heroes
+whenNotToUse:
+  - Information-dense screens with many competing elements
+  - Tight mobile layouts where huge type causes overflow
+related: [swiss-international, editorial-minimal, brutalism]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a big-type card where a single oversized grotesk word in ink #111111
+      dominates the panel with tight negative tracking, a tiny uppercase label
+      above it, and one accent #ff3b00 period or link below. Black on paper
+      #f5f4f0, flat, no shadow.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full big-type hero section.
+      Layout: one edge-to-edge headline filling most of the viewport, with only a
+      small uppercase label above and a single underlined link below; strong
+      baseline-grid alignment.
+      Colors: ink #111111 on paper #f5f4f0, with one accent #ff3b00 reserved for a
+      single word or punctuation mark.
+      Type: condensed grotesk display, fluid clamp() sizing, tight negative
+      tracking, leading near 0.85.
+      Motifs: edge-to-edge type as architecture, one accent word, minimal
+      supporting UI.
+      CTA: a quiet text link with an underline — type stays the hero, not a button.
+      Rules: flat, no shadows, mostly monochrome.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable big-type card/panel component.
+      Props: label, headline, accentWord, href.
+      Color tokens: ink #111111, paper #f5f4f0, accent #ff3b00.
+      Surface: paper background, no border or a single hairline ink rule, no
+      box-shadow; whitespace and scale do the work.
+      Type: condensed grotesk, clamp() display sizing for the headline, tight
+      negative tracking, tiny uppercase wide-tracked label; the accentWord renders
+      in #ff3b00.
+      Keep the headline a real heading element and ensure it wraps cleanly.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production big-type design-token system (React + Tailwind).
+      Color tokens: --ink #111111, --paper #f5f4f0, --accent #ff3b00.
+      Type scale: condensed grotesk; display clamp(3rem, 14vw, 12rem) with tracking
+      -0.03em and leading 0.85; label 0.75rem uppercase tracking 0.2em; body 1rem.
+      Spacing: 8px base; generous whitespace, baseline-grid alignment.
+      Radius: 0 — flat typographic surfaces.
+      Elevation: none; hierarchy is pure scale and weight contrast.
+      Component recipes: hero headline, accent word/punctuation, text-link CTA,
+      label eyebrow.
+      Accessibility: real semantic heading hierarchy (not styled spans), WCAG AA
+      contrast, focus-visible outlines on links, fluid wrapping with no horizontal
+      overflow at small viewports, respect prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a big-type style.
+      Buttons: large grotesk uppercase labels with tight tracking on paper #f5f4f0;
+      primary is solid ink #111111, secondary is an underlined text link, and the
+      accent variant colors the label #ff3b00. Include default, hover (underline
+      grows / fill inverts), and disabled states.
+      Inputs: oversized text fields with a thick ink baseline (bottom border only),
+      large grotesk placeholder text, and an #ff3b00 focus underline. Flat, no
+      shadows, mostly monochrome.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this codebase, restyle the existing pricing section to a big-type
+      aesthetic. Edit the pricing component and reuse our Tailwind tokens (ink
+      #111111, paper #f5f4f0, accent #ff3b00). Make each plan's price an oversized
+      grotesk number with tight negative tracking dominating the card, plan names
+      as small uppercase labels, and CTAs as underlined text links. Keep it
+      responsive — use clamp() so the big price numbers reflow without overflow on
+      mobile.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a big-type style.
+      Full screen: paper #f5f4f0 with one oversized grotesk word ("WELCOME") in ink
+      #111111 filling the upper area, tight tracking.
+      Form: large minimal email and password fields using bottom-border-only
+      baselines and grotesk labels; the "Sign in" primary action is a solid ink
+      bar with an uppercase tracked label.
+      Add social login (Google, GitHub) as understated underlined text links with
+      one #ff3b00 accent. Flat, monochrome, lots of whitespace.
+  - tool: generic
+    variant: minimal
+    body: >
+      Use a big-type look: ink #111111 on paper #f5f4f0 where one oversized condensed-grotesk headline fills the layout with tight negative tracking and near-0.85 leading. Keep supporting UI minimal — a tiny uppercase label and a single underlined link — with one accent #ff3b00 word. Flat, monochrome, type as architecture.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix big-type with the twist "kinetic typography" — tasteful motion.
+      Keep ink #111111 on paper #f5f4f0, condensed grotesk, and tight tracking, but
+      on load animate the headline rising line-by-line with a slight tracking
+      tighten, and let the accent #ff3b00 word fade in last. On hover, the text link
+      underline wipes left-to-right. Motion is subtle and quick, and fully disabled
+      under prefers-reduced-motion.
+---
+
+## Origins & feel
+
+Big-type design traces to Swiss posters, editorial covers, and the contemporary agency web. When words are the hero, the message is unmissable. The mood is confident, modern, and direct, type as architecture rather than decoration.
+
+## Signature traits
+
+- **Color:** Mostly monochrome, ink on paper, with one optional bold accent.
+- **Type:** Oversized grotesk or condensed display, tight negative tracking.
+- **Shape-shadow-texture:** Flat, no shadows, strong grid alignment and whitespace.
+- **Motifs:** Edge-to-edge headlines, single accent word, minimal supporting UI.
+
+## How to build it
+
+```tsx
+<section className="flex min-h-screen flex-col justify-center bg-[#f5f4f0] px-8">
+  <p className="text-sm uppercase tracking-widest text-[#111]">Studio — 2026</p>
+  <h1 className="text-[clamp(3rem,14vw,12rem)] font-black leading-[0.85] tracking-tight text-[#111]">
+    WE MAKE<br />BOLD<span className="text-[#ff3b00]">.</span>
+  </h1>
+  <a href="#" className="mt-8 w-fit text-lg underline">See work</a>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- **Shines** for studios and campaigns that want one clear, dominant message.
+- **Pitfall:** Oversized type can overflow on mobile, so use fluid clamp() and test wrapping.
+- **Accessibility:** Keep a real semantic heading hierarchy rather than styling spans, maintain AA contrast, and ensure huge headlines reflow without horizontal scrolling at small viewports.
+
+## Applying it across surfaces
+
+- **Hero:** One edge-to-edge condensed-grotesk headline fills the viewport with tight tracking; a tiny label and one link are the only other elements.
+- **Cards:** A single oversized word or number dominates the panel, with a small uppercase label and an accent #ff3b00 mark — whitespace replaces borders.
+- **Buttons & inputs:** Large grotesk uppercase labels; primary is a solid ink bar, inputs use bottom-border-only baselines with an accent focus underline.
+- **Pricing / Auth:** Prices and headings become the oversized hero type, plan names and field labels stay small and uppercase, and CTAs read as underlined text links.

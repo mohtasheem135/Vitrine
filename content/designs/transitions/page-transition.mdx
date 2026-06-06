@@ -1,0 +1,113 @@
+---
+slug: page-transition
+title: Page Transition
+pillar: motion-animation
+category: transitions
+subcategory: page-transition
+tags: [page-transition, animatepresence, routing, view-transitions, fade]
+summary: Animate route changes with a fade or slide so navigation feels continuous instead of a hard cut.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: page-transition
+images:
+  cover: ""
+  gallery: []
+whatItIs: A transition that animates the outgoing and incoming pages during a route change, using AnimatePresence to keep the old page mounted while it exits, or the native View Transitions API for a snapshot crossfade.
+whereToUse:
+  - Switching between top-level routes in a single-page app
+  - Wizard or multi-step flows where direction implies progress
+  - Marketing sites where a polished crossfade reinforces brand feel
+whenNotToUse:
+  - High-frequency tab switches where animation adds perceived latency
+  - When the incoming route streams data and would animate an empty shell
+related: [shared-element, fade-in, slide-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React page transition that fades and slides routes
+      using framer-motion AnimatePresence with mode="wait", keyed by
+      the route pathname. Tailwind for layout.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a PageTransition wrapper in React, Tailwind, framer-motion.
+      Wrap routed content in AnimatePresence mode="wait" and a motion.div
+      keyed by location.pathname. Variants: initial opacity 0 with x 24,
+      animate opacity 1 x 0, exit opacity 0 x -24, all with a 0.25s ease.
+      Because mode="wait" holds the exiting page, ensure the layout does
+      not collapse during the swap. Respect prefers-reduced-motion by
+      flattening to a plain opacity fade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement animated route transitions in a React Router app using
+      framer-motion. Place AnimatePresence around the Routes element and
+      key the motion wrapper by location so exit animations fire. Provide
+      both a fade variant and a directional slide variant chosen by a
+      navigation direction prop. Note how mode="wait" sequences exit then
+      enter, and how to avoid scroll jumps mid-transition.
+  - tool: gemini
+    variant: production
+    body: |
+      Production page transition for a Next.js App Router project. Compare
+      two approaches: framer-motion AnimatePresence keyed by pathname, and
+      the native View Transitions API via document.startViewTransition with
+      a CSS ::view-transition-old/new crossfade. Cover SSR hydration safety,
+      fallback when startViewTransition is undefined, and disabling motion
+      under prefers-reduced-motion. Include cleanup so interrupted
+      navigations do not leave stuck animations.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a polished route transition demo: a small nav with three
+      pages and a framer-motion AnimatePresence crossfade-plus-slide between
+      them. Tailwind styling, dark mode friendly, keyed by route, mode="wait".
+      Add a toggle that switches between fade and slide variants.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate route changes with a fade and slide using AnimatePresence
+      keyed by the current path. Include a reduced-motion fallback.
+---
+
+## How it works
+
+Route transitions need the outgoing page to stay mounted long enough to animate away. `AnimatePresence` does exactly that: when its keyed child changes, the old child is held in the tree and runs its `exit` variant before unmounting. Using `mode="wait"` sequences the exit fully before the new page enters, avoiding overlap. The native View Transitions API takes a different path — it snapshots the old and new DOM and crossfades them via pseudo-elements, no JS animation library required.
+
+## Build it
+
+```tsx
+import { AnimatePresence, motion } from "framer-motion";
+import { useLocation } from "react-router-dom";
+
+const variants = {
+  initial: { opacity: 0, x: 24 },
+  animate: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -24 },
+};
+
+export function PageTransition({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={pathname}
+        variants={variants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        transition={{ duration: 0.25, ease: "easeOut" }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop the `x` offset and keep a short opacity fade only — motion-sensitive users still get a clean swap without lateral movement.
+- `mode="wait"` holds the exiting page, so set a stable min-height on the container to stop the layout collapsing during the gap.
+- For the View Transitions API, always feature-detect `document.startViewTransition` and call the update directly when it is missing.

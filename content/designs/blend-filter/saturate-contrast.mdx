@@ -1,0 +1,69 @@
+---
+slug: saturate-contrast
+title: Saturate / Contrast
+pillar: visual-effects
+category: blend-filter
+subcategory: saturate-contrast
+tags: [filter, saturate, contrast, image, hover]
+summary: Use filter saturate() and contrast() to punch up vivid imagery or mute it, often transitioning the values on hover.
+difficulty: beginner
+stack: [css, tailwind]
+whatItIs: A tonal treatment that intensifies or mutes images and sections using the filter functions saturate() and contrast(), frequently animated on hover.
+whereToUse:
+  - Making product or hero photography pop with extra saturation
+  - Muting background imagery so foreground text dominates
+  - Hover states that bring a dimmed thumbnail to full color
+whenNotToUse:
+  - On photography where accurate color reproduction is required
+  - When pushed contrast crushes shadow or highlight detail
+related: [grayscale-hover, duotone-image, invert-effect]
+preview: saturate-contrast
+images: { cover: "", gallery: [] }
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Punch up an image using filter saturate(1.4) contrast(1.1).
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an image card that starts muted with filter saturate(0.6) contrast(0.9) and animates to saturate(1.4) contrast(1.1) on hover.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write reusable CSS combining saturate and contrast. Set filter saturate(1.3) contrast(1.08) for a vivid look or saturate(0.5) contrast(0.95) to mute, and transition the filter property for a smooth hover.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production saturate-contrast treatment. Transition only the filter property, add will-change filter sparingly, respect prefers-reduced-motion by removing the hover transition, and keep overlaid text contrast compliant after the adjustment.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React image component with saturation and contrast props applied via the filter style and a hover boost.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a photo look more vivid by increasing its saturation and contrast.
+---
+
+## How it works
+
+The CSS `filter` property accepts `saturate()` and `contrast()` multipliers where 1 is unchanged, below 1 mutes, and above 1 intensifies. `saturate()` scales color intensity while `contrast()` widens or narrows the tonal range. Chaining them in a single `filter` declaration lets you both enrich and crispen an image, and transitioning `filter` makes hover state changes feel smooth.
+
+## Build it
+
+```css
+.thumb {
+  filter: saturate(0.6) contrast(0.92);
+  transition: filter 0.3s ease;
+}
+.thumb:hover {
+  filter: saturate(1.4) contrast(1.1);
+}
+```
+
+## Tips & gotchas
+
+- Transition the `filter` property specifically, not `all`, to avoid surprise reflows.
+- Heavy contrast clips shadow and highlight detail; nudge values in small steps.
+- Remove the hover transition under `prefers-reduced-motion` and keep overlaid text AA-compliant.

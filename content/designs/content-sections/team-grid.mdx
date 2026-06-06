@@ -1,0 +1,131 @@
+---
+slug: team-grid
+title: Team Grid
+pillar: sections-blocks
+category: content-sections
+subcategory: team-grid
+tags: [team, grid, people, cards, about, social]
+summary: A responsive grid of team member cards each showing an avatar name role and social links.
+difficulty: beginner
+stack: [react, tailwind]
+preview: team-grid
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed page section that arranges team members into a responsive card grid, with each card carrying an avatar, a name, a role, and a small set of social links. It introduces the people behind a product or company in one scannable block.
+whereToUse:
+  - On an About or Company page to present founders and staff
+  - On a careers page to humanize the team before a hiring pitch
+  - On an agency or studio site to show the people clients will work with
+whenNotToUse:
+  - When you only have one or two people and a simple bio block reads better
+  - When the team changes constantly and a static grid would go stale fast
+related: [blog-listing, gallery-grid, contact-section]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind team grid section. Render a heading
+      and a grid of member cards, each with a circular avatar, name, role, and
+      a row of social links. Use semantic section markup and stack to one column
+      on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete team grid section in React and Tailwind. Render a
+      <section> with an intro heading and supporting line, then a responsive
+      grid of about six member cards. Each card has a rounded avatar image, a
+      bold name, a muted role, and a small row of icon links for social
+      profiles. Use one column on mobile, two on tablet, and three on desktop.
+      Add realistic placeholder people, accessible alt text for avatars, and
+      visible focus rings on every link.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained team grid as a React component styled with
+      Tailwind. Show a section heading followed by a grid of team cards
+      containing avatar, name, role, and social icon links. Make it responsive,
+      collapsing to a single column on small screens. Keep markup semantic with
+      a list for the members, give each avatar meaningful alt text, and ensure
+      icon links have accessible labels and focus states.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React team grid section using
+      Tailwind. Accept a typed array of members with name, role, avatar, and
+      links, mapping over them into cards. Use semantic section and list tags,
+      responsive grid columns, dark-mode classes, focus-visible rings, and
+      aria-labels on social links. Handle the edge case of a member with no
+      social links by hiding the row cleanly. Ensure AA contrast on roles.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished team grid: soft rounded cards with a centered circular
+      avatar, name, subtle role text, and a tidy row of social icons that tint
+      on hover. Gentle shadow, hover lift, generous spacing. Responsive across
+      breakpoints and dark-mode friendly. Tailwind only with lucide-react icons.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive team grid section with avatar, name, role, and social
+      links per card, stacking to one column on mobile, semantic and accessible.
+      React + Tailwind.
+---
+
+## What it is
+
+A team grid is a section that lays out people as a uniform set of cards, each pairing a face with a name, a role, and a few social links. It turns a list of staff into a single scannable block that reads cleanly on any screen size. Because every card shares the same shape, the section feels orderly even as the team grows.
+
+## Build it
+
+```tsx
+import { Twitter, Linkedin, Github } from "lucide-react";
+
+const members = [
+  { name: "Ava Mercer", role: "Founder & CEO", avatar: "/team/ava.jpg" },
+  { name: "Diego Salas", role: "Head of Design", avatar: "/team/diego.jpg" },
+  { name: "Lena Okafor", role: "Lead Engineer", avatar: "/team/lena.jpg" },
+  { name: "Kofi Boateng", role: "Product Manager", avatar: "/team/kofi.jpg" },
+  { name: "Mira Solberg", role: "Marketing", avatar: "/team/mira.jpg" },
+  { name: "Theo Nakamura", role: "Support Lead", avatar: "/team/theo.jpg" },
+];
+
+export function TeamGrid() {
+  return (
+    <section aria-labelledby="team-heading" className="bg-white px-4 py-16 dark:bg-neutral-950">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 id="team-heading" className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+            Meet the team
+          </h2>
+          <p className="mt-3 text-neutral-600 dark:text-neutral-400">
+            The people building, designing, and supporting the product every day.
+          </p>
+        </div>
+        <ul className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {members.map((m) => (
+            <li key={m.name} className="rounded-2xl border border-neutral-200 bg-white p-6 text-center shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+              <img src={m.avatar} alt={`Portrait of ${m.name}`} className="mx-auto h-24 w-24 rounded-full object-cover" />
+              <h3 className="mt-4 text-lg font-semibold text-neutral-900 dark:text-white">{m.name}</h3>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">{m.role}</p>
+              <div className="mt-4 flex justify-center gap-3 text-neutral-400">
+                {[Twitter, Linkedin, Github].map((Icon, i) => (
+                  <a key={i} href="#" aria-label={`${m.name} social profile`} className="rounded-md p-1 transition hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:text-indigo-400">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use a `<ul>`/`<li>` structure so assistive tech announces the team as a list with a known count.
+- Give each avatar descriptive alt text and each icon link an `aria-label`, since the icons alone carry no readable name.
+- Gotcha: avatars at different aspect ratios will distort — force `object-cover` on a fixed square so faces stay centered and consistent.

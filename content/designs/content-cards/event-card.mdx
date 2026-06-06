@@ -1,0 +1,125 @@
+---
+slug: event-card
+title: Event Card
+pillar: sections-blocks
+category: content-cards
+subcategory: event-card
+tags: [event, card, date, rsvp, calendar]
+summary: An event card with a date badge block, title, location, and an RSVP button.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: event-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A card that surfaces a single event with a prominent stacked date badge, the event title, its location and time, and an RSVP action. It turns event details into a scannable, actionable unit for listings.
+whereToUse:
+  - In an events listing or upcoming meetups grid
+  - On a community or conference landing page
+  - Inside a dashboard widget showing scheduled sessions
+whenNotToUse:
+  - When you only need a plain text agenda line
+  - When the event has no clear date or call to action
+related: [notification-card, product-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React and Tailwind event card with a stacked date badge, title, location, and an RSVP button. Semantic and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained event card in React and Tailwind. Show a stacked date badge block (month abbreviation over day number), the event title, a location and time row with icons, and a prominent RSVP button. Use a semantic time element for the date, make it responsive, give icons accessible names, and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, responsive, accessible event card using React and Tailwind. Include a date badge with month and day, an event title, a location and time line with lucide icons, and an RSVP button. Use a semantic time element with a datetime attribute, ensure keyboard and screen-reader accessibility, and ship one component with placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready React and TypeScript event card styled with Tailwind. Define a typed EventInfo interface (title, isoDate, location, time, onRsvp) and derive the month and day for the badge. Handle edge cases like a long title, a missing location, and a past event, ensure the time element carries a valid datetime and icons have accessible labels, and use realistic placeholder content.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a refined event card in React and Tailwind with light and dark mode. Use a colored stacked date badge, a bold title, muted location and time rows with icons, and a solid RSVP button. Make it responsive, semantic with a time element, and accessible with placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible event card with a date badge, title, location, and RSVP button using React and Tailwind. Single self-contained component, semantic HTML, placeholder content.
+---
+
+## What it is
+
+Event Card condenses a single event into a scannable, actionable unit. A stacked date badge anchors the layout, the title and location give context, and an RSVP button drives the primary action. It reads cleanly in a listing grid and remains accessible thanks to a semantic time element.
+
+## Build it
+
+```tsx
+import { MapPin, Clock } from "lucide-react";
+
+interface EventInfo {
+  title: string;
+  isoDate: string;
+  location: string;
+  time: string;
+  onRsvp?: () => void;
+}
+
+const sample: EventInfo = {
+  title: "Frontend Performance Meetup",
+  isoDate: "2026-07-18",
+  location: "WeWork, 5th Ave, New York",
+  time: "6:00 PM – 8:30 PM EDT",
+};
+
+export default function EventCard({ event = sample }: { event?: EventInfo }) {
+  const date = new Date(event.isoDate);
+  const month = date.toLocaleString("en-US", { month: "short" });
+  const day = date.getDate();
+
+  return (
+    <article className="flex max-w-md gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <time
+        dateTime={event.isoDate}
+        className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-indigo-600 text-white"
+      >
+        <span className="text-xs font-semibold uppercase tracking-wide">
+          {month}
+        </span>
+        <span className="text-2xl font-bold leading-none">{day}</span>
+      </time>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-base font-semibold text-slate-900">
+          {event.title}
+        </h3>
+        <dl className="mt-2 space-y-1 text-sm text-slate-500">
+          <div className="flex items-center gap-1.5">
+            <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <dt className="sr-only">Time</dt>
+            <dd>{event.time}</dd>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <dt className="sr-only">Location</dt>
+            <dd className="truncate">{event.location}</dd>
+          </div>
+        </dl>
+        <button
+          type="button"
+          onClick={event.onRsvp}
+          className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+        >
+          RSVP
+        </button>
+      </div>
+    </article>
+  );
+}
+```
+
+## Tips
+
+- Use a semantic `<time dateTime="...">` element for the date badge so assistive tech and crawlers can parse the real date, not just the rendered label.
+- Add `min-w-0` and `truncate` on the content column so long titles and locations clip cleanly instead of breaking the card layout.
+- Gotcha: `new Date("2026-07-18")` is parsed as UTC midnight, which can show the previous day in negative-offset zones. Append a time or build the date from explicit parts if exact local days matter.
+- Pair each icon with an `sr-only` label so the time and location lines are understandable without seeing the icon.

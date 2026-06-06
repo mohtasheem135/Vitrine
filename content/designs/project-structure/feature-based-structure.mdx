@@ -1,0 +1,170 @@
+---
+slug: feature-based-structure
+title: Feature-Based Structure
+pillar: frontend-architecture
+category: project-structure
+subcategory: feature-based-structure
+tags: [architecture, structure, features, modularity, organization]
+summary: Organize source code by feature or business domain rather than by technical file type so each slice owns everything it needs.
+difficulty: intermediate
+stack: [react, typescript]
+preview: feature-based-structure
+images:
+  cover: ""
+  gallery: []
+whatItIs: A folder strategy where each feature (auth, billing, dashboard) gets its own directory containing its components, hooks, state, and tests, instead of grouping all components together and all hooks together.
+whereToUse:
+  - Medium to large apps with several distinct domains
+  - Teams where different people own different features
+  - Codebases expected to grow and need clear ownership
+whenNotToUse:
+  - Tiny apps or prototypes with only a handful of files
+  - Highly shared UI libraries where there are no real features
+related: [colocation, module-boundaries]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain feature-based folder structure for a React + TypeScript app and
+      show a file tree for an app with auth, billing, and dashboard features.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a feature-based architecture for a React + TypeScript SaaS app.
+      Include a top-level layout (features/, shared/, app/), what lives inside a
+      single feature folder, how features expose a public API via index.ts, where
+      truly shared code goes, and the import rules between features and shared.
+      Show a concrete file tree plus one example import path.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Compare organizing a React codebase by file-type (components/, hooks/,
+      utils/) versus by feature (features/auth, features/billing). Explain the
+      tradeoffs, then propose a feature-based layout with concrete folders,
+      naming, and rules for what may be shared. Include how to handle code used
+      by two features.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for adopting a feature-based structure in a large
+      React + TypeScript app. Cover the directory layout, per-feature anatomy,
+      public-API conventions, where cross-cutting code lives, lint rules to stop
+      cross-feature imports, and a step-by-step migration plan from a type-based
+      tree. Note pitfalls like premature feature splitting and shared-folder dumping grounds.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor this repository from a file-type layout (components/, hooks/,
+      pages/, utils/) into a feature-based layout. Create features/<name>/
+      folders, move each feature's components, hooks, and tests into its folder,
+      add an index.ts public API per feature, move genuinely shared code into
+      shared/, and update all imports. Do it in reviewable steps.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a feature-based folder structure for a frontend app with three
+      features, and explain why it scales better than grouping by file type.
+---
+
+## What it is
+
+Feature-based structure organizes your source tree around **what the code does
+for the business** (authentication, billing, the dashboard) rather than **what
+kind of file it is** (a component, a hook, a util). Each feature folder is a
+self-contained slice that bundles its UI, logic, state, and tests together.
+
+The opposite — the default many projects drift into — is the *type-based* layout:
+one giant `components/` folder, one `hooks/` folder, one `utils/` folder. That
+works at ten files and collapses at a thousand.
+
+## The analogy
+
+Type-based structure is like a kitchen where every drawer holds one *type* of
+thing: all knives in one drawer across the whole house, all spoons in another,
+all plates in a third — even if the knife belongs to the baking station and the
+spoon belongs to the coffee station. To make coffee you run around the whole
+kitchen. Feature-based structure is the *workstation* layout: the coffee station
+has its beans, grinder, cups, and spoon all in arm's reach. Everything you need
+for one job is in one place.
+
+## Why it matters
+
+- **High cohesion, low coupling.** Files that serve one feature live together
+  (cohesion); features talk to each other only through narrow, intentional
+  surfaces (coupling stays low).
+- **Screaming architecture.** Opening the repo should *scream* what the app does.
+  `features/billing`, `features/auth`, `features/dashboard` tells you the domain
+  instantly — `components/`, `hooks/`, `utils/` tells you only that it is React.
+- **Ownership and deletion.** A team owns a feature folder. Killing a feature is
+  deleting one directory, not hunting fragments across five global folders.
+- **Locality of change.** A typical task touches one feature, so the diff stays
+  inside one folder instead of spidering across the tree.
+
+## How it works
+
+A common top-level shape:
+
+```text
+src/
+  app/                  # routing, providers, app shell, entry point
+  features/
+    auth/
+      components/        # LoginForm, SignupForm
+      hooks/            # useSession, useLogin
+      api/              # auth requests
+      auth.types.ts
+      index.ts          # public API of the feature
+    billing/
+      components/
+      hooks/
+      api/
+      index.ts
+  shared/               # used by 2+ features: ui kit, utils, lib wrappers
+    ui/                 # Button, Modal, Input
+    lib/                # date, fetch wrapper
+    hooks/
+```
+
+Other features import a feature only through its `index.ts` public API — never by
+reaching into its internals:
+
+```ts
+// good: import through the feature's public surface
+import { LoginForm, useSession } from "@/features/auth";
+
+// bad: reaching into private internals of another feature
+import { useSession } from "@/features/auth/hooks/useSession";
+```
+
+The rule of thumb for placement: if code is used by exactly one feature, it lives
+in that feature. The moment a *second* feature needs it, promote it to `shared/`.
+
+## Real-world examples
+
+- **bulletproof-react** is the canonical reference: a `features/` directory where
+  each feature mirrors the global structure and exposes an `index.ts`, with
+  ESLint boundaries banning cross-feature deep imports.
+- **Feature-Sliced Design (FSD)** formalizes this into layers (`app`, `pages`,
+  `features`, `entities`, `shared`) with strict import direction.
+- **Next.js App Router** colocates route-specific files inside route segment
+  folders, which is feature-based at the routing layer.
+- **Nx / Turborepo** scale the idea up: each feature can become a library or
+  package with explicit dependency rules between them.
+
+## When to reach for it (and when not)
+
+Reach for it once an app has more than a couple of real domains, multiple
+contributors, or a roadmap that will keep adding features. Skip it for
+prototypes, marketing sites, or shared component libraries that genuinely have no
+"features" — there a type-based layout is simpler and honest.
+
+## Pitfalls
+
+- **The `shared/` dumping ground.** Without discipline, `shared/` becomes a
+  second junk drawer. Promote to it only on real reuse, and split it by concern.
+- **Premature feature splitting.** Carving ten micro-features on day one creates
+  more boundaries than value. Start coarse and split when a folder gets painful.
+- **Hidden cross-feature coupling.** Without enforced boundaries, teams deep-import
+  each other's internals and the slices quietly fuse. Pair this with lint rules.
+- **Ambiguous placement.** "Is this auth or account?" debates stall PRs. Agree on
+  naming and a tie-breaker rule (closest consumer wins) up front.

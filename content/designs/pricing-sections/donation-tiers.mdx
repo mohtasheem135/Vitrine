@@ -1,0 +1,135 @@
+---
+slug: donation-tiers
+title: Donation Tiers
+pillar: sections-blocks
+category: pricing-sections
+subcategory: donation-tiers
+tags: [donation, support, tiers, pricing, nonprofit]
+summary: Support and donation tier cards with coffee, heart, and star levels and suggested amounts.
+difficulty: beginner
+stack: [react, tailwind]
+preview: donation-tiers
+images:
+  cover: ""
+  gallery: []
+whatItIs: A trio of support or donation cards — typically coffee, heart, and star tiers — each with an icon, a suggested amount, a short benefit line, and a contribute button. It invites visitors to support a project at a comfortable level.
+whereToUse:
+  - Open-source projects and creator support pages
+  - Nonprofit or fundraising landing sections
+  - Newsletter or community pages offering optional support tiers
+whenNotToUse:
+  - When you are selling subscriptions with hard feature gates
+  - When a single donate button is enough and tiers add friction
+related: [three-tier-pricing, feature-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive, accessible donation tiers section in React and Tailwind. Three support cards — coffee, heart, and star — each with an icon, a suggested amount, a benefit line, and a contribute button. Use semantic HTML and realistic placeholder content. Stack on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete donation tiers section as one self-contained React + Tailwind component.
+
+      Requirements:
+      - A short heading and three support tier cards: Coffee, Heart, and Star.
+      - Each card has an icon, a tier name, a suggested amount, a one-line benefit, and a contribute button.
+      - Visually highlight the middle (Heart) tier as recommended.
+      - Use semantic HTML with a list of cards and clear headings.
+      - Responsive: three columns on desktop, single column stacked on mobile.
+      - Accessible: meaningful button labels, visible focus, good contrast. Realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, composed donation tiers SECTION in React with Tailwind CSS.
+
+      Include a brief heading and three support cards representing coffee, heart, and star tiers, each with an icon, a suggested dollar amount, a short benefit sentence, and a contribute button. Highlight the middle tier as the recommended option with a badge and stronger styling. Render the cards as a semantic list, give each contribute button a descriptive accessible label like Donate at the Heart tier, make the layout responsive so cards stack on mobile, and ensure visible focus and strong contrast. Use realistic placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready donation tiers section as a single TypeScript React component with Tailwind.
+
+      - A typed tiers array (id, name, icon, amount, blurb, recommended) with three defaults — coffee, heart, star — so it renders standalone.
+      - Structure: section with a heading and an unordered list of three cards; each card has an icon, name, suggested amount, benefit line, and contribute button.
+      - The recommended tier carries a badge and elevated styling.
+      - Responsive: three-column grid on md and up, single column stacked on mobile.
+      - Accessibility: descriptive aria-labels on contribute buttons, icons aria-hidden, visible focus-visible rings, sufficient contrast, currency formatted clearly.
+      - Edge cases: long blurbs wrap, amounts of varying length align, no recommended tier still renders cleanly.
+      - Realistic placeholder content. Only React, Tailwind, and lucide-react.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a friendly donation tiers section in React + Tailwind. Three support cards — Coffee, Heart, Star — each with a colorful icon chip, a suggested amount, a benefit line, and a contribute button. Make the middle Heart tier pop with a gradient border and a Most loved badge. Add full dark-mode support with dark: variants for cards, badges, icon chips, and text. Keep it responsive so cards stack on mobile. Use warm, inviting placeholder copy and rounded, modern styling.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible donation tiers section in React and Tailwind with three support cards — coffee, heart, and star — each with an icon, suggested amount, benefit line, and contribute button. Highlight the middle tier, use semantic HTML and descriptive button labels, stack on mobile, realistic placeholder content.
+---
+
+## What it is
+
+Donation Tiers presents three friendly support levels — commonly Coffee, Heart, and Star — as cards with an icon, a suggested amount, a short benefit, and a contribute button. It lowers the pressure of a single ask by letting supporters pick a comfortable amount. The middle tier is usually highlighted to nudge a recommended choice.
+
+## Build it
+
+```tsx
+import { Coffee, Heart, Star } from "lucide-react";
+
+const tiers = [
+  { id: "coffee", name: "Coffee", icon: Coffee, amount: "$5", blurb: "Buy us a coffee and keep the lights on.", featured: false },
+  { id: "heart", name: "Heart", icon: Heart, amount: "$25", blurb: "Fund new features and help the project grow.", featured: true },
+  { id: "star", name: "Star", icon: Star, amount: "$100", blurb: "Become a flagship sponsor with a shout-out.", featured: false },
+];
+
+export default function DonationTiers() {
+  return (
+    <section className="bg-neutral-50 py-20 dark:bg-neutral-950">
+      <div className="mx-auto max-w-5xl px-6">
+        <div className="mx-auto max-w-xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">
+            Support the project
+          </h2>
+          <p className="mt-4 text-neutral-600 dark:text-neutral-400">
+            Every contribution helps us keep building. Pick a tier that feels right.
+          </p>
+        </div>
+
+        <ul className="mt-12 grid gap-6 md:grid-cols-3">
+          {tiers.map((tier) => (
+            <li
+              key={tier.id}
+              className={`relative flex flex-col rounded-2xl border bg-white p-6 text-center dark:bg-neutral-900 ${tier.featured ? "border-rose-500 shadow-lg" : "border-neutral-200 dark:border-neutral-800"}`}
+            >
+              {tier.featured && (
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-rose-500 px-3 py-1 text-xs font-semibold text-white">
+                  Most loved
+                </span>
+              )}
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-500/10">
+                <tier.icon className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-lg font-semibold text-neutral-900 dark:text-white">{tier.name}</h3>
+              <p className="mt-1 text-3xl font-bold text-neutral-900 dark:text-white">{tier.amount}</p>
+              <p className="mt-3 flex-1 text-sm text-neutral-600 dark:text-neutral-400">{tier.blurb}</p>
+              <button
+                aria-label={`Donate at the ${tier.name} tier, ${tier.amount}`}
+                className={`mt-6 w-full rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900 ${tier.featured ? "bg-rose-500 text-white hover:bg-rose-600" : "bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"}`}
+              >
+                Contribute
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Render the tiers as a `<ul>` of `<li>` cards so the group is conveyed as a list rather than loose blocks.
+- Give each contribute button a descriptive `aria-label` like "Donate at the Heart tier" so screen-reader users know which amount they are choosing.
+- Use `flex-1` on the blurb so buttons align at the same baseline even when descriptions differ in length.
+- Highlight only one tier; the recommended badge loses meaning if multiple cards are emphasized.
+- Gotcha: the absolutely positioned badge needs `relative` on the card and enough top padding or margin so it does not clip against the section above.

@@ -1,0 +1,106 @@
+---
+slug: hover-reveal-card
+title: Hover-Reveal Card
+pillar: sections-blocks
+category: content-cards
+subcategory: hover-reveal-card
+tags: [hover, reveal, image, interactive, card]
+summary: An image card where caption and details slide up and reveal on hover or focus.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: hover-reveal-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: An image-forward card that keeps its surface clean until interaction, then slides a panel of caption, details, and actions up from the bottom on hover or keyboard focus. It trades always-on text for a more immersive default state.
+whereToUse:
+  - Portfolio and project galleries
+  - Image-led product or collection grids
+  - Interactive feature showcases
+whenNotToUse:
+  - On touch-first interfaces where hover does not exist
+  - When the hidden details are essential and must always be visible
+related: [media-card, glass-card, product-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind image card where a caption and details slide up and reveal on hover and on keyboard focus. Use semantic HTML and accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained React + Tailwind hover-reveal card. Show a full-bleed image by default, and on hover or keyboard focus slide a panel up from the bottom containing a title, a short description, and a link or button. Ensure the reveal also triggers on focus-within so keyboard users get the same content, keep it responsive, use semantic HTML, give the image alt text, ensure a visible focus ring, and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete, responsive React + Tailwind image card whose details panel slides up on hover and on focus-within. Include a title, description, and an action link in the revealed panel. Use semantic tags, alt text, smooth transitions, and make it keyboard accessible with realistic placeholder data in one component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready React + TypeScript + Tailwind hover-reveal card. Define a typed props interface (imageUrl, imageAlt, title, description, href). Handle edge cases like keyboard users via focus-within so the panel reveals on focus, and respect prefers-reduced-motion by softening or removing the slide transition. Ensure responsiveness, semantic HTML, sufficient overlay contrast, visible focus styles, and provide placeholder defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek React + Tailwind hover-reveal card. A full image with a dark overlay that deepens on hover, a detail panel that smoothly translates up from the bottom with the title and description, and an underlined action link. Trigger the same reveal on focus, support dark mode, add easing transitions, and keep it fully responsive with realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible image card in React and Tailwind where the caption and details slide up on hover and focus using placeholder content.
+---
+
+## What it is
+
+A hover-reveal card stays visually quiet by default, letting the image carry the weight, then surfaces its title, description, and action only when the user shows intent. Done right it reveals on keyboard focus too, so the interaction is not locked to a mouse.
+
+## Build it
+
+```tsx
+import { ArrowRight } from "lucide-react";
+
+interface HoverRevealCardProps {
+  imageUrl: string;
+  imageAlt: string;
+  title: string;
+  description: string;
+  href: string;
+}
+
+export function HoverRevealCard({
+  imageUrl,
+  imageAlt,
+  title,
+  description,
+  href,
+}: HoverRevealCardProps) {
+  return (
+    <article className="group relative aspect-[4/5] w-full max-w-xs overflow-hidden rounded-2xl bg-zinc-900 shadow-sm">
+      <img
+        src={imageUrl}
+        alt={imageAlt}
+        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-70 transition group-hover:opacity-90" />
+      <div className="absolute inset-x-0 bottom-0 translate-y-12 p-5 transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0 motion-reduce:translate-y-0 motion-reduce:transition-none">
+        <h3 className="text-lg font-bold text-white">{title}</h3>
+        <p className="mt-1 max-h-0 overflow-hidden text-sm text-white/80 opacity-0 transition-all duration-300 group-hover:max-h-24 group-hover:opacity-100 group-focus-within:max-h-24 group-focus-within:opacity-100 motion-reduce:max-h-24 motion-reduce:opacity-100">
+          {description}
+        </p>
+        <a
+          href={href}
+          className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-white underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/40"
+        >
+          View project
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+    </article>
+  );
+}
+```
+
+## Tips
+
+- Pair `group-hover` with `group-focus-within` on every revealed element so keyboard users tabbing to the link get the exact same disclosure as mouse users.
+- Honor `prefers-reduced-motion` with `motion-reduce:` utilities that snap the panel open instead of animating, avoiding discomfort for motion-sensitive users.
+- Keep the action link the last focusable child inside the revealed panel so the focus order matches the visual reveal sequence.
+- A gradient overlay that deepens on hover keeps the revealed text legible without dimming the image in its resting state.

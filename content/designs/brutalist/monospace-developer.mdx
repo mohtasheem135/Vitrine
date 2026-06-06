@@ -1,0 +1,127 @@
+---
+slug: monospace-developer
+title: "Monospace / Terminal"
+pillar: design-styles
+category: brutalist
+subcategory: monospace-developer
+tags: [monospace, terminal, developer, code, cli]
+summary: A code-inspired aesthetic built on fixed-width type terminal palettes and command-line motifs.
+difficulty: beginner
+stack: [css, tailwind]
+preview: monospace-developer
+images: { cover: "", gallery: [] }
+whatItIs: A developer-flavored style that uses monospaced fonts terminal colors and CLI cues to feel technical and precise.
+whereToUse: [Developer tools and docs, Open-source project landing pages, Technical portfolios and changelogs]
+whenNotToUse: [Lifestyle or fashion brands, Content-heavy consumer marketing sites]
+related: [brutalism, anti-design, functionalism]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a terminal-style card. Dark #161B22 surface, 1px #30363D border, JetBrains Mono text, a #3FB950 green title line prefixed with $, and muted #8B949E body. Add a blinking block cursor.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full monospace developer hero section.
+      - Background near-black #0D1117 with thin 1px #30363D dividers
+      - All copy in JetBrains Mono or IBM Plex Mono, ligatures off
+      - Terminal green #3FB950 heading, muted gray #8B949E supporting text
+      - A faux prompt line "$ vitrine init" with a blinking block cursor
+      - A bordered code-block card on #161B22 showing "npm i vitrine"
+      - ASCII divider rules, tabular alignment, fixed-width gutters, no imagery
+      - Two CTAs styled as bracketed commands like [ run ] and [ docs ]
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable terminal/code-block card component.
+      - Props for prompt glyph ($ or >), title, body, and an optional status badge
+      - Color tokens: surface #161B22, border #30363D, green #3FB950, text #C9D1D9, muted #8B949E
+      - Border: 1px solid #30363D, radius 6px, no gradients, no glossy shadow
+      - Optional flat shadow only for raised state, otherwise borders carry depth
+      - JetBrains Mono throughout, fixed-width padding on an even character grid
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production monospace/terminal design-token system.
+      Colors: bg #0D1117, surface #161B22, border #30363D, green #3FB950, text #C9D1D9, muted #8B949E, amber #D29922.
+      Type scale: JetBrains Mono 12/14/16/20/28/40, weights 400/700, line-height 1.5, ligatures off.
+      Spacing: 4px base step on an 8px rhythm, monospaced character gutters.
+      Radius: 6px standard, 0px for ASCII frames. Elevation: flat, 1px borders over shadows.
+      Component recipes: prompt line, code-block card, status badge, bracketed button, table row.
+      A11y: respect prefers-reduced-motion to stop cursor blink, green on dark meets 4.5:1, code stays selectable real text not images.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a buttons and inputs gallery in a monospace terminal style.
+      - Buttons as bracketed commands [ run ], [ deploy ], [ cancel ], green #3FB950 primary, #30363D outline secondary, ghost variant
+      - Inputs styled as prompt fields with a $ prefix, #161B22 fill, 1px #30363D border, focus border #3FB950
+      - JetBrains Mono, blinking caret, monospaced placeholder, error state in #F85149 red
+      - Show default, hover, focus, and disabled states on a #0D1117 background
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a monospace terminal look.
+      - Reuse current pricing data and component structure, only change presentation
+      - Wrap each tier as a code-block card on #161B22 with a 1px #30363D border
+      - Render prices and feature lists as aligned monospaced table rows with $ prompts
+      - Highlight the featured tier with a #3FB950 green border and a [ popular ] badge
+      - Convert CTAs to bracketed command buttons and keep JetBrains Mono throughout
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in a monospace terminal style.
+      - Centered code-block card on #0D1117, surface #161B22, 1px #30363D border
+      - Email and password fields styled as $ prompt lines with blinking carets
+      - Primary [ login ] button in green #3FB950, secondary [ sign up ] as outline
+      - Muted #8B949E helper text, error line in #F85149 red, JetBrains Mono throughout
+      - Add a faux "$ auth --connect" status line above the form
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a developer-terminal interface on a near-black #0D1117 background with JetBrains Mono type and green #3FB950 accents. Use $ command prompts, blinking cursors, and 1px-bordered code-block cards. Keep everything flat, tabular, and technical.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the monospace terminal style with a "phosphor CRT" twist.
+      - Keep JetBrains Mono, $ prompts, and the code-block cards
+      - Swap GitHub green for amber-green phosphor #33FF66 on pure black #000000
+      - Add a faint scanline overlay and a soft glow on text, honoring prefers-reduced-motion
+      - Round nothing, lean into retro terminal CRT vignette and flicker
+---
+
+## Origins & feel
+
+The monospace aesthetic descends straight from the command line, code editors, and developer culture. Popularized by tools like Vercel, GitHub, and countless open-source landing pages, it signals precision, transparency, and engineering credibility. The feel is calm, technical, and trustworthy.
+
+## Signature traits
+
+- **Color**: Terminal palettes such as GitHub dark (#0D1117) with terminal green (#3FB950) and muted gray text.
+- **Type**: Fixed-width fonts like JetBrains Mono or IBM Plex Mono throughout.
+- **Shape-shadow-texture**: Thin 1px borders, code-block surfaces, ASCII dividers, no glossy effects.
+- **Motifs**: Command prompts ($, >), blinking cursors, syntax highlighting, status badges.
+
+## How to build it
+
+```tsx
+<section className="min-h-screen bg-[#0D1117] p-10 font-mono text-[#C9D1D9]">
+  <p className="text-[#8B949E]">$ vitrine init</p>
+  <h1 className="mt-4 text-4xl font-bold text-[#3FB950]">
+    ship_with_confidence<span className="animate-pulse">_</span>
+  </h1>
+  <div className="mt-6 rounded border border-[#30363D] bg-[#161B22] p-4">
+    <code className="text-sm">npm i vitrine</code>
+  </div>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for developer audiences who read it as a signal of technical seriousness.
+- Pitfall: dense monospace blocks tire general readers, so reserve it for technical contexts.
+- Accessibility: disable the blinking cursor under prefers-reduced-motion and verify the green text clears 4.5:1 contrast on the dark surface.
+
+## Applying it across surfaces
+- **Hero:** A faux "$ vitrine init" prompt with a blinking cursor and a green #3FB950 headline over #0D1117.
+- **Cards:** Code-block panels on #161B22 with 1px #30363D borders and aligned monospaced rows.
+- **Buttons & inputs:** Bracketed command buttons like [ run ] and $-prefixed prompt fields with blinking carets.
+- **Pricing / Auth:** Tiers and login forms rendered as terminal tables and prompt lines in JetBrains Mono.

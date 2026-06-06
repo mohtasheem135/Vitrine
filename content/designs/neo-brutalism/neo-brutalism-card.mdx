@@ -1,0 +1,133 @@
+---
+slug: neo-brutalism-card
+title: Neo-Brutalism Card
+pillar: design-styles
+category: brutalist
+subcategory: neo-brutalism
+tags: [brutalism, bold, hard-shadow, border, retro]
+summary: A high-contrast card with thick black borders, a hard offset drop shadow, flat saturated colors, and chunky type.
+difficulty: beginner
+stack: [react, tailwind]
+preview: neo-brutalism-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A bold style defined by solid borders, hard (non-blurred) offset shadows, raw saturated colors, and a press-down hover that shifts the element onto its shadow.
+whereToUse:
+  - Playful product/startup landing pages
+  - Portfolios that want personality
+  - Promo banners, badges, and CTAs
+whenNotToUse:
+  - Enterprise/finance UIs needing a calm tone
+  - Dense data tables
+  - Brands requiring a soft, premium feel
+related: [animated-gradient-border, magnetic-button]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Tailwind neo-brutalism card. White background, 2px solid black
+      border, a hard offset shadow shadow-[6px_6px_0_0_#000], a bold heading, and
+      a saturated yellow #FACC15 accent button with the same hard shadow.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full neo-brutalism hero section in React and Tailwind. Use a flat
+      saturated yellow #FACC15 block behind a chunky extra-bold headline, 2px
+      solid black borders, and hard non-blurred offset shadows
+      shadow-[8px_8px_0_0_#000] on every panel. Add a press-down hover that
+      translates the element +3px x and y while shrinking the shadow offset, a
+      grid of bordered feature cards, and a loud accent CTA button. Keep corners
+      square, type chunky, and the palette to two or three raw saturated colors.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable NeoBrutalistCard component in React and Tailwind. Props
+      for title, accent color, and shadow offset. Tokens: ink #000000, paper
+      #FFFFFF, accents yellow #FACC15, cyan #22D3EE, pink #F472B6. Use border-2
+      border-black, square or lightly rounded corners, and a hard
+      shadow-[6px_6px_0_0_#000] with zero blur. On hover translate +2px x and y
+      and shrink the shadow so the card presses onto it. Include a matching
+      chunky accent button inside that shares the border and hard-shadow language.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production design-token system for neo-brutalism in React,
+      TypeScript, and Tailwind. Colors: ink #000000, paper #FFFFFF, saturated
+      accents yellow #FACC15, cyan #22D3EE, pink #F472B6, lime #A3E635. Type: a
+      chunky display or mono scale (14, 16, 20, 28, 44) at extra-bold weight.
+      Spacing on a 4px base, radius 0 or 8px, elevation as hard offset shadows
+      (3px, 6px, 8px, all #000, zero blur). Provide recipes for card, button,
+      input, and badge with a pressed-hover state. A11y: AA contrast on saturated
+      fills, focus-visible that keeps the hard shadow, and a reduced-motion press.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a neo-brutalism buttons and inputs gallery. Chunky buttons
+      with 2px solid black borders and hard shadow-[5px_5px_0_0_#000] in yellow
+      #FACC15, cyan #22D3EE, and pink #F472B6, each pressing onto its shadow on
+      hover. Text inputs with thick black borders, square corners, bold labels,
+      and a hard-shadow focus state. Show default, hover, focus, and disabled.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into neo-brutalism.
+      Keep the current tiers and data, but give each plan card a 2px solid black
+      border, a hard shadow-[8px_8px_0_0_#000], and a flat saturated header block
+      (yellow #FACC15 for the recommended tier). Make CTA buttons chunky with the
+      same hard shadow and a press-down hover. Match our existing Tailwind config
+      and component props rather than introducing new dependencies.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in neo-brutalism style. A white card with a
+      2px solid black border and a hard shadow-[8px_8px_0_0_#000] on a saturated
+      cyan #22D3EE background. Email and password inputs have thick black
+      borders and square corners, the sign-in button is chunky yellow #FACC15
+      with a hard shadow and a press-down hover, and the heading is extra-bold.
+  - tool: generic
+    variant: minimal
+    body: |
+      Design a neo-brutalism section. White background, 2px solid black borders,
+      hard non-blurred offset shadows, two or three raw saturated colors, chunky
+      bold type, square corners, and a press-down hover on cards and buttons.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix neo-brutalism with a dark-mode neon twist. Keep the 2px borders,
+      hard offset shadows, and press-down hover, but invert to a near-black
+      #0A0A0A background with white #FFFFFF borders and glowing neon accents
+      (acid green #39FF14 and hot magenta #FF2DAA), shadows cast in pure white.
+---
+
+## How it works
+
+Neo-brutalism rejects soft shadows and gradients. The signature look is a
+**solid border** plus a **hard offset shadow** (zero blur), with flat saturated
+fills. The hover "press" shifts the element by the shadow offset and shrinks the
+shadow, so it appears to push down onto the page.
+
+```tsx
+<div className="border-2 border-black bg-yellow-300 p-6
+                shadow-[6px_6px_0_0_#000] transition-all
+                hover:translate-x-[3px] hover:translate-y-[3px]
+                hover:shadow-[3px_3px_0_0_#000]">
+  <h3 className="text-xl font-extrabold">Ship it loud</h3>
+  <button className="mt-4 border-2 border-black bg-white px-4 py-2 font-bold
+                     shadow-[4px_4px_0_0_#000]">
+    Get started
+  </button>
+</div>
+```
+
+## Tips
+
+- Keep the shadow color **pure black** and the offset consistent across elements.
+- Use 2–4 saturated colors max; let the borders do the structuring.
+- Pair with a chunky display or monospace font for headings.
+
+## Applying it across surfaces
+- **Hero:** A flat saturated block behind an extra-bold headline, framed by 2px borders and an 8px hard offset shadow.
+- **Cards:** Bordered feature cards with hard shadows that press onto themselves on hover, using two or three raw colors.
+- **Buttons & inputs:** Chunky bordered buttons and thick-bordered square inputs sharing the hard non-blurred shadow language.
+- **Pricing / Auth:** Pricing tiers get saturated header blocks with the recommended plan highlighted, login uses a bordered card on a bright background.

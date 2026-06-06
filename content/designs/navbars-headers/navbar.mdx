@@ -1,0 +1,146 @@
+---
+slug: navbar
+title: Navbar
+pillar: sections-blocks
+category: navbars-headers
+subcategory: navbar
+tags: [navbar, header, navigation, mobile-menu, responsive]
+summary: A standard top navbar with a logo, centered links, a right-aligned CTA, and a hamburger menu on mobile.
+difficulty: beginner
+stack: [react, tailwind]
+preview: navbar
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete, responsive top navigation bar with a brand logo, a centered set of primary links, and a call-to-action button. On small screens the links collapse into a toggleable hamburger menu.
+whereToUse:
+  - Marketing sites and landing pages that need a clear primary navigation
+  - Dashboards or apps where a simple horizontal nav is enough
+  - Any project that needs an accessible default header before customizing
+whenNotToUse:
+  - When you have many nested link groups that need a mega menu
+  - When the page hero requires a fully transparent overlay header
+related: [sticky-header, mega-menu]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind navbar with a logo on the left, centered nav links, and a CTA button on the right. Collapse the links into a hamburger-toggled mobile menu using useState. Use a semantic nav element and make it keyboard accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained responsive navbar as a single React component styled with Tailwind. Requirements:
+      - Left brand logo, centered primary links (Home, Features, Pricing, About), and a right-side "Get Started" CTA button.
+      - On mobile, hide the links and CTA behind a hamburger button that toggles an open menu via useState.
+      - Use a semantic nav element with aria-label, and the toggle button with aria-expanded and aria-controls.
+      - Realistic placeholder content, hover and focus-visible states, and lucide-react icons for the hamburger and close states.
+      - Keyboard accessible and screen-reader friendly. Return the full component.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a single self-contained React functional component for a responsive top navbar using Tailwind CSS. It should include a logo, four centered navigation links, and a CTA button on the right. On screens below the md breakpoint, collapse navigation into a hamburger menu controlled by useState that slides or drops open. Use a semantic nav landmark, aria-expanded on the toggle, and visible focus states. Include realistic placeholder labels and return complete code.
+  - tool: gemini
+    variant: production
+    body: |
+      Generate a production-ready responsive navbar as a typed React + TypeScript component using Tailwind CSS. Requirements:
+      - Strongly typed props or local link config array; default export.
+      - Semantic nav landmark with aria-label, toggle button with aria-expanded and aria-controls wired to the mobile menu id.
+      - Desktop layout shows logo, centered links, and a right CTA; below md the links collapse into a hamburger-controlled menu using useState.
+      - Handle edge cases such as closing the menu on link click and on Escape keypress.
+      - Keyboard navigable, focus-visible rings, and lucide-react icons. Return the full TypeScript component.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished responsive navbar in React + Tailwind with strong visual craft and dark-mode support. Logo on the left, centered links, gradient CTA button on the right, subtle border-bottom and backdrop. Below md, links collapse into a hamburger that opens a clean mobile menu. Use dark: variants throughout, smooth transitions, hover and focus states, and lucide-react icons. Keep it semantic with a nav element and aria-expanded on the toggle.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive navbar component in React and Tailwind with a logo, links, and a CTA, plus a hamburger-toggled mobile menu using useState. Use a semantic nav element, aria-expanded on the toggle, and keyboard-accessible focus states.
+---
+
+## What it is
+
+A standard top navigation bar that places a brand logo on the left, primary links in the center, and a call-to-action button on the right. On small screens the links and CTA collapse behind a hamburger button that toggles an accessible mobile menu. It is the default header most marketing sites reach for.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
+
+const links = ["Home", "Features", "Pricing", "About"];
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <nav aria-label="Primary" className="border-b border-gray-200 bg-white">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <a href="#" className="text-lg font-bold text-gray-900">
+          Vitrine
+        </a>
+
+        <ul className="hidden items-center gap-8 md:flex">
+          {links.map((label) => (
+            <li key={label}>
+              <a
+                href="#"
+                className="text-sm font-medium text-gray-600 transition hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <a
+          href="#"
+          className="hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 md:inline-block"
+        >
+          Get Started
+        </a>
+
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label="Toggle navigation menu"
+          className="rounded-lg p-2 text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 md:hidden"
+        >
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      {open && (
+        <ul id="mobile-menu" className="space-y-1 border-t border-gray-200 px-4 py-3 md:hidden">
+          {links.map((label) => (
+            <li key={label}>
+              <a
+                href="#"
+                onClick={() => setOpen(false)}
+                className="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="#" className="mt-1 block rounded-lg bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white">
+              Get Started
+            </a>
+          </li>
+        </ul>
+      )}
+    </nav>
+  );
+}
+```
+
+## Tips
+
+- Use `md:flex` / `md:hidden` to swap between the desktop link row and the hamburger so only one layout renders at a time.
+- Wire `aria-expanded` and `aria-controls` on the toggle button to the mobile menu id so screen readers announce its state.
+- Close the menu on link click (`setOpen(false)`) so navigating within a single-page app does not leave a stale open panel.
+- Always include `focus-visible` rings; a navbar is one of the most keyboard-traversed parts of any page.
+- Gotcha: animating `height` for the mobile menu is janky; toggle render or animate `opacity`/`transform` instead.

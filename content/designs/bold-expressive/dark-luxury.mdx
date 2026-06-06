@@ -1,0 +1,158 @@
+---
+slug: dark-luxury
+title: "Dark Luxury"
+pillar: design-styles
+category: bold-expressive
+subcategory: dark-luxury
+tags: [luxury, dark, gold, serif, premium]
+summary: A premium aesthetic pairing near-black backgrounds with refined gold accents, elegant serifs, and generous breathing room.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: dark-luxury
+images: { cover: "", gallery: [] }
+whatItIs: An understated premium style using near-black surfaces, gold accents, and serif type with abundant whitespace to signal exclusivity.
+whereToUse:
+  - High-end fashion, jewelry, and watch brands
+  - Luxury hospitality and fine dining sites
+  - Premium SaaS or membership landing pages
+whenNotToUse:
+  - Playful or budget-focused consumer products
+  - Content-heavy dashboards needing high information density
+related: [editorial-minimal, art-deco, monochrome]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a dark-luxury card on charcoal #0c0c0e with a hairline gold #c9a24b
+      rule, an elegant serif title in cream #f5f1e8, and muted #8a8a8a supporting
+      text. Use generous padding, one gold accent, and no heavy shadow. Calm and
+      refined.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full dark-luxury hero section.
+      Layout: near-black canvas with abundant negative space, content anchored
+      with a thin gold rule above the headline; a single framed product shot to
+      one side.
+      Colors: charcoal #0c0c0e, warm gold #c9a24b accent, cream #f5f1e8 text,
+      muted #8a8a8a secondary.
+      Type: high-contrast serif display headline (Playfair or Cormorant) with a
+      clean sans for body.
+      Motifs: hairline gold dividers, a small monogram, soft vignette, subtle
+      grain, slow fades.
+      CTA: a text button with a gold underline-reveal on hover and uppercase
+      letter-spacing.
+      Rules: restrained — one precious accent, space does the heavy lifting.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable dark-luxury card/panel component.
+      Props: title, body, accent, framed (bool).
+      Color tokens: bg #0c0c0e, gold #c9a24b, cream #f5f1e8, muted #8a8a8a.
+      Surface: charcoal panel with a 1px hairline gold border or top divider,
+      generous padding, and at most a soft vignette — no heavy box-shadow.
+      Type: serif display title in cream, sans body in muted; uppercase
+      letter-spaced kicker.
+      CTA: gold underline that reveals on hover. Keep gold reserved for accents
+      and large/non-text elements.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production dark-luxury design-token system (React + Tailwind).
+      Color tokens: --bg #0c0c0e, --gold #c9a24b, --cream #f5f1e8, --muted #8a8a8a.
+      Type scale: serif (Playfair/Cormorant) for headings, sans for body; h1 3rem,
+      h2 1.75rem, body 1rem with relaxed leading; uppercase tracked kicker 0.2em.
+      Spacing: 8px base with generous multiples (48, 80, 120) for breathing room.
+      Radius: small (2-4px) or none — understated.
+      Elevation: minimal; soft vignette and hairline gold dividers instead of shadows.
+      Component recipes: hairline divider, framed product shot, underline-reveal CTA,
+      monogram mark.
+      Accessibility: cream text on charcoal meets WCAG AA, reserve gold for large or
+      non-text elements (thin gold text often fails small-size contrast),
+      focus-visible gold outlines, motion limited to simple fades respecting
+      prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a dark-luxury style.
+      Buttons: charcoal #0c0c0e with a hairline gold #c9a24b border, uppercase
+      letter-spaced labels in cream #f5f1e8, and a gold underline or fill reveal on
+      hover; a primary variant fills solid gold with charcoal text. Include default,
+      hover, and disabled states.
+      Inputs: text field and select on charcoal with hairline gold bottom borders,
+      muted #8a8a8a placeholder text, serif labels, and a refined gold focus
+      underline. Generous padding, no heavy shadows.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this codebase, restyle the existing pricing section to a dark-luxury
+      aesthetic. Edit the pricing component and reuse our Tailwind tokens (add bg
+      #0c0c0e, gold #c9a24b, cream #f5f1e8, muted #8a8a8a if missing). Give each
+      plan a charcoal panel with hairline gold dividers, serif plan names and
+      prices in cream, and generous padding; mark the featured plan with a thin
+      gold border and a small monogram. Use underline-reveal gold CTAs and keep it
+      responsive — three columns to one on mobile.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a dark-luxury style.
+      Full screen: charcoal #0c0c0e with abundant negative space, a soft vignette,
+      a centered monogram, and a hairline gold #c9a24b rule above a serif title.
+      Form: cream #f5f1e8 serif heading, email and password fields with hairline
+      gold bottom borders and muted #8a8a8a placeholders, and a solid gold "Sign
+      in" primary button with charcoal text.
+      Add social login (Google, GitHub) as hairline gold-outlined buttons. Calm,
+      refined, high-contrast.
+  - tool: generic
+    variant: minimal
+    body: >
+      Use a dark-luxury look: near-black charcoal #0c0c0e grounds with a single warm gold #c9a24b accent and cream #f5f1e8 text (muted #8a8a8a secondary). Pair a high-contrast serif headline with a clean sans body, use hairline gold dividers and generous negative space, and keep shadows minimal. Restraint and space signal exclusivity.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix dark-luxury with the twist "candlelit reveal" — tasteful motion.
+      Keep charcoal #0c0c0e, gold #c9a24b, cream #f5f1e8 serif type, hairline
+      dividers, and generous space, but on load fade content up slowly with the gold
+      rule drawing in from the center, and let a faint warm gradient drift behind the
+      hero like candlelight. On hover, the CTA's gold underline reveals smoothly. All
+      motion stays slow and minimal and respects prefers-reduced-motion.
+---
+
+## Origins & feel
+
+Dark luxury borrows from haute couture print, fine spirits packaging, and editorial fashion. The mood is quiet confidence, expensive restraint rather than loud display. Space and a single precious accent do the heavy lifting.
+
+## Signature traits
+
+- **Color:** Near-black charcoal grounds with a single warm gold accent and cream text.
+- **Type:** High-contrast serif headlines paired with a clean sans for body.
+- **Shape-shadow-texture:** Hairline gold rules, soft vignettes, subtle grain, minimal shadow.
+- **Motifs:** Thin dividers, monograms, framed product shots, slow fades.
+
+## How to build it
+
+```tsx
+<section className="bg-[#0c0c0e] px-12 py-20 text-[#f5f1e8]">
+  <span className="block h-px w-16 bg-[#c9a24b]" />
+  <h1 className="mt-6 font-serif text-5xl tracking-tight">
+    Crafted in Gold
+  </h1>
+  <p className="mt-4 max-w-md text-[#8a8a8a]">A timeless collection.</p>
+  <button className="mt-8 border-b border-[#c9a24b] pb-1 text-sm uppercase tracking-[0.2em] text-[#c9a24b]">
+    Discover
+  </button>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- **Shines** for premium brands where perceived value and restraint matter most.
+- **Pitfall:** Gold-on-black can feel cheap if oversaturated, so keep the accent sparing.
+- **Accessibility:** Thin gold text on dark grounds often fails contrast at small sizes. Keep body copy in cream at AA, reserve gold for large or non-text elements, and use subtle fades that respect prefers-reduced-motion.
+
+## Applying it across surfaces
+
+- **Hero:** A thin gold rule and serif headline sit in abundant charcoal negative space beside a single framed product shot.
+- **Cards:** Charcoal panels with hairline gold dividers, serif titles in cream, and generous padding — vignette over heavy shadow.
+- **Buttons & inputs:** Hairline gold-bordered buttons with underline-reveal hovers; inputs use gold bottom borders, serif labels, and muted placeholders.
+- **Pricing / Auth:** Plans and forms keep wide spacing and serif type, the featured plan or primary action marked by a thin gold border, monogram, or solid gold button.

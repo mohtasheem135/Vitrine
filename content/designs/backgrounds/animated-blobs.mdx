@@ -1,0 +1,91 @@
+---
+slug: animated-blobs
+title: Animated Blobs
+pillar: visual-effects
+category: backgrounds
+subcategory: animated-blobs
+tags: [background, blobs, gradient, blur, animation]
+summary: Large, heavily-blurred gradient blobs drifting on slow offset loops to create a soft, living ambience.
+difficulty: beginner
+stack: [react, tailwind, css]
+whatItIs: A few big radial-gradient circles given a heavy blur and slow translate keyframes, layered with mix-blend so their colors bleed into one another.
+preview: animated-blobs
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Hero and CTA section backdrops
+  - Auth screens and empty states
+  - Behind glassmorphism cards
+whenNotToUse:
+  - Behind small body text without an overlay
+  - When a crisp, flat brand look is required
+related: [floating-orbs, aurora-background, mesh-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create three large blurred gradient blobs (radial-gradient circles, blur ~80px)
+      in different colors, absolutely positioned and slowly drifting with a translate
+      keyframe loop over a dark background.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an animated-blobs hero backdrop. Three or four big radial-gradient circles
+      in brand colors, each filter blur 80-120px and mix-blend-screen so they bleed.
+      Give each its own translate keyframe loop at 16-24s with staggered delays so
+      they never sync. Keep the headline layer crisp and centered above.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable Blobs background component. Props — colors (array), count,
+      blur, speed. Render N absolutely-positioned divs with radial-gradient fills
+      and per-blob random start positions and animation-delays. Children render in a
+      layer above. Use Tailwind for layout and inline style for the gradient stops.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Blobs component in React + TypeScript. Animate only
+      transform (translate) so it stays on the compositor — no layout/paint. Pause
+      animation offscreen via IntersectionObserver and freeze the blobs under
+      prefers-reduced-motion. Heavy blur is GPU-expensive — keep blob count low and
+      add a subtle dark overlay so text contrast stays AA.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create an animated blobs background for a dark hero — large soft blurred gradient
+      shapes drifting slowly. Make colors and count configurable, fill the parent, and
+      place a headline and CTA above with strong contrast.
+  - tool: generic
+    variant: minimal
+    body: |
+      Background of large soft blurred gradient blobs slowly drifting across a dark page.
+---
+
+## How it works
+
+Each blob is a `div` filled with a `radial-gradient` and pushed off-screen-soft
+with a large `filter: blur`. A `translate` keyframe nudges it a few dozen pixels
+over many seconds; staggered durations and delays keep the blobs out of phase so
+the motion never looks mechanical. `mix-blend-mode: screen` lets overlapping
+colors lighten into new hues.
+
+## Build it
+
+```css
+.blob { position: absolute; width: 40rem; height: 40rem; border-radius: 50%;
+  filter: blur(90px); mix-blend-mode: screen;
+  background: radial-gradient(circle, #6366f1, transparent 70%);
+  animation: drift 20s ease-in-out infinite; }
+.blob:nth-child(2){ background: radial-gradient(circle,#ec4899,transparent 70%);
+  animation-delay: -7s; }
+@keyframes drift {
+  50% { transform: translate(8rem, -6rem); }
+}
+```
+
+## Tips & gotchas
+
+- Animate only `transform` — it stays on the GPU compositor with no layout thrash.
+- Large `blur()` radii are the real cost; keep blob count to 3-4 and skip on weak GPUs.
+- Honor `prefers-reduced-motion` by freezing the blobs, and add a dark overlay for **text contrast**.

@@ -1,0 +1,171 @@
+---
+slug: testing-strategy
+title: Testing Strategy
+pillar: frontend-architecture
+category: robustness-quality
+subcategory: testing-strategy
+tags: [testing, vitest, testing-library, playwright, confidence]
+summary: A layered plan for what to test and at which level so you maximize confidence per unit of effort.
+difficulty: intermediate
+stack: [react, typescript]
+preview: testing-strategy
+images:
+  cover: ""
+  gallery: []
+whatItIs: A deliberate allocation of tests across unit, integration, and end-to-end levels that tests observable behavior rather than implementation, balancing speed, confidence, and maintenance cost.
+whereToUse:
+  - Deciding the mix of unit, integration, and end-to-end tests for a feature
+  - Testing component behavior through the same interface users and assistive tech use
+  - Guarding critical user journeys with a few resilient end-to-end tests
+whenNotToUse:
+  - Chasing 100 percent coverage on trivial or generated code
+  - Asserting on internal state, private methods, or exact markup that users never see
+  - Heavy mocking that tests the mock rather than the behavior
+related: [type-safety-patterns, error-boundaries, form-architecture]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the testing trophy and write a Testing Library test for a counter
+      component that asserts behavior via getByRole and userEvent, not internal state.
+  - tool: claude
+    variant: detailed
+    body: |
+      Lay out a testing strategy for a React + TypeScript app using the testing trophy.
+      - Explain what each level (static, unit, integration, e2e) buys and costs.
+      - Write a Vitest + Testing Library integration test for a form that submits.
+      - Write a Playwright test for the checkout happy path.
+      Show querying by role and using findBy for async, and avoid testing implementation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Compare the testing pyramid and Kent C. Dodds testing trophy for frontend apps.
+      Explain testing behavior not implementation, why Testing Library queries by role
+      and label, when to mock the network with MSW, and how to choose between integration
+      and end-to-end tests. Include example tests at two levels.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production testing strategy for a React + TypeScript codebase. Include
+      a Vitest + Testing Library setup, MSW for network mocking, Playwright for critical
+      journeys, what to test at each level, flaky-test avoidance with findBy and stable
+      selectors, and a CI gate. Include one integration and one e2e example.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Review my test suite for anti-patterns. Flag tests that assert internal state or
+      exact DOM structure, replace getByTestId with role and label queries where possible,
+      convert brittle unit tests of glue code into integration tests, and add Playwright
+      coverage for the main user journey. Report what you changed and why.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a Vitest + Testing Library test for a login form that fills fields with
+      userEvent, submits, and asserts the success message via findByRole.
+---
+
+## What it is
+
+A **testing strategy** is a conscious decision about *what* to test and at *which level*,
+so your suite delivers the most confidence for the least effort and maintenance. The two
+canonical shapes are the **testing pyramid** (many fast unit tests, fewer integration,
+fewest end-to-end) and Kent C. Dodds's **testing trophy** (a base of static analysis,
+then a heavy middle of integration tests, fewer unit and e2e). Both share one rule that
+matters more than the shape: **test behavior, not implementation** — verify what a user
+or caller observes, not how the code happens to do it.
+
+## The analogy — a safety net under a trapeze
+
+Your tests are the **safety net** strung beneath the trapeze. A net with huge holes
+(only happy-path e2e) catches almost nothing; a net so dense it is solid (a test for
+every private function) is heavy, expensive, and snags the performers on every routine.
+The art is mesh size: tight enough to catch a real fall, loose enough that the acrobats
+— your developers — can still move and refactor freely. Tests coupled to implementation
+are knots in the net that yank tight on every harmless change.
+
+## Why it matters
+
+The strategy operationalizes **confidence per unit of cost**. Unit tests are fast and
+precise but prove little about whether the assembled app works; e2e tests prove the
+whole journey but are slow and flaky. **Integration tests** — a component plus its real
+children, with only the network mocked — hit the sweet spot, which is why the trophy
+weights them heavily. Testing behavior is also **change-resilient**: a test that asserts
+"the user sees a success message" survives a refactor, while one asserting `state.count
+=== 1` breaks the moment you rename a field, punishing exactly the cleanup you want.
+
+## How it works
+
+Integration tests drive a component the way a user does — by role and label, via
+`userEvent` — and assert on visible output:
+
+```tsx
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, test } from "vitest";
+
+test("submitting valid credentials shows a welcome", async () => {
+  render(<LoginForm />);
+  await userEvent.type(screen.getByLabelText(/email/i), "ada@example.com");
+  await userEvent.type(screen.getByLabelText(/password/i), "hunter2!");
+  await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+  // findBy* polls for async UI; assert on what the user sees, not internal state
+  expect(await screen.findByRole("status")).toHaveTextContent(/welcome/i);
+});
+```
+
+Mock the network at the boundary with MSW so the component and its data layer stay real:
+
+```ts
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+
+export const server = setupServer(
+  http.post("/api/login", () => HttpResponse.json({ name: "Ada" }))
+);
+```
+
+Reserve **end-to-end** tests for a few critical journeys, run against a real browser:
+
+```ts
+import { test, expect } from "@playwright/test";
+
+test("a shopper can check out", async ({ page }) => {
+  await page.goto("/products");
+  await page.getByRole("button", { name: "Add to cart" }).first().click();
+  await page.getByRole("link", { name: "Checkout" }).click();
+  await page.getByLabel("Card number").fill("4242 4242 4242 4242");
+  await page.getByRole("button", { name: "Pay" }).click();
+  await expect(page.getByRole("heading", { name: /order confirmed/i })).toBeVisible();
+});
+```
+
+## Real-world examples
+
+**Vitest** and **Jest** are the runners; **React Testing Library** provides the
+role- and label-based queries that mirror assistive technology, deliberately making
+implementation-coupled assertions hard. **MSW** intercepts network calls at the request
+layer so the same handlers serve tests, Storybook, and local dev. **Playwright** and
+**Cypress** drive real browsers for e2e. **Storybook** plus the **play function** blurs
+the line, running interaction tests against rendered components, and TypeScript's
+`--strict` is the static base of the trophy that needs no test at all.
+
+## When to reach for it (and when not)
+
+Weight your effort toward integration tests of real features, back them with static
+typing, and protect the two or three journeys that lose money if they break with e2e.
+Add unit tests for genuinely tricky pure logic — a date parser, a pricing rule. Do
+**not** chase a coverage percentage on trivial or generated code, and do not assert on
+internal state or exact markup; if a passing test does not increase your confidence to
+ship, it is costing more than it gives.
+
+## Pitfalls
+
+- **Testing implementation details.** Asserting on state, props, or class internals
+  makes tests break on refactors that change nothing the user sees.
+- **Over-mocking.** Mock the network, not your own modules; mocking everything means the
+  test verifies the mock, not the integration.
+- **Flaky e2e from timing and selectors.** Fixed `wait` calls and CSS-class selectors
+  break easily; use `findBy`/auto-waiting and role or label queries.
+- **Coverage as the goal.** High coverage of trivial code creates a false sense of
+  safety while the risky paths stay untested.

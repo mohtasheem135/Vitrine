@@ -1,0 +1,98 @@
+---
+slug: magnetic-button
+title: Magnetic Button
+pillar: motion-animation
+category: micro-interactions
+subcategory: hover
+tags: [button, framer-motion, cursor, playful, micro-interaction]
+summary: A button that gently pulls toward the cursor as it approaches, then springs back on leave.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: magnetic-button
+images:
+  cover: ""
+  gallery: []
+whatItIs: A button whose position follows the cursor within a small radius using a spring, creating a tactile "magnetic" pull.
+whereToUse:
+  - Hero call-to-action buttons
+  - Pricing page primary actions
+  - Playful or creative brand sites
+whenNotToUse:
+  - Dense forms or toolbars
+  - Accessibility-critical flows where motion can distract
+  - Touch-first interfaces (no hover)
+related: [shimmer-button, spotlight-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + Tailwind "magnetic button" component. On mouse move within
+      the button, translate it toward the cursor by a fraction of the offset;
+      on mouse leave, spring it back to center. Use framer-motion springs. Keep it
+      a single self-contained component with a `children` prop.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable <MagneticButton> React component (TypeScript + Tailwind +
+      framer-motion). Requirements:
+      - Track pointer position relative to the button center.
+      - Move the button by `offset * strength` (default strength 0.35) using
+        useSpring with { stiffness: 150, damping: 15 }.
+      - Reset to {0,0} on mouse leave.
+      - Accept `children`, `className`, and `strength` props; forward onClick.
+      - Respect `prefers-reduced-motion` (disable the effect when set).
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-grade MagneticButton in React + TypeScript.
+      - Fully typed props extending ButtonHTMLAttributes.
+      - framer-motion springs for x/y; configurable `strength` and `radius`.
+      - Disable transform entirely when `matchMedia('(prefers-reduced-motion)')`
+        is reduced, or when a coarse pointer (touch) is detected.
+      - Keyboard accessible, visible focus ring, no layout shift.
+      - Include unit-test notes for the offset math.
+---
+
+## How it works
+
+The button listens to `onMouseMove` and computes the pointer's offset from the
+button's center. That offset, scaled by a `strength` factor, is fed into two
+framer-motion springs (`x` and `y`). On `onMouseLeave` the springs return to `0`,
+so the button elastically settles back.
+
+```tsx
+"use client";
+import { useRef } from "react";
+import { motion, useSpring } from "framer-motion";
+
+export function MagneticButton({ children, strength = 0.35 }: {
+  children: React.ReactNode; strength?: number;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const x = useSpring(0, { stiffness: 150, damping: 15 });
+  const y = useSpring(0, { stiffness: 150, damping: 15 });
+
+  return (
+    <motion.button
+      ref={ref}
+      style={{ x, y }}
+      onMouseMove={(e) => {
+        const r = ref.current!.getBoundingClientRect();
+        x.set((e.clientX - (r.left + r.width / 2)) * strength);
+        y.set((e.clientY - (r.top + r.height / 2)) * strength);
+      }}
+      onMouseLeave={() => { x.set(0); y.set(0); }}
+      className="rounded-full bg-white px-6 py-3 font-medium text-black"
+    >
+      {children}
+    </motion.button>
+  );
+}
+```
+
+## Tips
+
+- Keep `strength` between **0.2 and 0.5** — higher feels unstable.
+- Wrap the label in an inner element and move it at a *lower* strength than the
+  button for a subtle parallax.
+- Always gate the effect behind `prefers-reduced-motion`.

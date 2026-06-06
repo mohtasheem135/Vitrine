@@ -1,0 +1,161 @@
+---
+slug: build-a-pricing-section
+title: Build a Pricing Section, Step by Step
+summary: Build a three-tier pricing section with a highlighted plan and an accessible monthly to annual toggle, driven by typed plan data.
+kind: walkthrough
+order: 2
+tags: [pricing, toggle, accessibility, walkthrough]
+---
+
+## The goal
+
+We are building a pricing section with three plans — Starter, Pro, and Scale — where the middle plan is visually highlighted as the recommended choice. A toggle switches all prices between monthly and annual billing, and the cards stack cleanly on mobile. The whole thing is driven by a typed array of plan data so it stays easy to edit. We follow the [three-tier pricing pattern](/design/three-tier-pricing) and the [pricing toggle pattern](/design/pricing-toggle), building it up one layer at a time.
+
+## The plan
+
+- Step 1 — Define typed plan data and scaffold the three cards.
+- Step 2 — Style the cards and highlight the middle plan.
+- Step 3 — Add the monthly/annual toggle and switch prices.
+- Step 4 — Make the toggle an accessible switch with a price transition.
+- Step 5 — Polish responsiveness, long feature lists, and reduced-motion.
+
+### Step 1 — Define the data and scaffold the cards
+
+We start with the data model, because typed plan data keeps the markup a simple `.map` and makes prices, features, and labels trivial to change later. Ask for the type plus a static render.
+
+```text
+You are an expert front-end engineer. Build a pricing section in React with
+TypeScript and Tailwind, data-driven.
+
+First define a Plan type: name, monthlyPrice (number), annualPrice (number),
+description, features (string[]), ctaLabel, and a highlighted boolean. Create
+an array of three plans — Starter, Pro (highlighted: true), and Scale — with
+realistic copy for a SaaS product and 5 to 7 features each.
+
+Render the three plans by mapping over the array into three cards in a row.
+Each card shows the name, price, description, a CTA button, and the feature
+list as a <ul>. No styling polish yet, just structure. One file.
+```
+
+**What you get:** A `Plan` type, a typed `plans` array, and a `grid` of three cards rendered from a `.map`, each with name, price, description, button, and a feature `<ul>`.
+
+**Check & refine:** Confirm the data is a single source of truth — prices and features come only from the array, never hardcoded in the markup. If the model inlined a card, follow up: "Extract a single PlanCard component that takes a Plan prop, and render it three times from the map."
+
+### Step 2 — Style the cards and highlight the middle plan
+
+Now we style the cards and make Pro stand out as the recommended tier without breaking the visual rhythm. We name the highlight treatment so it reads as deliberate emphasis, not a different component.
+
+```text
+Style the pricing cards. Each card: rounded-2xl, subtle border, dark surface,
+generous padding, with the price large and bold (text-4xl) followed by a
+muted "/mo" suffix. Feature list uses a check icon before each item, with
+comfortable line spacing.
+
+Highlight the plan where highlighted is true: give it a stronger accent
+border (indigo), a faint accent glow, a small "Most popular" badge pinned to
+the top, and lift it slightly (scale or negative margin) so it stands above
+its neighbors. The other two cards stay neutral. Keep all three the same
+width.
+```
+
+**What you get:** Three polished cards with the Pro card visually elevated — accent border, badge, and subtle glow — while Starter and Scale stay understated.
+
+**Check & refine:** Make sure the highlight comes from the `highlighted` flag, so moving the emphasis is a one-line data change. If the lifted card overlaps its neighbors awkwardly, follow up: "Use a scale-105 transform with z-10 instead of negative margin so the lift does not push the other cards."
+
+### Step 3 — Add the monthly/annual toggle
+
+We add the billing toggle and wire it to swap every price. Keep the state explicit and have annual show a savings hint, since that is the whole reason people switch.
+
+```text
+Add a billing toggle above the cards: "Monthly" and "Annual" with a switch
+between them. Hold the selected period in a useState ("monthly" | "annual").
+
+When annual is selected, each card shows annualPrice with a "/yr" suffix;
+when monthly, monthlyPrice with "/mo". Next to the Annual label, show a small
+"Save 20%" pill. Compute the displayed price from the plan data and the
+current period — do not duplicate the price markup per branch.
+```
+
+**What you get:** A working toggle that flips all three prices between the monthly and annual values from the data, with a savings pill on the annual side.
+
+**Check & refine:** Click the toggle and confirm every card updates together from a single state value. If only the highlighted card switched, follow up: "Derive each card's price inside PlanCard from the period prop so all three respond to the same toggle."
+
+### Step 4 — Make the toggle accessible with a smooth transition
+
+A pretty toggle that keyboard and screen-reader users cannot operate is broken. We turn it into a proper switch and add a tasteful price transition. See the [pricing toggle pattern](/design/pricing-toggle) for the interaction model.
+
+```text
+Make the billing toggle an accessible switch. Use a <button> with
+role="switch" and aria-checked reflecting the period, a visible label, and
+full keyboard support (Space/Enter toggles, focus-visible ring). The sliding
+knob animates with a transform-only transition.
+
+When the price changes, animate it with framer-motion: the old number fades
+and slides up out, the new number fades and slides in, ~200ms ease-out. Use a
+key on the price element so AnimatePresence triggers on value change. Keep the
+layout stable so the cards do not jump in height as numbers change.
+```
+
+**What you get:** A keyboard-operable `role="switch"` toggle with a visible focus ring, and prices that cross-fade smoothly when you flip billing periods.
+
+**Check & refine:** Tab to the switch and toggle it with Space — it should flip and announce its checked state. If the cards twitch in height during the transition, follow up: "Reserve a fixed height or min-w for the price line so the swap animation never reflows the card."
+
+### Step 5 — Polish responsiveness, long lists, and reduced-motion
+
+Final layer: stack on mobile, handle a plan with a long feature list gracefully, and respect reduced-motion.
+
+```text
+Make the pricing section responsive and robust. Below lg, the three cards
+stack into a single column in source order (Starter, Pro, Scale), full width
+with comfortable spacing; the highlighted lift is removed when stacked so
+nothing overlaps. No horizontal overflow from 320px.
+
+Handle a long feature list: if a plan has many features, keep the list
+readable with consistent spacing and allow the card to grow; align the CTA
+button to the bottom of every card (flex column with mt-auto) so buttons line
+up regardless of list length.
+
+Respect prefers-reduced-motion: disable the knob slide and the price swap
+animation, switching prices instantly. Confirm 4.5:1 contrast on prices,
+features, and the savings pill.
+```
+
+**What you get:** Cards that stack in order on mobile with aligned CTAs even when feature counts differ, and a reduced-motion mode where prices change instantly.
+
+**Check & refine:** Add an extra feature to one plan in the data and confirm the CTAs still line up across cards. If a button floated mid-card, follow up: "Wrap each card in flex flex-col and push the CTA down with mt-auto so all three buttons sit at the same baseline."
+
+## The finished prompt
+
+```text
+You are an expert front-end engineer. Build a data-driven pricing section in
+React with TypeScript, Tailwind, and framer-motion, as one self-contained
+file.
+
+Data: a Plan type { name, monthlyPrice, annualPrice, description,
+features: string[], ctaLabel, highlighted }. An array of three plans —
+Starter, Pro (highlighted), Scale — with realistic SaaS copy and 5 to 7
+features each. Render via a PlanCard component mapped over the array.
+
+Cards: rounded-2xl, dark surface, subtle border, generous padding; price in
+text-4xl with a muted period suffix; features as a check-iconed <ul>; CTA
+pinned to the bottom via flex-col + mt-auto so buttons align across cards.
+Highlight the highlighted plan with an indigo border, faint glow, "Most
+popular" badge, and a scale-105 z-10 lift (removed when stacked).
+
+Toggle: an accessible role="switch" button with aria-checked, a visible
+label, keyboard support, and focus-visible ring, controlling a period state
+("monthly" | "annual"). Annual shows annualPrice "/yr" with a "Save 20%"
+pill; monthly shows monthlyPrice "/mo". Derive each price from data + period.
+Animate price changes with AnimatePresence (old fades/slides up out, new
+fades/slides in, ~200ms ease-out) over a stable layout.
+
+Responsive: below lg, stack to one column in source order, full width, lift
+removed, no overflow from 320px. Respect prefers-reduced-motion (knob and
+price swap instant). 4.5:1 contrast throughout.
+```
+
+## What you learned
+
+- Typed plan data turns a pricing section into a `.map`, so prices, emphasis, and features become one-line edits instead of markup surgery.
+- A toggle is only finished when it is a real `role="switch"` with `aria-checked` and keyboard support — a styled div that flips on click excludes a chunk of your users.
+- Long feature lists and a stacked layout expose alignment bugs; asking for `flex-col` plus `mt-auto` up front keeps CTAs on a shared baseline no matter the content.

@@ -1,0 +1,80 @@
+---
+slug: grayscale-hover
+title: Grayscale on Hover
+pillar: visual-effects
+category: image-treatments
+subcategory: grayscale-hover
+tags: [grayscale, filter, hover, transition, interaction]
+summary: Show images desaturated by default and transition them back to full color on hover or keyboard focus.
+difficulty: beginner
+stack: [css, tailwind]
+preview: grayscale-hover
+images: { cover: "", gallery: [] }
+whatItIs: An interaction where filter grayscale(1) mutes an image until a pointer hover or focus animates it smoothly back to its original color.
+whereToUse:
+  - Logo walls or partner grids that should feel calm until explored
+  - Portfolio thumbnails that pop on interaction
+  - Team photo grids with a subtle reveal
+whenNotToUse:
+  - On touch-only interfaces where hover never fires
+  - When color is essential at first glance, like a product gallery
+related: [duotone-image, saturate-contrast, invert-effect]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make an image that starts at filter grayscale(1) and transitions to grayscale(0) on hover and focus
+      with transition filter 300ms ease.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a grayscale-on-hover image. Default the img to filter grayscale(1) opacity(0.9) and animate to
+      grayscale(0) opacity(1) on hover and focus-visible. Use transition filter 350ms ease, opacity 350ms ease.
+      Add a tiny scale on the wrapper so the reveal feels alive, and make the figure focusable so keyboard
+      users get the same effect.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable GrayscaleImage React component with props src, alt, duration. Use exact CSS —
+      img { filter grayscale(1) ; transition filter var(--dur) ease } and img is unfiltered on :hover and
+      :focus-visible. Make the link or figure keyboard-focusable. Provide full tsx and CSS module.
+  - tool: gemini
+    variant: production
+    body: |
+      Production grayscale hover effect. Wrap the filter transition in a prefers-reduced-motion media query
+      so motion-sensitive users get an instant swap instead of a fade. Keep descriptive alt text on every <img>.
+      Note the perf win of animating only filter, and add a fallback so the image still renders in color if
+      filter is unsupported.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Tailwind grayscale hover grid. Use grayscale transition-[filter] duration-300 on the img and
+      hover:grayscale-0 focus-visible:grayscale-0 on the group. Make tiles focusable.
+  - tool: generic
+    variant: minimal
+    body: |
+      Desaturate images with filter grayscale and transition back to color on hover and focus.
+---
+
+## How it works
+
+The image renders desaturated with `filter: grayscale(1)`, stripping all color while preserving luminance. A `transition: filter 300ms ease` watches that property, so when a `:hover` or `:focus-visible` rule sets `filter: grayscale(0)`, the browser interpolates between the two states for a smooth fade back to full color. Because the transition lives on `filter` alone, it stays cheap and composited. Adding `:focus-visible` ensures keyboard users trigger the same reveal that mouse users get on hover.
+
+## Build it
+
+```css
+.tile img {
+  filter: grayscale(1);
+  transition: filter 300ms ease;
+}
+.tile:hover img,
+.tile:focus-visible img {
+  filter: grayscale(0);
+}
+```
+
+## Tips & gotchas
+
+- Always include real `<img alt="...">` describing the subject; the desaturation is visual only and must not affect screen readers.
+- Wrap the transition in `@media (prefers-reduced-motion: reduce)` and drop the duration so the color swap is instant for motion-sensitive users.
+- Animating `filter` is GPU-friendly, but avoid pairing it with layout-affecting properties; keep any zoom on `transform` so paints stay minimal.

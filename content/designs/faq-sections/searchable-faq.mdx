@@ -1,0 +1,169 @@
+---
+slug: searchable-faq
+title: Searchable FAQ
+pillar: sections-blocks
+category: faq-sections
+subcategory: searchable-faq
+tags: [faq, search, filter, disclosure, accessibility]
+summary: A FAQ section with a search input that filters the expandable question list in real time as the visitor types.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: searchable-faq
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete FAQ section that adds a search field above an accessible accordion, filtering the question list as the visitor types and showing a friendly empty state when nothing matches. It scales to large question sets where scrolling alone would be tedious.
+whereToUse:
+  - Help centers and documentation with many questions
+  - Support pages where visitors arrive with a specific query in mind
+  - Product FAQs that grow over time and need quick lookup
+whenNotToUse:
+  - When there are only a handful of questions that fit on one screen
+  - When questions are better organized by category than by free-text search
+related: [accordion-faq, categorized-faq, two-column-faq]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete Searchable FAQ section in React and Tailwind. Add a search
+      input above a stack of expandable question rows that filters the list as you
+      type. Use useState for the query and open state, aria-expanded buttons,
+      rotating chevrons, a no-results message, and realistic placeholder Q&A. Make
+      it responsive and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained SearchableFAQ section component in React and Tailwind.
+      Render a heading, a search input with a leading icon, and a stack of
+      expandable rows driven by a data array of question and answer objects. Filter
+      the visible rows by matching the query against both question and answer text,
+      case-insensitively. Each row is a button with aria-expanded and aria-controls
+      referencing a region holding the answer, plus a chevron that rotates when
+      open. Track query and open id with useState. Label the input, mark the list
+      with aria-live polite so result counts are announced, show a no-results
+      state, support Enter and Space, and add focus rings. Include placeholder copy
+      for six questions.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Searchable FAQ section in React and Tailwind as one
+      exported component. Put a labeled search box with a magnifier icon above a
+      filterable list of expandable rows mapped from a questions array. As the user
+      types, filter rows whose question or answer contains the query, ignoring
+      case. Each row toggles an answer panel with aria-expanded and a rotating
+      chevron. Use useState for the query and the open row, announce the result
+      count with an aria-live region, render a friendly empty state when nothing
+      matches, and include placeholder content for six FAQs.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready SearchableFAQ in React with TypeScript and
+      Tailwind. Accept a typed prop { heading; items: { id; question; answer }[] }.
+      Render a section with aria-labelledby, a labeled search input, and a filtered
+      accordion. Compute filtered items with useMemo from a lowercased query
+      matching question and answer. Each item is a button with aria-expanded and
+      aria-controls referencing a region with role region. Manage query and open id
+      with useState, announce the count in an aria-live polite region, handle empty
+      results and an empty items array, support Enter and Space, ensure focus
+      styles, and verify WCAG AA contrast. Provide placeholder defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished Searchable FAQ section with Tailwind. A centered heading,
+      then a rounded search field with a magnifier icon and a soft focus ring,
+      above a stack of question cards with dividers and rotating chevrons. As the
+      query changes, filter the visible cards and fade in a friendly empty state
+      with an icon when nothing matches. Support dark mode with dark variants, add
+      gentle hover states, keep it responsive, and use semantic accessible markup
+      with aria-expanded.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible searchable FAQ section in React and
+      Tailwind. A search input filters a stack of expandable rows as you type, with
+      aria-expanded buttons, rotating chevrons, a no-results message, and keyboard
+      support.
+---
+
+## What it is
+
+A Searchable FAQ puts a text input above an accessible accordion and filters the question list in real time as the visitor types, matching against both questions and answers. It is the right pattern once a help section grows past a dozen items, since visitors usually arrive knowing exactly what they want to ask. A friendly empty state and an announced result count keep it usable for everyone.
+
+## Build it
+
+```tsx
+import { useMemo, useState } from "react";
+import { ChevronDown, Search } from "lucide-react";
+
+const faqs = [
+  { q: "How do I reset my password?", a: "Use the 'Forgot password' link on the sign-in screen and we'll email a reset link." },
+  { q: "Can I export my data?", a: "Yes — export to CSV or JSON anytime from Settings → Data." },
+  { q: "Do you support SSO?", a: "SAML and OIDC single sign-on are available on the Business plan." },
+  { q: "Is there a mobile app?", a: "Native iOS and Android apps are free with every account." },
+  { q: "How do I delete my account?", a: "Account deletion is permanent and available under Settings → Privacy." },
+  { q: "What payment methods work?", a: "All major cards and, on annual plans, invoiced bank transfer." },
+];
+
+export default function SearchableFAQ() {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState<number | null>(null);
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return faqs;
+    return faqs.filter((f) => f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q));
+  }, [query]);
+
+  return (
+    <section aria-labelledby="sfaq-heading" className="mx-auto max-w-2xl px-4 py-16 sm:py-24">
+      <h2 id="sfaq-heading" className="text-center text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        How can we help?
+      </h2>
+      <div className="relative mt-8">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+        <label htmlFor="sfaq-search" className="sr-only">Search questions</label>
+        <input
+          id="sfaq-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search questions…"
+          className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        />
+      </div>
+      <p aria-live="polite" className="sr-only">{results.length} results</p>
+      <div className="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+        {results.map((item) => {
+          const i = faqs.indexOf(item);
+          const isOpen = open === i;
+          return (
+            <div key={item.q}>
+              <h3>
+                <button type="button" aria-expanded={isOpen} aria-controls={`sfaq-panel-${i}`} id={`sfaq-button-${i}`} onClick={() => setOpen(isOpen ? null : i)} className="flex w-full items-center justify-between gap-4 py-4 text-left font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-white">
+                  <span>{item.q}</span>
+                  <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+              </h3>
+              <div id={`sfaq-panel-${i}`} role="region" aria-labelledby={`sfaq-button-${i}`} hidden={!isOpen} className="pb-4 text-sm text-slate-600 dark:text-slate-400">
+                {item.a}
+              </div>
+            </div>
+          );
+        })}
+        {results.length === 0 && (
+          <p className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            No questions match “{query}”. Try a different term.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Match the query against both the question and the answer text and lowercase both sides so search feels forgiving; `useMemo` keeps filtering off the render hot path as the list grows.
+- Give the input a real `<label>` (visually hidden with `sr-only` if needed) and use `type="search"` so browsers add a clear affordance; announce the result count in an `aria-live="polite"` region so screen-reader users hear the list change.
+- Always render a friendly empty state — a silent disappearing list reads like a bug.
+- Gotcha: deriving the panel id from the filtered index breaks `aria-controls` once items are hidden, so key the ids off the original item index (here via `faqs.indexOf`) or a stable id field instead.
+- Test that an open answer collapses cleanly when a new query filters it out, and keep the layout single-column and comfortable on mobile.

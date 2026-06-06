@@ -1,0 +1,151 @@
+---
+slug: centered-hero
+title: Centered Hero
+pillar: sections-blocks
+category: heroes
+subcategory: centered-hero
+tags: [hero, centered, landing, cta, logos]
+summary: A center-aligned hero with an eyebrow, large headline, subcopy, two CTAs, and a row of customer logos beneath for instant credibility.
+difficulty: beginner
+stack: [react, tailwind]
+whatItIs: A symmetrical, center-stacked hero that leads with a single strong message and pairs it with a logo strip for social proof. Everything is centered on one axis, which keeps focus on the headline and primary action.
+whereToUse:
+  - Homepages that lead with one clear value statement
+  - Launch and announcement pages with a single primary action
+  - Brand sites where a logo strip adds quick credibility
+whenNotToUse:
+  - When you need to show a detailed product visual alongside the copy
+  - When the message is long enough to feel cramped when centered
+related: [split-hero, gradient-mesh-hero, search-hero]
+preview: centered-hero
+images:
+  cover: ""
+  gallery: []
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a centered hero section in React and Tailwind. Center-align an eyebrow, a
+      big h1 headline, a paragraph of subcopy, and two CTA buttons. Beneath them, add a
+      muted row of customer logos. Make it responsive and use semantic HTML.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained Centered Hero section as a React + Tailwind
+      component. Requirements:
+      - A <section> with large vertical padding and a centered, max-w-3xl content column.
+      - Stack, centered: a small eyebrow label, an <h1> (large, tracking-tight),
+        a subcopy paragraph (max-w to keep line length comfortable), and a button row
+        with a primary and secondary CTA.
+      - Below the CTAs, a "trusted by" label and a responsive flex row of 4-6
+        grayscale placeholder logos that wrap on small screens.
+      - Realistic placeholder copy for an analytics product.
+      - Logical heading order, focus-visible rings on buttons, and aria-hidden on the
+        decorative logos wrapper while keeping each logo's alt text useful.
+      Return a single component with no dependencies beyond React and Tailwind.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain briefly why a centered hero with a logo strip builds trust, then build it.
+      Output one React component using Tailwind that renders a center-aligned hero:
+      eyebrow, h1 headline, subcopy, and two CTA buttons, followed by a row of customer
+      logos under a small "trusted by leading teams" label. Constrain the text width for
+      readability, make the logo row wrap on mobile, and use semantic HTML with visible
+      focus states.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready CenteredHero component in React with TypeScript and
+      Tailwind. Type the props: eyebrow, title, subtitle, ctas (array of { label, href,
+      variant }), and logos (array of { src, alt }). Render a semantic, center-aligned
+      <section> linked to its <h1> via aria-labelledby. Handle edge cases: empty logos
+      array (hide the strip and its label), a single CTA, and long titles using balanced
+      wrapping. Meet WCAG-AA contrast, give logos real alt text, render them in grayscale
+      that lifts on hover/focus, and provide default props so it renders unconfigured.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished, dark-mode-friendly Centered Hero. Centered stack: a pill eyebrow
+      badge, an oversized gradient-tinted headline, soft muted subcopy, a solid primary
+      CTA next to a subtle secondary button. Beneath, a faded "trusted by" caption and a
+      row of monochrome logos that brighten slightly on hover. Use a clean neutral palette
+      with one accent and full dark: variants. Responsive: comfortable spacing on desktop,
+      tighter and wrapping logos on mobile. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind centered hero section: centered
+      eyebrow, headline, subcopy, two CTA buttons, and a wrapping row of customer logos
+      below. Use semantic HTML and placeholder content.
+---
+
+## What it is
+
+A Centered Hero stacks everything on a single vertical axis — eyebrow, headline, subcopy, and CTAs — then adds a logo strip beneath for social proof. The symmetry keeps all attention on one message and one primary action, which makes it a reliable default for homepages.
+
+## Build it
+
+```tsx
+const logos = ["Acme", "Globex", "Umbra", "Lumen", "Nimbus"];
+
+export default function CenteredHero() {
+  return (
+    <section
+      aria-labelledby="hero-title"
+      className="mx-auto max-w-3xl px-6 py-24 text-center sm:py-32"
+    >
+      <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+        Analytics, reimagined
+      </span>
+      <h1
+        id="hero-title"
+        className="mx-auto mt-6 max-w-2xl text-balance text-4xl font-bold tracking-tight text-slate-900 sm:text-6xl dark:text-white"
+      >
+        Understand your users in seconds
+      </h1>
+      <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+        Turn raw events into clear answers. No SQL, no waiting on the data team — just
+        ask a question and get a chart.
+      </p>
+      <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a
+          href="#"
+          className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+        >
+          Get started free
+        </a>
+        <a
+          href="#"
+          className="inline-flex items-center justify-center rounded-lg px-6 py-3 font-semibold text-slate-700 ring-1 ring-slate-300 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800"
+        >
+          See how it works
+        </a>
+      </div>
+
+      <div className="mt-16">
+        <p className="text-sm font-medium uppercase tracking-wide text-slate-400">
+          Trusted by leading teams
+        </p>
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+          {logos.map((name) => (
+            <li
+              key={name}
+              className="text-xl font-semibold text-slate-400 grayscale transition hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+            >
+              {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Cap the subcopy width (`max-w-xl`) even though the section is centered — long centered lines are hard to track back to the left edge.
+- Let the logo row `flex-wrap` so it reflows to two rows on phones instead of shrinking each logo into illegibility.
+- Use `text-balance` on the headline so a centered, multi-line title breaks evenly instead of leaving one orphan word on the last line.
+- Gotcha: real logo images vary wildly in aspect ratio. Normalize them with a fixed `h-*` and `w-auto` plus a consistent `grayscale` treatment so the strip reads as one unit.
+- Keep both CTAs keyboard-reachable with visible `focus-visible` outlines; centered layouts often hide focus if you only style hover.

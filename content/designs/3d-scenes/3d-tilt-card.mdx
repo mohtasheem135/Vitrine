@@ -1,0 +1,89 @@
+---
+slug: 3d-tilt-card
+title: 3D Tilt Card
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: 3d-tilt-cards
+tags: [3d, tilt, perspective, hover, parallax]
+summary: A card that tilts in 3D toward the cursor with perspective and a subtle gloss, like a trading card.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: 3d-tilt-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A card wrapped in CSS `perspective` whose rotateX/rotateY follow the pointer, often with a moving specular highlight.
+whereToUse:
+  - Product/feature showcases
+  - Collectible/NFT-style cards
+  - Interactive hero elements
+whenNotToUse:
+  - Touch devices (no hover)
+  - Content-dense cards where motion distracts
+related: [spotlight-card, glassmorphism-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + Tailwind 3D tilt card. Wrap in a perspective container; on
+      mouse move compute rotateX/rotateY from cursor offset and apply with
+      framer-motion springs. Reset on leave. Add a soft moving highlight.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a TiltCard (React + TypeScript + framer-motion):
+      - Outer wrapper: style={{ perspective: 800 }}.
+      - Track pointer; map normalized offset (-0.5..0.5) to rotateX (+/-12deg)
+        and rotateY; smooth with useSpring.
+      - Add transform-style: preserve-3d and a glare layer that follows the cursor.
+      - Reset rotation on mouse leave. Accept children.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production TiltCard in React + TypeScript. Throttle pointer
+      math with rAF, clamp rotation, and disable on coarse pointers / reduced
+      motion. Expose maxTilt, perspective, scale-on-hover, and glare props.
+      Ensure no z-fighting and that inner interactive elements remain clickable.
+---
+
+## How it works
+
+A wrapper sets `perspective`. On pointer move you map the normalized cursor
+offset to `rotateX`/`rotateY` and feed them through springs for smoothness. A
+glare layer translated by the same offset sells the depth.
+
+```tsx
+"use client";
+import { useRef } from "react";
+import { motion, useSpring } from "framer-motion";
+
+export function TiltCard({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const rx = useSpring(0, { stiffness: 200, damping: 18 });
+  const ry = useSpring(0, { stiffness: 200, damping: 18 });
+  return (
+    <div style={{ perspective: 800 }}>
+      <motion.div
+        ref={ref}
+        style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
+        onMouseMove={(e) => {
+          const r = ref.current!.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          ry.set(px * 18); rx.set(-py * 18);
+        }}
+        onMouseLeave={() => { rx.set(0); ry.set(0); }}
+        className="h-64 w-80 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-600 p-6 text-white shadow-2xl"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+```
+
+## Tips
+
+- Clamp tilt to **±10–15°**; more looks cartoonish.
+- Keep interactive children on a higher `translateZ` so they stay clickable.
+- Disable on touch and reduced-motion.

@@ -1,0 +1,137 @@
+---
+slug: claymorphism-card
+title: Claymorphism Card
+pillar: design-styles
+category: soft-tactile
+subcategory: claymorphism
+tags: [clay, soft, 3d, playful, shadow]
+summary: Puffy, rounded surfaces with big soft outer shadows and an inner light shadow that make UI look like molded clay.
+difficulty: beginner
+stack: [react, tailwind, css]
+preview: claymorphism-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A soft 3D style built from large border-radii plus a pair of shadows — a deep outer drop shadow and an inner highlight — giving elements a plump, tactile, clay-like look.
+whereToUse:
+  - Playful apps, kids/education products, onboarding
+  - Feature cards and icon tiles that should feel friendly
+  - Light, pastel-themed interfaces
+whenNotToUse:
+  - Dense, data-heavy or professional dashboards
+  - Dark UIs (the soft highlights need light backgrounds)
+  - When you need crisp, flat minimalism
+related: [neo-brutalism-card, glassmorphism-card, skeleton-loader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Tailwind claymorphism card: rounded-3xl, an indigo-50 pastel
+      surface, a large tinted #c3caf0 outer drop shadow plus an inset white
+      highlight, and a rounded indigo-500 icon tile with its own clay shadow.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full claymorphism hero section on a light indigo-100 page.
+      - Puffy rounded-3xl content slab in indigo-50 with a deep tinted outer
+        shadow (16px 16px 40px #c3caf0), a -10px -10px 30px white counter-light,
+        and an inset 2px 2px 6px white highlight.
+      - Plump indigo-500 CTA and a row of rounded-2xl icon tiles reusing the
+        clay shadow recipe.
+      - Bold indigo-950 heading, muted body copy; friendly, soft, light-theme only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable ClayCard component (React + Tailwind). Requirements:
+      - Props for surface color and shadow tint; rounded-3xl, indigo-50 default.
+      - Double shadow via inline style: deep outer (16px 16px 40px tinted) AND
+        inset highlight (inset 2px 2px 6px white), exposed as a shared token.
+      - A 56px rounded-2xl icon tile that repeats the same clay shadow recipe.
+      - Accept children and className; title plus muted body; light-theme only.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production claymorphism design-token system in React + TypeScript
+      + Tailwind. Colors: surface #eef2ff, page #e0e7ff, shadow-tint #c3caf0,
+      highlight #ffffff, accent indigo-500, ink indigo-950. Type scale 14/16/20,
+      4-point spacing, radius lg 24 md 16, elevation as the dual outer+inset clay
+      recipe (depth variable). Provide recipes for card, button, input, icon tile.
+      A11y: document why clay needs a light background, ensure muted copy hits AA,
+      keep a non-shadow focus state, accessible color pairings.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a claymorphism buttons and inputs gallery on an indigo-100
+      page. Show primary, secondary, and ghost buttons as puffy rounded-2xl pills
+      with the clay outer+inset shadow recipe and a pressed inset state. Include
+      text, email, and search inputs as soft rounded-2xl fields that look gently
+      debossed using an inset #c3caf0 shadow. Indigo-950 labels, AA contrast,
+      all states visible.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the Pricing section to claymorphism.
+      Keep the tier data and grid, but wrap each tier in a rounded-3xl indigo-50
+      slab with the dual clay shadow (16px 16px 40px #c3caf0 plus inset white
+      highlight). Give the featured tier extra depth, turn CTAs into puffy
+      indigo-500 pills, and add rounded-2xl icon tiles. Reuse existing components,
+      only swapping classes and inline shadow styles; keep light theme.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, create a login screen in the claymorphism style. Center a puffy
+      rounded-3xl indigo-50 auth card on an indigo-100 page with the deep tinted
+      outer shadow and inset white highlight. Email and password fields look
+      gently debossed via an inset #c3caf0 shadow; the sign-in button is a plump
+      indigo-500 pill that presses inward on click. Indigo-950 heading, muted
+      helper links, accessible labels and AA contrast.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a claymorphism card: very rounded corners, a pastel surface, a large
+      soft tinted outer drop shadow plus an inset white top-left highlight, with a
+      rounded icon tile reusing the same molded shadow, all on a light background.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix claymorphism with a "mint candy" twist: swap the indigo palette for a
+      #ecfdf5 mint surface on an #d1fae5 page, tint the outer shadow #a7e8cf, and
+      use an emerald-500 accent. Keep the rounded-3xl puffy slabs, dual outer+inset
+      clay shadows, and icon tiles, but make it feel fresh and candy-like.
+---
+
+## How it works
+
+Claymorphism = **generous radius + two shadows**. A large, slightly tinted outer
+drop shadow lifts the element; an inset highlight (top-left, white) simulates light
+catching the rounded edge. Repeat the same shadow recipe on nested elements (icon
+tiles, buttons) so everything looks molded from the same material.
+
+```tsx
+<div
+  className="rounded-3xl bg-[#eef2ff] p-6"
+  style={{ boxShadow: "16px 16px 40px #c3caf0, -10px -10px 30px #fff, inset 2px 2px 6px #fff" }}
+>
+  <div
+    className="grid h-14 w-14 place-items-center rounded-2xl bg-indigo-500 text-white"
+    style={{ boxShadow: "6px 6px 16px #a5b0e8, inset 2px 2px 6px rgba(255,255,255,.4)" }}
+  >
+    {/* icon */}
+  </div>
+  <h3 className="mt-4 text-lg font-bold text-indigo-950">Claymorphism</h3>
+</div>
+```
+
+## Tips & accessibility
+
+- Tint the **outer shadow** with a darker shade of the surface color (not black) —
+  that's what makes it read as clay, not a generic drop shadow.
+- Keep it on **light/pastel** backgrounds; the inner white highlight disappears on dark.
+- Don't sacrifice **text contrast** for softness — verify AA on the muted copy.
+- Reuse one shadow recipe via a CSS variable so cards, buttons, and inputs match.
+
+## Applying it across surfaces
+- **Hero:** A single puffy rounded-3xl slab with deep tinted shadow anchors the headline and CTA.
+- **Cards:** Pastel rounded-3xl tiles sharing one outer+inset clay recipe so they read as molded from one material.
+- **Buttons & inputs:** Plump pill buttons that press inward; fields look gently debossed with an inset tinted shadow.
+- **Pricing / Auth:** Stack clay tiers or center one clay auth card on a light page, adding depth to the featured/primary action.

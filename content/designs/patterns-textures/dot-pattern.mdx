@@ -1,0 +1,67 @@
+---
+slug: dot-pattern
+title: Dot Pattern
+pillar: visual-effects
+category: patterns-textures
+subcategory: dot-pattern
+tags: [dots, pattern, background, css, texture]
+summary: A tileable field of evenly spaced dots drawn with a single radial-gradient and repeated via background-size.
+difficulty: beginner
+stack: [css, tailwind]
+preview: dot-pattern
+images: { cover: "", gallery: [] }
+whatItIs: A repeating polka-dot field where one radial-gradient draws a small dot in a cell and background-size tiles that cell across the surface.
+whereToUse:
+  - Section backgrounds that need quiet texture without imagery
+  - Hero panels behind large headings
+  - Empty states and placeholder cards
+whenNotToUse:
+  - Behind small body text where dots reduce legibility
+  - When a flat solid fill keeps a denser layout calmer
+related: [grid-pattern, halftone-pattern, dot-grid-background]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a CSS dot-pattern background using one radial-gradient dot tiled with background-size. Keep it subtle.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a reusable dot-pattern background. Draw a single dot with radial-gradient(circle, currentColor 1.5px, transparent 1.5px) and tile it using background-size such as 20px 20px. Make dot color, dot radius, and cell spacing easy to adjust, and keep contrast low so foreground content stays readable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Give me a reusable CSS recipe for a dot pattern. Use background-image with radial-gradient(circle, #cbd5e1 1.5px, transparent 1.5px) on a transparent base. Tile it with background-size of 20px 20px so each cell holds one dot, and shift the grid with background-position if needed. Explain how changing the gradient stop radius and the background-size value controls dot size and spacing.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production dot-pattern background themed with CSS variables. Expose --dot-color, --dot-size, and --dot-gap, build the dot with radial-gradient and tile via background-size of var(--dot-gap). Add a radial mask vignette so dots fade at the edges, and verify the dot color keeps low contrast over content for readability in light and dark themes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React section with a Tailwind dot-pattern background. Use an arbitrary background-image radial-gradient for the dot and bg-[size:20px_20px] to tile it, layered behind slotted children. Keep dots faint so text on top stays legible.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a tiled dot background with a radial-gradient dot and background-size.
+---
+
+## How it works
+
+A single `radial-gradient` paints one tiny filled circle in the top-left of an invisible cell. `background-size` defines how big that cell is, so the browser repeats the gradient across the element, producing an even grid of dots. Because nothing is drawn between dots, the base color or content shows through. Dot radius is the gradient color stop; spacing is the `background-size`.
+
+## Build it
+
+```css
+.dots {
+  background-color: #ffffff;
+  background-image: radial-gradient(circle, #cbd5e1 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+}
+```
+
+## Tips & gotchas
+
+- Keep dots low-contrast; faint slate or gray reads as texture, not noise that fights your content.
+- Tie dot radius and `background-size` together, smaller cells need smaller dots or they merge into a solid tone.
+- Patterns like this render essentially for free since one gradient tiles natively, so add a mask vignette rather than more layers for polish.

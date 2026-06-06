@@ -1,0 +1,149 @@
+---
+slug: tabbed-features
+title: Tabbed Features
+pillar: sections-blocks
+category: feature-sections
+subcategory: tabbed-features
+tags: [features, tabs, panels, interactive, landing]
+summary: A tab bar that switches between feature panels each pairing copy with an image using accessible tab semantics.
+difficulty: advanced
+stack: [react, tailwind]
+preview: tabbed-features
+images:
+  cover: ""
+  gallery: []
+whatItIs: An interactive section where a row of tabs lets visitors switch between feature panels, each showing copy alongside a visual. It uses stateful selection and proper ARIA tab semantics so only the active panel is shown.
+whereToUse:
+  - Comparing several features without scrolling through them all
+  - Product pages with distinct use cases or personas
+  - Letting visitors self-select the capability they care about
+whenNotToUse:
+  - When all features should be visible at once for scanning
+  - When there are only one or two panels (just show them)
+related: [feature-with-screenshot, alternating-feature-rows, feature-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Tabbed Features section in React and Tailwind using useState. A row
+      of tabs switches between panels, each with copy and a placeholder image.
+      Use accessible tab semantics with role tablist, role tab, and role
+      tabpanel. Stack the tabs and panel on mobile and keep it accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained TabbedFeatures section in React and Tailwind with
+      useState for the active tab. Render a heading, a tablist of buttons mapped
+      from a features array, and the matching tabpanel below. Wire up roles and
+      aria attributes: role tablist on the container, role tab with
+      aria-selected and aria-controls on each button, role tabpanel with
+      aria-labelledby and a tabIndex of 0 on the active panel. Each panel has copy
+      on one side and an image placeholder on the other, stacking on mobile.
+      Style the active tab distinctly. Include realistic placeholder content for
+      three features.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write an interactive Tabbed Features section in React and Tailwind as one
+      component using useState. A horizontal tab bar selects one of three feature
+      panels; each panel pairs a heading and paragraph with a placeholder image,
+      side by side on desktop and stacked on mobile. Implement proper tab
+      accessibility with role tablist, role tab, aria-selected, aria-controls,
+      role tabpanel, and aria-labelledby. Highlight the active tab and use
+      placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production TabbedFeatures in React with TypeScript and Tailwind
+      using useState for the selected index. Accept tabs: { id; label; title;
+      body; imageAlt }[]. Render an accessible tablist with role tab buttons that
+      manage aria-selected and aria-controls, plus a single visible tabpanel with
+      aria-labelledby. Add arrow-key navigation between tabs per the WAI-ARIA tabs
+      pattern, set roving tabindex, ensure visible focus styles, and stack copy
+      and image on mobile. Verify WCAG AA contrast and provide default tabs.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek Tabbed Features section with Tailwind and React state. A
+      pill-style tab bar where the active tab has a filled accent background, and
+      below it an animated panel pairing copy with a framed image. Side by side on
+      desktop, stacked on mobile. Use accessible tab roles and aria attributes,
+      support dark mode, and add a subtle fade when switching panels.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible tabbed features section in React and
+      Tailwind with useState. A tab bar switching between feature panels of copy
+      and image, with role tab and role tabpanel semantics, stacking on mobile.
+---
+
+## What it is
+
+Tabbed Features let visitors pick which capability to explore instead of scrolling past all of them. A tab bar drives stateful selection, and only the active panel — copy paired with a visual — is shown at a time. Done right, it follows the WAI-ARIA tabs pattern so keyboard and screen-reader users get the same experience as everyone else.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+
+const tabs = [
+  { id: "build", label: "Build", title: "Ship features faster", body: "Compose your app from prebuilt blocks and go from idea to deploy in an afternoon." },
+  { id: "scale", label: "Scale", title: "Grow without rewrites", body: "Autoscaling infrastructure absorbs spikes so you never babysit a server again." },
+  { id: "secure", label: "Secure", title: "Stay compliant", body: "Encryption, audit logs, and SSO are on by default, not an upsell." },
+];
+
+export default function TabbedFeatures() {
+  const [active, setActive] = useState(0);
+
+  return (
+    <section aria-labelledby="tf-heading" className="mx-auto max-w-5xl px-4 py-16 sm:py-24">
+      <h2 id="tf-heading" className="text-center text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        One platform, many jobs
+      </h2>
+
+      <div role="tablist" aria-label="Features" className="mt-8 flex flex-wrap justify-center gap-2">
+        {tabs.map((tab, i) => (
+          <button
+            key={tab.id}
+            role="tab"
+            id={`tab-${tab.id}`}
+            aria-selected={active === i}
+            aria-controls={`panel-${tab.id}`}
+            tabIndex={active === i ? 0 : -1}
+            onClick={() => setActive(i)}
+            className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              active === i
+                ? "bg-indigo-600 text-white"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        role="tabpanel"
+        id={`panel-${tabs[active].id}`}
+        aria-labelledby={`tab-${tabs[active].id}`}
+        tabIndex={0}
+        className="mt-10 grid items-center gap-8 lg:grid-cols-2 lg:gap-12"
+      >
+        <div>
+          <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{tabs[active].title}</h3>
+          <p className="mt-3 text-slate-600 dark:text-slate-400">{tabs[active].body}</p>
+        </div>
+        <div className="aspect-[16/10] rounded-2xl bg-gradient-to-br from-indigo-100 to-sky-100 ring-1 ring-slate-900/5 dark:from-indigo-500/10 dark:to-sky-500/10 dark:ring-white/10" role="img" aria-label={`Illustration for ${tabs[active].label}`} />
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Follow the WAI-ARIA tabs pattern: `role="tablist"`, `role="tab"` with `aria-selected` and `aria-controls`, and a `role="tabpanel"` linked back via `aria-labelledby`.
+- Use a roving `tabIndex` (0 on the active tab, -1 on the rest) and ideally arrow-key navigation so the tab bar is one stop, not many, for keyboard users.
+- Render only the active panel's content, or keep panels mounted with `hidden` — either way ensure inactive panels aren't reachable by tab.
+- Gotcha: making the whole tab text clickable but forgetting `aria-selected` leaves screen-reader users unsure which tab is current; the state and the ARIA flag must stay in sync.
+- Let the tab bar wrap (`flex-wrap`) on mobile and stack the copy above the image so the panel stays readable on narrow screens.

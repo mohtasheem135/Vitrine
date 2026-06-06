@@ -1,0 +1,164 @@
+---
+slug: state-machines
+title: State Machines
+pillar: frontend-architecture
+category: state-management
+subcategory: state-machines
+tags: [state-machine, xstate, transitions, modeling, finite-state]
+summary: Modeling a feature as a finite set of states and explicit transitions to eliminate impossible combinations and boolean soup.
+difficulty: advanced
+stack: [react, typescript]
+preview: state-machines
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern that represents a component or flow as a finite number of named states with explicit transitions between them, so the UI can only ever be in one valid state and impossible combinations of flags become unrepresentable.
+whereToUse:
+  - Multi-step flows like wizards, checkout, or auth
+  - Async UI with loading, success, error, and retry states
+  - Anywhere several booleans interact and create impossible combos
+whenNotToUse:
+  - Trivial state with one or two independent booleans
+  - When useState or a simple reducer already reads clearly
+related: [reducer-pattern, server-state, external-store]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain finite state machines for UI and model a data-fetch flow with idle,
+      loading, success, and error states in TypeScript.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain the state machine pattern for React UI in TypeScript. Show how boolean
+      soup like isLoading plus isError plus isSuccess allows impossible states, then
+      model the same flow as a finite machine with a discriminated union or XState.
+      Cover states, transitions, and guards, and why impossible states become
+      unrepresentable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a fetch flow as a state machine in React + TypeScript. First use a
+      discriminated union status type with useReducer, then show the equivalent XState
+      machine with idle, loading, success, and error states and transitions. Explain in
+      comments how this removes impossible state combinations.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for UI state machines in React + TypeScript with
+      XState. Cover edge cases such as guards, entry actions, invoked async services,
+      and retry transitions. Include a test outline that drives the machine through its
+      transitions and asserts that invalid transitions are rejected.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor a component in my repo that juggles several interacting booleans like
+      isLoading, isError, and isSubmitted. Model it as a finite state machine using a
+      discriminated union with useReducer or XState so impossible states cannot occur.
+      Preserve behavior and types and explain the transitions.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain UI state machines with a short example modeling idle, loading, success,
+      and error states, and how they remove impossible states.
+---
+
+## What it is
+
+A state machine models a feature as a **finite set of named states** with **explicit
+transitions** between them. At any moment the UI is in exactly one state, and it can
+only move to another state via a defined transition triggered by an event. This replaces
+a scatter of independent booleans with a single, constrained description of what is
+possible.
+
+## The analogy
+
+A traffic light is a state machine. It is red, green, or amber — never red and green at
+once, and never red jumping straight to green. The wiring physically forbids invalid
+combinations and illegal jumps. Boolean soup is the opposite: four independent switches
+on a panel, most combinations of which are nonsense, with nothing stopping you from
+flipping them into an impossible mix.
+
+## Why it matters
+
+The headline principle is **making impossible states unrepresentable**. Three booleans
+`isLoading`, `isError`, `isSuccess` allow eight combinations, but only a few are valid —
+`loading && error` is nonsense the type system happily permits. A state machine collapses
+that to the handful of real states, so a whole class of bugs simply cannot be expressed.
+It enforces a **single source of truth** (one current state, not several flags to keep
+consistent) and **unidirectional flow** (events cause transitions cause new state). It
+also makes behavior **explicit and testable**: the diagram is the spec, and you can drive
+it without rendering anything.
+
+## How it works
+
+```tsx
+// Naive: boolean soup. Nothing prevents loading && error, and the JSX must
+// defensively check combinations that should be impossible.
+const [isLoading, setLoading] = useState(false);
+const [isError, setError] = useState(false);
+const [data, setData] = useState<Data | null>(null);
+```
+
+```tsx
+// Better: a discriminated union makes only valid states representable.
+type FetchState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "success"; data: Data }
+  | { status: "error"; error: Error };
+
+// In "success" you always have data; in "error" you always have error.
+// loading-with-data or error-with-success cannot be constructed.
+```
+
+```tsx
+// Canonical: an explicit machine with states + transitions (XState).
+import { createMachine, assign } from "xstate";
+
+const fetchMachine = createMachine({
+  id: "fetch",
+  initial: "idle",
+  context: { data: null as Data | null, error: null as Error | null },
+  states: {
+    idle: { on: { FETCH: "loading" } },
+    loading: {
+      on: {
+        RESOLVE: { target: "success", actions: assign({ data: (_, e: any) => e.data }) },
+        REJECT: { target: "error", actions: assign({ error: (_, e: any) => e.error }) },
+      },
+    },
+    success: { on: { FETCH: "loading" } },
+    error: { on: { RETRY: "loading" } }, // error can only go back to loading
+  },
+});
+```
+
+## Real-world examples
+
+**XState** is the dedicated library — statecharts with states, transitions, guards,
+entry and exit actions, and invoked async services, plus a visualizer that doubles as
+documentation. For lighter needs, a **discriminated union** driven by `useReducer`
+captures most of the value with no dependency, since the union prevents invalid shapes
+and the reducer constrains transitions. Even **React Query** exposes a status enum
+(`pending`/`success`/`error`) that is effectively a small built-in machine for the fetch
+lifecycle — a sign of how naturally async UI maps to finite states.
+
+## When to reach for it (and when not)
+
+Reach for an explicit machine when a feature has several interacting modes — wizards,
+checkout, auth, media players, async flows with retry. The payoff grows with the number
+of states and the cost of an invalid one. For one or two independent booleans, a machine
+is overkill; `useState` or a small reducer is clearer. Start with a discriminated union
+and escalate to XState when guards, parallel states, and services pile up.
+
+## Pitfalls
+
+- **Modeling data as states.** A state per data value explodes the chart; keep variable
+  data in context and reserve states for genuine modes.
+- **Over-engineering small UI.** A full machine for a single toggle is ceremony without
+  payoff.
+- **Skipping guards.** Allowing every transition from every state quietly reintroduces
+  the impossible-state problem.
+- **Untested transitions.** The diagram is the contract; not driving it in tests lets
+  invalid moves slip through.

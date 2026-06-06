@@ -1,0 +1,157 @@
+---
+slug: reducer-pattern
+title: Reducer Pattern
+pillar: frontend-architecture
+category: state-management
+subcategory: reducer-pattern
+tags: [reducer, react, usereducer, actions, immutability]
+summary: Using useReducer and pure reducers to centralize complex state transitions as explicit actions describing intent.
+difficulty: intermediate
+stack: [react, typescript]
+preview: reducer-pattern
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern where state updates are expressed as plain action objects sent to a pure reducer function that computes the next state from the current state, centralizing all transition logic in one place.
+whereToUse:
+  - State with several interdependent fields updated together
+  - Many distinct events that change the same state object
+  - When you want transitions testable in isolation
+whenNotToUse:
+  - A single independent value where useState is simpler
+  - When state is really server data a cache should own
+related: [state-machines, context-pattern, external-store]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the reducer pattern in React and implement a typed useReducer for a
+      counter with increment, decrement, and reset actions.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain the reducer pattern in React + TypeScript. Define a discriminated union
+      of actions, a pure reducer, and useReducer wiring. Contrast it with juggling many
+      useState calls. Emphasize actions as intent, reducer purity, and immutable
+      updates, and show a multi-field example like a checkout form.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a shopping cart in React + TypeScript with useReducer. Use a
+      discriminated-union Action type for add, remove, and updateQuantity, keep the
+      reducer pure and immutable, and explain in comments why centralizing transitions
+      beats scattered setState calls.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for the reducer pattern in React + TypeScript. Cover
+      edge cases such as actions with payloads, lazy initialization, deriving state
+      versus storing it, and keeping the reducer pure. Include a test outline that
+      exercises the reducer as a plain function independent of React.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor a component in my repo that has grown several related useState calls and
+      tangled setState logic. Replace it with useReducer, model the events as a
+      discriminated-union Action type, keep the reducer pure and immutable, and
+      preserve behavior and types. Explain each step.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain the reducer pattern with a small typed useReducer counter example with
+      increment, decrement, and reset.
+---
+
+## What it is
+
+A reducer is a pure function `(state, action) => newState`. Instead of mutating state in
+place or calling many `setState`s, components **dispatch action objects** that describe
+what happened, and a single reducer decides how state changes in response. `useReducer`
+wires this into a component. All transition logic lives in one readable, testable place.
+
+## The analogy
+
+A reducer is a bank teller. You do not reach into the vault and move cash yourself; you
+fill out a slip — "deposit 50", "withdraw 20" — and hand it over. The teller (the
+reducer) is the only one who touches the money, and follows the same rules every time.
+The slips are your actions, declarations of intent; the teller's procedure is pure and
+auditable, so the ledger always adds up.
+
+## Why it matters
+
+The reducer pattern enforces a **single source of truth** for how state evolves: there
+is exactly one function that can change the state object. **Actions express intent**, not
+implementation — `{ type: "checkout" }` says what happened, leaving the how to the
+reducer, which keeps call sites declarative. **Reducer purity** (no side effects, same
+input gives same output) makes transitions trivially testable and time-travel
+debuggable. It also keeps **unidirectional data flow**: events flow in as actions, new
+state flows out, never a tangle of cross-updating setters.
+
+## How it works
+
+```tsx
+// Naive: related fields in separate useState calls, with update logic scattered
+// across handlers that must remember to keep them consistent.
+const [items, setItems] = useState<Item[]>([]);
+const [total, setTotal] = useState(0); // easy to forget to keep in sync with items
+```
+
+```tsx
+// Better: model events as a discriminated union and centralize transitions.
+type Action =
+  | { type: "add"; item: Item }
+  | { type: "remove"; id: string }
+  | { type: "updateQuantity"; id: string; qty: number };
+
+function cartReducer(state: Item[], action: Action): Item[] {
+  switch (action.type) {
+    case "add":
+      return [...state, action.item];
+    case "remove":
+      return state.filter((i) => i.id !== action.id);
+    case "updateQuantity":
+      return state.map((i) => (i.id === action.id ? { ...i, qty: action.qty } : i));
+  }
+}
+```
+
+```tsx
+// Canonical wiring. The total is derived, not stored — single source of truth.
+function Cart() {
+  const [items, dispatch] = useReducer(cartReducer, []);
+  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  return (
+    <button onClick={() => dispatch({ type: "add", item: makeItem() })}>
+      Add — total {total}
+    </button>
+  );
+}
+```
+
+## Real-world examples
+
+`useReducer` is the in-component form, ideal once `useState` calls start coordinating.
+**Redux Toolkit** scales the same idea app-wide: `createSlice` generates a reducer and
+typed actions, and middleware handles async. **Context + useReducer** is a common
+lightweight global store. **XState** takes the pattern further by constraining which
+actions are valid in which state, turning a reducer into a finite **state machine**.
+Even **Zustand**'s set-based updates and **Jotai**'s atom updaters borrow the
+"describe the change, apply purely" mindset.
+
+## When to reach for it (and when not)
+
+Reach for a reducer when several fields change together, when the same state responds to
+many distinct events, or when you want transitions tested as a plain function. Stay with
+`useState` for a single independent value — a reducer there is ceremony. If the data is
+fetched from a server, a cache library should own it, not a reducer.
+
+## Pitfalls
+
+- **Impure reducers.** Doing fetches or mutating arguments breaks predictability and
+  testing; keep reducers pure and return new objects.
+- **Storing derived state.** Computing a total inside the reducer and storing it invites
+  drift; derive it on render instead.
+- **Stringly-typed actions.** Without a discriminated union, typos slip through; let
+  TypeScript exhaustively check action types.
+- **Over-reaching.** A reducer for one boolean is overkill; reserve it for genuinely
+  complex transitions.

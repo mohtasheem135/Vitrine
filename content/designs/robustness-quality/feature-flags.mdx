@@ -1,0 +1,171 @@
+---
+slug: feature-flags
+title: Feature Flags
+pillar: frontend-architecture
+category: robustness-quality
+subcategory: feature-flags
+tags: [feature-flags, rollout, release, experimentation, resilience]
+summary: A technique that decouples deploying code from releasing features so you can gate, roll out, and kill behavior at runtime.
+difficulty: intermediate
+stack: [react, typescript]
+preview: feature-flags
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern that wraps new behavior behind a runtime toggle so code can ship dark and be enabled gradually, targeted to segments, or instantly disabled without a redeploy.
+whereToUse:
+  - Decoupling deploy from release so risky code ships disabled and is enabled later
+  - Gradual percentage rollouts and targeting flags to specific user segments
+  - Kill switches for fast disabling of a broken feature without redeploying
+whenNotToUse:
+  - Long-lived branching of fundamentally divergent products where forks are clearer
+  - Flagging trivial changes where the toggle costs more than it saves
+  - Leaving stale flags in the code indefinitely instead of cleaning them up
+related: [type-safety-patterns, error-boundaries, testing-strategy]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain feature flags and decoupling deploy from release. Implement a typed
+      useFlag hook in React and gate a component behind it with a safe default.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a feature-flag system in React 19 + TypeScript.
+      - A typed FlagProvider with a known set of flag keys and an evaluation function.
+      - A useFlag(key) hook returning a boolean with a safe-off default.
+      - A gradual-rollout helper that buckets a stable user id into a percentage.
+      Explain flag lifecycle and the hygiene of removing flags after launch.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Describe feature flagging for a frontend team. Cover release vs experiment vs ops
+      (kill-switch) flags, decoupling deploy from release, percentage rollout and segment
+      targeting, evaluating server vs client to avoid flicker, and flag hygiene to avoid
+      tech debt. Show a typed React hook and a rollout-bucketing function.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production feature-flag guide for React + TypeScript, with LaunchDarkly
+      as the example provider. Include typed flag keys, SSR-safe evaluation to prevent
+      hydration flicker, kill switches, gradual rollout with stable bucketing, default-off
+      safety, and a process for retiring flags. Note how flags interact with caching.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit my repo for feature-flag issues. Find flags with no safe default, flags
+      evaluated only on the client causing flicker, and stale flags whose feature already
+      launched. Centralize flag keys in a typed union, add default-off behavior, and list
+      the dead flags to remove with the code they gate.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a typed React + TypeScript useFlag hook backed by a provider, returning a
+      boolean that defaults to off when a flag is unknown.
+---
+
+## What it is
+
+A **feature flag** (or toggle) is a runtime switch that wraps a piece of behavior so it
+can be turned on or off **without deploying new code**. This decouples **deploy** (the
+code is in production) from **release** (users can see the feature), letting you ship
+work-in-progress dark, enable it for 1% of users, target it to beta testers, or kill it
+instantly when something breaks. Flags come in flavors: **release** flags hide
+unfinished work, **experiment** flags split traffic for A/B tests, **ops** flags are
+kill switches for risky subsystems, and **permission** flags gate features by entitlement.
+
+## The analogy — a dimmer switch and a master breaker
+
+A deploy without flags is a light wired straight to the mains: the only states are off
+(not shipped) and fully on (everyone, instantly). A feature flag is a **dimmer switch** —
+you bring the new feature up from 0% to 100% gradually, watching the room, and dial it
+back the moment something looks wrong. The kill-switch flavor is the **master breaker**
+on the wall: when a feature catches fire in production, you flip one switch and it goes
+dark for everyone, no electrician (redeploy) required.
+
+## Why it matters
+
+Flags are **trunk-based development's** enabler: teams merge small changes to main
+continuously without long-lived branches because incomplete features hide behind
+default-off flags. They are **defense in depth** for releases — a kill switch turns a
+midnight incident into a one-click mitigation instead of a frantic revert-and-redeploy.
+**Gradual rollout** limits blast radius so a regression hits 1% before 100%. The
+overriding safety principle is **default off / fail safe**: an unknown or
+failed-to-fetch flag must resolve to the old, known-good behavior, never the untested
+new path.
+
+## How it works
+
+Centralize flag keys as a typed union so a typo is a compile error and gates are
+discoverable:
+
+```ts
+export type FlagKey = "new-checkout" | "dark-mode-v2" | "kill-recommendations";
+
+export type FlagState = Record<FlagKey, boolean>;
+
+// Safe default: every flag is OFF unless the provider explicitly enables it.
+export const DEFAULT_FLAGS: FlagState = {
+  "new-checkout": false,
+  "dark-mode-v2": false,
+  "kill-recommendations": false,
+};
+```
+
+Expose evaluation through a typed hook with a fail-safe default:
+
+```tsx
+const FlagContext = createContext<FlagState>(DEFAULT_FLAGS);
+
+export function useFlag(key: FlagKey): boolean {
+  const flags = useContext(FlagContext);
+  return flags[key] ?? false; // unknown or missing -> off
+}
+
+function CheckoutPage() {
+  const newCheckout = useFlag("new-checkout");
+  return newCheckout ? <CheckoutV2 /> : <CheckoutV1 />;
+}
+```
+
+For gradual rollout, bucket a **stable** identifier so a given user sees a consistent
+experience across sessions:
+
+```ts
+// Deterministic 0–99 bucket from a stable user id; enable below the rollout percentage.
+function inRollout(userId: string, percent: number): boolean {
+  let hash = 0;
+  for (const ch of userId) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return hash % 100 < percent;
+}
+```
+
+## Real-world examples
+
+**LaunchDarkly** is the canonical commercial platform, with targeting rules, percentage
+rollouts, and SDKs that stream flag changes live. **Statsig**, **Flagsmith**, **Unleash**
+(open source), **PostHog**, and **GrowthBook** occupy the same space. Cloud providers
+ship primitives too — **AWS AppConfig** and **Vercel Edge Config / Flags SDK**. Many
+teams start with a homegrown config endpoint plus a `useFlag` hook like the one above.
+For experiments, the same flag infrastructure feeds A/B tests, and **Sentry** release
+tracking pairs naturally with kill switches when error rates spike.
+
+## When to reach for it (and when not)
+
+Reach for flags to decouple deploy from release, to roll out risky changes gradually,
+and to give every dangerous subsystem a kill switch. They are essential for trunk-based
+teams shipping many times a day. Do **not** use flags to maintain two permanently
+divergent products — that is a real fork, and flags only hide the divergence as
+ever-growing branching logic. And do not flag truly trivial changes where the toggle
+machinery costs more than the change itself.
+
+## Pitfalls
+
+- **Stale flags become tech debt.** A flag left in after its feature ships at 100% is
+  dead branching that confuses readers; schedule removal as part of the launch.
+- **No safe default.** A flag that resolves to the new path on fetch failure can break
+  everyone during an outage; always fail to the known-good behavior.
+- **Hydration flicker.** Evaluating client-only means the old UI renders first, then
+  flips; evaluate on the server or during SSR to keep the first paint correct.
+- **Unstable bucketing.** Bucketing on a random or per-session value flips users in and
+  out of a feature; bucket on a stable id for a consistent experience.

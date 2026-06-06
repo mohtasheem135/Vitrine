@@ -1,0 +1,142 @@
+---
+slug: constructivism
+title: "Constructivism"
+pillar: design-styles
+category: art-movements
+subcategory: constructivism
+tags: [constructivism, soviet, propaganda, diagonal, bold]
+summary: A revolutionary Soviet aesthetic of bold red and black diagonals dynamic type and photomontage.
+difficulty: advanced
+stack: [css, tailwind]
+preview: constructivism
+images: { cover: "", gallery: [] }
+whatItIs: An agitprop-rooted style using sharp diagonals red-and-black contrast and propaganda-poster typography for maximum impact.
+whereToUse: [Bold editorial and campaign sites, Music posters and event promotion, Statement brand pages wanting urgency]
+whenNotToUse: [Calm minimal wellness products, Soft pastel lifestyle brands]
+related: [bauhaus, de-stijl, brutalism]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a Constructivist card on cream #ECE7DA with an angled red #CC2200 bar across the top corner and a bold condensed uppercase title in black #111. Add an oversized numeral and a small arrow motif. Flat fills, hard edges, dynamic asymmetry.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full Constructivist hero section.
+      Layout: aggressive diagonal composition — red bars and angled black blocks
+      cutting across cream, strong asymmetry, overlapping geometric planes.
+      Colors: red #CC2200, black #111, cream #ECE7DA only.
+      Type: condensed bold sans (Akzidenz/Helvetica Condensed), uppercase headline
+      rotated -8deg, tight leading; exclamatory copy.
+      Motifs: arrows, megaphone and figure silhouettes, oversized numerals, a
+      duotone red/black photomontage figure.
+      CTA: a solid red angled button with uppercase condensed label and an arrow.
+      Rules: flat fills, hard edges, no gradients.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable Constructivist panel component.
+      Props: title, kicker, number, accent (red | black).
+      Color tokens: red #CC2200, ink #111, cream #ECE7DA.
+      Surface: cream background with a hard-edged angled accent bar (the accent
+      color) clipped across one corner; a 3px ink border on two sides only for
+      asymmetry; no rounded corners and no soft shadow.
+      Type: condensed bold uppercase title, optional -6deg rotation, oversized
+      ghost numeral behind the content.
+      Include an arrow motif as a corner detail.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Constructivist design-token system (React + Tailwind).
+      Color tokens: --red #CC2200, --ink #111111, --cream #ECE7DA.
+      Type scale: condensed bold sans; display 5rem/700, h1 3.5rem/700, h2 2rem/700,
+      body 1rem/400; uppercase headings, tight leading, optional -8deg rotation utility.
+      Spacing: 8px base grid; intentionally uneven offsets for dynamic asymmetry.
+      Radius: 0 everywhere; depth via overlapping angled planes, not shadows.
+      Elevation: flat — use clip-path angled bars and hard edges instead.
+      Component recipes: diagonal red bar, angled black block, photomontage panel,
+      angled red button, oversized numeral.
+      Accessibility: red/black on cream passes AA — keep it; alt text on
+      photomontage; focusable controls upright and logically tab-ordered.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a Constructivist style.
+      Buttons: solid red #CC2200 and black #111 with uppercase condensed labels,
+      square corners, one edge clipped to an angle, and an arrow glyph; include
+      default, hover (swap red/black), and disabled states.
+      Inputs: text field, select, and checkbox on cream #ECE7DA with 3px ink
+      borders, square corners, and a red focus state (no glow).
+      Title the gallery with a rotated -8deg uppercase condensed headline and an
+      oversized ghost numeral behind it.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this codebase, restyle the existing pricing section to a Constructivist
+      aesthetic. Edit the pricing component and reuse our Tailwind tokens (add red
+      #CC2200, ink #111, cream #ECE7DA if missing). Give cards cream backgrounds,
+      angled red accent bars clipped across a corner, condensed uppercase plan
+      names, and oversized ghost price numerals. Mark the featured plan with a
+      rotated red ribbon. Keep the layout responsive — three columns to one on
+      mobile, and keep price text upright for readability.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a Constructivist style.
+      Full screen: cream #ECE7DA with diagonal red #CC2200 bars and angled black
+      #111 blocks framing the form, plus a duotone photomontage figure.
+      Form: rotated -6deg uppercase condensed title, email and password fields
+      with 3px ink borders and square corners, and a solid red angled "Sign in"
+      primary button with an arrow.
+      Add social login buttons (Google, GitHub) as black angled blocks with
+      uppercase labels. Flat fills, hard edges.
+  - tool: generic
+    variant: minimal
+    body: >
+      Use a Constructivist look: cream #ECE7DA ground with red #CC2200 and black #111 only, composed from aggressive diagonals, angled bars, and overlapping geometric blocks in strong asymmetry. Set condensed bold uppercase headlines, often rotated, and add arrows, megaphones, and oversized numerals. Flat fills, hard edges, no gradients.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Constructivism with the twist "agitprop in motion" — tasteful micro-interactions.
+      Keep red #CC2200, black #111, cream #ECE7DA, condensed uppercase type, and
+      angled bars, but on load animate the diagonal red bars sweeping in from off-canvas
+      and the oversized numeral counting up. On hover, buttons shift their angled clip
+      and the arrow slides forward in one snappy step. Motion is mechanical and abrupt,
+      and fully disabled under prefers-reduced-motion.
+---
+
+## Origins & feel
+
+Russian Constructivism (1920s) turned art into a tool for social change. Designers like Rodchenko, Lissitzky, and the Stenberg brothers built dynamic compositions from diagonals, photomontage, and stark red-and-black contrast. The feel is urgent, mechanical, and revolutionary.
+
+## Signature traits
+
+- **Color**: Revolutionary red, black, and cream, with occasional white.
+- **Type**: Condensed bold sans, uppercase, frequently rotated to dramatic angles.
+- **Shape-shadow-texture**: Sharp diagonals, angled bars, photomontage, flat hard-edged fills.
+- **Motifs**: Arrows, megaphones, machinery, oversized numerals, dynamic asymmetry.
+
+## How to build it
+
+```tsx
+<section className="relative min-h-screen overflow-hidden bg-[#ECE7DA] p-10">
+  <div className="absolute -left-20 top-1/3 h-24 w-[140%] -rotate-12 bg-[#CC2200]" />
+  <div className="absolute right-10 top-10 h-48 w-48 rotate-6 bg-[#111]" />
+  <h1 className="relative -rotate-6 text-7xl font-bold uppercase leading-none tracking-tight text-[#111]">
+    Build<br /><span className="text-[#CC2200]">The Future</span>
+  </h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for high-energy campaigns and posters that need to grab and provoke.
+- Pitfall: heavy diagonals can wreck readability, so keep core copy on a stable baseline.
+- Accessibility: provide alt text for photomontage imagery and keep interactive controls unrotated with a clear focus path.
+
+## Applying it across surfaces
+
+- **Hero:** Diagonal red bars and angled black blocks cut across cream behind a rotated condensed headline and a duotone photomontage figure.
+- **Cards:** Cream panels with a hard-edged angled accent bar clipped across a corner, an oversized ghost numeral, and an asymmetric two-sided border.
+- **Buttons & inputs:** Solid red or black buttons with one angled edge and an arrow; inputs use thick ink borders, square corners, and a red focus state.
+- **Pricing / Auth:** Plans and forms sit on cream with angled accents and rotated titles; the featured plan or primary action carries a red angled ribbon or button.

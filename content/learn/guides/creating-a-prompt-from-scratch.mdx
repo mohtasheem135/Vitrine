@@ -1,0 +1,75 @@
+---
+slug: creating-a-prompt-from-scratch
+title: Creating a Prompt From Scratch
+summary: A repeatable seven-step process for going from a blank cursor to a precise UI brief that a model can build without guessing.
+kind: guide
+order: 7
+tags: [process, workflow, fundamentals, checklist]
+---
+
+Staring at an empty prompt box and typing "build me a nice landing page hero" is the slowest way to get good UI. You will spend more time correcting the model than you would have spent describing what you wanted. The fix is a process you run every time. It turns a fuzzy idea into a brief the model can complete confidently, because every decision it would otherwise guess at is already on the page.
+
+## The seven steps
+
+Work through these in order. Each one adds a layer; you stop when the brief is specific enough that two different engineers would build roughly the same thing.
+
+1. **State the goal / outcome.** What is this UI *for*? "A hero that gets people to start a free trial." The outcome shapes hierarchy, copy emphasis, and which CTA is primary. Skip this and the model optimizes for nothing.
+2. **Name the surface.** Hero, pricing section, settings page, toast, command palette. The surface carries a bundle of conventions the model already knows. "Pricing section" implies tiers, a highlighted plan, a billing toggle.
+3. **Gather ingredients.** Decide which patterns, effects, and motions you actually want — pull them from the library. A [split hero](/design/split-hero) for structure, an [aurora background](/design/aurora-background) for the surface, a staggered text reveal for the headline. List them before you write prose.
+4. **Name the techniques in real terms.** Translate each ingredient into vocabulary, not vibes. "Staggered character reveal, 40ms stagger, ease-out" instead of "animated text." The [glossary](/learn/glossary) is the source for these — precise terms pull good defaults out of the model.
+5. **Add constraints.** The non-negotiables: responsive from 320px, semantic landmarks, keyboard operable, `prefers-reduced-motion` fallback, transform/opacity-only animation for performance. These are easy to forget and expensive to retrofit.
+6. **Choose tech, output format, and target tool.** React + Tailwind + framer-motion, one self-contained file. Then decide *who* you are talking to — Claude Code editing your repo wants a different framing than a chat window returning a snippet.
+7. **Self-review against a checklist.** Read it back and ask: would the model still have to guess the layout? the motion timing? the breakpoints? If yes, you found the next sentence to write.
+
+## Watch it grow
+
+Start with the goal and surface:
+
+```text
+Build a hero section whose job is to get visitors to start a free trial.
+```
+
+Add structure and the ingredients you chose:
+
+```text
+Build a hero section whose job is to get visitors to start a free trial.
+
+Structure: split-screen — headline, subcopy, and two CTAs on the left;
+a product screenshot on the right. Stacks to one column below md.
+Background: a subtle aurora mesh-gradient behind the content.
+```
+
+Name the techniques precisely:
+
+```text
+...
+Motion: the headline does a staggered character reveal (each character
+rises 16px, opacity 0 to 1, 40ms stagger, ease-out). The primary CTA
+("Start free trial") is magnetic, easing toward the cursor within 40px.
+```
+
+Add constraints, then tech and output:
+
+```text
+...
+Constraints: responsive from 320px; one h1 and semantic landmarks;
+keyboard operable with visible focus; 4.5:1 text contrast; wrap all
+motion in a prefers-reduced-motion guard with a static fallback.
+
+Tech & output: React + Tailwind + framer-motion. Return one self-contained
+component file with realistic placeholder copy. Briefly note key decisions.
+```
+
+Run step 7 on that and there is nothing left to guess. Every "cool" word became a measurable instruction.
+
+## A final-pass checklist
+
+- Is the **outcome** stated, not just the shape?
+- Is every visual choice named in **real terms**, not mood words?
+- Are **breakpoints** and the stacking behavior explicit?
+- Is **motion** timed, and does it have a reduced-motion fallback?
+- Is the **output format** and **target tool** named?
+
+## Let the slots do the work
+
+The [Prompt Playground](/learn/playground) automates exactly these seven steps as fillable slots — surface, ingredients, techniques, constraints, target tool — and scores the result so you can see what is still vague before you paste it anywhere. Run the process by hand a few times, then use the builder to make it fast.

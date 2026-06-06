@@ -1,0 +1,68 @@
+---
+slug: talking-about-motion
+title: Talking About Motion
+summary: Animation is where vague prompts fail hardest — here is the vocabulary that turns "make it animated" into something a model can actually build.
+order: 2
+tags: [motion, animation, framer-motion]
+---
+
+Motion has more hidden parameters than any other part of UI, which is why "add a nice animation" produces such inconsistent results. Pin the parameters and the output snaps into focus.
+
+## The parameters you must name
+
+- **Easing** — the acceleration curve. `ease-out` is the safe default for entrances (fast then settle). For something snappier, name a curve: `cubic-bezier(0.16, 1, 0.3, 1)`.
+- **Duration & delay** — how long it runs and how long it waits. UI motion lives around 150–400ms; longer reads as sluggish.
+- **Stagger** — a cascading delay across siblings so a grid reveals one item at a time. "60ms stagger" is concrete; "animate the cards" is not.
+- **Spring** — physics instead of duration, defined by stiffness and damping. Use it when you want natural overshoot: "a spring, stiffness 200, damping 20".
+- **Transform-only** — animate `transform` and `opacity` only. They run on the GPU compositor and never trigger layout, which is how you keep 60fps. Explicitly forbid animating `top`/`left`/`width`/`height`.
+
+See all of these in the [glossary](/learn/glossary) under Motion.
+
+## Before and after
+
+```text
+BEFORE
+Add a nice animation to the feature cards.
+```
+
+```text
+AFTER
+Animate the feature cards into view with framer-motion. Use a variants
+container with staggerChildren: 0.06. Each card: opacity 0 to 1 and
+translateY 16px to 0, ease-out, 280ms. Trigger on whileInView with
+viewport once so it does not replay on scroll-up. Animate transform and
+opacity only. Under prefers-reduced-motion, skip the transform and just
+fade (or show instantly).
+```
+
+The after version names the library (framer-motion), the mechanism (`variants` + `staggerChildren`), the values, the trigger, and the fallback. There is nothing left to guess.
+
+## Scroll: linked vs in-view
+
+These are different and people conflate them:
+
+- **In-view / entrance** — play once when an element enters the viewport. `whileInView` with `viewport={{ once: true }}`, or an `IntersectionObserver` that you `unobserve` after firing. This is what most "reveal on scroll" effects want.
+- **Scroll-driven / scroll-linked** — progress is bound to scroll *position*, so scrubbing the scrollbar scrubs the animation. `useScroll` + `useTransform`, or CSS `ScrollTimeline`. This is for parallax and scrollytelling.
+
+Say which one you mean. "Animate on scroll" is ambiguous; "fade in once on `whileInView`" or "scrub the parallax with `useScroll`" is not.
+
+## Always specify the reduced-motion fallback
+
+A large share of users set `prefers-reduced-motion: reduce` because animation makes them ill. A prompt that omits it ships an accessibility bug. Make it a reflex:
+
+```text
+Wrap all animation behind a prefers-reduced-motion: no-preference guard;
+when reduced motion is requested, render the final state with no transition.
+```
+
+## A small vocabulary upgrade
+
+| Instead of | Say |
+| --- | --- |
+| smooth | ease-out, 250ms |
+| bouncy | spring (stiffness 300, damping 15) |
+| one by one | 60ms stagger |
+| slides up | translateY 16px to 0 |
+| on scroll | once on whileInView / scrubbed with useScroll |
+
+Browse the [Motion & Animation](/motion-animation) pillar to see these effects live, then pull the exact ones you want into the [Playground](/learn/playground).

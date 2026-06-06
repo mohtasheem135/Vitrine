@@ -1,0 +1,100 @@
+---
+slug: press-bar
+title: Press Bar
+pillar: sections-blocks
+category: social-proof
+subcategory: press-bar
+tags: [press, social-proof, logos, media, trust]
+summary: An as-seen-in strip of muted publication wordmarks that signals media credibility.
+difficulty: beginner
+stack: [react, tailwind]
+preview: press-bar
+images:
+  cover: ""
+  gallery: []
+whatItIs: A horizontal strip showing the wordmarks of publications that have covered the product, presented in muted tones so it reinforces credibility without competing with the main content. It typically sits just below the hero.
+whereToUse:
+  - Below a hero to establish instant media credibility
+  - On landing pages targeting press-aware audiences
+  - Near a testimonials or social-proof section
+whenNotToUse:
+  - When the product has no genuine press coverage to cite
+  - When logos cannot be shown for legal or brand reasons
+related: [video-testimonial, logo-cloud]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive press bar section in React and Tailwind. Show an as-seen-in label and a row of muted publication wordmarks that wrap on small screens. Use semantic HTML, accessible alt text, and realistic placeholder publication names.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a full press-bar section as a self-contained React + Tailwind component. Include a small uppercase as-seen-in label centered above a row of five publication wordmarks rendered as muted text or logos. The row should be evenly spaced on desktop and wrap gracefully on mobile. Use semantic HTML, give each logo accessible text, keep the styling subtle with reduced opacity, and use realistic placeholder publication names.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive React + Tailwind press-bar section. It should display an as-seen-in caption and a horizontal list of publication wordmarks in a muted gray tone, evenly distributed on large screens and wrapping on small ones. Use a semantic list, provide accessible names for each logo, and include realistic placeholder content. Return one complete component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready press-bar section in React with TypeScript and Tailwind CSS. Accept a typed array of publications (name and optional logo). Render an as-seen-in label and a responsive, evenly spaced list of muted wordmarks that wraps on narrow viewports. Handle the empty-array edge case by rendering nothing, provide accessible text for each item, use semantic HTML, and ensure the layout is responsive from mobile to desktop.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean press-bar section with React and Tailwind. A centered uppercase as-seen-in label sits above a row of grayscale publication wordmarks at reduced opacity that brighten slightly on hover. Support dark mode with dark: variants, keep generous spacing, and make it fully responsive with the logos wrapping on mobile. Use realistic placeholder publication names.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a complete responsive press-bar section in React and Tailwind with an as-seen-in label and a row of muted publication wordmarks that wrap on mobile. Use semantic, accessible markup with placeholder publication names.
+---
+
+## What it is
+
+A press bar is a slim strip of publication wordmarks introduced with an as-seen-in label. Muted tones keep it understated so it lends credibility without pulling attention from the hero or primary call to action. It is one of the fastest ways to borrow trust from recognizable media names.
+
+## Build it
+
+```tsx
+const publications = [
+  "TechCrunch",
+  "Forbes",
+  "Wired",
+  "The Verge",
+  "Fast Company",
+];
+
+export default function PressBar() {
+  return (
+    <section className="bg-white dark:bg-slate-950 py-12 px-4" aria-labelledby="press-bar-heading">
+      <div className="mx-auto max-w-5xl text-center">
+        <h2
+          id="press-bar-heading"
+          className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400"
+        >
+          As seen in
+        </h2>
+
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+          {publications.map((name) => (
+            <li key={name}>
+              <span
+                className="text-xl font-semibold text-slate-400 opacity-70 transition hover:opacity-100 dark:text-slate-500"
+                aria-label={name}
+              >
+                {name}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use `flex-wrap` with both row and column gaps so wordmarks reflow cleanly instead of overflowing on narrow screens.
+- Give each logo accessible text via `aria-label` or `alt` so the publication names are not lost to screen readers when using image logos.
+- Keep the strip muted with reduced opacity or grayscale; the gotcha is that full-color logos here compete with your hero and dilute its focus.
+- Limit the row to four to six names—too many turns a credibility cue into visual clutter.

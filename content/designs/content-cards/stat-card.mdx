@@ -1,0 +1,112 @@
+---
+slug: stat-card
+title: Stat Card
+pillar: sections-blocks
+category: content-cards
+subcategory: stat-card
+tags: [stat, kpi, dashboard, metric, trend]
+summary: A KPI card showing a label, a big value, a trend delta with an up or down arrow, and a mini icon.
+difficulty: beginner
+stack: [react, tailwind]
+preview: stat-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A compact metric card that surfaces a single key performance indicator with its label, a large headline value, and a trend delta indicating change over a period. An optional icon gives the metric a recognizable visual anchor.
+whereToUse:
+  - Analytics and admin dashboards
+  - Summary rows at the top of a reporting page
+  - KPI overview widgets in product consoles
+whenNotToUse:
+  - When the data needs a full chart to be meaningful
+  - When you must show many dimensions rather than one number
+related: [pricing-card, profile-card, glass-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind stat card with a label, a large value, a trend delta with an up or down arrow, and a small icon. Use semantic HTML and accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained React + Tailwind KPI stat card. Include a metric label, an optional small icon in a tinted circle, a large bold value, and a trend row showing a percentage delta with an up or down arrow colored green for positive and red for negative, plus a comparison caption like vs last month. Make it responsive, use semantic HTML, ensure the trend direction is communicated to screen readers (not by color alone), and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete, responsive React + Tailwind KPI stat card with a label, a big value, a trend delta featuring an up or down arrow and percentage, a comparison caption, and a small accent icon. Convey trend direction with text as well as color, use semantic tags, and include realistic placeholder data in one component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready React + TypeScript + Tailwind stat card. Define a typed props interface (label, value, delta number, trend direction up or down or flat, comparisonLabel, optional icon). Handle edge cases like a zero or flat delta, negative values, and very large numbers formatted compactly. Ensure responsiveness, semantic HTML, accessible trend announcement that does not rely on color alone, and provide placeholder defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean React + Tailwind KPI stat card. A tinted icon chip in the corner, a muted uppercase label, a large value, and a pill-shaped trend badge that is green for up and red for down. Support dark mode with dark: variants, add subtle shadows, and keep it fully responsive with realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible KPI stat card in React and Tailwind with a label, big value, trend delta with arrow, and a small icon using placeholder content.
+---
+
+## What it is
+
+A stat card distills a metric down to its essence: what it measures, the current number, and whether it is moving in the right direction. Paired across a row, these cards form the at-a-glance summary that anchors most dashboards.
+
+## Build it
+
+```tsx
+import { ArrowUp, ArrowDown, Minus, Users } from "lucide-react";
+
+interface StatCardProps {
+  label: string;
+  value: string;
+  delta: number;
+  trend: "up" | "down" | "flat";
+  comparisonLabel?: string;
+  icon?: React.ComponentType<{ className?: string }>;
+}
+
+export function StatCard({
+  label,
+  value,
+  delta,
+  trend,
+  comparisonLabel = "vs last month",
+  icon: Icon = Users,
+}: StatCardProps) {
+  const trendStyles = {
+    up: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+    down: "bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
+    flat: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
+  }[trend];
+  const TrendIcon = trend === "up" ? ArrowUp : trend === "down" ? ArrowDown : Minus;
+  const trendWord = trend === "up" ? "increase" : trend === "down" ? "decrease" : "no change";
+
+  return (
+    <article className="w-full max-w-xs rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex items-start justify-between">
+        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</p>
+        <span className="rounded-xl bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+      </div>
+      <p className="mt-3 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">{value}</p>
+      <div className="mt-3 flex items-center gap-2">
+        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${trendStyles}`}>
+          <TrendIcon className="h-3 w-3" aria-hidden="true" />
+          <span className="sr-only">{trendWord} of</span>
+          {Math.abs(delta)}%
+        </span>
+        <span className="text-xs text-zinc-500">{comparisonLabel}</span>
+      </div>
+    </article>
+  );
+}
+```
+
+## Tips
+
+- Never communicate the trend with color alone; include an arrow plus a visually hidden word like "increase" so the meaning survives for color-blind and screen-reader users.
+- Format large values compactly (for example 12.4k) before they reach the card so the headline number never wraps or overflows on small screens.
+- Handle a flat or zero delta explicitly with a neutral style and a dash icon rather than letting it render as a misleading green or red.
+- Pass the icon as a component prop with a sensible default so the card stays flexible across different metrics without branching logic.

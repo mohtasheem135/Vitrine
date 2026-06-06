@@ -1,0 +1,178 @@
+---
+slug: headless-components
+title: Headless Components
+pillar: frontend-architecture
+category: component-architecture
+subcategory: headless-components
+tags: [architecture, react, behavior, accessibility, design-system]
+summary: A component that ships behavior, state, and accessibility but no styling, leaving the markup and look entirely to the consumer.
+difficulty: advanced
+stack: [react, typescript]
+preview: headless-components
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern that separates a component's logic, state, and accessibility wiring from its visual presentation, exposing the behavior through hooks or unstyled primitives that the consumer renders and styles.
+whereToUse:
+  - Design systems that must match many different visual brands
+  - Complex widgets like comboboxes, dialogs, and date pickers where behavior is hard but looks vary
+  - Teams that want accessibility solved once and reused everywhere
+whenNotToUse:
+  - One-off components used in a single place
+  - Simple elements where styling and logic are trivially small
+  - When a fully styled component would ship faster with no real downside
+related: [presentational-container, render-props, compound-components]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the headless component pattern in React and implement a headless
+      useToggle hook plus an unstyled Toggle primitive that the consumer styles.
+      Show typed usage where the consumer supplies all classes.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a headless Disclosure in React + TypeScript.
+      - Expose a useDisclosure hook returning isOpen, open, close, toggle, plus
+        getButtonProps and getPanelProps prop-getters that wire aria-expanded,
+        aria-controls, id linkage, and the onClick handler.
+      - Provide an unstyled Disclosure, Disclosure.Button, Disclosure.Panel that use
+        the hook internally but render no className.
+      - Type the prop-getters so they merge user-supplied handlers without clobbering.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a headless Combobox in React + TypeScript with zero styling.
+      Requirements: keyboard navigation (arrows, Enter, Escape), aria-activedescendant,
+      listbox and option roles, controlled and uncontrolled value support, and
+      prop-getters getInputProps, getListProps, getOptionProps. The consumer owns all
+      markup and classes. Explain why behavior lives in the hook and looks live outside.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide and implementation for headless components in React +
+      TypeScript using a Menu as the example. Cover prop-getters that merge consumer
+      handlers, focus management, WAI-ARIA menu keyboard model, SSR-safe ids via
+      useId, and how to expose both a hook and unstyled primitives. Include edge cases
+      around ref forwarding and a tests outline.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor the styled components in my repo into headless ones. For each widget,
+      extract behavior and accessibility into a use<Name> hook returning state and
+      prop-getters, leave the existing markup in a thin styled wrapper that consumes the
+      hook, and remove styling from the logic. Keep the public API backward compatible.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a headless React + TypeScript Tabs hook that returns selection state and
+      prop-getters for tabs and panels with full ARIA wiring, no styling included.
+---
+
+## What it is
+
+A **headless component** packages all the hard parts of a UI widget — state
+management, keyboard interaction, focus handling, and ARIA attributes — but renders
+nothing opinionated visually. It hands the consumer the behavior, usually through a
+hook or a set of unstyled primitives, and lets them decide the markup and styling. The
+logic is reusable; the look is local.
+
+## The analogy
+
+Think of a car engine sold on its own versus a finished car. A headless component is
+the engine: it does the mechanically difficult work — combustion, torque, cooling —
+through standardized mounting points and connectors. Different manufacturers bolt that
+same engine into a sports car, a sedan, or a truck, each with its own body and
+dashboard. You never reinvent the engine to change the paint.
+
+## Why it matters
+
+The pattern is a direct application of **separation of concerns**: behavior and
+presentation are genuinely different problems with different rates of change. Looks
+change constantly with branding; the WAI-ARIA menu keyboard model does not. It also
+embodies **inversion of control** — the library decides *how it works*, the consumer
+decides *how it looks* — and the **open/closed principle**, since you extend the visual
+layer without modifying the logic. The payoff is accessibility solved once and reused,
+plus a design system that adapts to any brand without forking the behavior.
+
+## How it works
+
+The naive version welds logic and styling together, so every new look means a copy.
+
+```tsx
+// Naive: behavior and styling are fused — unreusable across brands.
+function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      className="rounded-full bg-blue-600 px-4 py-2 text-white"
+      aria-pressed={on}
+      onClick={() => onChange(!on)}
+    >
+      {on ? "On" : "Off"}
+    </button>
+  );
+}
+```
+
+The headless version exposes behavior through a hook with **prop-getters** that merge
+the consumer's handlers without clobbering the library's:
+
+```tsx
+function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = useCallback(() => setOn((v) => !v), []);
+  function getTogglerProps<T extends { onClick?: React.MouseEventHandler }>(props?: T) {
+    return {
+      ...props,
+      "aria-pressed": on,
+      onClick: (e: React.MouseEvent) => {
+        props?.onClick?.(e); // run consumer handler first
+        toggle();
+      },
+    };
+  }
+  return { on, toggle, getTogglerProps };
+}
+```
+
+The consumer owns every pixel of markup and styling:
+
+```tsx
+function BrandSwitch() {
+  const { on, getTogglerProps } = useToggle();
+  return (
+    <button {...getTogglerProps({ className: on ? "bg-emerald-500" : "bg-zinc-300" })}>
+      {on ? "Enabled" : "Disabled"}
+    </button>
+  );
+}
+```
+
+## Real-world examples
+
+**Headless UI** (by Tailwind Labs) ships unstyled `Menu`, `Listbox`, and `Dialog`
+primitives. **Radix UI** primitives are headless plus accessible, styled by you.
+**React Aria** from Adobe is the purest form — almost entirely hooks like `useButton`
+and `useComboBox` that return prop-getters. **TanStack Table** and **Downshift** are
+headless for tables and autocompletes respectively, and **TanStack Query** is headless
+data fetching: it owns caching and state, you own the JSX.
+
+## When to reach for it (and when not)
+
+Reach for it when behavior is hard, reused, and visually variable — design systems,
+complex widgets, multi-brand products. Skip it for one-off UI where the abstraction
+ceremony costs more than it saves. A fully styled component ships faster when you only
+ever need one look, and forcing headless everywhere just relocates complexity onto
+every call site.
+
+## Pitfalls
+
+- **Prop-getter merging bugs.** Forgetting to call the consumer's `onClick` (or calling
+  it after `preventDefault`) silently breaks their handlers. Always spread user props
+  and invoke their callbacks.
+- **Leaking styles anyway.** Sneaking a `className` or inline `style` into the
+  "headless" layer defeats the purpose; keep the logic visually inert.
+- **Ref forwarding.** Consumers need a `ref` to the underlying element; omit
+  `forwardRef` and focus management or measurement breaks.
+- **SSR id mismatches.** Generate `aria-controls`/`id` linkage with `useId`, not a
+  random or module-level counter, or hydration warnings appear.

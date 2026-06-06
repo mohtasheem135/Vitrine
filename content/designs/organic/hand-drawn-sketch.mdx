@@ -1,0 +1,130 @@
+---
+slug: hand-drawn-sketch
+title: "Hand-drawn / Sketch"
+pillar: design-styles
+category: organic
+subcategory: hand-drawn-sketch
+tags: [hand-drawn, sketch, doodle, notebook, marker]
+summary: A charming style mimicking pen doodles wobbly borders marker fills and a notebook feel.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: hand-drawn-sketch
+whatItIs: A playful aesthetic that imitates hand drawing with wobbly borders marker scribble fills and notebook paper backdrops.
+whereToUse:
+  - Creative agency and illustrator portfolio sites
+  - Education whiteboard and brainstorming tools
+  - Friendly product explainers and onboarding flows
+whenNotToUse:
+  - Formal banking legal or medical interfaces
+  - Data-dense dashboards needing precise alignment
+related: [collage-cutout, risograph, pop-art]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a hand-drawn card on lined notebook paper #FDFBF0 with a wobbly
+      ink #2B2B2B border, a marker-yellow #FFE066 highlight, a handwritten
+      heading, and a doodle-style underline accent.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full hand-drawn / sketch hero section in React and Tailwind for a
+      brainstorming tool. Use a notebook-paper #FDFBF0 backdrop with faint blue
+      rule lines, ink #2B2B2B wobbly borders via rough.js or an SVG squiggle
+      stroke, and marker fills in yellow #FFE066 and coral #FF8C69. Add a
+      handwriting display headline with a sketchy underline, doodle arrows, and
+      sticky-note cards with slight rotation for a pinned-doodle feel.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable SketchCard component in React and Tailwind. Props for
+      title, rotation, and highlight color. Tokens: paper #FDFBF0, ink #2B2B2B,
+      marker yellow #FFE066, coral #FF8C69. Use an irregular wobbly border via
+      rough.js or an SVG squiggle stroke, no clean rounded corners, and a faint
+      paper rule-line texture. Headings use a handwriting font with sketchy
+      underline accents, and cards carry a slight rotation for a doodle feel.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production design-token system for the hand-drawn / sketch style
+      in React and Tailwind. Colors: paper #FDFBF0, ink #2B2B2B, marker yellow
+      #FFE066, coral #FF8C69. Type: a handwriting display font for headings plus
+      a clean body sans, scale 14, 16, 20, 28, 40. Spacing on a 4px base, borders
+      as rough.js wobbly strokes, elevation faked with slight rotation and offset.
+      Provide recipes for hero, sticky-note card, button, and input plus a hover-
+      wobble. A11y: reserve handwriting for headings, ink-on-paper AA contrast,
+      and a reduced-motion static variant for the wobble.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a hand-drawn buttons and inputs gallery. Buttons with wobbly
+      ink #2B2B2B sketch borders and marker-yellow #FFE066 or coral #FF8C69
+      fills, plus a slight hover wobble. Inputs with squiggly hand-drawn outlines
+      on notebook-paper #FDFBF0, handwriting labels, and a sketchy underline
+      focus accent. Show default, hover, focus, and disabled states.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into the hand-drawn
+      / sketch style. Keep current tiers and data, but give each plan a wobbly
+      rough.js ink border on notebook-paper #FDFBF0, circle the recommended tier
+      with a hand-drawn marker-yellow #FFE066 scribble, and turn CTAs into
+      sketch-bordered buttons. Use handwriting headings, reuse our Tailwind
+      tokens, and add rough.js only if it is not already a dependency.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the hand-drawn / sketch style. A
+      notebook-paper #FDFBF0 background with faint blue rules, a wobbly ink
+      #2B2B2B bordered card with slight rotation, handwriting heading, and a
+      doodle underline. Email and password inputs have squiggly sketch outlines,
+      and the sign-in button has a marker-yellow #FFE066 fill with a hover wobble.
+  - tool: generic
+    variant: minimal
+    body: |
+      Design a hand-drawn / sketch section. Notebook-paper background, wobbly ink
+      borders, marker yellow and coral highlights, a handwriting display heading,
+      doodle underlines, and sticky-note cards with slight rotation.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the hand-drawn style with a blueprint twist. Keep the wobbly rough.js
+      borders, sketchy underlines, and doodle motifs, but swap notebook paper for
+      a deep blueprint blue #1B3A6B background with white #F5F7FF ink strokes,
+      faint white grid lines, and cyan #7DD3FC marker highlights.
+---
+
+## Origins & feel
+
+The hand-drawn look channels the margins of a sketchbook and the energy of a whiteboard session. Popularized by tools like Excalidraw and rough.js, it turns crisp vectors into wobbly, imperfect strokes. The feeling is friendly, human, and unintimidating, signaling that ideas here are still in progress and you are welcome to join.
+
+## Signature traits
+
+- **Color:** notebook paper (#FDFBF0), ink (#2B2B2B), marker yellow (#FFE066), and coral (#FF8C69).
+- **Type:** handwriting or marker display fonts paired with a clean body sans.
+- **Shape-shadow-texture:** wobbly hand-drawn borders, scribble fills, paper rule lines, slight card rotation.
+- **Motifs:** doodle arrows, underlines, sticky notes, sketchy icons.
+
+## How to build it
+
+```tsx
+<div className="-rotate-1 bg-[#FDFBF0] p-6"
+     style={{ border: "2px solid #2B2B2B", borderRadius: "255px 15px 225px 15px / 15px 225px 15px 255px" }}>
+  <h3 className="font-[cursive] text-2xl text-[#2B2B2B]">My Idea</h3>
+  <p className="mt-2 text-[#444]">Sketch it out before you build it.</p>
+  <span className="mt-3 inline-block bg-[#FFE066] px-1">important!</span>
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines for creative, educational, and early-stage products that want to feel human and approachable.
+- Pitfall: decorative handwriting fonts hurt readability, so reserve them for headings and keep body text legible at AA.
+- Pitfall: heavy SVG roughening on every element raises render cost, so cache or pre-render repeated borders.
+
+## Applying it across surfaces
+- **Hero:** A handwriting headline with a sketchy underline sits on notebook paper with wobbly ink borders and doodle arrows.
+- **Cards:** Sticky-note style cards with rough.js borders and slight rotation give a pinned-doodle feel.
+- **Buttons & inputs:** Buttons carry wobbly ink outlines with marker fills, inputs use squiggly outlines and a sketchy underline focus.
+- **Pricing / Auth:** Pricing tiers get hand-drawn borders with the recommended plan circled in marker, login uses a wobbly card on ruled paper.

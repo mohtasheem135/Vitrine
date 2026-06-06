@@ -1,0 +1,125 @@
+---
+slug: claymation-3d
+title: "Claymation 3D"
+pillar: design-styles
+category: geometric-dimensional
+subcategory: claymation-3d
+tags: [claymation, 3d, soft, playful, rounded]
+summary: A soft tactile 3D style with rounded clay-like forms matte surfaces and gentle pastel lighting.
+difficulty: advanced
+stack: [css, tailwind]
+preview: claymation-3d
+images: { cover: "", gallery: [] }
+whatItIs: A friendly dimensional aesthetic that renders puffy rounded clay-like objects with matte finishes and soft shadows.
+whereToUse: [Playful product landing pages, App onboarding and empty states, Kids and lifestyle brands]
+whenNotToUse: [Serious financial or enterprise tools, Dense data-heavy dashboards]
+related: [isometric, neumorphism, blob-fluid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a claymation 3D card with a puffy rounded clay shape in pastel pink #FFB5C2 or mint #A7E8BD, a matte surface, a soft diffuse shadow, and a rounded bold Nunito heading on a cream #FFF6EC background.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full claymation 3D hero section.
+      - Cream #FFF6EC background with puffy squishy clay objects
+      - Pastel clay forms: pink #FFB5C2, mint #A7E8BD, lavender #C4B5FD
+      - Matte non-glossy surfaces, very rounded edges, slightly squished proportions
+      - Soft diffuse drop shadows beneath each object, gentle top-down lighting
+      - Subtle inner highlights and a tiny fingerprint imperfection for handmade charm
+      - Rounded bold sans (Nunito or Quicksand), warm friendly headline and CTA
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable claymation 3D card component.
+      - Props for clay illustration, heading, body, accent color, and CTA
+      - Color tokens: cream #FFF6EC, pink #FFB5C2, mint #A7E8BD, lavender #C4B5FD, ink #4A3F55
+      - Matte clay surface with a soft inner highlight, generous 40px radius
+      - Diffuse drop shadow like 0 20px 40px in a tinted clay rgba, no gloss
+      - Rounded bold Nunito or Quicksand type, warm and squishy proportions
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production claymation 3D design-token system.
+      Colors: cream #FFF6EC, pink #FFB5C2, mint #A7E8BD, lavender #C4B5FD, ink #4A3F55.
+      Type scale: Nunito or Quicksand 16/18/24/36/56, weights 700/800, rounded and warm.
+      Spacing: roomy 8px-based rhythm for an airy playful feel.
+      Radius: generous 40px on cards, full on blobs. Elevation: soft diffuse shadow 0 20px 40px tinted clay plus inner highlight.
+      Component recipes: clay hero object, soft card, puffy button, rounded icon, blob badge.
+      A11y: alt text for clay illustrations, darken ink so pastel-on-cream meets 4.5:1, keep motion subtle honoring prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a buttons and inputs gallery in claymation 3D style.
+      - Puffy matte buttons with soft inner highlights, pink #FFB5C2, mint #A7E8BD, lavender #C4B5FD
+      - Rounded 24px inputs on cream #FFF6EC with soft diffuse shadows, no gloss
+      - Bold rounded Nunito labels, squishy proportions, gentle top-down lighting
+      - Show default, hover, focus, and disabled states with a tiny press squish
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into claymation 3D.
+      - Reuse current pricing data and structure, only change presentation
+      - Render tiers as puffy matte clay cards on cream #FFF6EC with 40px radius
+      - Add soft diffuse drop shadows and inner highlights, no glossy specular
+      - Give each tier a small pastel clay icon and a squishy rounded CTA
+      - Highlight the featured tier with a mint #A7E8BD clay accent and bold Nunito type
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a claymation 3D login screen.
+      - Cream #FFF6EC page with a centered puffy matte clay card at 40px radius
+      - A small pastel clay mascot or rounded icon above the form
+      - Rounded 24px email and password inputs with soft inner shadows
+      - A squishy pink #FFB5C2 primary "Sign in" button with a press squish
+      - Bold rounded Nunito type, darken ink so copy clears 4.5:1 on cream
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a claymation 3D interface with puffy rounded matte clay forms in pastel pink, mint, and lavender on a cream #FFF6EC background. Use soft diffuse shadows, gentle top-down lighting, and bold rounded Nunito type. Keep everything squishy, handmade, and non-glossy.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix claymation 3D with a "candy gloss" twist.
+      - Keep the puffy squishy forms, rounded type, and pastel palette
+      - Swap the matte finish for a glossy candy-coated sheen with bright specular highlights
+      - Add jelly-like wobble on hover, honoring prefers-reduced-motion
+      - Brighten the pastels toward glossy gummy tones over the cream base
+---
+
+## Origins & feel
+
+Claymation 3D takes cues from stop-motion clay animation like Wallace and Gromit and the soft-render trend in modern 3D tools (Blender, Spline). Everything looks moldable, squishy, and handmade. The feel is warm, playful, and irresistibly tactile.
+
+## Signature traits
+
+- **Color**: Soft pastels like pink, mint, and lavender on cream.
+- **Type**: Rounded friendly sans such as Nunito or Quicksand, bold and warm.
+- **Shape-shadow-texture**: Puffy rounded forms, matte clay surfaces, soft diffuse shadows, no gloss.
+- **Motifs**: Squished blobs, rounded icons, gentle top-down lighting, subtle fingerprint imperfection.
+
+## How to build it
+
+```tsx
+<section className="min-h-screen bg-[#FFF6EC] p-16">
+  <div className="flex gap-8">
+    <div className="h-32 w-32 rounded-[40px] bg-[#FFB5C2] shadow-[0_24px_40px_-10px_rgba(255,181,194,0.7)]" />
+    <div className="h-32 w-32 rounded-full bg-[#A7E8BD] shadow-[0_24px_40px_-10px_rgba(167,232,189,0.7)]" />
+    <div className="h-32 w-32 rounded-[44px] bg-[#C4B5FD] shadow-[0_24px_40px_-10px_rgba(196,181,253,0.7)]" />
+  </div>
+  <h1 className="mt-10 text-6xl font-extrabold text-[#4A3F55]">Soft &amp; squishy.</h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for playful, friendly brands that want warmth and a handcrafted 3D charm.
+- Pitfall: heavy 3D renders bloat page weight, so optimize assets and use WebP.
+- Accessibility: provide alt text for clay illustrations and darken text ink so pastel-on-cream copy still clears 4.5:1 contrast.
+
+## Applying it across surfaces
+- **Hero:** Puffy pastel clay objects with soft shadows and gentle top-down lighting over cream #FFF6EC.
+- **Cards:** Matte clay surfaces with 40px radius, inner highlights, and diffuse drop shadows.
+- **Buttons & inputs:** Squishy puffy controls with a press squish and rounded inputs, never glossy.
+- **Pricing / Auth:** Clay-card tiers and login panels with pastel icons and bold rounded Nunito type.

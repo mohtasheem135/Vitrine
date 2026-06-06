@@ -1,0 +1,124 @@
+---
+slug: vaporwave
+title: "Vaporwave"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: vaporwave
+tags: [neon, grid, busts, retro, glitch]
+summary: A dreamy internet-art aesthetic mixing pink and cyan neon, Roman busts, wireframe grids and 80s-90s consumer nostalgia.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: vaporwave
+images: { cover: "", gallery: [] }
+whatItIs: A 2010s online subculture style remixing 80s and 90s commercial imagery into pastel-neon collages of statues, grids and Japanese text.
+whereToUse: [Music and album microsites, Art zines and net-art projects, Nostalgic event or party pages]
+whenNotToUse: [Corporate trust-focused interfaces, High-density productivity dashboards]
+related: [synthwave, retrofuturism, glitch-art]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a vaporwave CARD with a hot pink #FF6AD5 to cyan #26D9E3 gradient sky, a wireframe
+      grid floor, a white Roman bust, and vertical kana accents. Add a glowing sun and a bold
+      retro sans title with a subtle chromatic-aberration glitch offset.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full vaporwave HERO section.
+      Palette: hot pink #FF6AD5, cyan #26D9E3, purple #8A2BE2, soft black #1A1030.
+      Sky: gradient from hot pink to cyan with a banded glowing pastel sun.
+      Floor: receding purple wireframe grid to a vanishing point with a VHS scanline overlay.
+      Focal: a floating marble Roman bust and palm silhouettes, vertical kana accent (decorative only).
+      Type: bold geometric sans headline with a red/cyan chromatic-aberration glitch shift.
+      Keep readable copy on solid panels at 4.5:1, mark the kana aria-hidden, and never rely on glow for state.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable vaporwave CARD component.
+      Props: title, body, ctaLabel, accent (pink | cyan | purple), showBust.
+      Tokens: hot pink #FF6AD5, cyan #26D9E3, purple #8A2BE2, soft black #1A1030.
+      Borders: 1px neon line with a soft glow; rounded panel over soft black.
+      Shadows: glow box-shadow on buttons, a VHS scanline overlay on the panel.
+      Type: bold geometric sans title with a chromatic-aberration glitch shadow; kana accent slot.
+      Add a grid-floor and banded-sun slot, plus a hover glitch intensify.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production vaporwave DESIGN-TOKEN system.
+      Colors: hot pink #FF6AD5, cyan #26D9E3, purple #8A2BE2, soft black #1A1030.
+      Type scale: bold geometric sans display 60/44/30, body 16/14/12, decorative kana accent.
+      Spacing: 4px base, 8 / 16 / 24 / 48 rhythm. Radius: 16 panels, 9999 pills.
+      Elevation: neon glow box-shadow ramp, VHS scanline overlay, chromatic-aberration text-shadow.
+      Recipes: banded sun, wireframe grid floor, floating bust, kana accent, glitch heading.
+      A11y: copy on solid panels at 4.5:1, decorative kana aria-hidden, never rely on glow for state. Deliver responsive Tailwind.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a vaporwave BUTTONS and INPUTS gallery.
+      Buttons: hot pink #FF6AD5 glow primary, cyan #26D9E3 secondary, purple #8A2BE2 outline,
+      each with a glitch hover and disabled states.
+      Inputs: soft black #1A1030 fields with cyan labels, a 1px neon outline and glow focus ring.
+      Include a grid toggle and a scanline checkbox. Keep readable text on solid panels above 4.5:1.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the PRICING section to a vaporwave look.
+      Render tiers as soft black #1A1030 cards with 1px cyan #26D9E3 neon outlines and a hot pink
+      #FF6AD5 glow Popular badge. Set prices in a bold geometric sans with a chromatic-aberration
+      glitch and add a wireframe grid and banded sun behind the row, with a decorative kana accent.
+      Reuse the existing pricing data and grid; only swap presentation, tokens and classes.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a vaporwave LOGIN screen.
+      Center a soft black #1A1030 card with a 1px cyan #26D9E3 neon outline over a grid-and-sun
+      backdrop and a floating bust accent. Email and password inputs use cyan labels and a glow
+      focus ring. Primary sign-in is a hot pink #FF6AD5 glow button, with a cyan Forgot link.
+      Keep copy on solid panels above 4.5:1 and mark kana accents aria-hidden.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a vaporwave UI with a hot pink #FF6AD5 to cyan #26D9E3 gradient, a wireframe grid floor,
+      a marble bust, a banded sun, kana accents and a glitchy bold-sans headline.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the vaporwave style with a Mall Directory twist. Keep the pink-cyan gradients, grid
+      floor and bust, but lay out the UI as a 90s shopping-mall map with kiosk panels, a marquee
+      store list, and a fountain plaza centerpiece under the glowing sun.
+---
+
+## Origins & feel
+
+Vaporwave began around 2010-2012 as an internet music and art microgenre, sampling 80s muzak, early CGI, shopping-mall culture and Windows 95 nostalgia. Visually it feels hazy, ironic and melancholic, a glitched dream of a consumer future that never arrived, lit by pink and cyan neon.
+
+## Signature traits
+
+- **Color**: hot pink, cyan, purple and pastel gradients on dark.
+- **Type**: bold retro sans plus decorative Japanese kana and serif accents.
+- **Shape-shadow-texture**: wireframe grids, VHS scanlines, chromatic aberration.
+- **Motifs**: Roman busts, palm trees, banded suns, dolphins and early-3D objects.
+
+## How to build it
+
+```tsx
+<section className="relative overflow-hidden bg-gradient-to-b from-[#FF6AD5] to-[#26D9E3] p-12 text-white">
+  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(#8A2BE2_1px,transparent_1px),linear-gradient(90deg,#8A2BE2_1px,transparent_1px)] bg-[length:40px_40px] [transform:perspective(200px)_rotateX(60deg)]" />
+  <span className="absolute right-6 top-8 text-3xl font-bold [writing-mode:vertical-rl]">未来</span>
+  <h1 className="relative text-6xl font-black [text-shadow:3px_0_#26D9E3,-3px_0_#FF1493]">
+    A E S T H E T I C
+  </h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for music, art and nostalgia projects that embrace irony.
+- Busy grids and glow can overwhelm; reserve detail for hero areas.
+- Accessibility: decorative Japanese text should be aria-hidden, and core copy must sit on solid contrast-safe panels.
+
+## Applying it across surfaces
+- **Hero:** Glitchy bold-sans headline over a pink-cyan sky, banded sun and floating bust.
+- **Cards:** Soft black panels with neon outlines, scanline overlays and kana accents.
+- **Buttons & inputs:** Pink glow buttons and dark fields with cyan labels and glow focus rings.
+- **Pricing / Auth:** Tier cards and login frames carry a glow Popular badge over a grid backdrop.

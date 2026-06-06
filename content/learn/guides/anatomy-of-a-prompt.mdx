@@ -1,0 +1,63 @@
+---
+slug: anatomy-of-a-prompt
+title: The Anatomy of a Great UI Prompt
+summary: Every strong UI prompt shares the same reusable skeleton — learn the parts and you can build one for anything.
+order: 1
+tags: [fundamentals, structure, anatomy]
+---
+
+A vague prompt like "make a cool animated hero" forces the model to guess your layout, your motion, your stack, and your quality bar. It will guess wrong, because there is no single right answer. A great prompt removes the guessing by filling in a small, repeatable set of slots.
+
+## The eight slots
+
+Almost every effective UI prompt answers these, roughly in this order:
+
+1. **Role / context** — who the model should act as, and where the code lands. "You are an expert front-end engineer working in my existing repo."
+2. **Task** — the one concrete thing to build. "Build a hero section."
+3. **Structure & layout** — how it is arranged and how it responds. "Split-screen, copy left, screenshot right, stacks to one column below `md`."
+4. **Visual style** — the aesthetic, in named terms. "Swiss-minimal, one accent color, generous whitespace."
+5. **Motion & interaction** — what moves and exactly how. "Headline does a staggered character reveal; primary CTA is magnetic."
+6. **Background & effects** — surface treatment. "A subtle aurora mesh-gradient behind the content."
+7. **Constraints** — the non-negotiables: responsive, accessible, `prefers-reduced-motion`, performance.
+8. **Tech & output** — stack and delivery format. "React + Tailwind + framer-motion, one self-contained file."
+
+You will not need every slot every time. A button needs slots 2, 4, 5, 7, 8. A full landing page needs all of them. But the *order* matters: leading with role and task gives the model a frame, and putting constraints near the end keeps them salient right before it writes code.
+
+## A worked example
+
+Here is the skeleton, assembled for a hero:
+
+```text
+You are an expert front-end engineer and designer.
+
+Build a hero section.
+
+Structure: split-screen — headline + two CTAs on the left, a product
+screenshot on the right. Stacks to a single column below md.
+
+Visual style: clean and minimal, one indigo accent, lots of whitespace,
+a strong type hierarchy (one bold headline, muted subcopy).
+
+Motion: the headline animates in as a staggered character reveal
+(each character rises 16px, opacity 0 to 1, 40ms stagger, ease-out);
+the primary CTA is magnetic, easing toward the cursor within 40px.
+
+Background: a subtle aurora mesh-gradient.
+
+Constraints: fully responsive from 320px; semantic landmarks with one h1;
+keyboard operable with visible focus; 4.5:1 text contrast; wrap all motion
+in a prefers-reduced-motion guard with a static fallback.
+
+Tech & output: React + Tailwind + framer-motion. Deliver one self-contained
+component file with realistic placeholder copy.
+```
+
+Notice there is not a single mood word left doing real work. "Cool" became *staggered character reveal*; "modern" became *split-screen, one accent, strong hierarchy*. That is the whole game — see [Vague → Precise](/learn/rewrites) for more before/after pairs.
+
+## Build it without typing it
+
+The [Prompt Playground](/learn/playground) assembles exactly these slots for you: you pick a surface, mix in real patterns from the library, name techniques from the [glossary](/learn/glossary), and toggle constraints. It composes the prompt and scores it against the slots above so you can see what is still vague before you ever paste it into a tool.
+
+## Why this works
+
+Models are pattern-completers. When you hand them a structured, terminology-rich brief, they complete it with the conventions that surround those terms in their training data — accessible markup near "ARIA", compositor-friendly CSS near "transform-only", real easing curves near "cubic-bezier". The vocabulary is not decoration; it is what pulls the good defaults into the answer.

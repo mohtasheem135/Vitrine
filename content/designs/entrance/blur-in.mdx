@@ -1,0 +1,94 @@
+---
+slug: blur-in
+title: Blur In
+pillar: motion-animation
+category: entrance
+subcategory: blur-in
+tags: [blur, filter, entrance, framer-motion, focus]
+summary: An element animates from a soft blur to crisp focus while fading in, mimicking a lens pulling into sharpness.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: blur-in
+images: { cover: "", gallery: [] }
+whatItIs: A focus-style entrance that animates the CSS blur filter from several pixels down to zero, paired with an opacity fade.
+whereToUse:
+  - Hero imagery or headlines for a cinematic reveal
+  - Featured cards that should feel like they snap into focus
+  - Transitions where you want a dreamy, photographic quality
+whenNotToUse:
+  - On large or text-heavy areas where blur filters tax the GPU
+  - When crisp, instant clarity matters more than atmosphere
+related: [fade-in, scale-in, scroll-reveal]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Framer Motion blur-in: initial { opacity: 0, filter: "blur(8px)" },
+      animate { opacity: 1, filter: "blur(0px)" }, duration 0.6, easeOut.
+      React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a BlurIn component with framer-motion and Tailwind. initial
+      { opacity: 0, filter: "blur(8px)" }, animate { opacity: 1,
+      filter: "blur(0px)" }, transition duration 0.6 ease [0.16,1,0.3,1].
+      Accept a `strength` prop for the starting blur in px. Use whileInView
+      viewport once:true. Add will-change: filter only during the animation.
+      Under prefers-reduced-motion, drop the blur and only fade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + framer-motion BlurIn. Animate filter from blur(8px) to
+      blur(0px) while opacity goes 0 to 1, over 600ms easeOut. Expose a strength
+      prop for initial blur radius. Trigger once on view. Under reduced motion,
+      skip the filter and fade only. Note the GPU cost of animating filters and
+      keep the blurred element reasonably sized to avoid jank.
+  - tool: gemini
+    variant: production
+    body: |
+      Production BlurIn for a React/Tailwind system. Typed `strength` (px).
+      framer-motion initial opacity 0 + blur(strength), animate opacity 1 +
+      blur(0px), ease [0.16,1,0.3,1] 0.6s. whileInView once:true. Toggle
+      will-change:filter during animation. useReducedMotion to drop blur.
+      Keep element bounds stable so there's no CLS.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a BlurIn component. filter blur(8px) to blur(0px) + opacity 0 to 1,
+      0.6s easeOut, strength prop, whileInView once. Tailwind, reduced-motion
+      safe. Demo with an image and a heading.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate an element from blur(8px) to blur(0px) while fading in, 0.6s
+      easeOut. Trigger once; under prefers-reduced-motion, fade with no blur.
+---
+
+## How it works
+
+A blur-in animates the CSS `filter: blur()` from a soft radius (around `8px`) down to `0px`, while opacity rises from `0` to `1`. The combined effect reads like a camera lens racking into focus — atmospheric and cinematic. The starting radius controls intensity: small values feel like a gentle defocus, larger values feel dreamy. Because filter animations run on the GPU but are heavier than transforms, keep the blurred element modestly sized and short-lived. An `easeOut` curve lets the image resolve gracefully toward the end.
+
+## Build it
+
+```tsx framer-motion
+import { motion } from "framer-motion";
+
+export function BlurIn({ children, strength = 8 }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, filter: `blur(${strength}px)` }}
+      whileInView={{ opacity: 1, filter: "blur(0px)" }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop the blur entirely and animate only opacity — heavy filters can be disorienting and costly.
+- Trigger once with `viewport={{ once: true }}` and avoid re-blurring on every scroll; set `will-change: filter` only while animating to free GPU memory afterward.
+- The blur filter doesn't change box dimensions, so there's no layout shift — but keep elements reasonably sized since large blurred surfaces can cause jank.

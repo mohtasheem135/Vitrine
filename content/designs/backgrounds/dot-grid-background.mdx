@@ -1,0 +1,74 @@
+---
+slug: dot-grid-background
+title: Dot Grid Background
+pillar: visual-effects
+category: backgrounds
+subcategory: dot-grid-patterns
+tags: [background, dots, grid, pattern, texture]
+summary: A subtle repeating dot grid with a radial fade to vignette the edges — a clean, techy backdrop.
+difficulty: beginner
+stack: [react, tailwind, css]
+preview: dot-grid-background
+images:
+  cover: ""
+  gallery: []
+whatItIs: A CSS radial-gradient tiled into a dot pattern, layered under a radial mask that fades the dots toward the edges.
+whereToUse:
+  - Hero and section backgrounds
+  - Dashboards and developer tools
+  - Behind cards to add quiet texture
+whenNotToUse:
+  - Behind dense text (can reduce legibility)
+  - When the brand wants flat, pure color
+related: [mesh-gradient, aurora-background, spotlight-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a dot-grid background with CSS: backgroundImage radial-gradient(circle,
+      rgba(255,255,255,.18) 1px, transparent 1px) with backgroundSize 22px 22px on
+      a dark base. Overlay a radial mask that fades the dots near the edges.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a DotGrid background component (React + Tailwind/CSS):
+      - A dark wrapper with the radial-gradient dot pattern (configurable size,
+        dot color, opacity).
+      - A second absolutely-positioned layer with
+        radial-gradient(circle at 50% 50%, transparent, baseColor 75%) to vignette.
+      - Children render above. Provide `size` and `dotColor` props.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a DotGrid in React + TypeScript that supports both dot and line-grid
+      modes, light/dark theming via CSS variables, an optional mask-image vignette
+      (cheaper than a stacked layer), and respects the user's contrast preferences.
+      Note GPU/paint cost is near-zero since it's a single tiled gradient.
+---
+
+## How it works
+
+A single tiled **radial-gradient** makes the dots; `background-size` sets the
+spacing. A second layer (or `mask-image`) with a center-to-edge radial gradient
+fades the dots out toward the edges so they don't fight the content.
+
+```tsx
+<div
+  className="relative bg-slate-950"
+  style={{
+    backgroundImage: "radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1px)",
+    backgroundSize: "22px 22px",
+  }}
+>
+  <div className="absolute inset-0"
+    style={{ background: "radial-gradient(circle at 50% 50%, transparent, #020617 75%)" }} />
+  {/* content above */}
+</div>
+```
+
+## Tips & accessibility
+
+- Keep dots **low-contrast** (≤ ~20% opacity) so they read as texture, not noise.
+- Use a **`mask-image`** vignette instead of a stacked layer for one fewer element.
+- Pair with content on an opaque card to preserve **text contrast**.
+- It's essentially free to render — a single tiled gradient, no JS.

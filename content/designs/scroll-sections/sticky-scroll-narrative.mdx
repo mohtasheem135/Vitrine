@@ -1,0 +1,145 @@
+---
+slug: sticky-scroll-narrative
+title: Sticky Scroll Narrative
+pillar: sections-blocks
+category: scroll-sections
+subcategory: sticky-scroll-narrative
+tags: [sticky, scrollytelling, narrative, usescroll, steps]
+summary: A pinned visual stays in place while text steps scroll past and switch the active state in sync.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: sticky-scroll-narrative
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-column scrollytelling section where one side is a sticky visual and the other is a tall stack of text steps. As each step scrolls into view it becomes active and updates the pinned visual.
+whereToUse:
+  - Product walkthroughs that explain features step by step
+  - Data stories where a chart or map updates per narrative beat
+  - Onboarding or how-it-works pages that pair copy with one evolving graphic
+whenNotToUse:
+  - Short content with only one or two steps that never needs pinning
+  - Dense reference material users scan non-linearly or deep-link into
+related: [sticky-image-text, scroll-snap-sections]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind sticky scroll narrative section. A left visual is
+      position sticky and pinned while a right column of text steps scrolls past.
+      Use framer-motion whileInView to mark the active step and swap the visual.
+      Add a prefers-reduced-motion fallback.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete sticky scroll narrative section in React + Tailwind with
+      framer-motion. Requirements:
+      - Two columns on desktop, stacked on mobile.
+      - Left column is sticky top-0 h-screen holding one visual panel.
+      - Right column is a tall stack of 4 text steps, each min-h-screen.
+      - Track which step is centered (IntersectionObserver or onViewportEnter) and
+        update an activeStep state that drives the pinned visual content/color.
+      - Animate the visual swap with a short fade/slide.
+      - Under prefers-reduced-motion, drop sticky pinning and motion so the
+        section reads as plain stacked text and visuals.
+      - Realistic placeholder copy for each step. Self-contained, accessible,
+        responsive. Tailwind only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a self-contained React + Tailwind scrollytelling section. A left
+      sticky visual remains pinned for the section's height while a right column
+      of text steps scrolls. Use framer-motion onViewportEnter on each step to set
+      an active index, and crossfade the pinned visual when the active index
+      changes. Make it responsive (single column on mobile) and accessible with
+      semantic headings. Provide a prefers-reduced-motion fallback that disables
+      pinning and animation and just renders the steps in order.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind + framer-motion sticky scroll
+      narrative. A sticky h-screen visual column pins beside a scrolling column of
+      typed step objects. Use IntersectionObserver (rootMargin centering) to set
+      activeStep, then drive the visual with useTransform-free state swaps and a
+      gentle AnimatedPresence crossfade. Requirements: typed Step interface, SSR
+      safe (guard window/observer), responsive (stack under md), a11y (aria-current
+      on active step, headings hierarchy), and a useReducedMotion branch that
+      removes sticky positioning and all transitions. Handle the edge case of fast
+      scrolling skipping steps. Tailwind + JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a sticky scroll narrative section. Left side is a pinned visual
+      card that changes as you scroll; right side is a column of text steps. Use
+      framer-motion useScroll/whileInView to highlight the active step and swap the
+      visual. Tailwind with full dark-mode support, generous spacing, rounded
+      cards. Responsive single-column on mobile and reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Pin a visual with position sticky on one side while text steps scroll past on
+      the other; mark each step active as it enters the viewport and update the
+      pinned visual. Include a prefers-reduced-motion fallback.
+---
+
+## What it is
+
+A scrollytelling section split into a sticky visual column and a scrolling column of text steps. As you scroll, each step that reaches the center of the viewport becomes active and the pinned visual updates to match. The pinning is done with `position: sticky` and the active-step tracking with an IntersectionObserver (or framer-motion `onViewportEnter`).
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+
+const steps = [
+  { title: "Capture", body: "Pull events from every source into one stream.", hue: "bg-indigo-500" },
+  { title: "Enrich", body: "Attach context so each record tells the full story.", hue: "bg-emerald-500" },
+  { title: "Route", body: "Send the right signal to the right team instantly.", hue: "bg-rose-500" },
+  { title: "Measure", body: "Watch outcomes update live as the data flows.", hue: "bg-amber-500" },
+];
+
+export function StickyScrollNarrative() {
+  const [active, setActive] = useState(0);
+  const reduce = useReducedMotion();
+
+  return (
+    <section className="mx-auto grid max-w-6xl gap-8 px-6 md:grid-cols-2">
+      <div className={reduce ? "" : "sticky top-0 h-screen"}>
+        <div className="flex h-full items-center">
+          <motion.div
+            key={active}
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`flex aspect-square w-full items-center justify-center rounded-3xl text-2xl font-semibold text-white ${steps[active].hue}`}
+          >
+            {steps[active].title}
+          </motion.div>
+        </div>
+      </div>
+
+      <ol className="space-y-[40vh] py-[30vh]">
+        {steps.map((step, i) => (
+          <motion.li
+            key={step.title}
+            onViewportEnter={() => setActive(i)}
+            viewport={{ margin: "-50% 0px -50% 0px" }}
+            aria-current={active === i ? "step" : undefined}
+            className={`transition-opacity ${active === i ? "opacity-100" : "opacity-40"}`}
+          >
+            <h3 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">{step.title}</h3>
+            <p className="mt-2 text-neutral-600 dark:text-neutral-400">{step.body}</p>
+          </motion.li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- On mobile, drop the sticky pinning (or let it pin briefly) so the visual and its step read in a single vertical flow rather than fighting for space.
+- Use `aria-current="step"` on the active item and keep a real heading hierarchy so the narrative is followable by assistive tech even without the visual sync.
+- Under `prefers-reduced-motion`, remove `sticky`/`h-screen` and the crossfade so the section degrades to a plain stacked list — never trap the user in a long pinned scroll with no motion cue.
+- Gotcha: a `-50%/-50%` viewport margin fires when a step crosses the middle line; tune it if tall steps cause two items to feel active at once.

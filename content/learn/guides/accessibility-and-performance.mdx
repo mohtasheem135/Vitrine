@@ -1,0 +1,54 @@
+---
+slug: accessibility-and-performance
+title: Prompting for Accessibility & Performance
+summary: Bake a11y and speed into the prompt so they ship by default, instead of being bolted on after the design looks nice.
+order: 6
+tags: [accessibility, performance, constraints]
+---
+
+Accessibility and performance are almost never in the first draft of a UI prompt, which is exactly why so much generated UI fails on both. The fix is to make them part of your standard constraints block, not an afterthought.
+
+## Accessibility, in prompt terms
+
+Name the specific behaviors — "make it accessible" is too vague to act on:
+
+- **Semantic landmarks + one h1.** "Use `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>` and exactly one h1." Structure is the foundation screen readers navigate by.
+- **Keyboard operability.** "Fully operable with Tab, Enter, Space, Esc, and arrow keys where appropriate." Tabs and menus need arrow-key support.
+- **ARIA where needed.** "`aria-expanded` and `aria-controls` on the disclosure trigger; `role=status` on the toast." Only where native semantics fall short.
+- **Focus management.** "Visible focus rings (`focus-visible`); trap focus in the modal and restore it to the trigger on close."
+- **Color independence.** "Never signal state by color alone — pair it with an icon or text label."
+- **Alt text & labels.** "Meaningful alt text on images; a visually-hidden label on icon-only buttons."
+- **Touch targets.** "At least 44px hit areas."
+- **Reduced motion.** "All animation behind a `prefers-reduced-motion` guard."
+
+These all live in the [glossary](/learn/glossary) under Accessibility.
+
+## Performance, in prompt terms
+
+Most UI jank is avoidable and easy to specify:
+
+- **Animate transform/opacity only.** They run on the compositor and skip layout and paint. "Animate `transform` and `opacity` only — never `top`, `left`, `width`, or `height`."
+- **No layout thrash.** "Do not read then write layout in a loop; batch DOM reads and writes."
+- **Lazy-load below the fold.** "Lazy-load offscreen images and heavy sections."
+- **Size media.** "Set explicit width/height or `aspect-ratio` to prevent layout shift (CLS)."
+- **Minimal JS.** "Prefer CSS for the animation; only reach for JS when state is required." A pure CSS `@keyframes` loop costs nothing on the main thread.
+
+## The constraints block to keep
+
+Append this to almost any UI prompt and you have raised the floor on both fronts:
+
+```text
+Accessibility: semantic landmarks with one h1; fully keyboard operable;
+ARIA only where native semantics fall short; visible focus-visible rings;
+focus trapped and restored in overlays; color never the only signal;
+meaningful alt text; 44px touch targets; 4.5:1 text contrast.
+
+Performance: animate transform/opacity only (no layout-triggering props);
+no layout thrash; lazy-load below the fold; set media dimensions to avoid
+CLS; prefer CSS over JS for animation; wrap motion in a
+prefers-reduced-motion guard with a static fallback.
+```
+
+## Why "by default" matters
+
+If you add accessibility after the layout is built, you are retrofitting — renaming divs to landmarks, bolting ARIA onto a widget that was never keyboard-operable. If it is in the prompt, the model reaches for the accessible pattern from the start, because in its training data correct markup and these terms travel together. Same with performance: ask for transform-only up front and you never have to debug a janky `top` animation later. The [Playground](/learn/playground) ships with **Accessible** and **Reduced-motion** toggled on for exactly this reason.

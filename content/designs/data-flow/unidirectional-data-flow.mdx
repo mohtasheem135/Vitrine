@@ -1,0 +1,168 @@
+---
+slug: unidirectional-data-flow
+title: Unidirectional Data Flow
+pillar: frontend-architecture
+category: data-flow
+subcategory: unidirectional-data-flow
+tags: [data-flow, react, state, props, predictability]
+summary: A pattern where data moves down through props and changes travel back up through callbacks or dispatch so truth only ever flows in one direction.
+difficulty: intermediate
+stack: [react, typescript]
+preview: unidirectional-data-flow
+images:
+  cover: ""
+  gallery: []
+whatItIs: An architectural rule where state lives in one place, flows downward into the UI as read-only props, and is changed only by sending events back up to that owner, never by children mutating what they receive.
+whereToUse:
+  - Any React tree where you want predictable, traceable state updates
+  - Forms and lists where a parent owns the canonical value
+  - Apps using a store like Redux or Zustand with explicit dispatch
+whenNotToUse:
+  - Truly isolated local state that nothing else observes
+  - Throwaway prototypes where ceremony outweighs the benefit
+related: [prop-drilling-vs-composition, lifting-state-up]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain unidirectional data flow in React and show a small TypeScript example
+      where data goes down as props and changes come back up through a callback.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain unidirectional data flow in React + TypeScript. Contrast it with two-way
+      binding by showing a child that mutates a prop versus a child that emits an event
+      up to the owner. Cover why a single direction of truth makes state changes
+      predictable and traceable, and relate it to lifting state up and to dispatch in a
+      store like Redux or Zustand.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a small todo list in React + TypeScript that follows unidirectional data
+      flow. The parent owns the array of todos, passes them down as read-only props, and
+      each row emits onToggle and onDelete events upward. Type every prop and explain why
+      no child mutates the data it receives.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide to unidirectional data flow in a React + TypeScript app.
+      Cover the data-down events-up contract, where a reducer or store fits, how to avoid
+      accidental mutation, and how to debug by tracing an event from a child up to the
+      owner. Include a test outline that asserts a child event updates the parent state.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor a component in my repo where a child mutates props or shared objects
+      directly. Make the parent the owner of the state, pass values down as read-only
+      props, and have the child emit a callback upward to request changes. Keep behavior
+      and types intact and explain each change.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain unidirectional data flow with a short React example of data going down and
+      events coming back up.
+---
+
+## What it is
+
+Unidirectional data flow is the rule that state lives in **one owner**, flows **downward**
+into the UI as read-only props, and is changed **only** by sending an event back up to that
+owner. Children never reach into the data they receive and mutate it. They describe what
+happened — "the user clicked delete" — and the owner decides what the next state is. The
+slogan is **data down, events up**.
+
+## The analogy — a one-way street
+
+Picture a one-way street through a town. Traffic only ever moves in a single direction, so
+at any intersection you know exactly where a car came from and where it is heading. There
+are no head-on collisions and no guessing. A two-way binding system is a two-way street with
+no lane markings: a value can be changed from either end, and when something is wrong you
+cannot tell which side wrote it last. Unidirectional flow paints the arrows on the road so
+that tracing a bug is just walking the street backward to its source.
+
+## Why it matters
+
+The core principle is **single source of truth**: each piece of state has exactly one home,
+so there is never a question of which copy is correct. Layered on top is **predictable
+flow** — because updates always travel the same path, you can reason about cause and effect
+without holding the whole app in your head. It also enforces **inversion of control**: a
+child does not decide how state changes, it merely reports an intent and lets the owner
+apply policy. That decoupling is what makes components reusable and testable in isolation.
+
+## How it works
+
+```tsx
+// Anti-pattern: the child mutates the object it was handed.
+type Todo = { id: string; done: boolean; text: string };
+
+function Row({ todo }: { todo: Todo }) {
+  // Mutating a prop. The parent never learns, React may not re-render.
+  return <input type="checkbox" checked={todo.done} onChange={() => (todo.done = !todo.done)} />;
+}
+```
+
+```tsx
+// Data down, events up: the child reports, the owner decides.
+function Row({ todo, onToggle }: { todo: Todo; onToggle: (id: string) => void }) {
+  return (
+    <label>
+      <input type="checkbox" checked={todo.done} onChange={() => onToggle(todo.id)} />
+      {todo.text}
+    </label>
+  );
+}
+
+function TodoList() {
+  const [todos, setTodos] = useState<Todo[]>(initial);
+  const toggle = (id: string) =>
+    setTodos((ts) => ts.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  return todos.map((t) => <Row key={t.id} todo={t} onToggle={toggle} />);
+}
+```
+
+```tsx
+// At scale: events become dispatched actions; the reducer is the only writer.
+type Action = { type: "toggle"; id: string } | { type: "add"; text: string };
+
+function reducer(state: Todo[], action: Action): Todo[] {
+  switch (action.type) {
+    case "toggle":
+      return state.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t));
+    case "add":
+      return [...state, { id: crypto.randomUUID(), text: action.text, done: false }];
+  }
+}
+
+function App() {
+  const [todos, dispatch] = useReducer(reducer, initial);
+  return <Row todo={todos[0]} onToggle={(id) => dispatch({ type: "toggle", id })} />;
+}
+```
+
+## Real-world examples
+
+This is the founding idea of **Flux** and its successor **Redux**: views dispatch actions,
+a reducer produces the next state, and the new state flows back down — a closed one-way
+loop. React's own **props plus lifting state up** is the same contract at component scale.
+Modern stores like **Zustand** and **Jotai** keep the discipline by exposing read selectors
+and explicit setters rather than mutable handles. Even **controlled inputs** (`value` +
+`onChange`) are a micro-example: the input renders what it is given and asks the owner to
+change it.
+
+## When to reach for it (and when not)
+
+Reach for it as the default for anything beyond a single self-contained component, and
+especially once two parts of the UI must agree. It is the backbone every React store
+assumes. Skip the ceremony for state that truly never leaves one component, or for a quick
+prototype where wiring callbacks adds noise without payoff.
+
+## Pitfalls
+
+- **Silent mutation.** Mutating a prop or state object in place breaks the loop and can
+  skip re-renders; always produce a new object or array.
+- **Callback explosion.** Threading `onChange` through many layers becomes prop drilling;
+  reach for composition or context instead.
+- **Derived state stored twice.** Keep one canonical value and compute the rest, or the
+  copies drift.
+- **Events that secretly carry policy.** A child deciding the next state value defeats
+  inversion of control; send an intent, let the owner apply the rule.

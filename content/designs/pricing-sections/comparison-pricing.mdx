@@ -1,0 +1,180 @@
+---
+slug: comparison-pricing
+title: Comparison Pricing
+pillar: sections-blocks
+category: pricing-sections
+subcategory: comparison-pricing
+tags: [pricing, comparison, table, features, plans]
+summary: A pricing section built as a feature-comparison table across plans with check and dash cells.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: comparison-pricing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete pricing section laid out as a semantic comparison table where rows are features and columns are plans, with check or dash cells showing what each plan includes.
+whereToUse:
+  - SaaS pages comparing four or more plans
+  - Feature-heavy products where details drive the decision
+  - Detailed pricing pages below a simpler card overview
+whenNotToUse:
+  - Two or three simple plans where cards read faster
+  - Mobile-first contexts where a wide table is hard to scan
+related: [three-tier-pricing, pricing-toggle]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete pricing comparison section in React and Tailwind using a
+      semantic HTML table. Columns are plans, rows are features, and cells show a
+      check or a dash for whether each plan includes the feature. Add a price row,
+      a CTA row, make it responsive with horizontal scroll on mobile, and keep it
+      accessible with proper table headers.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained ComparisonPricing component in React and Tailwind that
+      renders a feature-comparison table. Drive it from a `plans` array and a
+      `features` array where each feature row records, per plan, a boolean or a
+      string value. Use a real table element with a thead listing plan names and
+      prices as column headers (scope="col"), and a tbody where each feature is a
+      row with the feature name as a row header (scope="row"). Render included
+      features with a check icon and excluded ones with a dash, with visually
+      hidden "Included" or "Not included" text for screen readers. Add a sticky or
+      highlighted recommended column, a CTA row at the bottom, and wrap the table in
+      an overflow-x-auto container so it scrolls horizontally on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete React and Tailwind pricing section as a feature-comparison
+      table. The header row lists plan names and prices; each following row is a
+      feature, and the cells under each plan show a check icon if included or a dash
+      if not. Use semantic table markup with th scope attributes for both column and
+      row headers, add screen-reader text so each cell conveys included or not
+      included, highlight the recommended plan column, and include a final row of
+      CTA buttons. Wrap the table so it scrolls horizontally on small screens and
+      keep alternating row shading for scannability.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready ComparisonPricing section in React with
+      TypeScript and Tailwind. Define a Plan type and a FeatureRow type where each
+      row maps a feature label to a per-plan value that is boolean or string.
+      Render a semantic table: a thead with plan name and price column headers
+      using scope="col", and a tbody where each feature label is a th with
+      scope="row". For boolean cells render a check or dash with a visually hidden
+      status string; for string cells render the text. Mark the recommended plan
+      column with aria and a highlight, include a tfoot or final row of accessible
+      CTA buttons, and wrap the table in a horizontally scrollable region with an
+      accessible label. Handle edge cases like a feature unavailable in all plans
+      and ensure focus-visible styles. Document the data shape.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean pricing comparison table in React and Tailwind. Plans across
+      the top with names and prices, features down the side, and tidy check or dash
+      cells using lucide-react icons (green checks, muted dashes). Highlight the
+      recommended plan column with a subtle background tint and a badge. Add full
+      dark mode with dark: variants, zebra-striped rows, a hover highlight on rows,
+      rounded corners on the table container, and a CTA button row at the bottom.
+      Make it scroll horizontally on mobile and keep typography crisp.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible pricing comparison table as one React and
+      Tailwind component. Plans as columns, features as rows, check and dash cells.
+      Use a semantic table with proper scope headers, screen-reader text on cells,
+      and horizontal scroll on mobile.
+---
+
+## What it is
+
+A comparison pricing section presents plans as columns and features as rows in a
+real HTML table, with check or dash cells making it obvious what each plan
+includes. It shines when there are many features or four-plus plans where cards
+would get unwieldy, and it leans on proper table semantics so the grid stays
+navigable for assistive tech.
+
+## Build it
+
+```tsx
+import { Check, Minus } from "lucide-react";
+
+const plans = [
+  { name: "Free", price: "$0" },
+  { name: "Pro", price: "$19", popular: true },
+  { name: "Team", price: "$49" },
+];
+
+const features = [
+  { label: "Projects", values: ["1", "Unlimited", "Unlimited"] },
+  { label: "Priority support", values: [false, true, true] },
+  { label: "Advanced analytics", values: [false, true, true] },
+  { label: "SSO & roles", values: [false, false, true] },
+  { label: "Audit logs", values: [false, false, true] },
+];
+
+export default function ComparisonPricing() {
+  return (
+    <section aria-labelledby="compare-heading" className="mx-auto max-w-4xl px-4 py-16">
+      <h2 id="compare-heading" className="mb-8 text-center text-3xl font-bold tracking-tight">Compare plans</h2>
+      <div className="overflow-x-auto" role="region" aria-label="Plan comparison" tabIndex={0}>
+        <table className="w-full min-w-[640px] border-collapse text-sm">
+          <thead>
+            <tr>
+              <th scope="col" className="p-4 text-left">Features</th>
+              {plans.map((p) => (
+                <th key={p.name} scope="col" className={`p-4 text-center ${p.popular ? "bg-indigo-50" : ""}`}>
+                  <div className="font-semibold">{p.name}</div>
+                  <div className="text-lg font-bold">{p.price}<span className="text-xs font-normal text-slate-400">/mo</span></div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {features.map((row) => (
+              <tr key={row.label} className="border-t border-slate-200 even:bg-slate-50">
+                <th scope="row" className="p-4 text-left font-normal">{row.label}</th>
+                {row.values.map((v, i) => (
+                  <td key={i} className={`p-4 text-center ${plans[i].popular ? "bg-indigo-50/60" : ""}`}>
+                    {typeof v === "string" ? (
+                      v
+                    ) : v ? (
+                      <><Check aria-hidden className="mx-auto h-4 w-4 text-indigo-500" /><span className="sr-only">Included</span></>
+                    ) : (
+                      <><Minus aria-hidden className="mx-auto h-4 w-4 text-slate-300" /><span className="sr-only">Not included</span></>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr className="border-t border-slate-200">
+              <td className="p-4" />
+              {plans.map((p) => (
+                <td key={p.name} className={`p-4 text-center ${p.popular ? "bg-indigo-50" : ""}`}>
+                  <button className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
+                    Choose {p.name}
+                  </button>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use `scope="col"` on plan headers and `scope="row"` on feature labels so screen
+  readers can announce each cell's context.
+- Pair each check or dash with visually hidden "Included" / "Not included" text;
+  an icon alone conveys nothing to assistive tech.
+- Wrap the table in `overflow-x-auto` with a focusable, labeled region so it
+  scrolls and is reachable by keyboard on narrow screens.
+- Gotcha: a `min-w` on the table prevents columns from collapsing into an
+  unreadable squeeze before the scroll kicks in.
+- Highlight the recommended column consistently across header, cells, and CTA so
+  the emphasis reads as one continuous column.

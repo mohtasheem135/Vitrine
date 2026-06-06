@@ -1,0 +1,174 @@
+---
+slug: design-tokens
+title: Design Tokens
+pillar: frontend-architecture
+category: design-systems-tokens
+subcategory: design-tokens
+tags: [tokens, design-systems, theming, css-variables, tailwind]
+summary: Named design decisions like color, spacing, radius, and type stored as data so every platform reads from one shared source of truth.
+difficulty: intermediate
+stack: [react, tailwind, css]
+preview: design-tokens
+images:
+  cover: ""
+  gallery: []
+whatItIs: Design tokens are named, platform-agnostic variables that encode design decisions (a color value, a spacing step, a font size) as data instead of hardcoded literals scattered through the codebase.
+whereToUse:
+  - Any product where design decisions repeat across many components
+  - Teams sharing styles across web, iOS, and Android from one source
+  - Design-to-development handoff backed by Figma variables
+whenNotToUse:
+  - A one-off landing page that will never be themed or reused
+  - Prototypes thrown away in days where indirection only slows you down
+related: [token-tiers, theming-architecture, multi-brand-theming]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain what design tokens are and show a small JSON token file plus the
+      matching CSS custom properties for color, spacing, and radius.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a starter design-token system for a React + Tailwind app. Cover color,
+      spacing, radius, and type scales. Output it as a JSON token file, then generate
+      the corresponding CSS custom properties on :root, and show how a Button reads
+      the tokens instead of hardcoded values. Explain the naming convention you chose.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      I have hardcoded hex colors, pixel paddings, and font sizes spread across many
+      components. Help me refactor them into design tokens. Propose a token naming
+      scheme, extract the recurring values into a JSON file and CSS variables, and
+      rewrite two example components to consume the tokens.
+  - tool: gemini
+    variant: production
+    body: |
+      Set up a production-grade design-token pipeline. Author tokens as JSON, transform
+      them with Style Dictionary into CSS custom properties and a TypeScript theme type,
+      wire them into Tailwind v4 via @theme, and document the build step so designers
+      editing Figma variables can regenerate the tokens. Include contrast and
+      cross-platform notes.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this repo, create a tokens.json with color, spacing, radius, and type scales,
+      emit them as CSS variables in a global stylesheet, and update the Button and Card
+      components to read the variables. Keep the diff minimal and the names semantic.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show me a minimal design-token setup with a JSON source file and CSS custom
+      properties for colors and spacing.
+---
+
+## What it is
+
+A **design token** is a named design decision stored as data. Instead of writing
+`#2563eb` or `16px` directly in a component, you reference a name like
+`color.brand.primary` or `space.4`. The token holds the value once; everything else
+points at the name. Tokens are deliberately **platform-agnostic** — the same
+`color.brand.primary` can compile to a CSS variable for web, a Swift constant for iOS,
+and an XML resource for Android.
+
+## The analogy
+
+Think of tokens as a brand's **vocabulary**. A brand doesn't say "use the blue that's
+roughly the color of a clear sky at noon" in every conversation — it coins a word,
+"brand blue," and everyone uses that word. When the brand later decides brand blue
+should be a touch darker, they redefine the word once and every sentence that used it
+updates automatically. Hardcoded values are like describing the color from scratch
+every time: tedious, inconsistent, and impossible to change globally.
+
+## Why it matters
+
+- **Single source of truth.** A value lives in exactly one place. Change it there and
+  every consumer updates. No more grepping for `#2563eb` across forty files.
+- **Indirection enables change.** Components depend on a *name*, not a *value*. That
+  layer of indirection is what makes theming, rebranding, and dark mode possible
+  without touching component code.
+- **Design-dev handoff.** Figma variables map one-to-one to tokens. Designers and
+  engineers speak the same vocabulary, so "make the radius bigger" is a one-line edit
+  rather than a hunt-and-replace.
+- **Cross-platform consistency.** One source compiles to many targets, so web and
+  native can't drift apart.
+
+## How it works
+
+Author the decisions as data. Here a small JSON token file:
+
+```json
+{
+  "color": {
+    "brand": { "primary": "#2563eb", "primaryHover": "#1d4ed8" },
+    "neutral": { "0": "#ffffff", "900": "#0f172a" }
+  },
+  "space": { "1": "4px", "2": "8px", "4": "16px", "6": "24px" },
+  "radius": { "sm": "4px", "md": "8px", "lg": "12px" },
+  "font": { "size": { "sm": "0.875rem", "base": "1rem", "lg": "1.25rem" } }
+}
+```
+
+On the web, the tokens become CSS custom properties on `:root`:
+
+```css
+:root {
+  --color-brand-primary: #2563eb;
+  --color-brand-primary-hover: #1d4ed8;
+  --space-4: 16px;
+  --radius-md: 8px;
+  --font-size-base: 1rem;
+}
+```
+
+In Tailwind v4 you register them with `@theme`, which generates utilities so you never
+re-hardcode a value:
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #2563eb;
+  --radius-md: 8px;
+  --spacing-4: 16px;
+}
+```
+
+```tsx
+// Reads tokens via generated utilities, not literals
+<button className="rounded-md bg-brand px-4 py-2 text-base text-white">
+  Save
+</button>
+```
+
+## Real-world examples
+
+- **Tailwind v4** treats its `@theme` block as the token layer; every utility resolves
+  to a CSS variable.
+- **shadcn/ui** ships semantic tokens (`--background`, `--foreground`, `--primary`) you
+  override per project.
+- **Radix Colors** publishes carefully tuned color scales designed to be consumed as
+  tokens.
+- **Material Design 3** formalizes color/type/shape tokens with reference and system
+  layers.
+- **Style Dictionary** (Amazon) is the canonical build tool that turns one JSON source
+  into CSS, Swift, Android, and more.
+- **GitHub Primer** maintains a public, versioned token set powering all of GitHub.
+
+## When to reach for it (and when not)
+
+Reach for tokens the moment a value appears in **more than a couple of places** or the
+moment **theming, dark mode, or rebranding** is on the horizon. Skip the ceremony for a
+genuine one-off — a throwaway prototype or a single static page gains nothing from the
+indirection and pays a small readability tax.
+
+## Pitfalls
+
+- **Token explosion.** Minting a token for every pixel produces hundreds of names
+  nobody remembers. Keep scales small and intentional.
+- **Leaking primitives into components.** Components should read *semantic* tokens, not
+  raw values like `color.blue.500` — see token tiers for why.
+- **Stale duplicates.** If the JSON source and the CSS aren't generated from one
+  pipeline, they drift. Automate the transform.
+- **Contrast blind spots.** A token value that reads well in light mode may fail
+  contrast in dark mode. Validate accessible pairs, not just individual values.

@@ -1,0 +1,90 @@
+---
+slug: word-stagger
+title: Word Stagger
+pillar: motion-animation
+category: text-motion
+subcategory: word-stagger
+tags: [stagger, words, fade, rise, reveal]
+summary: A line of text splits into words that fade and rise into place one after another using a staggered child animation.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: word-stagger
+images: { cover: "", gallery: [] }
+whatItIs: A reveal where a sentence is split into individual word spans, each animated from a faded, slightly lowered state into place with a small delay between words via staggerChildren.
+whereToUse:
+  - Headlines and hero copy that should feel composed and intentional
+  - Section intros revealed on scroll into view
+  - Quote or testimonial reveals where pacing adds weight
+whenNotToUse:
+  - Dense body text where many words create distracting motion
+  - UI that needs to appear instantly on first paint
+related: [stagger-children, kinetic-typography, typewriter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Split a sentence into words and stagger each one in with a fade and
+      upward rise using Framer Motion staggerChildren on a parent container.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Framer Motion WordStagger component. Split the text on
+      spaces into word spans. A parent motion.span uses variants with
+      transition staggerChildren: 0.08 and delayChildren: 0.1. Each child
+      animates from opacity 0, y: 12 to opacity 1, y: 0 with a spring or an
+      easeOut tween (~0.4s). Keep words as inline-block so y transforms work.
+      Preserve spacing between words. Pass the whole string to aria-label.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a staggered word reveal. Map over the words array and render
+      each as a motion.span child of a motion container. Use the parent
+      "show" variant to drive staggerChildren so you do not hand-compute
+      per-word delays. Animate y and opacity. Explain why each span needs
+      display: inline-block and a trailing non-breaking space for spacing.
+  - tool: gemini
+    variant: production
+    body: |
+      Production WordStagger with whileInView so it triggers on scroll, with
+      viewport once: true. Props: text, stagger, distance. Under
+      prefers-reduced-motion, set distance to 0 and stagger to 0 so words
+      just fade. Provide TypeScript types and memoize the split. Ensure the
+      animated spans are aria-hidden and the parent carries the readable label.
+  - tool: v0
+    variant: detailed
+    body: |
+      Hero headline where each word fades and rises in sequence. Framer
+      Motion, Tailwind text-4xl font-semibold. Use a container variant with
+      staggerChildren and word children animating y: 16 -> 0, opacity 0 -> 1.
+      Include a reduced-motion fallback that fades all words together.
+  - tool: generic
+    variant: minimal
+    body: |
+      Split text into words and animate each one in with a short delay
+      between words, fading and rising into place.
+---
+
+## How it works
+
+The sentence is split into an array of words, each rendered as an `inline-block` child span. A parent container holds two variants (`hidden`/`show`); the parent's `show` transition sets `staggerChildren`, so Framer Motion automatically offsets each child's start by a fixed gap. Every word animates from `opacity: 0, y: 12` to `opacity: 1, y: 0`. Because the stagger lives on the parent, you never compute per-word delays manually — adding or removing words just works.
+
+## Build it
+
+```tsx
+const parent = { show: { transition: { staggerChildren: 0.08 } } };
+const word = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } };
+
+<motion.span variants={parent} initial="hidden" animate="show" aria-label={text}>
+  {text.split(" ").map((w, i) => (
+    <motion.span key={i} variants={word} className="inline-block" aria-hidden>
+      {w}&nbsp;
+    </motion.span>
+  ))}
+</motion.span>
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, drop `y` to `0` and stagger to `0` so words simply fade in together.
+- **Accessibility:** keep the full sentence in `aria-label` on the parent and mark the word spans `aria-hidden`, so screen readers read a clean sentence rather than fragmented words.
+- Words must be `inline-block` for the `y` transform to apply, and add a trailing `&nbsp;` so spacing survives the split.

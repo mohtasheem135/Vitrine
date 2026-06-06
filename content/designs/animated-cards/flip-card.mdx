@@ -1,0 +1,132 @@
+---
+slug: flip-card
+title: Flip Card
+pillar: sections-blocks
+category: animated-cards
+subcategory: flip-card
+tags: [flip, 3d, framer-motion, hover, backface]
+summary: A card that rotates on its Y axis to reveal a back face on hover or focus, with a reduced-motion fallback that cross-fades instead.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: flip-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-faced card where the front and back are stacked in 3D and a rotateY of 180 degrees flips between them on hover or focus. Backface-hidden keeps the hidden face from showing through mid-flip.
+whereToUse:
+  - Stat or feature cards that reveal detail on the back
+  - Team cards flipping to show a bio or links
+  - Pricing or product tiles with a secondary call to action
+whenNotToUse:
+  - When the back content must always be visible or readable by default
+  - Touch-only contexts where hover-driven flips are hard to trigger
+related: [tilt-card, expanding-card, glow-border-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion flip card with a front and back face.
+      Rotate the inner wrapper rotateY to 180 on hover and focus, use backface-hidden
+      and perspective. Add a prefers-reduced-motion fallback that cross-fades the
+      faces instead of flipping.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a FlipCard component in React with Tailwind and framer-motion. A
+      perspective wrapper holds an inner motion element with transform-style
+      preserve-3d that animates rotateY between 0 and 180 based on hover or focus
+      state. Front and back are absolutely stacked, each with backface-hidden, and
+      the back is pre-rotated 180. Make it keyboard focusable with tabIndex and
+      flip on focus too. Use useReducedMotion to swap the flip for an opacity
+      cross-fade so motion-sensitive users still get both faces.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + framer-motion flip card and explain the mechanic. The outer
+      element sets perspective, the inner element uses transform-style preserve-3d
+      and animates rotateY from 0 to 180 when flipped. Both faces are stacked and
+      use backface-hidden so only the front-facing side renders. Trigger the flip
+      on hover and focus for keyboard users. When prefers-reduced-motion is reduced,
+      replace the 3D rotation with a simple opacity cross-fade between the faces.
+  - tool: gemini
+    variant: production
+    body: |
+      Production FlipCard in TypeScript for a React/Tailwind system. Controlled
+      flipped state toggled on hover and focus, perspective wrapper, inner motion
+      element with preserve-3d animating rotateY 0 to 180. Front and back stacked
+      absolutely with backface-hidden, back pre-rotated 180. Keyboard accessible
+      with focus styles and flip on focus. useReducedMotion swaps to an opacity
+      cross-fade for accessibility. Dark-mode tokens and semantic markup.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a flip card with a front and back face. Tailwind, dark-mode,
+      rounded-2xl with shadow. framer-motion rotateY 0 to 180 on hover and focus,
+      perspective wrapper, backface-hidden faces. Reduced-motion safe with a
+      cross-fade fallback. Show a stat on the front and detail on the back.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a card that flips on its Y axis to show a back face on hover or focus,
+      with backface-hidden faces. Under prefers-reduced-motion, cross-fade the faces
+      instead of flipping.
+---
+
+## What it is
+
+The Flip Card stacks a front and back face in 3D and animates `rotateY` between 0 and 180 degrees on hover or focus. A perspective wrapper gives the rotation depth, and `backfaceVisibility: hidden` ensures only the forward-facing side is visible through the flip.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
+
+export function FlipCard() {
+  const reduce = useReducedMotion();
+  const [flipped, setFlipped] = useState(false);
+
+  const faceBase =
+    "absolute inset-0 grid place-items-center rounded-2xl border border-zinc-200 p-6 text-center dark:border-zinc-800";
+
+  return (
+    <div className="grid place-items-center p-10" style={{ perspective: 1000 }}>
+      <motion.div
+        tabIndex={0}
+        onHoverStart={() => setFlipped(true)}
+        onHoverEnd={() => setFlipped(false)}
+        onFocus={() => setFlipped(true)}
+        onBlur={() => setFlipped(false)}
+        animate={reduce ? undefined : { rotateY: flipped ? 180 : 0 }}
+        transition={{ duration: 0.5, ease: "easeInOut" }}
+        style={{ transformStyle: "preserve-3d" }}
+        className="relative h-48 w-72 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
+        <div
+          className={`${faceBase} bg-white shadow-sm dark:bg-zinc-900`}
+          style={{ backfaceVisibility: "hidden", opacity: reduce && flipped ? 0 : 1 }}
+        >
+          <span className="text-3xl font-bold text-zinc-900 dark:text-zinc-50">98%</span>
+        </div>
+        <div
+          className={`${faceBase} bg-indigo-600 text-white shadow-sm`}
+          style={{
+            backfaceVisibility: "hidden",
+            transform: reduce ? "none" : "rotateY(180deg)",
+            opacity: reduce && !flipped ? 0 : 1,
+          }}
+        >
+          <p className="text-sm">Customer satisfaction across all plans this quarter.</p>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+```
+
+## Tips
+
+- Under `useReducedMotion`, skip the `rotateY` animation and toggle each face's `opacity` so motion-sensitive users get a calm cross-fade instead of a spin.
+- Every face needs `backfaceVisibility: hidden`, and the back must be pre-rotated 180 degrees so it reads correctly once flipped.
+- Flip on `focus`/`blur` as well as hover so keyboard users can reach the back face; give the card a visible focus ring.
+- Lock a fixed height on the card so the absolutely positioned faces have a stable box and the layout never jumps.

@@ -1,0 +1,181 @@
+---
+slug: type-safety-patterns
+title: Type-Safety Patterns
+pillar: frontend-architecture
+category: robustness-quality
+subcategory: type-safety-patterns
+tags: [typescript, type-safety, discriminated-unions, parsing, correctness]
+summary: Techniques that use the type system to prevent whole classes of bugs by making invalid states impossible to construct.
+difficulty: advanced
+stack: [react, typescript]
+preview: type-safety-patterns
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of TypeScript techniques such as discriminated unions, branded types, and parse-don't-validate that encode invariants into types so the compiler rejects invalid states before they can run.
+whereToUse:
+  - Modeling async and request states so loading, error, and data never coexist wrongly
+  - Validating external data at boundaries and carrying the parsed type inward
+  - Domain values like ids and money that should never be mixed up by their primitive type
+whenNotToUse:
+  - Tiny scripts or prototypes where the modeling overhead outweighs the payoff
+  - Forcing exhaustive unions onto data that is genuinely unstructured
+  - Adding branded types to values that never get confused in practice
+related: [form-architecture, error-boundaries, testing-strategy]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain making impossible states unrepresentable in TypeScript and model an async
+      fetch as a discriminated union with exhaustive switch handling.
+  - tool: claude
+    variant: detailed
+    body: |
+      Demonstrate type-safety patterns in TypeScript for a React app.
+      - A discriminated union RemoteData for idle, loading, success, error and a switch
+        with an assertNever exhaustiveness check.
+      - Branded types for UserId and OrderId so they cannot be swapped.
+      - Parse-don't-validate at an API boundary with Zod returning a typed value.
+      Explain how each pattern removes a class of bug at compile time.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach type-driven design in TypeScript. Cover discriminated unions for state,
+      the parse-don't-validate principle, branded nominal types, and making impossible
+      states unrepresentable. Contrast a loose interface with optional fields against a
+      tight union and show why the union prevents bugs.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide to type safety in a React + TypeScript codebase. Include
+      strict compiler flags, parsing untrusted input at boundaries with Zod, modeling
+      domain state as discriminated unions with exhaustiveness checks, branded ids, and
+      how these reduce runtime defensive checks. Add a short review checklist.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit my TypeScript for unsafe patterns. Replace boolean soup like isLoading plus
+      isError plus data with a discriminated union, add assertNever exhaustiveness to the
+      switches, parse external responses with Zod at the boundary, and brand id types.
+      Report each impossible state you eliminated.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a TypeScript discriminated union for async data with success and error
+      variants and an exhaustive switch that the compiler enforces.
+---
+
+## What it is
+
+**Type-safety patterns** are deliberate ways of structuring TypeScript so the compiler
+catches bugs that would otherwise surface at runtime. The unifying idea is **make
+impossible states unrepresentable**: instead of a type that can express nonsense (data
+present *and* an error *and* still loading), you design types that can only describe
+valid configurations. Core techniques include **discriminated unions** for state,
+**branded types** for nominal distinctions, and **parse-don't-validate** for trusting
+external data exactly once at the boundary.
+
+## The analogy — guardrails and a one-way valve
+
+Types are the **guardrails** on a mountain road: you do not need to remember to avoid the
+cliff because the rail makes driving off it impossible. **Parse-don't-validate** is a
+**one-way valve** at the edge of your system — water is checked once as it enters, and
+past the valve everything downstream can assume it is clean. A `validate` function only
+*looks* at the water and waves it through; a `parse` function transforms it into a new,
+guaranteed-clean form that the type system then tracks for you.
+
+## Why it matters
+
+The principle is **shift left taken to its limit** — bugs caught by the compiler never
+ship. A discriminated union eliminates the "boolean soup" of `isLoading`, `isError`, and
+maybe-`data` that produces flicker and crashes when the flags contradict each other.
+**Parse-don't-validate** (coined by Alexis King) means you stop sprinkling defensive
+`if (user.email)` checks everywhere: you parse once, and the type proves the field
+exists from then on. Branded types stop you passing a `ProductId` where a `UserId`
+belongs — a bug invisible to plain `string` typing.
+
+## How it works
+
+A discriminated union models async state so the variants cannot overlap, and
+`assertNever` forces you to handle every case:
+
+```ts
+type RemoteData<T> =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "success"; data: T }
+  | { status: "error"; error: Error };
+
+function assertNever(x: never): never {
+  throw new Error(`Unhandled variant: ${JSON.stringify(x)}`);
+}
+
+function render(state: RemoteData<User>): string {
+  switch (state.status) {
+    case "idle": return "Start";
+    case "loading": return "Loading…";
+    case "success": return state.data.name; // data only exists here
+    case "error": return state.error.message; // error only exists here
+    default: return assertNever(state); // compile error if a case is added and missed
+  }
+}
+```
+
+**Parse-don't-validate** turns untrusted input into a trusted, typed value at the edge:
+
+```ts
+import { z } from "zod";
+
+const userSchema = z.object({ id: z.string(), name: z.string(), email: z.string().email() });
+type User = z.infer<typeof userSchema>;
+
+async function fetchUser(id: string): Promise<User> {
+  const res = await fetch(`/api/users/${id}`);
+  return userSchema.parse(await res.json()); // unknown JSON in, typed User out
+}
+// Past this point, no code re-checks that email exists — the type guarantees it.
+```
+
+**Branded types** give nominal identity to structurally identical primitives:
+
+```ts
+type Brand<T, B> = T & { readonly __brand: B };
+type UserId = Brand<string, "UserId">;
+type OrderId = Brand<string, "OrderId">;
+
+const asUserId = (s: string) => s as UserId;
+
+function loadUser(id: UserId) {/* ... */}
+loadUser(asUserId("u_1")); // ok
+// loadUser("o_9" as OrderId); // compile error: OrderId is not a UserId
+```
+
+## Real-world examples
+
+**Zod** (and **Valibot**, **ArkType**) embody parse-don't-validate by returning a typed
+value from `parse`, so the schema and the type are one. **Redux Toolkit** and **XState**
+model state as discriminated unions / explicit states. **tRPC** propagates types from
+server procedures to the client, removing a whole layer of API drift. TypeScript's own
+`--strict`, `exhaustiveness` via `never`, and `satisfies` operator are the language-level
+tools, and **TanStack Query**'s `status` field is a real-world discriminated union you
+already consume.
+
+## When to reach for it (and when not)
+
+Reach for discriminated unions whenever a value moves through phases (requests, wizards,
+connections) and for parsing at every system boundary — APIs, `localStorage`, URL
+params, env vars. Use branded types for ids and units that get mixed up in practice.
+Hold back on tiny scripts where the modeling cost outweighs the bug it prevents, and do
+not force rigid unions onto data that is genuinely free-form — there the type should
+honestly say `unknown` and be parsed.
+
+## Pitfalls
+
+- **Validating instead of parsing.** A boolean `isValidUser(x)` does not change `x`'s
+  type, so you keep re-checking. Return a parsed, narrowed value instead.
+- **Non-discriminated unions.** Without a shared literal `kind`/`status` tag, TypeScript
+  cannot narrow the union and the safety evaporates.
+- **Escaping with `as` and `any`.** Casting past the compiler reintroduces exactly the
+  bugs you set out to prevent; reserve `as` for branding and tested boundaries.
+- **Missing exhaustiveness.** A `switch` without an `assertNever` default silently lets a
+  new variant go unhandled when the union grows.

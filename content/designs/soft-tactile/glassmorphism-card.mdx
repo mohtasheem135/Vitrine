@@ -1,0 +1,134 @@
+---
+slug: glassmorphism-card
+title: Glassmorphism Card
+pillar: design-styles
+category: soft-tactile
+subcategory: glassmorphism
+tags: [glass, blur, card, frosted, translucent]
+summary: A frosted-glass card — translucent fill, backdrop blur, thin light border — that floats over a colorful background.
+difficulty: beginner
+stack: [react, tailwind]
+preview: glassmorphism-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A surface treatment using semi-transparent background, `backdrop-blur`, and a subtle 1px light border to mimic frosted glass.
+whereToUse:
+  - Overlays and modals on vivid/gradient backgrounds
+  - Hero cards, pricing tiers, notification panels
+  - Music/media players and dashboards
+whenNotToUse:
+  - Over plain white/flat backgrounds (the effect disappears)
+  - Text-heavy content where contrast/readability matters
+  - Low-end devices where backdrop-blur is costly
+related: [animated-gradient-border, spotlight-card, aurora-background]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Tailwind glassmorphism card: bg-white/10, backdrop-blur-xl,
+      rounded-2xl, a thin white/20 border, and a soft shadow, placed over a
+      colorful mesh gradient so the frost is visible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full glassmorphism hero section over a vivid mesh gradient.
+      - Large frosted panel bg-white/10, backdrop-blur-xl, border border-white/20,
+        rounded-2xl, layered shadow-xl for depth.
+      - Faint top highlight gradient from white/15 to transparent.
+      - White heading and white/70 subcopy, with an internal scrim behind text so
+        it stays legible over busy areas.
+      - A translucent CTA and a couple of smaller glass info chips floating nearby.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable GlassCard component (React + Tailwind). It should:
+      - Use bg-white/10 + backdrop-blur-xl + border border-white/20, rounded-2xl.
+      - Expose props for blur amount and tint; layered shadow token for depth.
+      - Add a faint top highlight (gradient from white/15 to transparent).
+      - Accept children and className; work in both light and dark contexts.
+      Include a demo wrapper with a vivid mesh-gradient background.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production glassmorphism design-token system in React +
+      TypeScript + Tailwind. Colors: fill rgba(255,255,255,0.1), stroke
+      rgba(255,255,255,0.2), highlight rgba(255,255,255,0.15), scrim
+      rgba(0,0,0,0.25), text white and white/70. Type scale 14/16/20/32,
+      4-point spacing, radius 16, elevation layered shadow plus blur token.
+      Provide recipes for card, panel, button, input. Graceful degradation:
+      detect backdrop-filter support and fall back to a solid translucent color.
+      A11y: internal scrim for WCAG AA text contrast, visible focus ring; document
+      backdrop-blur performance caveats.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a glassmorphism buttons and inputs gallery over a vivid mesh
+      gradient. Show primary, secondary, and ghost buttons as frosted white/10
+      pills with white/20 borders and a soft glow, plus hover and disabled states.
+      Include text, email, and search inputs as translucent frosted fields with
+      white/40 placeholders and a brightening white/30 focus border. Rounded-2xl,
+      white labels with a scrim for legibility, all states visible.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the Pricing section to glassmorphism.
+      Keep tier data and layout but place tiers over a vivid mesh gradient as
+      frosted white/10 cards with white/20 borders, rounded-2xl, and backdrop-blur.
+      Add a scrim behind the price text for contrast and give the featured tier a
+      brighter border and stronger glow. Reuse existing buttons, only swapping
+      classes; do not change data or routing.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, create a login screen in the glassmorphism style. Center a frosted
+      white/10 auth card with a white/20 border, backdrop-blur-xl, and rounded-2xl
+      over a colorful mesh-gradient background. Email and password fields are
+      translucent frosted inputs with white/40 placeholders and a brightening
+      focus border; the sign-in button is a frosted glass pill. Add a scrim behind
+      text for AA contrast, white heading, accessible labels and focus states.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a glassmorphism card: a semi-transparent fill with backdrop blur, a
+      thin light border, and a soft shadow, floating over a colorful gradient with
+      a faint top highlight and a scrim behind any text for legibility.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix glassmorphism with a "dark smoked glass" twist: instead of white frost
+      over bright color, use bg-black/30, a white/10 hairline border, and a strong
+      backdrop-blur over a deep neon-on-charcoal background. Keep the layered
+      shadow and top highlight but make it feel like tinted smoked glass, with
+      white text and a subtle inner glow.
+---
+
+## How it works
+
+Glassmorphism layers three things: a **translucent fill** (`bg-white/10`), a
+**backdrop blur** that frosts whatever is behind it, and a **hairline border**
+(`border-white/20`) plus soft shadow to lift it off the page. It only reads as
+"glass" when there is something colorful behind it to blur.
+
+```tsx
+<div className="rounded-2xl border border-white/20 bg-white/10 p-6
+                shadow-xl backdrop-blur-xl">
+  <h3 className="text-lg font-semibold text-white">Frosted panel</h3>
+  <p className="mt-1 text-sm text-white/70">
+    Translucent fill + backdrop blur + light border.
+  </p>
+</div>
+```
+
+## Tips
+
+- Pair with a **mesh or aurora gradient** background so the blur has color to work with.
+- Add a subtle top highlight: `bg-gradient-to-b from-white/15 to-transparent`.
+- Watch readability — add an internal scrim if text sits over busy areas.
+- `backdrop-blur` is GPU-heavy; avoid animating it.
+
+## Applying it across surfaces
+- **Hero:** A large frosted panel over a mesh gradient carries the headline, with a scrim keeping text legible.
+- **Cards:** Translucent white/10 tiles with hairline borders that frost whatever colorful content sits behind them.
+- **Buttons & inputs:** Frosted glass pills and translucent fields that brighten their border on focus.
+- **Pricing / Auth:** Float glass tiers or center one frosted auth card over the gradient, brightening the featured/primary surface.

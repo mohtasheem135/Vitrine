@@ -1,0 +1,117 @@
+---
+slug: notification-card
+title: Notification Card
+pillar: sections-blocks
+category: content-cards
+subcategory: notification-card
+tags: [notification, toast, card, alert, dismiss]
+summary: A toast-style notification card with a status icon, message, and a dismiss control.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: notification-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A toast-style card that pairs a colored status icon with a title, a short message, and a dismiss button. It communicates the result of an action or a system update in a compact, self-contained surface.
+whereToUse:
+  - As a transient toast after a save or submit action
+  - In a notifications panel or activity feed
+  - As an inline status banner inside a form or dashboard
+whenNotToUse:
+  - For blocking confirmations that require a decision
+  - For long-form messages that belong in a modal or page
+related: [event-card, product-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React and Tailwind notification card with a status icon, a message, and a dismiss button. Semantic and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained notification card in React and Tailwind. Include a colored status icon (success, error, info), a bold title, a short message, and a dismiss button that hides the card via state. Use an appropriate aria live region, make it responsive, label the close button for screen readers, and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, responsive, accessible notification card using React and Tailwind. Include a status icon, a title, a message, and a dismiss button wired to state. Use role status or alert appropriately, ensure the close button is keyboard accessible and labeled, and ship a single component with realistic placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready React and TypeScript notification card styled with Tailwind. Define a typed Notification interface with a status union (success, error, warning, info), title, and message, and map status to icon and color. Handle edge cases like a missing message and dismissal, set the correct aria role per status, ensure the close button has an accessible name, and use realistic placeholder content.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek toast-style notification card in React and Tailwind with light and dark mode. Use a left status icon in a tinted circle, a bold title, a muted message, a subtle shadow, and a ghost close icon. Make it responsive, semantic, and accessible with placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible toast-style notification card with a status icon, message, and dismiss button using React and Tailwind. Single self-contained component, semantic HTML, placeholder content.
+---
+
+## What it is
+
+Notification Card is a toast-style surface that reports the outcome of an action or a system update. A tinted status icon sets the tone, a title and message carry the content, and a dismiss button lets the user clear it. Mapping each status to a role and color keeps it both expressive and accessible.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { CheckCircle2, XCircle, AlertTriangle, Info, X } from "lucide-react";
+
+type Status = "success" | "error" | "warning" | "info";
+
+interface Notification {
+  status: Status;
+  title: string;
+  message?: string;
+}
+
+const config: Record<Status, { icon: React.ElementType; tint: string }> = {
+  success: { icon: CheckCircle2, tint: "bg-emerald-100 text-emerald-600" },
+  error: { icon: XCircle, tint: "bg-rose-100 text-rose-600" },
+  warning: { icon: AlertTriangle, tint: "bg-amber-100 text-amber-600" },
+  info: { icon: Info, tint: "bg-sky-100 text-sky-600" },
+};
+
+const sample: Notification = {
+  status: "success",
+  title: "Changes saved",
+  message: "Your profile was updated successfully.",
+};
+
+export default function NotificationCard({ n = sample }: { n?: Notification }) {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
+  const { icon: Icon, tint } = config[n.status];
+
+  return (
+    <div
+      role={n.status === "error" ? "alert" : "status"}
+      className="flex max-w-sm items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+    >
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${tint}`}>
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-slate-900">{n.title}</p>
+        {n.message && <p className="mt-0.5 text-sm text-slate-500">{n.message}</p>}
+      </div>
+      <button
+        type="button"
+        onClick={() => setOpen(false)}
+        aria-label="Dismiss notification"
+        className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+```
+
+## Tips
+
+- Use `role="alert"` for errors so screen readers interrupt and announce them, and the politer `role="status"` for routine success or info messages.
+- Map each status to its own icon and tint via a config object rather than branching in markup, which keeps the component easy to extend.
+- Gotcha: a `status` live region only announces content present when it mounts. If you render the card empty and inject text later, the update may be missed; render it with the message already in place.
+- Give the dismiss button an `aria-label` and a visible focus ring so it is operable and discoverable by keyboard and screen-reader users.

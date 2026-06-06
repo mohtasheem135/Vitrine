@@ -1,0 +1,82 @@
+---
+slug: toggle-switch
+title: Toggle Switch
+pillar: motion-animation
+category: micro-interactions
+subcategory: toggle-switch
+tags: [toggle, switch, spring, knob, crossfade]
+summary: A switch whose knob slides across on a spring while the track color crossfades between states.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+images: { cover: "", gallery: [] }
+preview: toggle-switch
+whatItIs: An on/off control where a circular knob springs from one end to the other as the track background animates between off and on colors.
+whereToUse:
+  - Settings panels for boolean preferences like dark mode or notifications
+  - Inline form controls that toggle a feature on or off
+  - Mobile-style preference rows that benefit from a physical knob feel
+whenNotToUse:
+  - For actions that submit or trigger side effects rather than store state
+  - When more than two states are needed, where a segmented control fits better
+related: [button-press, checkbox-check, animated-hamburger]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React toggle switch where the knob slides with a spring and the track color crossfades from gray to green. Use framer-motion layout or x animation.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a toggle switch. The track animates backgroundColor from slate to emerald. The knob is a circle that springs from left to right by translating x, type spring stiffness 700 damping 30. Use justify-start/justify-end on the track and animate the knob, or animate x directly. Add role switch and aria-checked.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable Toggle React component in TypeScript with checked and onChange props. Track is a 52x30 rounded-full button; knob is a 24px circle. Animate the knob x from 2 to 24 with framer-motion spring stiffness 700 damping 30; animate track backgroundColor between #cbd5e1 and #10b981. role switch, aria-checked.
+  - tool: gemini
+    variant: production
+    body: |
+      Production toggle switch in framer-motion. Knob springs x left-to-right (stiffness 700 damping 30); track backgroundColor crossfades slate to emerald. Under prefers-reduced-motion drop the spring to a short tween. Use role switch, aria-checked, keyboard space/enter toggling, and animate transform only.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a toggle switch: a pill track that crossfades gray to green while a white knob springs from left to right with a bouncy settle. Show three toggles in a settings list.
+  - tool: generic
+    variant: minimal
+    body: |
+      A pill switch whose round knob springs across from off to on while the track color fades from gray to green.
+---
+
+## How it works
+
+The switch composes two synchronized animations. The knob translates along the x axis from the left edge to the right edge using a stiff `spring`, giving it a quick mechanical settle. At the same time the track's `backgroundColor` crossfades from a neutral gray to the active color. Animating the knob with `x` (a transform) keeps it on the compositor; the color tween is cheap because it animates a single property.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+import { useState } from "react";
+
+export function Toggle() {
+  const [on, setOn] = useState(false);
+  return (
+    <motion.button
+      role="switch" aria-checked={on} onClick={() => setOn((v) => !v)}
+      className="flex h-[30px] w-[52px] items-center rounded-full px-[3px]"
+      animate={{ backgroundColor: on ? "#10b981" : "#cbd5e1" }}
+      transition={{ duration: 0.2 }}
+    >
+      <motion.span
+        className="h-6 w-6 rounded-full bg-white shadow"
+        animate={{ x: on ? 22 : 0 }}
+        transition={{ type: "spring", stiffness: 700, damping: 30 }}
+      />
+    </motion.button>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, swap the knob spring for a short 120ms tween so the change is still visible without bounce.
+- Keep `damping` high (around 30) — an underdamped knob overshoots past the track edge and looks broken.
+- Pair color with the position change; color alone is not an accessible state indicator for color-blind users, so `aria-checked` matters.

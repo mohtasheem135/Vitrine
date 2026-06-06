@@ -1,0 +1,82 @@
+---
+slug: animated-hamburger
+title: Animated Hamburger
+pillar: motion-animation
+category: micro-interactions
+subcategory: animated-hamburger
+tags: [hamburger, menu, morph, rotate, icon]
+summary: A three-line menu icon whose bars rotate and shift to morph smoothly into an X.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+images: { cover: "", gallery: [] }
+preview: animated-hamburger
+whatItIs: A menu button where the top and bottom bars rotate into a cross while the middle bar fades, transforming the hamburger into a close icon.
+whereToUse:
+  - Mobile navigation triggers that open and close a drawer or sheet
+  - Compact headers where one button toggles the whole menu
+  - Off-canvas panels needing a clear open/close affordance
+whenNotToUse:
+  - On desktop layouts with room for a full visible navigation bar
+  - When the icon does not actually toggle an open/close state
+related: [toggle-switch, button-press, morph-shape]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a React hamburger button that morphs three lines into an X. Top bar rotates 45 and moves down, bottom rotates -45 and moves up, middle fades out. Use framer-motion.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an animated hamburger. Three bars stacked. On open, top bar translateY to center and rotate 45deg, bottom bar translateY to center and rotate -45deg, middle bar opacity to 0. Use framer-motion variants keyed off an open boolean, transition duration 0.3 easeInOut. Set transform-origin center and aria-expanded.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable MenuToggle React component in TypeScript with open and onClick. Three 2px bars, 24px wide, 6px apart. Variants: closed leaves bars in place; open moves top y 6 rotate 45, middle opacity 0, bottom y -6 rotate -45, all over 0.3s easeInOut, transformOrigin center. aria-label Menu, aria-expanded.
+  - tool: gemini
+    variant: production
+    body: |
+      Production hamburger-to-X toggle with framer-motion variants. Top bar y+6 rotate 45, bottom y-6 rotate -45, middle opacity 0, 0.3s easeInOut, transform-origin center. Under prefers-reduced-motion crossfade between two static icons. aria-expanded, aria-label, focus ring; animate transform/opacity only.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a hamburger icon that morphs into an X: the top and bottom lines rotate diagonally to form a cross while the middle line fades. Put it in a mobile header bar.
+  - tool: generic
+    variant: minimal
+    body: |
+      A three-line menu icon that smoothly rotates its top and bottom bars into an X and fades the middle bar when toggled open.
+---
+
+## How it works
+
+Each of the three bars is an independent element driven by Framer Motion variants keyed off an `open` boolean. On open, the top bar translates down to the vertical center and rotates `45deg`; the bottom bar translates up to the same center and rotates `-45deg`; the middle bar fades to `opacity: 0`. With `transform-origin` at center and a 300ms `easeInOut`, the two outer bars cross cleanly into an X. Everything is transform/opacity, so it composites smoothly.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+import { useState } from "react";
+
+export function MenuToggle() {
+  const [open, setOpen] = useState(false);
+  const bar = "absolute left-0 h-0.5 w-6 bg-slate-900";
+  return (
+    <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}
+      className="relative h-6 w-6">
+      <motion.span className={bar} style={{ top: 4, transformOrigin: "center" }}
+        animate={open ? { top: 11, rotate: 45 } : { top: 4, rotate: 0 }}
+        transition={{ duration: 0.3, ease: "easeInOut" }} />
+      <motion.span className={bar} style={{ top: 11 }}
+        animate={{ opacity: open ? 0 : 1 }} transition={{ duration: 0.3 }} />
+      <motion.span className={bar} style={{ top: 18, transformOrigin: "center" }}
+        animate={open ? { top: 11, rotate: -45 } : { top: 18, rotate: 0 }}
+        transition={{ duration: 0.3, ease: "easeInOut" }} />
+    </button>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, crossfade between a static hamburger and a static X instead of rotating the bars.
+- Set `transform-origin: center` on the outer bars or the rotation pivots from a corner and the X drifts off-axis.
+- Translate the bars to the same vertical center before they rotate, otherwise the diagonals won't intersect and the X looks lopsided.

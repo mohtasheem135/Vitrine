@@ -1,0 +1,71 @@
+---
+slug: graph-paper
+title: Graph Paper
+pillar: visual-effects
+category: patterns-textures
+subcategory: graph-paper
+tags: [graph, grid, paper, pattern, css]
+summary: Engineering graph paper built by layering a fine grid with a bolder grid every fifth line using stacked linear-gradients.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: graph-paper
+images: { cover: "", gallery: [] }
+whatItIs: A two-scale grid where fine linear-gradient lines repeat at a small pitch and heavier lines repeat at five times that pitch, mimicking printed graph paper.
+whereToUse:
+  - Design and prototyping tool backgrounds
+  - Note-taking and sketch-style interfaces
+  - Sections that want an analog, engineered feel
+whenNotToUse:
+  - Behind dense text where two line scales add clutter
+  - When a single plain grid already communicates structure
+related: [grid-pattern, grid-lines, dot-pattern]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a CSS graph-paper background, a fine grid from linear-gradients plus a bolder grid every 5th line.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a graph-paper background by layering two grids. Use thin linear-gradients tiled with a small background-size for the fine grid, and a second pair of slightly heavier linear-gradients tiled at five times that background-size for the major lines. Make minor color, major color, and the base pitch easy to tune, keeping lines faint for readability.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Give me a reusable graph-paper CSS recipe. Stack four linear-gradients, two for fine lines at background-size 20px 20px and two heavier ones at background-size 100px 100px so a bold line lands every fifth cell. Show the to right and to bottom gradient pairs and explain how matching the major background-size to 5x the minor pitch keeps the bold lines aligned.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production graph paper themed with CSS variables. Expose --paper-bg, --line-minor, --line-major, and --cell, build minor lines tiled at var(--cell) and major lines tiled at calc(var(--cell) * 5). Add a mask vignette so the grid fades at edges, and verify both line tints keep low contrast over content for legibility across themes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React canvas section with a Tailwind graph-paper background. Layer arbitrary linear-gradient backgrounds for fine lines with bg-[size:20px_20px] and bolder lines with a 100px tile, behind slotted children. Keep both line tints faint for contrast over content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make graph paper, a fine linear-gradient grid plus a bolder grid every fifth line.
+---
+
+## How it works
+
+Two grids overlay each other. A fine grid uses thin `linear-gradient` lines tiled at a small `background-size` (say 20px). A second, slightly heavier grid uses the same `to right` and `to bottom` technique but tiles at five times the pitch (100px), so a bold rule lands on every fifth fine line. All four gradients sit on one element and paint together.
+
+## Build it
+
+```css
+.graph {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, #eef2f7 1px, transparent 1px),
+    linear-gradient(to bottom, #eef2f7 1px, transparent 1px),
+    linear-gradient(to right, #cbd5e1 1px, transparent 1px),
+    linear-gradient(to bottom, #cbd5e1 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+}
+```
+
+## Tips & gotchas
+
+- Keep the major `background-size` an exact multiple of the minor pitch so bold lines stay aligned.
+- Keep both tints low-contrast; the bold lines only need to be a step darker than the fine ones.
+- Four gradients still tile for free, so prefer a mask vignette over extra DOM layers for edge polish.

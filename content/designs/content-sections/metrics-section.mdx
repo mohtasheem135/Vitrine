@@ -1,0 +1,132 @@
+---
+slug: metrics-section
+title: Metrics Section
+pillar: sections-blocks
+category: content-sections
+subcategory: metrics-section
+tags: [metrics, kpi, stats, charts, dashboard, numbers]
+summary: A light band of KPI cards each pairing a headline number with a label and a small bar chart.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: metrics-section
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed page section that presents a row of key performance indicators as cards, each combining a large headline figure, a descriptive label, a trend delta, and a compact bar chart. It turns raw numbers into a scannable, confidence-building strip.
+whereToUse:
+  - On a marketing landing page to prove traction with growth and usage figures
+  - On a dashboard overview to summarize the most important KPIs at a glance
+  - On an investor or about page to communicate scale in one clean band
+whenNotToUse:
+  - When you have a single metric that a plain stat line would communicate better
+  - When the numbers are noisy or unverified and would erode trust rather than build it
+related: [integrations-grid, timeline-steps, team-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind metrics section. Render a heading and
+      a grid of KPI cards, each with a big number, a label, a trend delta, and a
+      tiny bar chart made from divs. Light theme, semantic section markup, one
+      column on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete metrics section in React and Tailwind on a light
+      background. Render a <section> with an intro heading, then a responsive
+      grid of four KPI cards. Each card shows a large headline number, a muted
+      label below it, a small colored trend delta, and a mini bar chart built
+      from a row of rounded bars whose heights vary. Use one column on mobile,
+      two on tablet, four on desktop. Add realistic placeholder figures and keep
+      contrast at AA.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained metrics section as a React component styled
+      with Tailwind. Show a section heading followed by a grid of stat cards,
+      each containing a bold figure, a label, a percentage change, and a compact
+      bar chart rendered from div bars. Make it responsive, collapsing to a
+      single column on small screens. Keep markup semantic with a list for the
+      cards and give the mini charts an accessible text summary.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React metrics section using Tailwind.
+      Accept a typed array of metrics with value, label, delta, and a numeric
+      series for the chart, mapping over them into cards. Use semantic section
+      and list tags, responsive grid columns, focus-visible rings on any
+      interactive parts, and aria-labels summarizing each mini chart. Handle the
+      edge case of a missing or flat series by hiding the chart cleanly. Ensure
+      AA contrast on labels and deltas.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished light-themed metrics band: crisp white cards with a soft
+      border and subtle shadow, an oversized number, a muted label, a green or
+      red trend pill, and a tidy row of rounded mini bars tinted with an accent.
+      Generous spacing, gentle hover lift. Responsive across breakpoints and
+      dark-mode friendly. Tailwind only with optional lucide-react icons.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive metrics section with KPI cards, each showing a number,
+      label, trend, and a small bar chart, stacking to one column on mobile,
+      semantic and accessible. React + Tailwind.
+---
+
+## What it is
+
+A metrics section is a band of cards that each pair a headline figure with a label and a small chart, summarizing the numbers that matter most. It compresses traction, usage, or performance into a single scannable strip that reads cleanly on any screen. Because every card shares the same shape, the section feels orderly and trustworthy even with very different units.
+
+## Build it
+
+```tsx
+import { TrendingUp } from "lucide-react";
+
+const metrics = [
+  { value: "48.2k", label: "Active users", delta: "+12%", series: [6, 9, 7, 11, 14, 12, 16] },
+  { value: "$1.9M", label: "Monthly revenue", delta: "+8%", series: [8, 7, 10, 9, 12, 13, 15] },
+  { value: "99.98%", label: "Uptime", delta: "+0.1%", series: [13, 14, 13, 15, 14, 15, 16] },
+  { value: "320ms", label: "Avg response", delta: "-6%", series: [16, 14, 13, 11, 10, 9, 8] },
+];
+
+export function MetricsSection() {
+  return (
+    <section aria-labelledby="metrics-heading" className="bg-slate-50 px-4 py-16 dark:bg-neutral-950">
+      <div className="mx-auto max-w-6xl">
+        <h2 id="metrics-heading" className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          By the numbers
+        </h2>
+        <ul className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {metrics.map((m) => {
+            const max = Math.max(...m.series);
+            return (
+              <li key={m.label} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{m.value}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+                    <TrendingUp className="h-3 w-3" aria-hidden="true" />
+                    {m.delta}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{m.label}</p>
+                <div className="mt-4 flex h-12 items-end gap-1" role="img" aria-label={`${m.label} trend over recent periods`}>
+                  {m.series.map((v, i) => (
+                    <span key={i} className="flex-1 rounded-t bg-indigo-500/80 dark:bg-indigo-400/80" style={{ height: `${(v / max) * 100}%` }} />
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use a `<ul>`/`<li>` structure so the metrics are announced as a counted list, and give each mini chart a `role="img"` with an `aria-label` summarizing the trend.
+- Keep the headline figure visually dominant — labels and deltas should be smaller and muted so the eye lands on the number first.
+- Gotcha: dividing by a max of zero produces `NaN` heights — guard with a fallback (or hide the chart) when every value in the series is zero.

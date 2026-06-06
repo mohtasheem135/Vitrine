@@ -1,0 +1,75 @@
+---
+slug: soft-shadow
+title: Soft Shadow
+pillar: visual-effects
+category: shadows-depth
+subcategory: soft-shadow
+tags: [shadow, elevation, depth, card, ui]
+summary: A large, blurred, low-opacity offset shadow that gently lifts an element off the surface without a hard edge.
+difficulty: beginner
+stack: [css, tailwind]
+preview: soft-shadow
+images:
+  cover: ""
+  gallery: []
+whatItIs: A soft shadow uses a wide blur radius and very low alpha so the penumbra fades smoothly, giving a subtle floating effect rather than a defined edge.
+whereToUse:
+  - Cards and panels that should feel gently raised
+  - Dropdowns and popovers hovering over content
+  - Buttons on hover to imply lift
+whenNotToUse:
+  - When you need crisp, graphic edges like neo-brutalism
+  - On large full-bleed sections where the blur becomes invisible noise
+related: [layered-shadow, colored-shadow, hard-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a soft shadow to my card using box-shadow 0 10px 30px rgba(0,0,0,0.12). Keep it subtle.
+  - tool: claude
+    variant: detailed
+    body: |
+      Style a card with a soft, diffused shadow. Use box-shadow 0 10px 30px rgba(0,0,0,0.12) for a gentle lift, large blur and low opacity so the edge fades smoothly. Add a slightly stronger hover state and a border-radius around 12px. Do not animate box-shadow directly for the hover.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable soft-shadow utility class. Recipe is box-shadow 0 10px 30px rgba(0,0,0,0.12) with border-radius 12px on a white card. The wide 30px blur plus 12 percent alpha produces a smooth penumbra. Show the CSS and a sample card markup.
+  - tool: gemini
+    variant: production
+    body: |
+      Define an elevation scale of soft shadows as design tokens, for example shadow-sm 0 2px 8px rgba(0,0,0,0.08), shadow-md 0 10px 30px rgba(0,0,0,0.12), shadow-lg 0 20px 50px rgba(0,0,0,0.16). Provide dark-mode variants with deeper alpha around 0.5. For a11y do not rely on shadow alone to convey state, pair it with border or contrast changes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Build a Tailwind card component with a soft shadow using shadow-lg or an arbitrary value shadow-[0_10px_30px_rgba(0,0,0,0.12)]. Rounded-xl, white background, padding p-6, and a hover lift via translate.
+  - tool: generic
+    variant: minimal
+    body: |
+      Give the element a soft drop shadow with a big blur and low opacity so it floats gently.
+---
+
+## How it works
+
+A soft shadow leans on a large blur radius and a low alpha. The vertical offset (Y) pushes the shadow down to imply a light source from above, while the wide blur spreads the penumbra so no hard edge forms. Low opacity keeps it believable on light backgrounds. Together these read as a gentle, diffuse lift.
+
+## Build it
+
+```css
+.card {
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+```
+
+```tsx
+<div className="rounded-xl bg-white p-6 shadow-[0_10px_30px_rgba(0,0,0,0.12)]">
+  Soft elevation
+</div>
+```
+
+## Tips & gotchas
+
+- Avoid animating box-shadow on hover, it repaints every frame. Transition transform or opacity, or cross-fade a pseudo-element holding the shadow.
+- In dark mode bump the alpha (around 0.4 to 0.6) since soft shadows nearly vanish on dark surfaces.
+- A11y: do not use the shadow as the only cue for focus or state, pair it with a visible border or contrast shift.

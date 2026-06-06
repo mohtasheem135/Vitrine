@@ -1,0 +1,79 @@
+---
+slug: layered-shadow
+title: Layered Shadow
+pillar: visual-effects
+category: shadows-depth
+subcategory: layered-shadow
+tags: [shadow, elevation, depth, realism, layering]
+summary: Stack several shadows at increasing blur and offset to mimic how real light scatters, producing far more believable depth than a single shadow.
+difficulty: intermediate
+stack: [css, tailwind]
+images:
+  cover: ""
+  gallery: []
+preview: layered-shadow
+whatItIs: A layered shadow combines multiple box-shadow values in one rule, each with a larger offset and blur, so close shadows stay sharp while distant ones diffuse, matching natural penumbra falloff.
+whereToUse:
+  - High-fidelity cards and modals where realism matters
+  - Hero elements that need to feel physically raised
+  - Design systems defining premium elevation tokens
+whenNotToUse:
+  - On flat or brutalist designs that want a single graphic edge
+  - When many shadowed nodes hurt paint performance on low-end devices
+related: [soft-shadow, colored-shadow, inner-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Give my card a layered shadow stacking 0 1px 2px, 0 2px 4px, 0 4px 8px and 0 8px 16px rgba black at low alpha.
+  - tool: claude
+    variant: detailed
+    body: |
+      Apply a realistic layered shadow to a card by stacking several box-shadow values, for example 0 1px 2px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.06), 0 4px 8px rgba(0,0,0,0.06), 0 8px 16px rgba(0,0,0,0.06). Close layers stay crisp, far layers diffuse. Keep each alpha low so they sum naturally.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable layered-shadow class. Recipe stacks four shadows in one box-shadow 0 1px 2px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.06), 0 4px 8px rgba(0,0,0,0.06), 0 8px 16px rgba(0,0,0,0.06). Explain why doubling offset and blur per layer reads as smooth falloff. Show CSS and markup.
+  - tool: gemini
+    variant: production
+    body: |
+      Build an elevation token system where each level is a stack of shadows, level 1 through level 5 doubling offsets (1/2/4/8/16). Provide dark-mode variants raising alpha to about 0.5 per layer. For a11y note that elevation must not be the only signal, also change border or background.
+  - tool: v0
+    variant: detailed
+    body: |
+      Build a Tailwind card with a layered shadow via an arbitrary value shadow-[0_1px_2px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_8px_16px_rgba(0,0,0,0.06)]. Rounded-xl, white, p-6.
+  - tool: generic
+    variant: minimal
+    body: |
+      Stack several drop shadows with growing offset and blur on one element for realistic depth.
+---
+
+## How it works
+
+One light source casts a shadow that is sharp near the object and softer farther away. A single box-shadow cannot capture that gradient, so we stack several. Each layer roughly doubles the offset and blur (1, 2, 4, 8...) while keeping alpha low. The near layers define the edge, the far layers add ambient spread, and they sum into a smooth, physically plausible falloff.
+
+## Build it
+
+```css
+.card {
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 2px 4px rgba(0, 0, 0, 0.06),
+    0 4px 8px rgba(0, 0, 0, 0.06),
+    0 8px 16px rgba(0, 0, 0, 0.06);
+}
+```
+
+```tsx
+<div className="rounded-xl bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_8px_16px_rgba(0,0,0,0.06)]">
+  Layered elevation
+</div>
+```
+
+## Tips & gotchas
+
+- Keep per-layer alpha low (around 0.06) so four or five layers do not stack into a muddy block.
+- Avoid animating these on hover, repainting many shadow layers is costly. Swap a pre-rendered pseudo-element or animate transform instead.
+- A11y: pair elevation with a contrast or border change so users who cannot perceive the shadow still get the hierarchy.

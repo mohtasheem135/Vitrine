@@ -1,0 +1,96 @@
+---
+slug: atomic-design
+title: Atomic Design
+pillar: frontend-architecture
+category: component-architecture
+subcategory: atomic-design
+tags: [architecture, components, structure, design-system, methodology]
+summary: A methodology that organizes UI into atoms → molecules → organisms → templates → pages for a scalable component system.
+difficulty: intermediate
+stack: [react, design-system]
+preview: atomic-design
+images:
+  cover: ""
+  gallery: []
+whatItIs: Brad Frost's mental model for composing interfaces from the smallest reusable parts up to full pages.
+whereToUse:
+  - Building or organizing a design system
+  - Large apps needing consistent, reusable components
+  - Aligning design and engineering vocabulary
+whenNotToUse:
+  - Tiny projects where the ceremony outweighs the benefit
+  - When it's applied dogmatically and slows delivery
+related: [bento-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain Atomic Design and propose a React folder structure with
+      atoms/molecules/organisms/templates/pages, with 2 example components per
+      level for a typical SaaS app.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Design a component architecture for a React + TypeScript app using Atomic
+      Design. Define each level (atoms, molecules, organisms, templates, pages)
+      with concrete examples, a folder structure, import/dependency rules
+      (atoms never import organisms), and how design tokens flow through. Show how
+      a Button (atom) composes into a SearchBar (molecule) into a Header (organism).
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for adopting Atomic Design in a large React +
+      TypeScript codebase: directory layout, naming, dependency direction
+      enforcement (lint rules), Storybook organization by level, token strategy,
+      and a migration plan from an existing flat components/ folder. Include
+      pitfalls (over-abstraction, ambiguous "molecule vs organism") and how to avoid them.
+---
+
+## The analogy
+
+Borrow it from chemistry, which is exactly where the name comes from. **Atoms** are indivisible (a button, an input). They bond into **molecules** (a search field is an input atom + a button atom). Molecules assemble into **organisms** (a header). Organisms arrange into **templates** (the page skeleton), and templates filled with real content become **pages**. Just as you can't split a hydrogen atom and still call it chemistry, you don't break a `Button` into smaller UI parts — it's the floor.
+
+## Why it matters
+
+The pattern is three principles wearing a costume:
+
+- **Single responsibility** — each level does one job at one scale, so a `Button` never knows about page layout.
+- **Composition over duplication** — you build big things by combining small ones, so fixing an atom ripples everywhere it's used (a single source of truth, especially with design tokens).
+- **Dependency direction** — lower levels never import higher ones; data and tokens flow strictly downward. This keeps primitives reusable and prevents the tangled import graph that makes refactors terrifying.
+
+## How it works
+
+Atomic Design organizes components by composition level:
+
+- **Atoms** — primitives: button, input, label, icon.
+- **Molecules** — small groups of atoms: a search field (input + button).
+- **Organisms** — distinct sections: a header, a product card grid.
+- **Templates** — page-level layout with placeholder content.
+- **Pages** — templates filled with real data.
+
+The key rule is **dependency direction**: lower levels never import higher ones.
+Atoms know nothing about organisms; data and tokens flow downward.
+
+```
+components/
+  atoms/        Button, Input, Icon
+  molecules/    SearchBar, FormField
+  organisms/    Header, PricingGrid
+  templates/    DashboardLayout
+app/            pages compose templates with data
+```
+
+## Real-world examples
+
+Brad Frost coined Atomic Design in 2013 and it quietly became the mental model behind most design systems. Storybook's sidebar is organized this way; mature systems like Shopify Polaris and Atlassian's Design System ship clearly tiered primitives → patterns → page templates. In a modern React app, libraries like `shadcn/ui` or Radix give you the **atoms**, you compose them into **molecules/organisms** in your own codebase, and Next.js routes are effectively the **pages** that wire templates to data.
+
+## When to reach for it (and when not)
+
+Reach for it on any non-trivial app or shared design system where reuse and consistency matter. Skip the ceremony on a tiny landing page or a prototype — a flat `components/` folder is fine until the duplication actually hurts.
+
+## Pitfalls
+
+- **Bikeshedding "molecule vs organism."** The boundary is subjective; teams burn hours debating it. Treat the levels as a guide, not a religion, and optimize for clarity.
+- **Over-categorizing too early.** Promoting everything into rigid tiers before you feel the pain adds friction. Let structure emerge.
+- **Unenforced dependency direction.** Without a lint rule (e.g. `eslint-plugin-boundaries`), someone *will* import an organism into an atom and the graph rots.
+- **Templates vs routing overlap.** In framework routers (Next.js App Router), "templates" and "pages" already exist as files — don't build a parallel abstraction that fights the framework.

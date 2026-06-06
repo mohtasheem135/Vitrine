@@ -1,0 +1,77 @@
+---
+slug: button-press
+title: Button Press
+pillar: motion-animation
+category: micro-interactions
+subcategory: button-press
+tags: [button, press, tap, spring, feedback]
+summary: A button that scales down when pressed and springs back on release for tactile feedback.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: button-press
+images: { cover: "", gallery: [] }
+whatItIs: A press interaction where the button briefly shrinks under the pointer and springs back to its resting size on release.
+whereToUse:
+  - Primary call-to-action buttons that need a satisfying tap response
+  - Icon buttons in toolbars and mobile interfaces
+  - Any clickable control where tactile confirmation improves perceived responsiveness
+whenNotToUse:
+  - On dense lists where dozens of items would animate at once and distract
+  - For destructive actions that should feel deliberate rather than playful
+related: [ripple, toggle-switch, magnetic-button]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a React button that scales to 0.95 on whileTap and springs back on release using framer-motion. Keep it small and tactile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a framer-motion button component. Use whileTap with scale 0.95 and whileHover with scale 1.03. Spring back with transition type spring, stiffness 400, damping 17. Tailwind for styling, rounded-lg, px-5 py-2.5. The press must feel snappy, not floaty.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable PressButton React component with props children, onClick, and variant. Use framer-motion motion.button. whileTap scale 0.95, whileHover scale 1.03, transition spring stiffness 400 damping 17 mass 0.8. Export it typed with TypeScript.
+  - tool: gemini
+    variant: production
+    body: |
+      Production framer-motion press button. whileTap scale 0.95, spring stiffness 400 damping 17. Wrap in prefers-reduced-motion check that disables the scale. Ensure focus-visible ring for keyboard a11y, animate transform only for GPU compositing, and keep type button.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a press animation: a button that shrinks to scale 0.95 on tap and springs back with a bouncy spring (stiffness 400, damping 17). Include a small grid of three button sizes demonstrating the effect.
+  - tool: generic
+    variant: minimal
+    body: |
+      One button that scales down to 0.95 when held and springs back when released, with a quick bouncy feel.
+---
+
+## How it works
+
+The press effect is a single transform: the button scales to `0.95` while the pointer is held, then springs back to `1` on release. Framer Motion makes this declarative with `whileTap`, and a `spring` transition gives the release its tactile overshoot. Because only `transform: scale()` changes, the animation runs entirely on the compositor and never triggers layout.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+
+export function PressButton({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.button
+      type="button"
+      whileHover={{ scale: 1.03 }}
+      whileTap={{ scale: 0.95 }}
+      transition={{ type: "spring", stiffness: 400, damping: 17 }}
+      className="rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white focus-visible:ring-2"
+    >
+      {children}
+    </motion.button>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Honor `prefers-reduced-motion`: gate the scale so reduced-motion users get an instant color or opacity change instead of movement.
+- Tune `damping` for feel — lower (around 12) adds bounce, higher (25+) feels firm and corporate.
+- Keep the scale subtle (0.95–0.97); anything smaller reads as a glitch and can clip neighboring content.

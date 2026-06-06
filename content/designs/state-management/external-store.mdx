@@ -1,0 +1,158 @@
+---
+slug: external-store
+title: External Store
+pillar: frontend-architecture
+category: state-management
+subcategory: external-store
+tags: [store, zustand, redux, jotai, selectors]
+summary: Holding shared client state in a store outside React and reading it through selectors so components subscribe only to the slices they use.
+difficulty: advanced
+stack: [react, typescript]
+preview: external-store
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern where shared application state lives in a store object outside the React tree, and components subscribe to specific slices via selectors so updates re-render only the components that read the changed data.
+whereToUse:
+  - Cross-cutting client state read by many distant components
+  - High-frequency updates where context re-renders too broadly
+  - When you want state logic decoupled from the component tree
+whenNotToUse:
+  - State that only one component or a close subtree uses
+  - Server data that a caching library should own instead
+related: [context-pattern, reducer-pattern, server-state]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain what an external store is in React and implement a small typed Zustand
+      store with a selector-based hook.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain the external store pattern in React + TypeScript using Zustand. Show a
+      typed store with state and actions, selector-based subscriptions so a component
+      re-renders only for the slice it reads, and explain how this differs from context
+      and why you would leave React state for a store.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a typed Zustand store for a filters panel in React + TypeScript. Expose
+      state plus actions, and consume it with narrow selectors. Explain in comments how
+      selectors limit re-renders and contrast briefly with Redux Toolkit and Jotai.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for external stores in React + TypeScript. Compare
+      Zustand, Redux Toolkit, and Jotai, cover edge cases such as selector stability,
+      derived selectors, persistence, and testing the store outside React. Include a
+      test outline that drives the store directly and asserts selector outputs.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor a hot context in my repo whose consumers all re-render on every change.
+      Move the state into a Zustand store, expose narrow selectors, and update
+      consumers to subscribe only to the slices they use. Preserve types and behavior
+      and explain the re-render improvement.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain external state stores in React with a small typed example and selectors,
+      and when to use one instead of context.
+---
+
+## What it is
+
+An external store keeps state in a plain object that lives **outside the React tree**.
+React components subscribe to it through a hook, usually with a **selector** that picks
+the exact slice they care about. When that slice changes the component re-renders;
+when an unrelated slice changes it does not. The store owns the state and the logic to
+change it; React just reads and reacts.
+
+## The analogy
+
+Context is a PA system — every announcement reaches everyone. An external store with
+selectors is a subscription service: you sign up only for the channels you want, and you
+are notified solely when those change. The newsroom (the store) keeps producing on every
+channel, but you are woken only for your subscriptions. That selective notification is
+the whole point.
+
+## Why it matters
+
+A store is a deliberate **single source of truth** for shared client state, decoupled
+from where it is rendered — so state survives unmounts and is testable as a plain object
+with no React harness. The defining advantage is **minimizing wasted re-renders**:
+selectors give per-slice subscriptions that context cannot. It reinforces **separation
+of concerns** by moving state logic out of components, and it keeps **unidirectional
+flow** since updates go through defined actions. Reaching for a store is a real
+escalation, justified when shared state is hot, large, or read across distant parts of
+the tree.
+
+## How it works
+
+```tsx
+// Naive: a single context value re-renders every consumer on any change,
+// even ones reading only the filter while the results list updated.
+const StoreContext = createContext<{ filter: string; results: Item[] } | null>(null);
+```
+
+```tsx
+// Better: a Zustand store with typed state and actions.
+import { create } from "zustand";
+
+type FilterStore = {
+  query: string;
+  results: Item[];
+  setQuery: (q: string) => void;
+};
+
+const useFilterStore = create<FilterStore>((set) => ({
+  query: "",
+  results: [],
+  setQuery: (query) => set({ query }),
+}));
+```
+
+```tsx
+// Canonical consumption: each component subscribes to one slice via a selector,
+// so editing the query never re-renders the results-only component.
+function SearchBox() {
+  const query = useFilterStore((s) => s.query);
+  const setQuery = useFilterStore((s) => s.setQuery);
+  return <input value={query} onChange={(e) => setQuery(e.target.value)} />;
+}
+
+function ResultsCount() {
+  const count = useFilterStore((s) => s.results.length); // re-renders only when results change
+  return <span>{count} results</span>;
+}
+```
+
+## Real-world examples
+
+**Zustand** is a minimal hook-based store with selector subscriptions and no provider.
+**Redux Toolkit** is the batteries-included standard — `createSlice`, `useSelector`,
+middleware, devtools, and time-travel debugging. **Jotai** and **Recoil** take an atomic
+approach where state is composed from small atoms and derived atoms, and components
+subscribe per atom. React's own `useSyncExternalStore` is the primitive these libraries
+build on for safe subscriptions. For **server data**, none of these is the right home —
+**React Query**/**TanStack Query** and **SWR** own fetched data with caching and
+invalidation that a plain store lacks.
+
+## When to reach for it (and when not)
+
+Reach for a store when shared client state is read by many distant components, updates
+frequently, or you want it decoupled and independently testable. Stay with `useState`,
+lifting, or context for local or close-by state. Crucially, do not stuff server data
+into a store and hand-roll caching — that is a cache library's job.
+
+## Pitfalls
+
+- **Unstable selectors.** Returning a new object or array each call defeats bail-out;
+  select primitives or use shallow comparison.
+- **One global blob.** A single huge store recreates the mega-store problem; slice it by
+  domain.
+- **Server data in the store.** Manual fetching and cache bookkeeping in a store
+  reinvents React Query badly.
+- **Premature adoption.** Adding a store for state one component owns is needless
+  indirection; escalate only when warranted.

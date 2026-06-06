@@ -1,0 +1,179 @@
+---
+slug: contact-cta
+title: Contact CTA
+pillar: sections-blocks
+category: cta-sections
+subcategory: contact-cta
+tags: [contact, form, split, cta, section]
+summary: A split layout with contact details and copy on one side and a short labeled contact form on the other.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: contact-cta
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-column section that pairs contact details and a short pitch on one side with a compact name, email, and message form on the other. It invites visitors to start a conversation without navigating to a separate contact page.
+whereToUse:
+  - The bottom of a marketing or product page to capture inquiries
+  - A services or agency site where leads reach out directly
+  - A support or sales page offering a direct line plus a form
+whenNotToUse:
+  - When the only goal is list growth, where a newsletter signup is simpler
+  - When inquiries need many fields or attachments and a full page form fits better
+related: [newsletter-signup, cta-band, gradient-cta]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind contact CTA section in a split layout: contact
+      details and copy on the left, a short labeled form with name, email, and
+      message on the right. Stack on mobile, semantic and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete contact CTA section in React and Tailwind. Use a
+      two-column grid: left side has a headline, a line of copy, and a list of
+      contact details with icons for email, phone, and location; right side is a
+      <form> with labeled name, email, and message fields plus a send button.
+      Every field needs an associated <label>, proper input types, and a focus
+      ring. Stack to one column on mobile and use realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained contact CTA React component with Tailwind in a
+      split layout. The left column holds contact info and copy, the right holds
+      a short accessible form with name, email, and message. Explain the grid
+      that collapses to one column on mobile, why each field needs a linked
+      label, and add proper input types, required attributes, and visible focus
+      states.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React contact CTA section with
+      Tailwind. Manage form state with useState, validate on submit, and expose
+      an onSubmit callback. Use labeled inputs linked by htmlFor, aria-invalid
+      and aria-describedby for error messages, an aria-live status region,
+      semantic section and address tags for the contact details, dark-mode
+      classes, responsive split-to-stacked layout, and handle empty-field and
+      invalid-email edge cases.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished contact CTA: a split section with a bold headline,
+      friendly copy and icon contact rows on the left, and a clean card form
+      with floating-feel labeled inputs and a solid send button on the right.
+      Soft borders, subtle shadow, dark-mode friendly, responsive. Tailwind
+      only with accessible labels.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a split contact CTA section: contact details and copy on one side, a
+      short labeled name, email, and message form on the other, stacking on
+      mobile. Accessible React + Tailwind.
+---
+
+## What it is
+
+A contact CTA splits the section in two: contact details and a brief pitch on one side, a short form on the other. It lowers the friction of reaching out by keeping the form right beside the reasons to use it. Because it is form-heavy, every field needs a real, linked label and clear focus and error states.
+
+## Build it
+
+```tsx
+"use client";
+import { useState } from "react";
+
+export function ContactCta() {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+
+  function update(key: keyof typeof form) {
+    return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm((f) => ({ ...f, [key]: e.target.value }));
+  }
+
+  return (
+    <section
+      aria-labelledby="contact-heading"
+      className="bg-white px-4 py-16 dark:bg-neutral-950"
+    >
+      <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2">
+        <div>
+          <h2
+            id="contact-heading"
+            className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white"
+          >
+            Let us talk
+          </h2>
+          <p className="mt-3 text-neutral-600 dark:text-neutral-400">
+            Have a question or a project in mind? Send a note and we will reply
+            within one business day.
+          </p>
+          <address className="mt-6 space-y-2 not-italic text-neutral-700 dark:text-neutral-300">
+            <p>hello@example.com</p>
+            <p>+1 (555) 012-3456</p>
+            <p>123 Market Street, San Francisco</p>
+          </address>
+        </div>
+
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="space-y-4 rounded-2xl border border-neutral-200 p-6 dark:border-neutral-800"
+        >
+          <div>
+            <label htmlFor="c-name" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              Name
+            </label>
+            <input
+              id="c-name"
+              type="text"
+              required
+              autoComplete="name"
+              value={form.name}
+              onChange={update("name")}
+              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+            />
+          </div>
+          <div>
+            <label htmlFor="c-email" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              Email
+            </label>
+            <input
+              id="c-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={form.email}
+              onChange={update("email")}
+              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+            />
+          </div>
+          <div>
+            <label htmlFor="c-message" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              Message
+            </label>
+            <textarea
+              id="c-message"
+              required
+              rows={4}
+              value={form.message}
+              onChange={update("message")}
+              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+            />
+          </div>
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950"
+          >
+            Send message
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use a `md:grid-cols-2` grid so the section is a clean split on desktop and a single readable column on mobile.
+- Wrap the contact details in an `<address>` element and link every form field to its `<label>` with `htmlFor`/`id` for screen readers and autofill.
+- Gotcha: a placeholder is not a label — keep a real, visible label above each field so the prompt does not vanish once the user starts typing.

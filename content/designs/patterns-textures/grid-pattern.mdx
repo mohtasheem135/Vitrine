@@ -1,0 +1,69 @@
+---
+slug: grid-pattern
+title: Grid Pattern
+pillar: visual-effects
+category: patterns-textures
+subcategory: grid-pattern
+tags: [grid, lines, pattern, background, css]
+summary: A clean square grid made from two linear-gradients, one horizontal and one vertical, tiled together with background-size.
+difficulty: beginner
+stack: [css, tailwind]
+preview: grid-pattern
+images: { cover: "", gallery: [] }
+whatItIs: A square line grid where two thin linear-gradients draw vertical and horizontal rules that repeat into a lattice via background-size.
+whereToUse:
+  - Technical or developer-focused landing pages
+  - Dashboards and canvas-style backgrounds
+  - Behind diagrams to imply structure and alignment
+whenNotToUse:
+  - Content-dense reading layouts where lines add visual noise
+  - When a soft dot field would feel less rigid
+related: [graph-paper, grid-lines, dot-pattern]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a CSS grid-pattern background using two linear-gradients (one horizontal, one vertical) tiled with background-size.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a reusable square grid background. Layer two linear-gradients, one to right and one to bottom, each drawing a thin line, then tile both with the same background-size such as 24px 24px. Make line color, line thickness, and cell size easy to tune, and keep lines faint so foreground content stays readable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Give me a reusable CSS grid pattern. Use background-image with two stacked linear-gradients, linear-gradient(to right, #e2e8f0 1px, transparent 1px) and linear-gradient(to bottom, #e2e8f0 1px, transparent 1px), then set background-size to 24px 24px so both repeat into squares. Explain how the 1px stop sets line weight and how background-size controls the cell pitch.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production grid background themed with CSS variables. Expose --grid-line, --grid-size, and line width, build it from two linear-gradients tiled with background-size of var(--grid-size). Add a mask vignette so the grid fades at the edges, and confirm line contrast stays low enough that content layered over it remains legible in light and dark themes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React hero with a Tailwind grid background. Compose two arbitrary linear-gradient background images for vertical and horizontal lines and tile with bg-[size:24px_24px], placed behind slotted children. Keep lines faint for contrast over content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a square grid background from two linear-gradients tiled with background-size.
+---
+
+## How it works
+
+Two `linear-gradient` layers stack on one element. The first runs `to right` and draws a 1px vertical line then transparent; the second runs `to bottom` for a horizontal line. A shared `background-size` repeats both, and where the lines cross they form square cells. Only the thin lines paint, so the background color fills each square.
+
+## Build it
+
+```css
+.grid {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+    linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+```
+
+## Tips & gotchas
+
+- Keep lines subtle; 1px in a pale slate reads as structure without overpowering content above it.
+- Use a single `background-size` for both gradients so cells stay perfectly square.
+- This is near-free to render since two gradients tile natively, so reach for a mask vignette before adding more layers.

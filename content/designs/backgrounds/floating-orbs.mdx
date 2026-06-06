@@ -1,0 +1,87 @@
+---
+slug: floating-orbs
+title: Floating Orbs
+pillar: visual-effects
+category: backgrounds
+subcategory: floating-orbs
+tags: [background, orbs, gradient, float, ambient]
+summary: Soft gradient orbs bobbing gently up and down on offset loops for a calm, weightless feel.
+difficulty: beginner
+stack: [react, tailwind, css]
+whatItIs: Several radial-gradient circles with a soft glow given vertical float keyframes at staggered durations so they bob independently, like balloons in still air.
+preview: floating-orbs
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Hero and feature-section backdrops
+  - Pricing and CTA areas
+  - Calm or wellness-brand themes
+whenNotToUse:
+  - Behind data-dense dashboards
+  - When motion would distract from a form
+related: [animated-blobs, particles-bg, starfield]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create floating orbs — four soft radial-gradient circles with a subtle glow,
+      absolutely positioned, each bobbing up and down with a translateY keyframe at
+      a different duration over a dark background.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a floating-orbs hero backdrop. Place five gradient orbs of varying size and
+      hue around the canvas, each with a soft outer glow (box-shadow or blur) and a
+      gentle translateY float (10-18s) with staggered delays so they never sync. Keep
+      the center clear and dim so a headline stays crisp and readable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable FloatingOrbs background component. Props — orbs (array of
+      position + size + color), speed, glow. Render each as an absolutely-positioned
+      radial-gradient div with a per-orb animation-delay. Children render above. Use
+      Tailwind for layout and inline style for gradients and timing.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production FloatingOrbs component in React + TypeScript. Animate only
+      transform (translateY) to stay on the compositor. Pause animation offscreen via
+      IntersectionObserver and freeze orbs under prefers-reduced-motion. Soft glow via
+      blur is GPU-costly — keep orb count and blur radius modest. Add a dim overlay so
+      text contrast stays AA over bright orbs.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a floating orbs background for a dark hero — soft glowing gradient circles
+      bobbing up and down at different speeds. Make colors and count configurable, fill
+      the parent, and place a headline and CTA above with good contrast.
+  - tool: generic
+    variant: minimal
+    body: |
+      Background of soft glowing gradient orbs gently floating up and down on a dark page.
+---
+
+## How it works
+
+Each orb is a `div` filled with a `radial-gradient` and softened with a small
+`blur` or glowing `box-shadow`. A `translateY` keyframe lifts it a few dozen
+pixels and back; staggered durations and delays keep the orbs out of phase so the
+scene drifts rather than pulses in unison. Varying size and hue adds informal
+depth without true parallax.
+
+## Build it
+
+```css
+.orb { position: absolute; width: 16rem; height: 16rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #a78bfa, #6d28d9 60%, transparent 75%);
+  filter: blur(6px); animation: float 14s ease-in-out infinite; }
+.orb:nth-child(2){ animation-duration: 18s; animation-delay: -5s; }
+@keyframes float { 50% { transform: translateY(-2.5rem); } }
+```
+
+## Tips & gotchas
+
+- Animate only `transform` — `translateY` stays on the GPU compositor, no layout reflow.
+- Keep orb count and `blur` radius modest; soft glow is the main GPU cost.
+- Freeze the float under `prefers-reduced-motion` and dim bright orbs for **text contrast**.

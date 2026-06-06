@@ -1,0 +1,163 @@
+---
+slug: search-hero
+title: Search Hero
+pillar: sections-blocks
+category: heroes
+subcategory: search-hero
+tags: [hero, search, input, suggestions, marketplace]
+summary: A headline above a prominent search input with suggestion chips, the marketplace and docs style hero that invites visitors to start exploring immediately.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: search-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: A hero whose primary action is search rather than a button. A short headline sits above a large search field with an icon and submit, plus a row of suggestion chips that hint at what to look for and seed the first query.
+whereToUse:
+  - Marketplaces, directories, and travel sites
+  - Documentation and help centers that lead with search
+  - Catalog or listing pages where finding beats browsing
+whenNotToUse:
+  - When the goal is a single linear conversion via one CTA
+  - When the underlying search index is sparse or unreliable
+related: [centered-hero, gradient-mesh-hero, split-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a search hero in React and Tailwind. Center a headline and subcopy, then a
+      large search input with a leading magnifier icon and a submit button, followed by a
+      row of clickable suggestion chips. Make it responsive and use semantic HTML with a
+      real form and a labeled input.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained Search Hero as a React + Tailwind component.
+      Requirements:
+      - A centered <section> with a max-w-2xl column: an <h1> headline and short subcopy.
+      - A real <form> with a visually styled but accessible search input: a leading
+        magnifier icon, a placeholder, an associated <label> (sr-only), and a submit
+        button inside or beside the field.
+      - Below the form, a row of suggestion chips rendered as buttons that wrap on mobile
+        and would populate the query when clicked.
+      - Large, tappable controls with clear focus-visible rings.
+      - Realistic placeholder copy for a freelance marketplace (e.g. find a designer).
+      - Use type="search" and role-appropriate semantics; logical heading order.
+      Return one component with no dependencies beyond React and Tailwind plus an icon.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in two sentences why some heroes lead with search instead of a button, then
+      build it. Output one React + Tailwind component: a centered headline and subcopy
+      above a prominent search form (leading magnifier icon, input, submit) with a wrapping
+      row of suggestion chips beneath. Use a real form element, an sr-only label tied to
+      the input, type="search", responsive sizing, and visible focus states on the input,
+      submit, and chips.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready SearchHero component in React with TypeScript and
+      Tailwind. Type the props: title, subtitle, placeholder, suggestions (string[]), and
+      an onSearch(query) callback. Render a centered <section> with a controlled <form>
+      whose input has a leading icon, an sr-only <label>, type="search", and a submit
+      button; clicking a suggestion chip fills and submits the query. Handle edge cases:
+      empty query (prevent submit), empty suggestions (hide the chip row), and long chip
+      lists via wrapping. Meet WCAG-AA contrast, give every control a visible focus ring,
+      manage focus sensibly, link the section to its h1 with aria-labelledby, and provide
+      default props so it renders unconfigured.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean, dark-mode-friendly Search Hero. Centered: a confident headline, a
+      muted one-line subcopy, then a large pill-shaped search bar with a leading magnifier,
+      a roomy input, and a solid accent submit button tucked on the right. Beneath, a row
+      of soft rounded suggestion chips that highlight on hover. Neutral surface, one accent,
+      a subtle ring and shadow on the search bar, full dark: variants. Responsive: the bar
+      goes full width and the submit may stack under the input on mobile. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind search hero: a centered headline
+      and subcopy above a prominent search form (icon, input, submit) with a wrapping row of
+      suggestion chips. Use a real form, an sr-only label, type="search", and semantic HTML.
+---
+
+## What it is
+
+A Search Hero makes the search box the primary call to action instead of a button. A short headline frames the task, a large search field invites the first query, and a row of suggestion chips lowers the blank-field barrier by hinting at what to type. It is the default opener for marketplaces, directories, and docs.
+
+## Build it
+
+```tsx
+import { Search } from "lucide-react";
+
+const suggestions = ["Logo design", "Web developer", "Copywriter", "Video editor"];
+
+export default function SearchHero() {
+  return (
+    <section
+      aria-labelledby="hero-title"
+      className="mx-auto max-w-2xl px-6 py-24 text-center sm:py-32"
+    >
+      <h1
+        id="hero-title"
+        className="text-balance text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white"
+      >
+        Find the right freelancer, fast
+      </h1>
+      <p className="mx-auto mt-4 max-w-md text-lg text-slate-600 dark:text-slate-300">
+        Browse thousands of vetted pros and hire in minutes.
+      </p>
+
+      <form
+        className="mt-9 flex flex-col gap-3 sm:flex-row"
+        onSubmit={(e) => e.preventDefault()}
+        role="search"
+      >
+        <label htmlFor="hero-search" className="sr-only">
+          Search for a service or freelancer
+        </label>
+        <div className="relative flex-1">
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            id="hero-search"
+            type="search"
+            placeholder="Try 'brand designer' or 'React developer'"
+            className="w-full rounded-xl border border-slate-300 bg-white py-3.5 pl-12 pr-4 text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
+        <button
+          type="submit"
+          className="rounded-xl bg-sky-600 px-7 py-3.5 font-semibold text-white shadow-sm transition hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        >
+          Search
+        </button>
+      </form>
+
+      <ul className="mt-6 flex flex-wrap items-center justify-center gap-2">
+        {suggestions.map((term) => (
+          <li key={term}>
+            <button
+              type="button"
+              className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {term}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use a real `<form role="search">` with `type="search"` and an `sr-only` `<label>` tied to the input — placeholder text is not a label and disappears on focus.
+- Let the chip row `flex-wrap` and stack the submit under the input on mobile so the search bar never overflows a phone screen.
+- Suggestion chips should seed and submit the query on click, not just fill it silently — that is their whole job as a head start past the blank field.
+- Gotcha: `type="search"` adds a browser clear button that varies by engine; if it clashes with your design, reset it with the `[&::-webkit-search-cancel-button]` utility rather than abandoning the semantic type.
+- Give the input, submit, and every chip a visible `focus-visible` ring; search heroes are keyboard-first surfaces and tab order must be obvious.

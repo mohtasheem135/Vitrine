@@ -1,0 +1,74 @@
+---
+slug: pulse-glow
+title: Pulse Glow
+pillar: visual-effects
+category: glow-light
+subcategory: pulse-glow
+tags: [animation, glow, keyframes, box-shadow, attention]
+summary: An animated glow that breathes in and out via keyframes on box-shadow opacity and scale to draw the eye without harsh movement.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+whatItIs: A looping CSS animation that grows and fades a colored box-shadow halo, optionally with a tiny scale, so an element gently pulses like a heartbeat of light.
+preview: pulse-glow
+whereToUse:
+  - Live or recording indicators and status dots
+  - Notification badges and unseen-message cues
+  - Primary CTAs that need a soft attention pull
+whenNotToUse:
+  - Anywhere multiple pulses compete and create restless, distracting motion
+  - For users with motion sensitivity unless a reduced-motion fallback exists
+related: [neon-glow, ambient-glow, glowing-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      provider: claude style: minimal body: | Give me a CSS keyframe animation that makes a dot breathe with a pulsing box-shadow glow in green (#22c55e).
+  - tool: claude
+    variant: detailed
+    body: |
+      provider: claude style: detailed body: | Build a live-status indicator with a pulse-glow. Animate a box-shadow halo from tight and bright to wide and faint on a loop, add a subtle scale of 1 to 1.05, and use ease-in-out timing around 2s. Provide the keyframes, the element CSS and the markup.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      provider: chatgpt style: detailed body: | Write a reusable .pulse-glow class with a --pulse color variable and a @keyframes pulse that animates box-shadow and opacity. Show exact CSS including animation shorthand and a wrapped @media (prefers-reduced-motion) block that holds a static glow.
+  - tool: gemini
+    variant: production
+    body: |
+      provider: gemini style: production body: | Production pulse-glow badge. Animate transform and opacity rather than box-shadow blur for GPU efficiency where possible, wrap the animation in prefers-reduced-motion so it stays static for sensitive users, and keep any text on the badge high-contrast. Provide CSS and notes.
+  - tool: v0
+    variant: detailed
+    body: |
+      provider: v0 style: detailed body: | Create a showcase row of pulsing status dots in red, green and blue on a dark card, each breathing with a keyframed box-shadow glow at slightly offset delays so they ripple.
+  - tool: generic
+    variant: minimal
+    body: |
+      provider: generic style: minimal body: | Animate an element to pulse with a glowing box-shadow that fades in and out on a loop.
+---
+
+## How it works
+
+A `@keyframes` cycle drives a colored `box-shadow` from a tight bright spread to a wide faint one and back, which reads as a breath of light. Adding a small `transform: scale()` and easing the timing with `ease-in-out` softens the rhythm. Animating `opacity` of the glow (or `transform`) is gentler on the compositor than animating blur radius every frame.
+
+## Build it
+
+```css
+.pulse-glow {
+  --pulse: #22c55e;
+  border-radius: 999px;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--pulse); transform: scale(1); }
+  50%      { box-shadow: 0 0 18px 6px var(--pulse); transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-glow { animation: none; box-shadow: 0 0 12px 2px var(--pulse); }
+}
+```
+
+## Tips & gotchas
+
+- Pulsing motion can distract or trigger discomfort — always provide a `prefers-reduced-motion` fallback that holds a static glow.
+- Animating `box-shadow` blur per frame is costly; prefer animating `opacity`/`transform` of a glow layer when you need many on screen.
+- Keep cycles slow (around 2s) and subtle; fast or bright pulses read as alarming rather than inviting.

@@ -1,0 +1,94 @@
+---
+slug: jelly-wobble
+title: Jelly / Wobble
+pillar: motion-animation
+category: physics-gesture
+subcategory: jelly-wobble
+tags: [jelly, wobble, squash-stretch, spring, framer-motion]
+summary: Squash-and-stretch jelly deformation that wobbles on interaction before settling.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: jelly-wobble
+images: { cover: "", gallery: [] }
+whatItIs: A deformation effect where an element squashes and stretches its scaleX and scaleY in opposition on press or tap, then wobbles back to its resting shape via a bouncy spring.
+whereToUse:
+  - Tactile buttons and icons that should feel gummy on tap
+  - Playful brand and game UI with cartoon physics
+  - Success or like moments that deserve a juicy reaction
+whenNotToUse:
+  - Serious, dense, or data-heavy interfaces where it feels gimmicky
+  - High-frequency controls where constant wobble is distracting
+related: [elastic, spring-motion, like-heart-burst]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a jelly button with framer-motion: on tap animate scaleX/scaleY in
+      opposition (squash then stretch) with a low-damping spring to wobble.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion jelly-wobble button. On whileTap
+      squash to scaleX 1.15 / scaleY 0.85, then animate through a keyframe
+      sequence back to 1/1 using a spring (stiffness 400, damping 10) so it
+      wobbles. Set transformOrigin bottom for a grounded squash. Respect
+      useReducedMotion and animate transform only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a framer-motion jelly/wobble component. On tap, animate
+      scaleX and scaleY through opposing keyframes [1,1.2,0.9,1] and
+      [1,0.8,1.1,1] with a springy transition (stiffness 380, damping 8).
+      Explain squash-and-stretch conservation of volume. Tailwind.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + Tailwind + framer-motion JellyWobble. Typed props for
+      wobble intensity mapped to keyframe amplitude and spring damping. Animate
+      scaleX/scaleY only, transformOrigin bottom, default spring stiffness 400
+      damping 10. Respect useReducedMotion, handle pointer events, export
+      reusable wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A gummy jelly button. framer-motion squashes scaleX/scaleY in opposite
+      directions on tap, then wobbles back with a bouncy spring. Rounded
+      Tailwind button, transformOrigin bottom so it squishes onto its base.
+  - tool: generic
+    variant: minimal
+    body: |
+      Jelly wobble: on tap, squash and stretch an element's scaleX/scaleY
+      with a bouncy framer-motion spring so it jiggles back to shape.
+---
+
+## How it works
+
+Jelly motion is **squash and stretch**: when the element reacts, its `scaleX` and `scaleY` move in opposite directions so it appears to conserve volume — squash flattens it (wide and short), stretch elongates it (narrow and tall). Driving those scales through an opposing keyframe sequence with a low-damping spring makes the shape overshoot and oscillate, producing the gummy wobble before settling at 1/1. Setting `transformOrigin` to the bottom grounds the squash so it deforms onto its base rather than from the center.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+
+export function JellyButton() {
+  return (
+    <motion.button
+      whileTap={{
+        scaleX: [1, 1.2, 0.9, 1.05, 1],
+        scaleY: [1, 0.8, 1.1, 0.95, 1],
+      }}
+      transition={{ type: "spring", stiffness: 400, damping: 10 }}
+      style={{ transformOrigin: "bottom center" }}
+      className="rounded-2xl bg-violet-500 px-6 py-3 text-white"
+    >
+      Press me
+    </motion.button>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Keep `scaleX` and `scaleY` mirrored (one up, one down) so the element looks like it conserves volume rather than just scaling.
+- Respect `prefers-reduced-motion`: with `useReducedMotion()` replace the wobble keyframes with a tiny static `scale: 0.97` press so the UI still responds without jiggling.
+- For touch/pointer, drive it from `whileTap` (works for both mouse and touch) and animate only `transform` scales to keep the deformation GPU-composited and smooth.

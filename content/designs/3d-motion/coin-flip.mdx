@@ -1,0 +1,96 @@
+---
+slug: coin-flip
+title: Coin Flip
+pillar: motion-animation
+category: 3d-motion
+subcategory: coin-flip
+tags: [3d, coin, rotateY, spin, preserve-3d]
+summary: A circular coin that spins on its Y axis, flashing heads and tails as it rotates in a perspective 3D scene.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: coin-flip
+images: { cover: "", gallery: [] }
+whatItIs: A round two-faced disc that rotates many turns on rotateY inside a preserve-3d scene, alternating heads and tails with backface-visibility hidden for a believable spinning coin.
+whereToUse:
+  - Randomizer or decision-maker widgets
+  - Reward, currency, or achievement reveals
+  - Playful loading states with a spinning token
+whenNotToUse:
+  - When a deterministic, non-random outcome shouldn't imply chance
+  - For dense UI where a spinning element is distracting
+related: [card-flip, cube-rotate, flip-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a coin that spins on rotateY through multiple turns showing heads
+      and tails, using preserve-3d and backface-visibility hidden.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a coin-flip in React + Tailwind. A scene sets perspective; a circular
+      coin uses transform-style preserve-3d and animates rotateY through several
+      full turns ending on heads or tails. Two round faces are stacked with
+      backface-visibility hidden, the back pre-rotated 180deg. Trigger a flip on
+      click with a slight random extra turn. Add a prefers-reduced-motion
+      fallback that sets the result without spinning.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a spinning coin. Explain why the coin needs perspective on the
+      parent, preserve-3d on the coin, and backface-visibility hidden so only
+      the forward face shows. Animate rotateY to e.g. 1800deg plus 0 or 180 for
+      the landed side, and provide the keyframes and the heads/tails markup.
+  - tool: gemini
+    variant: production
+    body: |
+      Production coin-flip with a flip() method returning the random result and
+      an onResult callback fired on animationend. Use perspective, preserve-3d,
+      backface-visibility hidden, an ease-out multi-turn rotateY, metallic
+      gradient faces, and respect prefers-reduced-motion by jumping to the
+      outcome.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a clickable spinning coin. Scene perspective 600px, coin
+      transform-style preserve-3d rotating rotateY through ~5 turns ease-out,
+      two round faces with backface-visibility hidden and the back pre-rotated
+      180deg, gold gradient, Tailwind centering.
+  - tool: generic
+    variant: minimal
+    body: |
+      Spin a circular two-faced coin on rotateY with preserve-3d and
+      backface-visibility hidden to alternate heads and tails.
+---
+
+## How it works
+
+A coin is a round element with two stacked circular faces inside a `perspective` scene. The coin wrapper carries `transform-style: preserve-3d` so the faces share 3D space, and each face uses `backface-visibility: hidden` so only the side facing the camera shows. The back face is pre-rotated `rotateY(180deg)`. Animating the wrapper's `rotateY` through several full turns makes the faces alternate rapidly; ending on a multiple of 360deg lands heads, an extra 180deg lands tails.
+
+## Build it
+
+```css
+.scene { perspective: 600px; }
+.coin { position: relative; width: 8rem; height: 8rem;
+  transform-style: preserve-3d; transition: transform 1.4s ease-out; }
+.coin.tails { transform: rotateY(1980deg); } /* 5.5 turns */
+.coin.heads { transform: rotateY(1800deg); } /* 5 turns */
+.side { position: absolute; inset: 0; border-radius: 50%;
+  backface-visibility: hidden; }
+.tails-face { transform: rotateY(180deg); }
+```
+
+```tsx
+<div className="scene">
+  <div className={`coin ${result}`} onClick={flip}>
+    <div className="side heads-face">H</div>
+    <div className="side tails-face">T</div>
+  </div>
+</div>
+```
+
+## Tips & gotchas
+
+- Make total rotation a large multiple of 360deg plus 0 or 180 so the coin always lands flat on a face.
+- Use an `ease-out` curve so the spin decelerates naturally toward its result.
+- For `prefers-reduced-motion: reduce`, set the final `rotateY` (0 or 180deg) with no transition so the outcome shows instantly.

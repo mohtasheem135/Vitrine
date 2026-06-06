@@ -1,0 +1,88 @@
+---
+slug: wavy-text
+title: Wavy Text
+pillar: motion-animation
+category: text-motion
+subcategory: wavy-text
+tags: [wave, sine, letters, loop, stagger]
+summary: Each letter bobs up and down on a looping sine offset with a per-letter delay, creating a continuous flowing wave across the text.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: wavy-text
+images: { cover: "", gallery: [] }
+whatItIs: A looping per-letter animation where every character translates up and down on the same sine-like keyframe but with a staggered delay, so a wave appears to travel through the word.
+whereToUse:
+  - Playful brand wordmarks and fun hero text
+  - Loading or waiting states that need gentle life
+  - Footer or badge accents that invite interaction
+whenNotToUse:
+  - Reading-heavy text where constant motion strains the eye
+  - Professional or dense UI where playfulness is off-tone
+related: [kinetic-typography, float-loop, word-stagger]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make text wave by animating each letter up and down on a looping
+      keyframe with a per-letter delay so the wave travels across the word.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a WavyText component in React + Framer Motion. Split text into
+      letters, each an inline-block motion.span. Animate y between 0 and -8 on
+      an infinite repeat with repeatType "mirror" and an easeInOut ~0.6s
+      duration. Give each letter delay = index * 0.06 so the phase offset
+      creates a traveling wave. Keep spaces non-collapsing. Put the full word
+      in aria-label and mark letters aria-hidden.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a continuous wavy text loop. For each letter, animate translateY
+      following a sine-like motion using a repeating mirror tween, with the
+      animation delay set to index * step so neighboring letters are slightly
+      out of phase. Explain why the staggered delay (not different durations)
+      produces a smooth wave, and how repeatType mirror avoids a jump.
+  - tool: gemini
+    variant: production
+    body: |
+      Production WavyText with props text, amplitude, speed, step. Compute
+      per-letter delay from index * step. Use motion repeat: Infinity,
+      repeatType: "mirror". Under prefers-reduced-motion, render static text
+      with no animation. TypeScript types, memoized letter array,
+      transform-gpu. Letters aria-hidden; parent carries the readable label.
+  - tool: v0
+    variant: detailed
+    body: |
+      Playful wordmark "hello~" where each letter bobs up and down in a
+      traveling wave. Framer Motion + Tailwind text-5xl font-bold. Animate
+      y: [0, -8, 0] looping, stagger via delay index*0.06. Include a
+      reduced-motion fallback with no movement.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate each letter up and down on a loop with a small per-letter delay
+      so a wave moves across the text continuously.
+---
+
+## How it works
+
+The text splits into letters, each an `inline-block` element running the **same** vertical keyframe — `y` oscillating between `0` and roughly `-8px` on an infinite, mirrored loop. The trick is the **per-letter delay**: setting `delay = index * step` shifts each letter's phase slightly, so neighbors are never at the same point in the cycle. The result reads as a single sine wave traveling along the word. Mirrored repeat (`repeatType: "mirror"`) keeps the bob smooth with no jump back to the start.
+
+## Build it
+
+```tsx
+{[...text].map((c, i) => (
+  <motion.span key={i} className="inline-block" aria-hidden
+    animate={{ y: [0, -8, 0] }}
+    transition={{ duration: 0.6, repeat: Infinity, repeatType: "mirror",
+      ease: "easeInOut", delay: i * 0.06 }}>
+    {c === " " ? " " : c}
+  </motion.span>
+))}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, render the text static with no `y` animation.
+- **Accessibility:** wrap the letters in a parent with `aria-label={text}` and set each span `aria-hidden`, so screen readers read the word once instead of stepping through letters.
+- Use a non-breaking space (` `) for spaces so the gap doesn't collapse, and `transform-gpu` to keep the continuous loop smooth.

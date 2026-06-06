@@ -1,0 +1,72 @@
+---
+slug: invert-effect
+title: Invert
+pillar: visual-effects
+category: blend-filter
+subcategory: invert-effect
+tags: [filter, invert, mix-blend-mode, difference, cursor]
+summary: Flip colors with filter invert(), or use a blend-difference overlay that inverts only the content beneath a moving cursor or mask.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: A color-inversion effect via filter invert(1), or a localized invert produced by a difference-blended overlay that follows a cursor or shape.
+whereToUse:
+  - A cursor spotlight that inverts whatever it passes over
+  - Dark-mode previews or toggled negative-image states
+  - Inverting logos and icons to fit on opposing backgrounds
+whenNotToUse:
+  - On photos, where global invert produces unnatural colors
+  - When inverted text or controls would fail contrast checks
+related: [mix-blend, saturate-contrast, spotlight-beam]
+preview: invert-effect
+images: { cover: "", gallery: [] }
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Invert the colors of an element using filter invert(1).
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a cursor-follow invert where a white circle uses mix-blend-mode difference to invert only the content it overlaps as it moves.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write reusable CSS for both inverts. For a global flip use filter invert(1) hue-rotate(180deg) to preserve hue; for a local invert place a white element with mix-blend-mode difference over the target inside an isolation isolate wrapper.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production invert effect. Track the cursor with a transform-only translate for 60fps, gate the follow under prefers-reduced-motion by snapping instead of animating, keep an accessible non-inverted fallback, and confine blending with isolation isolate.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React component with a difference-blended circle that follows the pointer and inverts the section beneath it.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make an overlay that turns colors negative wherever it sits.
+---
+
+## How it works
+
+Global inversion is simply `filter: invert(1)`, which flips every channel; pairing it with `hue-rotate(180deg)` can keep hues closer to the original. For a localized effect, a solid white element set to `mix-blend-mode: difference` inverts only the pixels it overlaps, because difference against white equals 1 minus the backdrop. Move that white shape with the cursor and the invert travels with it.
+
+## Build it
+
+```css
+.scene { isolation: isolate; position: relative; }
+.lens {
+  position: absolute; width: 160px; height: 160px; border-radius: 50%;
+  background: #fff; mix-blend-mode: difference; pointer-events: none;
+  transform: translate(var(--x), var(--y));
+}
+```
+
+```tsx
+onMouseMove={e => { el.style.setProperty('--x', e.clientX+'px'); }}
+```
+
+## Tips & gotchas
+
+- Animate the lens with `transform` only; updating `left/top` thrashes layout.
+- Wrap the scene in `isolation: isolate` so the difference blend stays scoped.
+- Provide a static, non-inverted fallback and snap the lens under `prefers-reduced-motion`.

@@ -1,0 +1,174 @@
+---
+slug: build-a-landing-page
+title: Build a Full Landing Page (Composed)
+summary: Assemble a complete landing page from individual section prompts on a shared design system, instead of one impossible mega-prompt.
+kind: walkthrough
+order: 4
+tags: [landing-page, composition, sections, tokens]
+---
+
+## The goal
+
+We're shipping a marketing landing page for a fictional product — header, hero, logo cloud, features, pricing, testimonials, final CTA, and footer — built in Next.js (App Router) with React and Tailwind. The trick is that we will *not* write one giant prompt. A single mega-prompt produces a wall of code where spacing, type scale, and color drift between sections. Instead we set up a shared layout and design tokens first, then prompt each section against the same spec, then do one consistency pass. See [/sections-blocks](/sections-blocks) for the catalog we're drawing from.
+
+## The plan
+
+- Step 1 — Lock the design tokens and global layout.
+- Step 2 — Build the sticky header.
+- Step 3 — Build the hero.
+- Step 4 — Build the logo cloud.
+- Step 5 — Build the features grid.
+- Step 6 — Build the pricing section.
+- Step 7 — Build testimonials and the final CTA.
+- Step 8 — Build the footer, then run a consistency review.
+
+### Step 1 — Lock tokens and layout
+
+Everything downstream inherits from this. Decide the type scale, spacing rhythm, color roles, and container width *once*, express them as Tailwind theme tokens and CSS variables, and have every later section reference them by name. This is what keeps eight separately-generated sections looking like one page.
+
+```text
+You are a senior front-end engineer in a Next.js 14 App Router + Tailwind project.
+Set up the design system for a marketing landing page. Do NOT build any sections yet.
+
+Tokens (expose as CSS variables in globals.css and map them in tailwind.config.ts):
+- Color roles: --bg, --surface, --fg, --muted, --border, --accent (a single indigo accent), --accent-fg. Define light and dark values; dark mode via class strategy.
+- Type scale: display 3.5rem/1.05, h2 2.25rem, h3 1.5rem, body 1rem/1.6, small 0.875rem. Font: Inter via next/font.
+- Spacing rhythm: sections use py-24 (py-16 on mobile); content max-width container at max-w-6xl, px-6.
+- Radius: --radius 0.75rem. Shadow: one soft elevation token.
+
+Deliver: globals.css with the variables, tailwind.config.ts mapping them to theme.extend.colors/fontSize/borderRadius, app/layout.tsx with <html> landmarks, the font, and a Section wrapper component <Section> that applies the standard vertical rhythm + container. Add a prefers-reduced-motion safe default.
+```
+
+**What you get:** `globals.css`, `tailwind.config.ts`, a root `layout.tsx`, and a reusable `<Section>` component — the spine every section will hang off.
+
+**Check & refine:** Verify the accent color has a documented role and that dark values pass contrast. Open [/learn/glossary](/learn/glossary) if any token term is unfamiliar. Follow-up tweak: "Add a `<Container>` primitive too, so sections never re-declare max-width and padding."
+
+### Step 2 — The sticky header
+
+Now build the first real section against the system. Reference the tokens by name so the model doesn't invent new colors. See [/design/sticky-header](/design/sticky-header) for the pattern.
+
+```text
+Build a sticky site header as components/Header.tsx using our tokens only.
+Layout: <header> landmark, sticky top-0 z-50, --surface background with a bottom --border and backdrop-blur. Inside a <Container>: logo left, primary <nav> centered, "Sign in" ghost button + "Get started" accent button right.
+Mobile (<md): collapse nav into a hamburger that opens an accessible disclosure menu — aria-expanded/aria-controls, Esc to close, focus trapped while open, focus restored to the trigger.
+Use focus-visible rings. Respect prefers-reduced-motion on the menu transition.
+```
+
+**What you get:** A `Header.tsx` with desktop nav, a working mobile disclosure, and correct landmarks.
+
+**Check & refine:** Tab through it — every link and button must show a focus ring, and the mobile menu must trap and restore focus. Follow-up tweak: "Add a subtle shadow only after the user scrolls past 8px, using an IntersectionObserver sentinel."
+
+### Step 3 — The hero
+
+The hero sets the page's first impression and reuses the display type token from Step 1.
+
+```text
+Build components/Hero.tsx using <Section> and our tokens.
+Layout: split two-column on lg (copy left, product screenshot placeholder right), stacks to one centered column below lg.
+Left: eyebrow label, display headline (display token), one-sentence subhead in --muted, two CTAs (accent primary + ghost secondary). Right: a rounded --surface card with --border and the elevation shadow as a screenshot placeholder.
+One subtle entrance: copy fades+rises 12px staggered; disable entirely under prefers-reduced-motion.
+```
+
+**What you get:** A responsive two-column hero with one tasteful entrance animation.
+
+**Check & refine:** Confirm the headline uses the *display* token (not an ad-hoc size) and that the columns collapse cleanly. Follow-up tweak: "Cap the subhead at max-w-prose so the line length stays readable."
+
+### Step 4 — The logo cloud
+
+A small trust strip. Keep it muted so it doesn't compete with the hero.
+
+```text
+Build components/LogoCloud.tsx using <Section> with reduced top padding (it follows the hero).
+A short --muted caption ("Trusted by teams at"), then a responsive grid of 5-6 grayscale logo placeholders: grid-cols-2 on mobile, grid-cols-3 sm, grid-cols-6 lg, items centered, gap-8. Logos at reduced opacity, full opacity on hover/focus.
+```
+
+**What you get:** A responsive, low-emphasis logo grid.
+
+**Check & refine:** Make sure it reads as secondary — muted caption, dimmed logos. Follow-up tweak: "Use aspect-ratio boxes so mismatched logo dimensions don't break the row rhythm."
+
+### Step 5 — The features grid
+
+The core value section. Lock the grid and card shape so all cards match.
+
+```text
+Build components/Features.tsx using <Section> and our tokens.
+Heading block: centered h2 + supporting --muted paragraph (max-w-prose).
+Below: a responsive grid of 6 feature cards — grid-cols-1, sm:grid-cols-2, lg:grid-cols-3, gap-6. Each card: --surface bg, --border, --radius, p-6, an accent-tinted icon chip, h3 title, body --muted description. Equal-height cards.
+Keyboard focusable if cards link anywhere; otherwise plain. No layout shift on hover.
+```
+
+**What you get:** A clean, equal-height 3-column features grid that collapses gracefully.
+
+**Check & refine:** Verify cards are equal height and the gap matches the spacing rhythm. Follow-up tweak: "Give the icon chip a consistent 40x40 size and the accent color at 12% opacity background."
+
+### Step 6 — The pricing section
+
+Use the established three-tier pattern; see [/design/three-tier-pricing](/design/three-tier-pricing).
+
+```text
+Build components/Pricing.tsx using <Section> and our tokens.
+Three pricing tiers in a grid: grid-cols-1 md:grid-cols-3, gap-6. Middle tier highlighted (accent border + a "Most popular" badge + slight scale on lg). Each card: name, price, billing note, feature <ul> with check icons, full-width CTA (accent on the highlighted tier, ghost on the others).
+Equal height; the highlighted card must not cause layout shift on mobile.
+```
+
+**What you get:** A three-tier pricing block with one emphasized plan.
+
+**Check & refine:** Check that emphasis comes from the accent token, not a new color, and that all three cards align. Follow-up tweak: "Add a monthly/annual toggle with aria-pressed and announce the active period."
+
+### Step 7 — Testimonials and final CTA
+
+Two related sections in one pass keeps their tone aligned.
+
+```text
+Using <Section> and our tokens, build two components:
+1) components/Testimonials.tsx — a responsive grid (1/2/3 cols) of quote cards: --surface bg, --border, --radius, a blockquote, an avatar + name + role row. As <figure>/<blockquote>/<figcaption>.
+2) components/CTA.tsx — a centered, accent-surfaced final call to action: h2, one line of --muted-on-accent copy, primary contrasting button. Generous py.
+```
+
+**What you get:** A testimonials grid and a high-contrast closing CTA.
+
+**Check & refine:** Confirm the CTA's button contrast against the accent surface passes WCAG AA. Follow-up tweak: "Use semantic `<figure>` markup for each testimonial and real quotation marks."
+
+### Step 8 — Footer + consistency review
+
+Build the footer (see [/design/multi-column-footer](/design/multi-column-footer)), then assemble everything and review.
+
+```text
+Build components/Footer.tsx as a <footer> landmark using our tokens: a multi-column link grid (Product, Company, Resources, Legal), brand + tagline column, and a bottom bar with copyright and social icon buttons (visually-hidden labels). Responsive: stacks on mobile.
+
+Then assemble app/page.tsx importing Header, Hero, LogoCloud, Features, Pricing, Testimonials, CTA, Footer inside one <main> (exactly one h1, on the hero).
+
+Finally, run a consistency review across all sections and report drift: any color not from the token set, any font-size not on the scale, inconsistent section padding, mismatched card radius/shadow, duplicated container widths. List fixes and apply them.
+```
+
+**What you get:** The full page wired together plus a written drift report with fixes applied.
+
+**Check & refine:** Scroll the whole page once for rhythm and one-h1 correctness. Try it in [/learn/playground](/learn/playground). Follow-up tweak: "Extract any repeated card styling into a shared `<Card>` primitive and refactor all sections to use it."
+
+## The finished prompt
+
+```text
+You are a senior front-end engineer in a Next.js 14 App Router + Tailwind project. Build a marketing landing page by composition, not one mega-prompt.
+
+1. SYSTEM FIRST. Define tokens as CSS variables + Tailwind theme: color roles (--bg/--surface/--fg/--muted/--border/--accent/--accent-fg, light+dark, class dark mode); type scale (display 3.5rem, h2 2.25rem, h3 1.5rem, body 1rem/1.6, small); spacing rhythm (section py-24/py-16); container max-w-6xl px-6; --radius 0.75rem; one elevation shadow; Inter via next/font; prefers-reduced-motion safe. Ship <Section> and <Container> primitives.
+
+2. BUILD EACH SECTION against the tokens by name, never new colors/sizes:
+- Header: sticky landmark, desktop nav, accessible mobile disclosure (aria-expanded, Esc, focus trap+restore), focus-visible.
+- Hero: split two-column on lg → stacked; display headline, subhead, two CTAs, screenshot card; one reduced-motion-safe entrance.
+- Logo cloud: muted caption + responsive grayscale logo grid (2/3/6 cols).
+- Features: centered heading + 6-card grid (1/2/3 cols), equal height, accent icon chips.
+- Pricing: three tiers (1/3 cols), middle highlighted with accent + badge, no mobile layout shift.
+- Testimonials: figure/blockquote quote-card grid (1/2/3 cols).
+- CTA: centered accent surface, contrasting AA button.
+- Footer: multi-column link grid + bottom bar, social icon buttons with visually-hidden labels, responsive.
+
+3. ASSEMBLE app/page.tsx: all sections in one <main>, exactly one h1 (hero).
+
+4. CONSISTENCY REVIEW: scan for any off-token color, off-scale font size, inconsistent section padding, mismatched radius/shadow, duplicated container widths. Report drift and fix it; extract a shared <Card> primitive.
+```
+
+## What you learned
+
+- Build the **system before the sections** — shared tokens, `<Section>`, and `<Container>` are what make independently-generated blocks look like one designed page.
+- Prompting **one section at a time** against a fixed spec gives you control and review points a mega-prompt never offers.
+- A final **consistency-review pass** that hunts for off-token colors and off-scale sizes catches the drift composition inevitably introduces.

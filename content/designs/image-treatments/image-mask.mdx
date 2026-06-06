@@ -1,0 +1,78 @@
+---
+slug: image-mask
+title: Image Mask
+pillar: visual-effects
+category: image-treatments
+subcategory: image-mask
+tags: [mask, mask-image, gradient, fade, clip]
+summary: Use mask-image to fade an image edge to transparent or clip it to a custom alpha shape.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: image-mask
+images: { cover: "", gallery: [] }
+whatItIs: A treatment that applies a gradient or shape as an alpha mask so parts of an image fade out or are cut to a silhouette without editing the source file.
+whereToUse:
+  - Hero images that need to blend into the page background
+  - Decorative photos faded along an edge behind text
+  - Cutting media to a blob or arch shape via an SVG mask
+whenNotToUse:
+  - When the masked-away content carries essential information
+  - On large scroll lists where many masks can stress the compositor
+related: [clip-reveal, text-clip-image, duotone-image]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Fade an image to transparent at the bottom using mask-image linear-gradient(black, transparent)
+      with the -webkit-mask prefix too.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a masked image that fades on two edges. Apply mask-image with a linear-gradient that is
+      transparent at 0%, black through the middle, and transparent at 100%, plus the -webkit-mask-image
+      prefix. Use mask-size cover and mask-repeat no-repeat. Expose a prop to switch between a left-right
+      fade and a radial vignette built from radial-gradient.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable MaskedImage React component with props src, alt, shape. Use exact CSS — img with
+      -webkit-mask-image and mask-image set to a linear-gradient or url() SVG, mask-mode alpha,
+      mask-repeat no-repeat, mask-size 100% 100%. Cover the gradient and the SVG-shape cases. Full tsx and CSS.
+  - tool: gemini
+    variant: production
+    body: |
+      Production masked image. Provide a fallback where mask-image is unsupported the image simply shows
+      unmasked rather than disappearing. Keep meaningful alt text on the <img>. Add loading lazy for perf and
+      note that mask compositing is GPU work, so limit how many masked images animate at once.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Tailwind masked image using arbitrary mask utilities — [mask-image:linear-gradient(to_bottom,black,transparent)]
+      with the matching [-webkit-mask-image:...]. Make it cover and no-repeat.
+  - tool: generic
+    variant: minimal
+    body: |
+      Fade or shape an image with mask-image and a gradient or SVG alpha mask.
+---
+
+## How it works
+
+`mask-image` paints a second image — usually a gradient or an SVG — over the element and uses its alpha (or luminance) to decide which pixels of the masked element stay visible. Black in the mask hides, transparent reveals, and the gray between produces a soft fade. A `linear-gradient(black, transparent)` therefore fades the bottom edge to nothing, while a `url(#blob)` SVG cuts the image to any silhouette. The legacy `-webkit-mask-image` prefix is still required for broad coverage, and `mask-repeat: no-repeat` with `mask-size` keeps the mask aligned to the frame.
+
+## Build it
+
+```css
+.masked {
+  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent);
+  mask-image: linear-gradient(to bottom, black 60%, transparent);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+```
+
+## Tips & gotchas
+
+- Keep a descriptive `<img alt="...">` even when edges are masked away; the mask is presentational and screen readers still need the full description.
+- Provide a fallback: without `mask-image` support the image should render fully rather than vanish, so avoid relying on it to hide critical content.
+- Masks composite on the GPU; add `loading="lazy"` and avoid animating many masked images simultaneously to keep frames smooth.

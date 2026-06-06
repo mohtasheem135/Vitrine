@@ -1,0 +1,173 @@
+---
+slug: feature-carousel
+title: Feature Carousel
+pillar: sections-blocks
+category: feature-sections
+subcategory: feature-carousel
+tags: [features, carousel, slider, cards, interactive]
+summary: A horizontally sliding carousel of feature cards with prev and next arrows and dot pagination.
+difficulty: advanced
+stack: [react, tailwind]
+preview: feature-carousel
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete section that presents feature cards in a horizontally scrolling carousel with previous and next controls and dot pagination. It lets visitors browse many capabilities in a compact, interactive strip.
+whereToUse:
+  - Landing pages with more features than fit comfortably in a static grid
+  - Showcasing use cases or customer stories as swipeable cards
+  - Mobile-first sites where horizontal swipe feels natural
+whenNotToUse:
+  - When all features must be visible at once for comparison
+  - When the content is critical and should not be hidden behind interaction
+related: [feature-comparison-table, feature-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Feature Carousel section in React and Tailwind. A heading, then a
+      horizontally scrolling row of feature cards with prev and next arrow buttons
+      and dot pagination below. Each card has an icon, title, and description. Use
+      React state for the active slide and make it responsive and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained FeatureCarousel section in React and Tailwind. Render a
+      centered eyebrow, an h2, and a paragraph, then a carousel driven by a features
+      array. Use a horizontally scrollable track with scroll-snap, showing one card
+      on mobile and multiple on desktop. Add prev and next buttons that scroll the
+      track, dot pagination reflecting the active card, and keep track of the active
+      index with React state and a scroll listener. Each card is an article with an
+      icon, an h3, and a description. Make controls real buttons with aria-labels,
+      disable prev at the start and next at the end, and ensure keyboard and
+      screen-reader users can navigate. Use realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Feature Carousel section in React and Tailwind as one
+      exported component. Start with a header (eyebrow, h2, paragraph), then a
+      horizontally scrolling card track using scroll-snap, with previous and next
+      arrow buttons and a row of pagination dots. Use useRef and useState to scroll
+      the track and track the active slide. Each card has an icon chip, title, and
+      description, and shows one card per view on mobile and several on desktop. Give
+      the arrow buttons and dots accessible aria-labels, use semantic landmarks, and
+      include placeholder content for several features.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready FeatureCarousel in React with TypeScript and
+      Tailwind. Accept typed props { heading; subheading; features: { id; icon;
+      title; description }[] }. Build a scroll-snap track with a ref, derive the
+      active index from a scroll handler, and expose prev/next buttons plus dot
+      pagination. Each feature is an article with an h3 and a lucide-react icon
+      passed by reference. Handle edge cases: a single feature (hide controls), an
+      empty array, and rapid scrolling debounced. Disable prev at the first slide and
+      next at the last, give all controls descriptive aria-labels, ensure visible
+      keyboard focus rings, respect prefers-reduced-motion for the scroll animation,
+      and provide sensible default props.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek Feature Carousel with Tailwind. Centered header with a small
+      uppercase eyebrow and large heading. Below it a horizontally scrolling track of
+      rounded-2xl feature cards with a gradient-tinted icon badge, title, and
+      description, using scroll-snap so cards click into place. Add circular prev and
+      next arrow buttons with soft borders and a hover lift, and a row of pagination
+      dots where the active dot is wider and accent-colored. Show one card on mobile
+      and three on desktop. Support dark mode with dark: variants and keep markup
+      semantic and accessible.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible feature carousel section in React and
+      Tailwind. A heading plus a horizontally scrolling row of icon-title-description
+      cards with prev and next arrow buttons and dot pagination, one card per view on
+      mobile and several on desktop. Use semantic HTML.
+---
+
+## What it is
+
+A Feature Carousel packs more capabilities than a static grid can hold into a compact, swipeable strip. Cards scroll horizontally with scroll-snap, and prev/next arrows plus dot pagination let visitors page through them. It shows one card at a time on mobile and several on desktop, keeping the section short while still surfacing everything.
+
+## Build it
+
+```tsx
+import { useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Zap, Shield, Globe, Lock } from "lucide-react";
+
+const features = [
+  { id: "1", icon: Zap, title: "Fast", desc: "Responses in milliseconds, even under heavy load." },
+  { id: "2", icon: Shield, title: "Secure", desc: "Encryption at rest and in transit, no setup needed." },
+  { id: "3", icon: Globe, title: "Global", desc: "Served from 30+ edge regions worldwide." },
+  { id: "4", icon: Lock, title: "Private", desc: "Your data is yours — we never train on it." },
+];
+
+export default function FeatureCarousel() {
+  const trackRef = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState(0);
+
+  const scrollTo = (i: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.children[i] as HTMLElement | undefined;
+    card?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    setActive(i);
+  };
+
+  return (
+    <section aria-labelledby="carousel-heading" className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Capabilities</p>
+        <h2 id="carousel-heading" className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          Everything in one place
+        </h2>
+      </div>
+
+      <div className="relative mt-10">
+        <ul ref={trackRef}
+          className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {features.map(({ id, icon: Icon, title, desc }) => (
+            <li key={id} className="w-full shrink-0 snap-start sm:w-[calc((100%-3rem)/3)]">
+              <article className="h-full rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 font-semibold text-slate-900 dark:text-white">{title}</h3>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">{desc}</p>
+              </article>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-6 flex items-center justify-between">
+          <div className="flex gap-2" role="tablist" aria-label="Choose slide">
+            {features.map((f, i) => (
+              <button key={f.id} type="button" onClick={() => scrollTo(i)} aria-label={`Go to slide ${i + 1}`}
+                aria-selected={active === i} role="tab"
+                className={`h-2 rounded-full transition-all ${active === i ? "w-6 bg-indigo-600" : "w-2 bg-slate-300 dark:bg-slate-700"}`} />
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => scrollTo(Math.max(0, active - 1))} disabled={active === 0} aria-label="Previous slide"
+              className="rounded-full border border-slate-300 p-2 text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => scrollTo(Math.min(features.length - 1, active + 1))} disabled={active === features.length - 1} aria-label="Next slide"
+              className="rounded-full border border-slate-300 p-2 text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Lean on native `snap-x snap-mandatory` plus `scrollIntoView` so the carousel works with touch swipe, trackpad, and the arrow buttons without a heavy slider library.
+- Make every control a real `<button>` with a descriptive `aria-label`, and disable prev at the start and next at the end so keyboard users get clear bounds.
+- Show one card per view on mobile (`w-full`) and several on desktop (`sm:w-[calc((100%-3rem)/3)]`) so the strip never feels cramped or empty.
+- Gotcha: carousels can hide important content behind interaction. Keep critical features in a static grid and reserve the carousel for browsable, lower-stakes items.
+- Respect `prefers-reduced-motion` by gating the smooth scroll, and hide the scrollbar visually without removing keyboard scrollability.

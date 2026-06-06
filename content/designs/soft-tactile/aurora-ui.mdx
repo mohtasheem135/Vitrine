@@ -1,0 +1,134 @@
+---
+slug: aurora-ui
+title: "Aurora UI"
+pillar: design-styles
+category: soft-tactile
+subcategory: aurora-ui
+tags: [gradient, glow, blur, mesh, vibrant]
+summary: A dreamy style built from soft blurred gradient blobs that glow like the northern lights.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: aurora-ui
+whatItIs: A visual approach layering blurred multicolor gradient meshes behind glassy translucent surfaces.
+whereToUse:
+  - Hero sections for modern SaaS and AI products
+  - Landing backgrounds wanting energy without imagery
+  - Cards layered over glowing color fields
+whenNotToUse:
+  - When a restrained, corporate, or monochrome tone is needed
+  - When low-power devices struggle with large blur layers
+related: [gradient-heavy, fluent, holographic]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch an Aurora UI card on a near-black #0B1020 surface with one
+      blurred #7C3AED purple and one #2DD4BF teal blob behind a frosted
+      white/10 glass panel and a white Inter heading.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Aurora UI hero section.
+      - Dark base #0B1020 with three heavily blurred radial blobs in #7C3AED
+        purple, #2DD4BF teal, and #F472B6 pink drifting slowly.
+      - Frosted glass content card backdrop-blur-xl, white/10 fill, white/20 border.
+      - White Inter heading 700, white/70 subcopy, glowing CTA in #7C3AED with a
+        colored 40px shadow.
+      - Mood ethereal, vibrant, calm; pause drift under prefers-reduced-motion.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable AuroraPanel card component (React + Tailwind).
+      - Props for tint blob colors (default #7C3AED, #2DD4BF, #F472B6) and blur amount.
+      - Surface bg-white/10, backdrop-blur-xl, border border-white/20, rounded-2xl.
+      - Colored glow shadow token rgba(124,58,237,0.4) at 40px for elevation.
+      - Faint top highlight gradient from white/15 to transparent.
+      - Accept children and className; render over a dark #0B1020 mesh demo wrapper.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Aurora UI design-token system.
+      Colors: base #0B1020, blob-purple #7C3AED, blob-teal #2DD4BF,
+      blob-pink #F472B6, glass rgba(255,255,255,0.08), stroke rgba(255,255,255,0.2).
+      Type scale: Inter, h1 48/700, h2 32/700, body 16/400 white/70.
+      Spacing 4-point, radius sm 12 md 16 lg 24, elevation glow colored 40px,
+      blur token 64px. Provide recipes for hero, glass card, glow button.
+      A11y: text contrast 4.5:1 over the brightest blob, pause animation under
+      prefers-reduced-motion, visible focus ring; responsive shrink/stack under 768px.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate an Aurora UI buttons and inputs gallery over a dark #0B1020
+      mesh background. Show primary, secondary, and ghost buttons with a glowing
+      #7C3AED fill and colored shadow, plus disabled and loading states. Include
+      text, email, and search inputs as frosted white/10 fields with white/20
+      borders, white/40 placeholders, and a #2DD4BF teal focus ring. Inter type,
+      rounded-xl, all states visible.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the Pricing section to Aurora UI.
+      Keep the current tier data and layout but place tiers on a dark #0B1020
+      field with drifting purple/teal/pink blurred blobs behind frosted white/10
+      glass cards (white/20 border, rounded-2xl). Highlight the featured tier with
+      a #7C3AED glow shadow and white Inter pricing. Reuse existing button
+      components, only swapping classes; do not change routing or data.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, create a login screen in the Aurora UI style. Center a frosted
+      glass auth card (white/10 fill, white/20 border, backdrop-blur-xl) over a
+      dark #0B1020 background with soft drifting purple and teal blobs. Email and
+      password fields are translucent with white/40 placeholders and a #2DD4BF
+      focus ring; the sign-in button glows #7C3AED. White Inter heading, white/70
+      helper links, accessible labels and focus states.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design an Aurora UI screen: blurred purple, teal, and pink gradient blobs
+      glowing on a near-black background behind a frosted translucent card with
+      a white sans-serif heading and a softly glowing button.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Aurora UI with a "sunrise aurora" twist: swap the cool palette for
+      warm dawn blobs in #FB7185 coral, #FBBF24 amber, and #A855F7 violet over a
+      deep #1A1024 plum base. Keep the frosted glass cards, colored glow shadows,
+      and Inter type, but make the mood warm and optimistic instead of icy.
+---
+
+## Origins & feel
+Aurora UI took off around 2020-2021 as designers paired CSS gradient meshes with backdrop blur, popularized in tooling like Stripe and countless AI startup pages. It evokes the aurora borealis, with soft luminous color bleeding across a dark canvas. The feel is futuristic, calm, and energetic at once, never harsh.
+
+## Signature traits
+- Color: vivid purple, teal, and pink gradients glowing on a dark base
+- Type: clean modern sans-serif in white with translucent secondary text
+- Shape / shadow / texture: heavily blurred blobs, frosted glass cards, colored glow shadows
+- Motifs: drifting gradient orbs, mesh backgrounds, soft light leaks
+
+## How to build it
+```tsx
+export function AuroraHero() {
+  return (
+    <section className="relative overflow-hidden bg-[#0B1020] p-16">
+      <div className="absolute -top-20 left-10 h-72 w-72 rounded-full bg-[#7C3AED] blur-3xl opacity-60" />
+      <div className="absolute top-10 right-0 h-72 w-72 rounded-full bg-[#2DD4BF] blur-3xl opacity-50" />
+      <div className="relative rounded-2xl border border-white/20 bg-white/10 p-8 backdrop-blur-xl">
+        <h1 className="text-3xl font-bold text-white">Build with light</h1>
+      </div>
+    </section>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Adds instant atmosphere to dark, modern product pages
+- Pitfall: large blur layers can hurt paint performance on weak GPUs
+- A11y: verify text contrast over the brightest blob and pause motion on request
+
+## Applying it across surfaces
+- **Hero:** Full-bleed dark canvas with drifting purple/teal/pink blobs behind a frosted glass headline card.
+- **Cards:** Translucent white/10 panels with white/20 borders that let the blob color bleed through the blur.
+- **Buttons & inputs:** Glowing #7C3AED fills with colored shadows; frosted fields with a #2DD4BF teal focus ring.
+- **Pricing / Auth:** Center one glass card over the aurora field, spotlighting the featured tier or sign-in with a soft glow.

@@ -1,0 +1,185 @@
+---
+slug: accessibility-architecture
+title: Accessibility Architecture
+pillar: frontend-architecture
+category: robustness-quality
+subcategory: accessibility-architecture
+tags: [accessibility, aria, semantics, focus, testing]
+summary: An approach that builds accessibility into a UI structurally through semantics, focus, and ARIA rather than bolting it on at the end.
+difficulty: advanced
+stack: [react, typescript]
+preview: accessibility-architecture
+images:
+  cover: ""
+  gallery: []
+whatItIs: A design and implementation strategy that treats accessibility as a structural requirement, encoding semantics, keyboard operability, focus management, and ARIA into components and verifying them with automated and manual testing.
+whereToUse:
+  - Component libraries and design systems where a11y is solved once and reused
+  - Interactive widgets like dialogs, menus, and tabs that need keyboard and focus logic
+  - Products with legal or contractual accessibility obligations such as WCAG conformance
+whenNotToUse:
+  - As a reason to hand-roll ARIA when a native element already does the job
+  - Adding ARIA roles that contradict or duplicate native semantics
+  - One-off internal tools where a lighter manual pass is proportionate
+related: [form-architecture, error-boundaries, testing-strategy]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain accessibility architecture in React and build an accessible Dialog with
+      focus trap, Escape to close, focus restore, and correct ARIA. Use native where possible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement accessible interactive components in React 19 + TypeScript.
+      - A Dialog using the WAI-ARIA dialog pattern: aria-modal, labelledby, focus trap,
+        Escape, focus restore to the trigger, and inert background.
+      - A Tabs widget with roving tabindex, arrow-key navigation, and aria-selected.
+      Prefer native elements and useId for id linkage. Explain each ARIA choice.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Describe an accessibility architecture for a React design system. Cover the
+      first rule of ARIA (prefer native), semantic landmarks, visible focus, keyboard
+      operability, color contrast, and live regions for async updates. Show how to test
+      with jest-axe and Testing Library queries that mirror assistive tech.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production accessibility guide for a React + TypeScript app targeting
+      WCAG 2.2 AA. Include landmark structure, skip links, focus management on route
+      change, accessible names via labelledby and describedby, an axe-core CI gate, and
+      a manual screen-reader test checklist. Include code for a focus-restoring dialog.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit my React components for accessibility. Replace div-and-onClick buttons with
+      native button, add labels and aria-describedby to inputs, ensure focus is visible
+      and trapped in modals, add landmarks and a skip link, and wire jest-axe tests.
+      Report each violation against WCAG and the fix you applied.
+  - tool: generic
+    variant: minimal
+    body: |
+      Build an accessible React + TypeScript Tabs component with roving tabindex,
+      arrow-key navigation, aria-selected, and useId-linked panels.
+---
+
+## What it is
+
+**Accessibility architecture** means designing components so that being usable by
+assistive technology is a property of their structure, not a layer of attributes added
+later. It encompasses **semantic HTML** (use a `button`, not a `div` with `onClick`),
+**keyboard operability** (everything reachable and operable without a mouse), **focus
+management** (where focus goes when dialogs open and routes change), **ARIA** (only to
+fill gaps native HTML cannot), and **verification** (automated axe checks plus manual
+screen-reader passes). Done structurally, accessibility is solved once in shared
+components and inherited everywhere.
+
+## The analogy — a building's ramps and exits
+
+Retrofitting a wheelchair ramp onto a finished building is expensive, ugly, and often
+ends up in the back by the dumpsters. Architecting accessibility in means the ramp,
+the wide doorways, and the clearly marked exits are part of the floor plan from day one
+— they serve everyone and cost almost nothing extra. ARIA is the signage you add only
+where the structure itself cannot communicate the path; you do not bolt a "STAIRS"
+label onto something that is obviously a staircase.
+
+## Why it matters
+
+The guiding principle is **accessibility as a requirement, not a feature** — and a
+legal one under the ADA, the European Accessibility Act, and WCAG-referencing
+contracts. It is also a clean case of **shift left**: a missing label caught in code
+review costs minutes, the same gap caught by a user with a screen reader costs trust
+and possibly a lawsuit. The **first rule of ARIA** — do not use ARIA if a native element
+gives the semantics for free — keeps you from the common trap of adding roles that
+*reduce* accessibility by overriding what the browser already does correctly.
+
+## How it works
+
+Prefer native semantics; reach for ARIA only to express state the element cannot:
+
+```tsx
+// Wrong: a div has no role, is not focusable, and ignores Enter/Space.
+<div onClick={submit}>Save</div>
+
+// Right: a native button is focusable, keyboard-operable, and announced as a button.
+<button type="button" onClick={submit}>Save</button>
+```
+
+Manage focus explicitly for overlays — trap it, then restore it on close:
+
+```tsx
+function Dialog({ open, onClose, labelId, children }: DialogProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    opener.current = document.activeElement as HTMLElement;
+    ref.current?.querySelector<HTMLElement>("[autofocus], button, [href]")?.focus();
+    return () => opener.current?.focus(); // restore focus to the trigger on close
+  }, [open]);
+
+  if (!open) return null;
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={labelId}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+    >
+      {children}
+    </div>
+  );
+}
+```
+
+Tie controls to their names and descriptions with stable, SSR-safe ids:
+
+```tsx
+function Field({ label, hint }: { label: string; hint?: string }) {
+  const id = useId();
+  const hintId = `${id}-hint`;
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      <input id={id} aria-describedby={hint ? hintId : undefined} />
+      {hint && <p id={hintId}>{hint}</p>}
+    </div>
+  );
+}
+```
+
+## Real-world examples
+
+The **WAI-ARIA Authoring Practices Guide** documents the keyboard and ARIA model for
+every common widget — dialogs, comboboxes, tabs — and is the canonical reference.
+**React Aria** (Adobe) and **Radix UI** implement those patterns as headless primitives
+so focus traps and roving tabindex are correct out of the box. **axe-core** powers
+automated checks: `jest-axe` in unit tests, `@axe-core/playwright` in end-to-end, and
+the **axe DevTools** browser extension for manual audits. Testing Library's queries
+(`getByRole`, `getByLabelText`) deliberately mirror how assistive tech finds elements,
+so accessible code is naturally testable code.
+
+## When to reach for it (and when not)
+
+Architect accessibility into anything shipped to real users, and especially into shared
+components where the investment pays off across the whole app. Reach for native
+elements first, ARIA second, and a tested headless library for complex widgets. Do
+**not** hand-roll a focus trap or combobox when Radix or React Aria already nail the
+spec, and do **not** sprinkle ARIA roles onto elements that already convey their
+semantics — that actively breaks screen readers.
+
+## Pitfalls
+
+- **ARIA overriding native semantics.** `role="button"` on a real `button`, or
+  `aria-label` clobbering visible text, confuses assistive tech. Add ARIA only to fill
+  genuine gaps.
+- **Invisible or lost focus.** Removing the focus outline or failing to move focus into
+  a dialog leaves keyboard users stranded. Keep focus visible and managed.
+- **Color-contrast and color-only signals.** Failing WCAG contrast ratios or conveying
+  state by color alone excludes low-vision and color-blind users.
+- **Automated tests as the whole story.** axe catches roughly a third of issues;
+  meaningful labels, logical reading order, and screen-reader behavior still need a
+  manual pass.

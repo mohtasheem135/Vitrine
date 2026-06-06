@@ -1,0 +1,129 @@
+---
+slug: search-header
+title: Search Header
+pillar: sections-blocks
+category: navbars-headers
+subcategory: search-header
+tags: [header, search, navbar, app, avatar, notifications]
+summary: An app header with a prominent central search field flanked by notifications and an avatar.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: search-header
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed application header that centers a wide search field between a brand mark on the left and a notifications bell with a user avatar on the right. It makes search the primary action while keeping account and alerts within reach.
+whereToUse:
+  - On a web app or dashboard where finding content quickly is the main task
+  - On a content or commerce site where search drives most navigation
+  - On a SaaS workspace that needs account, alerts, and search in one bar
+whenNotToUse:
+  - When search is rare and a single icon button would save horizontal space
+  - When the product has deep nested navigation better served by a mega menu
+related: [navbar, sticky-header, transparent-header]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind app header. Put a brand mark on the
+      left, a wide search input in the center, and a notifications bell plus an
+      avatar on the right. Use a semantic header and nav, label the search field,
+      and collapse the search to an icon on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete app search header in React and Tailwind. Render a
+      <header> containing a left brand mark, a centered search field with a
+      leading magnifier icon and placeholder text, and a right cluster with a
+      notifications bell carrying a small unread badge and a circular user
+      avatar. Make the search field grow to fill available width on desktop and
+      collapse to an icon button on mobile. Add an accessible label for search,
+      an aria-label on the bell, and visible focus rings throughout.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained app header as a React component styled with
+      Tailwind. Show a brand on the left, a prominent search input in the middle,
+      and notification and avatar controls on the right. Make it responsive,
+      shrinking the search to an icon on small screens. Keep markup semantic with
+      a header and nav, associate a visible-or-screen-reader label with the search
+      input, and give icon-only buttons accessible names and focus states.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React app header using Tailwind. Accept
+      typed props for the user (name and avatar) and an unread notifications
+      count. Render a semantic header with a centered search field, a
+      notifications button whose badge hides when the count is zero, and an avatar
+      that falls back to initials when no image is provided. Use responsive
+      layout, dark-mode classes, focus-visible rings, an accessible search label,
+      and aria-labels on icon buttons. Ensure AA contrast.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished app header: a clean white or dark bar with a subtle bottom
+      border, a soft rounded search field with a leading icon that highlights on
+      focus, a notifications bell with a small accent badge, and a circular avatar
+      with a thin ring. Comfortable spacing, gentle hover states. Responsive and
+      dark-mode friendly. Tailwind only with lucide-react icons.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive app header with a brand, a central search input, a
+      notifications bell, and an avatar, collapsing search to an icon on mobile,
+      semantic and accessible. React + Tailwind.
+---
+
+## What it is
+
+A search header is an application top bar that makes finding things the headline action by centering a wide search field. A brand mark anchors the left, while a notifications bell and a user avatar sit on the right for account and alerts. It keeps the three things people reach for most — search, alerts, and profile — in one consistent, accessible row.
+
+## Build it
+
+```tsx
+import { Search, Bell } from "lucide-react";
+
+export function SearchHeader({ unread = 3, user = { name: "Ava Mercer", avatar: "/users/ava.jpg" } }) {
+  return (
+    <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
+        <a href="#" className="flex items-center gap-2 font-semibold text-neutral-900 dark:text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">V</span>
+          <span className="hidden sm:inline">Vitrine</span>
+        </a>
+
+        <nav aria-label="Search" className="flex flex-1 justify-center">
+          <div className="relative w-full max-w-xl">
+            <label htmlFor="app-search" className="sr-only">Search</label>
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
+            <input
+              id="app-search"
+              type="search"
+              placeholder="Search projects, people, files…"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-10 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-white"
+            />
+          </div>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button type="button" aria-label={`Notifications, ${unread} unread`} className="relative rounded-lg p-2 text-neutral-600 transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-neutral-300 dark:hover:bg-neutral-800">
+            <Bell className="h-5 w-5" aria-hidden="true" />
+            {unread > 0 && (
+              <span className="absolute right-1.5 top-1.5 inline-flex h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-neutral-950" />
+            )}
+          </button>
+          <button type="button" aria-label={`Account menu for ${user.name}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+            <img src={user.avatar} alt="" className="h-9 w-9 rounded-full object-cover ring-1 ring-neutral-200 dark:ring-neutral-700" />
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+```
+
+## Tips
+
+- Always pair the search `<input>` with a `<label>` (visually hidden via `sr-only` is fine) and give icon-only buttons an `aria-label`, since the icons carry no readable name.
+- Let the search field flex to fill space on desktop but collapse to a single icon button on narrow screens so the brand and account controls still fit.
+- Gotcha: a `position: sticky` header needs a `z-index` above page content or dropdowns and overlapping cards will render on top of it as you scroll.

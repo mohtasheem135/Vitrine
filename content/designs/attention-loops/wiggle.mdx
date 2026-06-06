@@ -1,0 +1,91 @@
+---
+slug: wiggle
+title: Wiggle
+pillar: motion-animation
+category: attention-loops
+subcategory: wiggle
+tags: [wiggle, rotate, bell, notification, keyframes]
+summary: A small rotational wiggle anchored at the top, like a ringing bell, to flag a new notification with a playful nudge.
+difficulty: beginner
+stack: [css, tailwind]
+preview: wiggle
+images: { cover: "", gallery: [] }
+whatItIs: A short rotate-back-and-forth animation pivoted from the top edge so an icon swings like a bell or shaking head, used to call attention to a notification or new item.
+whereToUse:
+  - A bell icon when a new notification arrives
+  - An emoji or mascot reacting to fresh activity
+  - A subtle hover flourish on a playful CTA
+whenNotToUse:
+  - As a constant infinite loop, which becomes irritating fast
+  - In formal or data-dense UIs where playful rotation feels off-tone
+related: [shake, heartbeat, jelly-wobble]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a bell wiggle: rotate between -12deg and 12deg a few times,
+      transform-origin at top center, then settle. Run once, ~0.5s.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a notification bell that wiggles when a count changes. Set
+      transform-origin: top center so it swings from the hanging point.
+      Keyframe rotates through 0, -12, 10, -8, 6, -3, 0 deg over 0.5s
+      ease-in-out, single run. Trigger by toggling a class and clearing it
+      on animationend. Animate transform only. Keep the icon aria-hidden
+      and announce the new count via an aria-live region instead.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a bell-ring wiggle. The key detail is transform-origin:
+      top center, which makes rotation read as a pendulum swing rather than
+      spinning around the middle. Use a decaying rotate keyframe ending at
+      0deg over half a second. Explain how to re-trigger the animation and
+      why rotate is composited cheaply. Run once per event.
+  - tool: gemini
+    variant: production
+    body: |
+      Production WiggleBell component. Accepts a trigger prop or imperative
+      handle. On fire, add a class that runs a decaying rotate keyframe
+      with transform-origin top center, ease-in-out, one iteration; clear
+      on animationend. Respect prefers-reduced-motion by skipping the swing
+      and showing a static badge. Provide TypeScript types and an aria-live
+      announcement for the new notification.
+  - tool: v0
+    variant: detailed
+    body: |
+      Header bell that wiggles on new notifications. Tailwind: define a
+      wiggle keyframe rotating -12deg to 12deg decaying over 0.5s, set
+      origin-top via [transform-origin:top_center], iteration once. Add the
+      class on update, remove on animationend. Include a motion-reduce
+      variant with no rotation, just the badge.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a bell icon wiggle: rotate it left and right a few times with
+      decreasing angle, pivoting from the top, then stop upright. Use
+      rotation only and play it once per notification.
+---
+
+## How it works
+
+A wiggle rotates an element back and forth with `transform: rotate()`, but the trick that sells it is **`transform-origin: top center`** — pivoting from the hanging point turns a spin into a pendulum swing, exactly how a bell or a shaking head moves. The keyframe steps through alternating angles that **decay** toward `0deg`, so the swing loses energy and settles upright. It plays **once** per event, triggered by toggling a class and cleared on `animationend` so it can re-fire. Rotation is a compositor-friendly transform, so the motion stays smooth and cheap.
+
+## Build it
+
+```css
+.wiggle { transform-origin: top center; animation: wiggle 0.5s ease-in-out; }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(3deg); }
+}
+```
+
+## Tips & gotchas
+
+- **Respect `prefers-reduced-motion: reduce`** — drop the swing and just show the updated badge, since repetitive rotation can be disorienting.
+- Avoid running the wiggle on an **infinite loop**: a perpetually shaking icon is distracting and accessibility-sensitive. Fire it once per event, use it sparingly, and let it rest. Announce the actual change via an `aria-live` region rather than relying on the motion.
+- Set `transform-origin: top center` or the rotation looks like spinning, not ringing.

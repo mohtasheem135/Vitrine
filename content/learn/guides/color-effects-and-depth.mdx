@@ -1,0 +1,63 @@
+---
+slug: color-effects-and-depth
+title: Color, Effects & Depth
+summary: How to ask for rich surfaces — glass, glow, gradients, depth — without saying "make it pop", and without wrecking contrast.
+order: 4
+tags: [color, effects, depth]
+---
+
+"Make it pop" is the most expensive two words in design feedback, because it means nothing actionable. Here is the vocabulary that does.
+
+## Gradients
+
+Name the kind and the geometry:
+
+- **Linear** — a direction. "A linear-gradient from indigo to violet, top-left to bottom-right."
+- **Radial** — a center. "A radial glow centered behind the headline."
+- **Conic** — an angle, great for spinning borders. "A conic-gradient border driven by an animated `--angle` CSS variable."
+- **Mesh / aurora** — multiple blurred color points blended together for that fluid look: "an aurora mesh-gradient, indigo → fuchsia → cyan".
+
+## Glassmorphism (the real recipe)
+
+People ask for "glass" and get a flat translucent box. Glass needs four ingredients *and a colorful background to sit on*:
+
+```text
+A glass card: semi-transparent fill (bg-white/10), backdrop-blur-xl, a thin
+light border (white/20), and a soft shadow — placed over a colorful gradient
+so the blur is actually visible. Keep text at 4.5:1 contrast on top.
+```
+
+Without the colorful backdrop there is nothing to blur, so it just looks like a faded box. Always pair glass with what is behind it.
+
+## Glow, noise, and blend modes
+
+- **Glow / neon** — not one shadow but several layered colored `box-shadow`s (or a blurred duplicate). "A neon glow using two stacked colored box-shadows."
+- **Noise / grain** — a faint texture overlay (~5–8% opacity) that adds tactility and hides gradient banding.
+- **Blend modes** — how a layer mixes with what is beneath (`multiply`, `screen`, `overlay`, `difference`). "Lay the grain over the gradient with `mix-blend-mode: overlay`."
+- **Vignette / mask** — darkened or faded edges that focus the center: "a soft radial vignette mask".
+
+## Depth without clutter
+
+Depth comes from a consistent **elevation** system — softer, larger shadows for higher surfaces — not from random drop shadows:
+
+```text
+Use an elevation system: resting cards at a small soft shadow, hovered
+cards lifted with translateY(-4px) and a larger, softer shadow. Animate
+transform and box-shadow only.
+```
+
+## The rule that protects all of it: contrast
+
+Every effect above can quietly destroy legibility. Bake the guardrail into the prompt:
+
+```text
+Maintain at least 4.5:1 contrast for body text and 3:1 for large text over
+any gradient, glass, or image. Never convey state by color alone — pair it
+with an icon or label.
+```
+
+WCAG AA is 4.5:1 for normal text. Authoring color in **OKLCH** helps because its lightness is perceptually even, so a fixed lightness reads consistently across hues — useful for token scales.
+
+## See it, then steal it
+
+The [Visual Effects & Backgrounds](/visual-effects) and [Color & Theming](/color-theming) pillars have live examples of every effect here. Find the exact glow, gradient, or glass you want, then add it as an ingredient in the [Playground](/learn/playground) so its description lands in your prompt verbatim.

@@ -1,0 +1,2118 @@
+{
+  "$schema": "./taxonomy.schema.json",
+  "version": 1,
+  "pillars": [
+    {
+      "slug": "design-styles",
+      "title": "Design Styles & Aesthetics",
+      "description": "The overall visual language and 'look' of an interface.",
+      "categories": [
+        {
+          "slug": "minimal-functional",
+          "title": "Minimal & Functional",
+          "subcategories": [
+            {
+              "slug": "minimalism",
+              "title": "Minimalism"
+            },
+            {
+              "slug": "swiss-international",
+              "title": "Swiss / International Style"
+            },
+            {
+              "slug": "monochrome",
+              "title": "Monochrome"
+            },
+            {
+              "slug": "editorial-minimal",
+              "title": "Editorial Minimal"
+            },
+            {
+              "slug": "scandinavian",
+              "title": "Scandinavian / Nordic"
+            },
+            {
+              "slug": "japandi",
+              "title": "Japandi"
+            },
+            {
+              "slug": "functionalism",
+              "title": "Functionalism (Dieter Rams)"
+            }
+          ]
+        },
+        {
+          "slug": "flat-system",
+          "title": "Flat & System",
+          "subcategories": [
+            {
+              "slug": "flat-design",
+              "title": "Flat Design"
+            },
+            {
+              "slug": "material",
+              "title": "Material Design"
+            },
+            {
+              "slug": "fluent",
+              "title": "Fluent (Acrylic)"
+            },
+            {
+              "slug": "corporate-memphis",
+              "title": "Corporate Memphis"
+            }
+          ]
+        },
+        {
+          "slug": "soft-tactile",
+          "title": "Soft & Dimensional",
+          "subcategories": [
+            {
+              "slug": "skeuomorphism",
+              "title": "Skeuomorphism"
+            },
+            {
+              "slug": "neumorphism",
+              "title": "Neumorphism (Soft UI)"
+            },
+            {
+              "slug": "glassmorphism",
+              "title": "Glassmorphism"
+            },
+            {
+              "slug": "claymorphism",
+              "title": "Claymorphism"
+            },
+            {
+              "slug": "aurora-ui",
+              "title": "Aurora UI"
+            },
+            {
+              "slug": "frutiger-aero",
+              "title": "Frutiger Aero"
+            }
+          ]
+        },
+        {
+          "slug": "brutalist",
+          "title": "Brutalist & Raw",
+          "subcategories": [
+            {
+              "slug": "brutalism",
+              "title": "Brutalism (Web)"
+            },
+            {
+              "slug": "neo-brutalism",
+              "title": "Neo-brutalism"
+            },
+            {
+              "slug": "anti-design",
+              "title": "Anti-Design"
+            },
+            {
+              "slug": "monospace-developer",
+              "title": "Monospace / Terminal"
+            }
+          ]
+        },
+        {
+          "slug": "retro-nostalgic",
+          "title": "Retro & Nostalgic",
+          "subcategories": [
+            {
+              "slug": "y2k",
+              "title": "Y2K"
+            },
+            {
+              "slug": "vaporwave",
+              "title": "Vaporwave"
+            },
+            {
+              "slug": "synthwave",
+              "title": "Synthwave / Outrun"
+            },
+            {
+              "slug": "retro-vintage",
+              "title": "Retro / Vintage"
+            },
+            {
+              "slug": "mid-century-modern",
+              "title": "Mid-Century Modern"
+            },
+            {
+              "slug": "art-deco",
+              "title": "Art Deco"
+            },
+            {
+              "slug": "art-nouveau",
+              "title": "Art Nouveau"
+            },
+            {
+              "slug": "pixel-art",
+              "title": "Pixel Art / 8-bit"
+            },
+            {
+              "slug": "risograph",
+              "title": "Risograph"
+            },
+            {
+              "slug": "pop-art",
+              "title": "Pop Art"
+            },
+            {
+              "slug": "memphis",
+              "title": "Memphis"
+            },
+            {
+              "slug": "grunge",
+              "title": "Grunge"
+            },
+            {
+              "slug": "psychedelic",
+              "title": "Psychedelic"
+            },
+            {
+              "slug": "retrofuturism",
+              "title": "Retro-Futurism"
+            },
+            {
+              "slug": "steampunk",
+              "title": "Steampunk"
+            }
+          ]
+        },
+        {
+          "slug": "art-movements",
+          "title": "Art & Design Movements",
+          "subcategories": [
+            {
+              "slug": "bauhaus",
+              "title": "Bauhaus"
+            },
+            {
+              "slug": "constructivism",
+              "title": "Constructivism"
+            },
+            {
+              "slug": "de-stijl",
+              "title": "De Stijl / Mondrian"
+            }
+          ]
+        },
+        {
+          "slug": "bold-expressive",
+          "title": "Bold & Expressive",
+          "subcategories": [
+            {
+              "slug": "maximalism",
+              "title": "Maximalism"
+            },
+            {
+              "slug": "cyberpunk",
+              "title": "Cyberpunk"
+            },
+            {
+              "slug": "dark-luxury",
+              "title": "Dark Luxury"
+            },
+            {
+              "slug": "gradient-heavy",
+              "title": "Gradient-Heavy"
+            },
+            {
+              "slug": "glitch-art",
+              "title": "Glitch Art"
+            },
+            {
+              "slug": "holographic",
+              "title": "Holographic / Iridescent"
+            },
+            {
+              "slug": "duotone",
+              "title": "Duotone"
+            },
+            {
+              "slug": "collage-cutout",
+              "title": "Collage / Cut-out"
+            },
+            {
+              "slug": "big-type",
+              "title": "Big Type / Typographic"
+            }
+          ]
+        },
+        {
+          "slug": "organic",
+          "title": "Organic & Natural",
+          "subcategories": [
+            {
+              "slug": "organic-earthy",
+              "title": "Organic / Earthy"
+            },
+            {
+              "slug": "blob-fluid",
+              "title": "Blob / Fluid"
+            },
+            {
+              "slug": "wabi-sabi",
+              "title": "Wabi-Sabi"
+            },
+            {
+              "slug": "hand-drawn-sketch",
+              "title": "Hand-drawn / Sketch"
+            }
+          ]
+        },
+        {
+          "slug": "geometric-dimensional",
+          "title": "Geometric & Dimensional",
+          "subcategories": [
+            {
+              "slug": "geometric",
+              "title": "Geometric"
+            },
+            {
+              "slug": "isometric",
+              "title": "Isometric"
+            },
+            {
+              "slug": "claymation-3d",
+              "title": "Claymation 3D"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "layout-structure",
+      "title": "Layout & Structure",
+      "description": "How the page is composed: grids, scaffolds, and section patterns.",
+      "categories": [
+        {
+          "slug": "grid-systems",
+          "title": "Grid Systems",
+          "subcategories": [
+            {
+              "slug": "css-grid",
+              "title": "CSS Grid"
+            },
+            {
+              "slug": "bento",
+              "title": "Bento"
+            },
+            {
+              "slug": "masonry",
+              "title": "Masonry"
+            },
+            {
+              "slug": "magazine-editorial",
+              "title": "Magazine / Editorial"
+            },
+            {
+              "slug": "asymmetric",
+              "title": "Asymmetric"
+            }
+          ]
+        },
+        {
+          "slug": "page-scaffolds",
+          "title": "Page Scaffolds",
+          "subcategories": [
+            {
+              "slug": "holy-grail",
+              "title": "Holy Grail"
+            },
+            {
+              "slug": "sidebar-layouts",
+              "title": "Sidebar Layouts"
+            },
+            {
+              "slug": "split-screen",
+              "title": "Split-screen"
+            },
+            {
+              "slug": "dashboard-shells",
+              "title": "Dashboard / Admin Shells"
+            }
+          ]
+        },
+        {
+          "slug": "landing-sections",
+          "title": "Landing Sections",
+          "subcategories": [
+            {
+              "slug": "hero",
+              "title": "Hero"
+            },
+            {
+              "slug": "features",
+              "title": "Features"
+            },
+            {
+              "slug": "social-proof",
+              "title": "Social Proof / Logos"
+            },
+            {
+              "slug": "testimonials",
+              "title": "Testimonials"
+            },
+            {
+              "slug": "pricing",
+              "title": "Pricing"
+            },
+            {
+              "slug": "faq",
+              "title": "FAQ"
+            },
+            {
+              "slug": "cta",
+              "title": "CTA"
+            },
+            {
+              "slug": "footer",
+              "title": "Footer"
+            }
+          ]
+        },
+        {
+          "slug": "responsive-patterns",
+          "title": "Responsive Patterns",
+          "subcategories": [
+            {
+              "slug": "mobile-first",
+              "title": "Mobile-first"
+            },
+            {
+              "slug": "container-queries",
+              "title": "Container Queries"
+            },
+            {
+              "slug": "adaptive-nav",
+              "title": "Adaptive Nav"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "components",
+      "title": "Components",
+      "description": "Reusable UI elements — the building blocks of every interface.",
+      "categories": [
+        {
+          "slug": "actions",
+          "title": "Actions",
+          "subcategories": [
+            {
+              "slug": "buttons",
+              "title": "Buttons"
+            },
+            {
+              "slug": "button-groups",
+              "title": "Button Groups"
+            },
+            {
+              "slug": "fabs",
+              "title": "FABs"
+            },
+            {
+              "slug": "toggles",
+              "title": "Toggles"
+            }
+          ]
+        },
+        {
+          "slug": "inputs-forms",
+          "title": "Inputs & Forms",
+          "subcategories": [
+            {
+              "slug": "text-fields",
+              "title": "Text Fields"
+            },
+            {
+              "slug": "selects",
+              "title": "Selects"
+            },
+            {
+              "slug": "checkboxes-radios",
+              "title": "Checkboxes / Radios"
+            },
+            {
+              "slug": "sliders",
+              "title": "Sliders"
+            },
+            {
+              "slug": "date-time-pickers",
+              "title": "Date / Time Pickers"
+            },
+            {
+              "slug": "file-upload",
+              "title": "File Upload"
+            },
+            {
+              "slug": "multi-step-forms",
+              "title": "Multi-step Forms"
+            },
+            {
+              "slug": "validation-states",
+              "title": "Validation States"
+            }
+          ]
+        },
+        {
+          "slug": "containers",
+          "title": "Containers",
+          "subcategories": [
+            {
+              "slug": "cards",
+              "title": "Cards"
+            },
+            {
+              "slug": "modals-dialogs",
+              "title": "Modals / Dialogs"
+            },
+            {
+              "slug": "drawers",
+              "title": "Drawers"
+            },
+            {
+              "slug": "accordions",
+              "title": "Accordions"
+            },
+            {
+              "slug": "tabs",
+              "title": "Tabs"
+            },
+            {
+              "slug": "sheets",
+              "title": "Sheets"
+            }
+          ]
+        },
+        {
+          "slug": "navigation",
+          "title": "Navigation",
+          "subcategories": [
+            {
+              "slug": "navbar",
+              "title": "Navbar"
+            },
+            {
+              "slug": "sidebar",
+              "title": "Sidebar"
+            },
+            {
+              "slug": "mega-menu",
+              "title": "Mega Menu"
+            },
+            {
+              "slug": "breadcrumbs",
+              "title": "Breadcrumbs"
+            },
+            {
+              "slug": "pagination",
+              "title": "Pagination"
+            },
+            {
+              "slug": "command-palette",
+              "title": "Command Palette"
+            },
+            {
+              "slug": "dock",
+              "title": "Dock"
+            },
+            {
+              "slug": "mobile-bottom-nav",
+              "title": "Mobile Bottom Nav"
+            }
+          ]
+        },
+        {
+          "slug": "feedback",
+          "title": "Feedback",
+          "subcategories": [
+            {
+              "slug": "toasts",
+              "title": "Toasts"
+            },
+            {
+              "slug": "alerts",
+              "title": "Alerts"
+            },
+            {
+              "slug": "tooltips-popovers",
+              "title": "Tooltips / Popovers"
+            },
+            {
+              "slug": "progress",
+              "title": "Progress"
+            },
+            {
+              "slug": "skeletons",
+              "title": "Skeletons"
+            },
+            {
+              "slug": "loaders",
+              "title": "Loaders"
+            },
+            {
+              "slug": "empty-states",
+              "title": "Empty States"
+            }
+          ]
+        },
+        {
+          "slug": "data-display",
+          "title": "Data Display",
+          "subcategories": [
+            {
+              "slug": "tables-data-grids",
+              "title": "Tables / Data Grids"
+            },
+            {
+              "slug": "lists",
+              "title": "Lists"
+            },
+            {
+              "slug": "badges-chips",
+              "title": "Badges / Chips"
+            },
+            {
+              "slug": "avatars",
+              "title": "Avatars"
+            },
+            {
+              "slug": "stats",
+              "title": "Stats"
+            },
+            {
+              "slug": "timelines",
+              "title": "Timelines"
+            }
+          ]
+        },
+        {
+          "slug": "component-patterns",
+          "title": "Patterns",
+          "subcategories": [
+            {
+              "slug": "carousels-sliders",
+              "title": "Carousels / Sliders"
+            },
+            {
+              "slug": "search-filter",
+              "title": "Search & Filter"
+            },
+            {
+              "slug": "onboarding-tours",
+              "title": "Onboarding / Tours"
+            },
+            {
+              "slug": "pricing-tables",
+              "title": "Pricing Tables"
+            },
+            {
+              "slug": "testimonial-blocks",
+              "title": "Testimonial Blocks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "sections-blocks",
+      "title": "Sections & Blocks",
+      "description": "Complete, composed, drop-in page sections — the organism tier between atomic components and full page templates. Heroes, feature sections, pricing, social proof, CTAs, rich cards, navbars, footers, FAQs and scroll-driven sections.",
+      "categories": [
+        {
+          "slug": "heroes",
+          "title": "Heroes",
+          "subcategories": [
+            {
+              "slug": "split-hero",
+              "title": "Split Hero"
+            },
+            {
+              "slug": "centered-hero",
+              "title": "Centered Hero"
+            },
+            {
+              "slug": "screenshot-hero",
+              "title": "Hero with Screenshot"
+            },
+            {
+              "slug": "video-bg-hero",
+              "title": "Video / Background Hero"
+            },
+            {
+              "slug": "gradient-mesh-hero",
+              "title": "Gradient Mesh Hero"
+            },
+            {
+              "slug": "search-hero",
+              "title": "Search Hero"
+            },
+            {
+              "slug": "app-store-hero",
+              "title": "App Store Hero"
+            },
+            {
+              "slug": "signup-hero",
+              "title": "Signup Hero"
+            },
+            {
+              "slug": "minimal-hero",
+              "title": "Minimal Hero"
+            },
+            {
+              "slug": "product-hero",
+              "title": "Product Hero"
+            }
+          ]
+        },
+        {
+          "slug": "feature-sections",
+          "title": "Feature Sections",
+          "subcategories": [
+            {
+              "slug": "feature-grid",
+              "title": "Feature Grid"
+            },
+            {
+              "slug": "alternating-feature-rows",
+              "title": "Alternating Feature Rows"
+            },
+            {
+              "slug": "bento-features",
+              "title": "Bento Features"
+            },
+            {
+              "slug": "icon-feature-list",
+              "title": "Icon Feature List"
+            },
+            {
+              "slug": "feature-with-screenshot",
+              "title": "Feature with Screenshot"
+            },
+            {
+              "slug": "tabbed-features",
+              "title": "Tabbed Features"
+            },
+            {
+              "slug": "feature-comparison-table",
+              "title": "Feature Comparison Table"
+            },
+            {
+              "slug": "feature-carousel",
+              "title": "Feature Carousel"
+            },
+            {
+              "slug": "how-it-works",
+              "title": "How It Works"
+            },
+            {
+              "slug": "feature-split-list",
+              "title": "Feature Split List"
+            }
+          ]
+        },
+        {
+          "slug": "pricing-sections",
+          "title": "Pricing Sections",
+          "subcategories": [
+            {
+              "slug": "three-tier-pricing",
+              "title": "Three-Tier Pricing"
+            },
+            {
+              "slug": "pricing-toggle",
+              "title": "Pricing with Toggle"
+            },
+            {
+              "slug": "single-plan-pricing",
+              "title": "Single-Plan Pricing"
+            },
+            {
+              "slug": "comparison-pricing",
+              "title": "Comparison Pricing"
+            },
+            {
+              "slug": "pricing-with-faq",
+              "title": "Pricing with FAQ"
+            },
+            {
+              "slug": "usage-based-pricing",
+              "title": "Usage-Based Pricing"
+            },
+            {
+              "slug": "donation-tiers",
+              "title": "Donation Tiers"
+            }
+          ]
+        },
+        {
+          "slug": "social-proof",
+          "title": "Social Proof",
+          "subcategories": [
+            {
+              "slug": "logo-cloud",
+              "title": "Logo Cloud"
+            },
+            {
+              "slug": "stats-band",
+              "title": "Stats Band"
+            },
+            {
+              "slug": "testimonial-wall",
+              "title": "Testimonial Wall"
+            },
+            {
+              "slug": "single-testimonial",
+              "title": "Single Testimonial"
+            },
+            {
+              "slug": "rating-block",
+              "title": "Rating Block"
+            },
+            {
+              "slug": "case-study-cards",
+              "title": "Case Study Cards"
+            },
+            {
+              "slug": "press-bar",
+              "title": "Press Bar"
+            },
+            {
+              "slug": "video-testimonial",
+              "title": "Video Testimonial"
+            },
+            {
+              "slug": "trust-badges",
+              "title": "Trust Badges"
+            },
+            {
+              "slug": "customer-logos-grid",
+              "title": "Customer Logos Grid"
+            }
+          ]
+        },
+        {
+          "slug": "cta-sections",
+          "title": "CTA Sections",
+          "subcategories": [
+            {
+              "slug": "cta-band",
+              "title": "CTA Band"
+            },
+            {
+              "slug": "newsletter-signup",
+              "title": "Newsletter Signup"
+            },
+            {
+              "slug": "waitlist-cta",
+              "title": "Waitlist CTA"
+            },
+            {
+              "slug": "gradient-cta",
+              "title": "Gradient CTA Card"
+            },
+            {
+              "slug": "contact-cta",
+              "title": "Contact CTA"
+            },
+            {
+              "slug": "app-download-cta",
+              "title": "App Download CTA"
+            },
+            {
+              "slug": "demo-request-cta",
+              "title": "Demo Request CTA"
+            },
+            {
+              "slug": "sticky-cta-bar",
+              "title": "Sticky CTA Bar"
+            }
+          ]
+        },
+        {
+          "slug": "content-cards",
+          "title": "Content Cards",
+          "subcategories": [
+            {
+              "slug": "product-card",
+              "title": "Product Card"
+            },
+            {
+              "slug": "profile-card",
+              "title": "Profile Card"
+            },
+            {
+              "slug": "blog-card",
+              "title": "Blog / Article Card"
+            },
+            {
+              "slug": "stat-card",
+              "title": "Stat Card"
+            },
+            {
+              "slug": "media-card",
+              "title": "Media Card"
+            },
+            {
+              "slug": "hover-reveal-card",
+              "title": "Hover-Reveal Card"
+            },
+            {
+              "slug": "glass-card",
+              "title": "Glass Card"
+            },
+            {
+              "slug": "pricing-card",
+              "title": "Pricing Card"
+            },
+            {
+              "slug": "testimonial-card",
+              "title": "Testimonial Card"
+            },
+            {
+              "slug": "event-card",
+              "title": "Event Card"
+            },
+            {
+              "slug": "notification-card",
+              "title": "Notification Card"
+            }
+          ]
+        },
+        {
+          "slug": "animated-cards",
+          "title": "Animated Cards",
+          "subcategories": [
+            {
+              "slug": "scroll-fade-cards",
+              "title": "Scroll Fade Cards"
+            },
+            {
+              "slug": "stagger-reveal-cards",
+              "title": "Stagger Reveal Cards"
+            },
+            {
+              "slug": "zoom-reveal-cards",
+              "title": "Zoom Reveal Cards"
+            },
+            {
+              "slug": "slide-reveal-cards",
+              "title": "Slide Reveal Cards"
+            },
+            {
+              "slug": "tilt-card",
+              "title": "3D Tilt Card"
+            },
+            {
+              "slug": "flip-card",
+              "title": "Flip Card"
+            },
+            {
+              "slug": "glow-border-card",
+              "title": "Glow Border Card"
+            },
+            {
+              "slug": "expanding-card",
+              "title": "Expanding Card"
+            }
+          ]
+        },
+        {
+          "slug": "navbars-headers",
+          "title": "Navbars & Headers",
+          "subcategories": [
+            {
+              "slug": "navbar",
+              "title": "Navbar"
+            },
+            {
+              "slug": "sticky-header",
+              "title": "Sticky Header"
+            },
+            {
+              "slug": "mega-menu",
+              "title": "Mega Menu"
+            },
+            {
+              "slug": "transparent-header",
+              "title": "Transparent-on-Hero Header"
+            },
+            {
+              "slug": "mobile-drawer-nav",
+              "title": "Mobile Drawer Nav"
+            },
+            {
+              "slug": "search-header",
+              "title": "Search Header"
+            },
+            {
+              "slug": "bottom-tab-bar",
+              "title": "Bottom Tab Bar"
+            }
+          ]
+        },
+        {
+          "slug": "footers",
+          "title": "Footers",
+          "subcategories": [
+            {
+              "slug": "multi-column-footer",
+              "title": "Multi-Column Footer"
+            },
+            {
+              "slug": "minimal-footer",
+              "title": "Minimal Footer"
+            },
+            {
+              "slug": "newsletter-footer",
+              "title": "Newsletter Footer"
+            },
+            {
+              "slug": "mega-footer",
+              "title": "Mega Footer"
+            },
+            {
+              "slug": "app-footer",
+              "title": "App Footer"
+            },
+            {
+              "slug": "social-footer",
+              "title": "Social Footer"
+            }
+          ]
+        },
+        {
+          "slug": "faq-sections",
+          "title": "FAQ Sections",
+          "subcategories": [
+            {
+              "slug": "accordion-faq",
+              "title": "Accordion FAQ"
+            },
+            {
+              "slug": "two-column-faq",
+              "title": "Two-Column FAQ"
+            },
+            {
+              "slug": "searchable-faq",
+              "title": "Searchable FAQ"
+            },
+            {
+              "slug": "categorized-faq",
+              "title": "Categorized FAQ"
+            }
+          ]
+        },
+        {
+          "slug": "content-sections",
+          "title": "Content Sections",
+          "subcategories": [
+            {
+              "slug": "team-grid",
+              "title": "Team Grid"
+            },
+            {
+              "slug": "timeline-steps",
+              "title": "Timeline / Steps"
+            },
+            {
+              "slug": "blog-listing",
+              "title": "Blog Listing"
+            },
+            {
+              "slug": "gallery-grid",
+              "title": "Gallery Grid"
+            },
+            {
+              "slug": "contact-section",
+              "title": "Contact Section"
+            },
+            {
+              "slug": "announcement-banner",
+              "title": "Announcement Banner"
+            },
+            {
+              "slug": "metrics-section",
+              "title": "Metrics Section"
+            },
+            {
+              "slug": "integrations-grid",
+              "title": "Integrations Grid"
+            },
+            {
+              "slug": "team-spotlight",
+              "title": "Team Spotlight"
+            },
+            {
+              "slug": "logos-marquee",
+              "title": "Logos Marquee"
+            }
+          ]
+        },
+        {
+          "slug": "scroll-sections",
+          "title": "Scroll Sections",
+          "subcategories": [
+            {
+              "slug": "sticky-scroll-narrative",
+              "title": "Sticky Scroll Narrative"
+            },
+            {
+              "slug": "horizontal-scroll-gallery",
+              "title": "Horizontal Scroll Gallery"
+            },
+            {
+              "slug": "scroll-snap-sections",
+              "title": "Scroll-Snap Sections"
+            },
+            {
+              "slug": "parallax-section",
+              "title": "Parallax Section"
+            },
+            {
+              "slug": "sticky-image-text",
+              "title": "Sticky Image + Text"
+            },
+            {
+              "slug": "reveal-on-scroll",
+              "title": "Reveal on Scroll"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "motion-animation",
+      "title": "Motion & Animation",
+      "description": "Movement, transitions, gestures, loaders, and the feel of an interface in time.",
+      "categories": [
+        {
+          "slug": "micro-interactions",
+          "title": "Micro-interactions",
+          "subcategories": [
+            {
+              "slug": "hover",
+              "title": "Hover (Magnetic)"
+            },
+            {
+              "slug": "button-press",
+              "title": "Button Press"
+            },
+            {
+              "slug": "ripple",
+              "title": "Ripple"
+            },
+            {
+              "slug": "like-heart-burst",
+              "title": "Like / Heart Burst"
+            },
+            {
+              "slug": "toggle-switch",
+              "title": "Toggle Switch"
+            },
+            {
+              "slug": "checkbox-check",
+              "title": "Checkbox Check"
+            },
+            {
+              "slug": "animated-hamburger",
+              "title": "Animated Hamburger"
+            }
+          ]
+        },
+        {
+          "slug": "scroll",
+          "title": "Scroll Animations",
+          "subcategories": [
+            {
+              "slug": "scroll-reveal",
+              "title": "Scroll Reveal"
+            },
+            {
+              "slug": "parallax-scroll",
+              "title": "Parallax"
+            },
+            {
+              "slug": "scrollytelling",
+              "title": "Scrollytelling"
+            },
+            {
+              "slug": "horizontal-scroll",
+              "title": "Horizontal Scroll"
+            },
+            {
+              "slug": "sticky-stack",
+              "title": "Sticky Stack"
+            }
+          ]
+        },
+        {
+          "slug": "transitions",
+          "title": "Transitions",
+          "subcategories": [
+            {
+              "slug": "page-transition",
+              "title": "Page Transition"
+            },
+            {
+              "slug": "shared-element",
+              "title": "Shared Element"
+            },
+            {
+              "slug": "stagger-children",
+              "title": "Stagger Children"
+            },
+            {
+              "slug": "accordion-expand",
+              "title": "Accordion Expand"
+            },
+            {
+              "slug": "modal-enter",
+              "title": "Modal Enter / Exit"
+            }
+          ]
+        },
+        {
+          "slug": "text-motion",
+          "title": "Text Animation",
+          "subcategories": [
+            {
+              "slug": "split-char-reveal",
+              "title": "Split / Char Reveal"
+            },
+            {
+              "slug": "number-counters",
+              "title": "Number Counters"
+            },
+            {
+              "slug": "marquee",
+              "title": "Marquee"
+            },
+            {
+              "slug": "typewriter",
+              "title": "Typewriter"
+            },
+            {
+              "slug": "word-stagger",
+              "title": "Word Stagger"
+            },
+            {
+              "slug": "kinetic-typography",
+              "title": "Kinetic Typography"
+            },
+            {
+              "slug": "text-scramble",
+              "title": "Text Scramble"
+            },
+            {
+              "slug": "wavy-text",
+              "title": "Wavy Text"
+            },
+            {
+              "slug": "rotating-words",
+              "title": "Rotating Words"
+            }
+          ]
+        },
+        {
+          "slug": "physics-gesture",
+          "title": "Physics & Gesture",
+          "subcategories": [
+            {
+              "slug": "spring-motion",
+              "title": "Spring"
+            },
+            {
+              "slug": "drag-throw",
+              "title": "Drag / Throw"
+            },
+            {
+              "slug": "elastic",
+              "title": "Elastic"
+            },
+            {
+              "slug": "swipe-card",
+              "title": "Swipe Card"
+            },
+            {
+              "slug": "pull-to-refresh",
+              "title": "Pull to Refresh"
+            },
+            {
+              "slug": "jelly-wobble",
+              "title": "Jelly / Wobble"
+            }
+          ]
+        },
+        {
+          "slug": "loading",
+          "title": "Loading & Progress",
+          "subcategories": [
+            {
+              "slug": "shimmer-skeleton",
+              "title": "Shimmer / Skeleton"
+            },
+            {
+              "slug": "spinner",
+              "title": "Spinner"
+            },
+            {
+              "slug": "dots-loader",
+              "title": "Dots Loader"
+            },
+            {
+              "slug": "progress-bar",
+              "title": "Progress Bar"
+            },
+            {
+              "slug": "circular-progress",
+              "title": "Circular Progress"
+            },
+            {
+              "slug": "indeterminate-bar",
+              "title": "Indeterminate Bar"
+            },
+            {
+              "slug": "success-checkmark",
+              "title": "Success Checkmark"
+            }
+          ]
+        },
+        {
+          "slug": "entrance",
+          "title": "Entrance Animations",
+          "subcategories": [
+            {
+              "slug": "fade-in",
+              "title": "Fade In"
+            },
+            {
+              "slug": "slide-in",
+              "title": "Slide In"
+            },
+            {
+              "slug": "scale-in",
+              "title": "Scale In"
+            },
+            {
+              "slug": "blur-in",
+              "title": "Blur In"
+            },
+            {
+              "slug": "flip-in",
+              "title": "Flip In"
+            },
+            {
+              "slug": "bounce-in",
+              "title": "Bounce In"
+            }
+          ]
+        },
+        {
+          "slug": "attention-loops",
+          "title": "Attention & Loops",
+          "subcategories": [
+            {
+              "slug": "pulse-loop",
+              "title": "Pulse"
+            },
+            {
+              "slug": "bounce-loop",
+              "title": "Bounce"
+            },
+            {
+              "slug": "shake",
+              "title": "Shake"
+            },
+            {
+              "slug": "wiggle",
+              "title": "Wiggle"
+            },
+            {
+              "slug": "float-loop",
+              "title": "Float"
+            },
+            {
+              "slug": "heartbeat",
+              "title": "Heartbeat"
+            }
+          ]
+        },
+        {
+          "slug": "svg-animation",
+          "title": "SVG Animation",
+          "subcategories": [
+            {
+              "slug": "draw-path",
+              "title": "Draw Path"
+            },
+            {
+              "slug": "morph-shape",
+              "title": "Morph Shape"
+            },
+            {
+              "slug": "animated-line-icon",
+              "title": "Animated Line Icon"
+            },
+            {
+              "slug": "checkmark-draw",
+              "title": "Checkmark Draw"
+            },
+            {
+              "slug": "blob-morph",
+              "title": "Blob Morph"
+            }
+          ]
+        },
+        {
+          "slug": "3d-motion",
+          "title": "3D Motion",
+          "subcategories": [
+            {
+              "slug": "card-flip",
+              "title": "Card Flip"
+            },
+            {
+              "slug": "cube-rotate",
+              "title": "Cube Rotate"
+            },
+            {
+              "slug": "coin-flip",
+              "title": "Coin Flip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "visual-effects",
+      "title": "Visual Effects & Backgrounds",
+      "description": "Surface treatments, gradients, glow, shadows, borders, backgrounds, patterns, image effects, and blend modes.",
+      "categories": [
+        {
+          "slug": "surfaces",
+          "title": "Surfaces & Materials",
+          "subcategories": [
+            {
+              "slug": "frosted-glass",
+              "title": "Frosted Glass"
+            },
+            {
+              "slug": "backdrop-blur",
+              "title": "Backdrop Blur"
+            },
+            {
+              "slug": "noise-texture",
+              "title": "Noise / Grain Texture"
+            },
+            {
+              "slug": "holographic-foil",
+              "title": "Holographic Foil"
+            },
+            {
+              "slug": "chrome-surface",
+              "title": "Chrome / Metallic"
+            },
+            {
+              "slug": "sheen-highlight",
+              "title": "Sheen / Specular Highlight"
+            },
+            {
+              "slug": "gradient-borders",
+              "title": "Gradient Borders"
+            }
+          ]
+        },
+        {
+          "slug": "gradients",
+          "title": "Gradients",
+          "subcategories": [
+            {
+              "slug": "linear-gradient",
+              "title": "Linear Gradient"
+            },
+            {
+              "slug": "radial-gradient",
+              "title": "Radial Gradient"
+            },
+            {
+              "slug": "conic-gradient",
+              "title": "Conic Gradient"
+            },
+            {
+              "slug": "mesh",
+              "title": "Mesh"
+            },
+            {
+              "slug": "aurora",
+              "title": "Aurora"
+            },
+            {
+              "slug": "animated-gradient",
+              "title": "Animated Gradient"
+            },
+            {
+              "slug": "grainy-gradient",
+              "title": "Grainy Gradient"
+            },
+            {
+              "slug": "duotone-gradient",
+              "title": "Duotone Gradient"
+            }
+          ]
+        },
+        {
+          "slug": "glow-light",
+          "title": "Glow & Light",
+          "subcategories": [
+            {
+              "slug": "neon-glow",
+              "title": "Neon Glow"
+            },
+            {
+              "slug": "text-glow",
+              "title": "Text Glow"
+            },
+            {
+              "slug": "pulse-glow",
+              "title": "Pulse Glow"
+            },
+            {
+              "slug": "lens-flare",
+              "title": "Lens Flare"
+            },
+            {
+              "slug": "light-beams",
+              "title": "Light Beams / God Rays"
+            },
+            {
+              "slug": "spotlight-beam",
+              "title": "Spotlight Beam"
+            },
+            {
+              "slug": "ambient-glow",
+              "title": "Ambient Glow"
+            }
+          ]
+        },
+        {
+          "slug": "shadows-depth",
+          "title": "Shadows & Depth",
+          "subcategories": [
+            {
+              "slug": "soft-shadow",
+              "title": "Soft Shadow"
+            },
+            {
+              "slug": "layered-shadow",
+              "title": "Layered Shadow"
+            },
+            {
+              "slug": "long-shadow",
+              "title": "Long Shadow"
+            },
+            {
+              "slug": "hard-shadow",
+              "title": "Hard Shadow"
+            },
+            {
+              "slug": "inner-shadow",
+              "title": "Inner Shadow"
+            },
+            {
+              "slug": "colored-shadow",
+              "title": "Colored Shadow"
+            }
+          ]
+        },
+        {
+          "slug": "borders-edges",
+          "title": "Borders & Edges",
+          "subcategories": [
+            {
+              "slug": "glowing-border",
+              "title": "Glowing Border"
+            },
+            {
+              "slug": "beam-border",
+              "title": "Beam / Trail Border"
+            },
+            {
+              "slug": "corner-brackets",
+              "title": "Corner Brackets"
+            },
+            {
+              "slug": "dashed-border",
+              "title": "Dashed / Decorative Border"
+            }
+          ]
+        },
+        {
+          "slug": "backgrounds",
+          "title": "Animated & Decorative Backgrounds",
+          "subcategories": [
+            {
+              "slug": "particles-bg",
+              "title": "Particles"
+            },
+            {
+              "slug": "dot-grid-patterns",
+              "title": "Dot / Grid Patterns"
+            },
+            {
+              "slug": "spotlight-cursor-follow",
+              "title": "Spotlight / Cursor-follow"
+            },
+            {
+              "slug": "animated-blobs",
+              "title": "Animated Blobs"
+            },
+            {
+              "slug": "wave-background",
+              "title": "Waves"
+            },
+            {
+              "slug": "starfield",
+              "title": "Starfield"
+            },
+            {
+              "slug": "floating-orbs",
+              "title": "Floating Orbs"
+            },
+            {
+              "slug": "animated-beams",
+              "title": "Animated Beams"
+            },
+            {
+              "slug": "grid-lines",
+              "title": "Grid Lines"
+            }
+          ]
+        },
+        {
+          "slug": "patterns-textures",
+          "title": "Patterns & Textures",
+          "subcategories": [
+            {
+              "slug": "dot-pattern",
+              "title": "Dot Pattern"
+            },
+            {
+              "slug": "grid-pattern",
+              "title": "Grid Pattern"
+            },
+            {
+              "slug": "graph-paper",
+              "title": "Graph Paper"
+            },
+            {
+              "slug": "stripes",
+              "title": "Stripes"
+            },
+            {
+              "slug": "checkerboard",
+              "title": "Checkerboard"
+            },
+            {
+              "slug": "halftone-pattern",
+              "title": "Halftone"
+            },
+            {
+              "slug": "topographic",
+              "title": "Topographic"
+            },
+            {
+              "slug": "scanlines-crt",
+              "title": "Scanlines / CRT"
+            }
+          ]
+        },
+        {
+          "slug": "image-treatments",
+          "title": "Image & Media Treatments",
+          "subcategories": [
+            {
+              "slug": "duotone-image",
+              "title": "Duotone Image"
+            },
+            {
+              "slug": "grayscale-hover",
+              "title": "Grayscale on Hover"
+            },
+            {
+              "slug": "image-mask",
+              "title": "Image Mask"
+            },
+            {
+              "slug": "text-clip-image",
+              "title": "Text-clipped Image"
+            },
+            {
+              "slug": "clip-reveal",
+              "title": "Clip-path Reveal"
+            },
+            {
+              "slug": "glitch-image",
+              "title": "Glitch Image"
+            }
+          ]
+        },
+        {
+          "slug": "blend-filter",
+          "title": "Blend & Filter Effects",
+          "subcategories": [
+            {
+              "slug": "mix-blend",
+              "title": "Mix Blend Mode"
+            },
+            {
+              "slug": "invert-effect",
+              "title": "Invert"
+            },
+            {
+              "slug": "saturate-contrast",
+              "title": "Saturate / Contrast"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "3d-webgl",
+      "title": "3D & WebGL",
+      "description": "Three-dimensional scenes, shaders, and immersive experiences.",
+      "categories": [
+        {
+          "slug": "3d-scenes",
+          "title": "3D & Shaders",
+          "subcategories": [
+            {
+              "slug": "threejs-scenes",
+              "title": "Three.js Scenes"
+            },
+            {
+              "slug": "glsl-shaders",
+              "title": "GLSL Shaders"
+            },
+            {
+              "slug": "3d-tilt-cards",
+              "title": "3D Tilt Cards"
+            },
+            {
+              "slug": "3d-product-viewers",
+              "title": "3D Product / Model Viewers"
+            },
+            {
+              "slug": "immersive-scroll",
+              "title": "Immersive Scroll"
+            },
+            {
+              "slug": "globe-maps",
+              "title": "Globe / Maps"
+            },
+            {
+              "slug": "particle-fields",
+              "title": "Particle Fields"
+            },
+            {
+              "slug": "distortion-displacement",
+              "title": "Distortion / Displacement"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "typography",
+      "title": "Typography",
+      "description": "Type systems, treatments, and expressive text.",
+      "categories": [
+        {
+          "slug": "type-treatments",
+          "title": "Type Treatments",
+          "subcategories": [
+            {
+              "slug": "type-scales-systems",
+              "title": "Type Scales & Systems"
+            },
+            {
+              "slug": "heading-treatments",
+              "title": "Heading Treatments"
+            },
+            {
+              "slug": "variable-fonts",
+              "title": "Variable Fonts"
+            },
+            {
+              "slug": "gradient-outline-stroke-text",
+              "title": "Gradient / Outline / Stroke Text"
+            },
+            {
+              "slug": "editorial-pairings",
+              "title": "Editorial Pairings"
+            },
+            {
+              "slug": "kinetic-type",
+              "title": "Kinetic Type"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "color-theming",
+      "title": "Color & Theming",
+      "description": "Palettes, dark mode, tokens, and theme architecture.",
+      "categories": [
+        {
+          "slug": "color-systems",
+          "title": "Color Systems",
+          "subcategories": [
+            {
+              "slug": "palettes",
+              "title": "Palettes"
+            },
+            {
+              "slug": "dark-mode",
+              "title": "Dark Mode"
+            },
+            {
+              "slug": "design-tokens",
+              "title": "Design Tokens"
+            },
+            {
+              "slug": "gradient-systems",
+              "title": "Gradient Systems"
+            },
+            {
+              "slug": "accessible-contrast",
+              "title": "Accessible / Contrast"
+            },
+            {
+              "slug": "multi-theme-switching",
+              "title": "Multi-theme Switching"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "cursor-interaction",
+      "title": "Cursor & Interaction Effects",
+      "description": "Pointer-driven effects and direct-manipulation interactions.",
+      "categories": [
+        {
+          "slug": "cursor-effects",
+          "title": "Cursor Effects",
+          "subcategories": [
+            {
+              "slug": "custom-cursors",
+              "title": "Custom Cursors"
+            },
+            {
+              "slug": "magnetic-cursor",
+              "title": "Magnetic Cursor"
+            },
+            {
+              "slug": "cursor-trails",
+              "title": "Cursor Trails"
+            },
+            {
+              "slug": "spotlight-follow",
+              "title": "Spotlight Follow"
+            },
+            {
+              "slug": "hover-reveal",
+              "title": "Hover-reveal"
+            },
+            {
+              "slug": "drag-interactions",
+              "title": "Drag Interactions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "page-templates",
+      "title": "Page Templates",
+      "description": "Full page archetypes ready to adapt.",
+      "categories": [
+        {
+          "slug": "templates",
+          "title": "Templates",
+          "subcategories": [
+            {
+              "slug": "saas-landing",
+              "title": "SaaS Landing"
+            },
+            {
+              "slug": "pricing-page",
+              "title": "Pricing"
+            },
+            {
+              "slug": "auth",
+              "title": "Auth (Login / Signup)"
+            },
+            {
+              "slug": "dashboard",
+              "title": "Dashboard"
+            },
+            {
+              "slug": "blog-article",
+              "title": "Blog / Article"
+            },
+            {
+              "slug": "portfolio",
+              "title": "Portfolio"
+            },
+            {
+              "slug": "ecommerce",
+              "title": "E-commerce (Product / Cart / Checkout)"
+            },
+            {
+              "slug": "settings-profile",
+              "title": "Settings / Profile"
+            },
+            {
+              "slug": "error-404",
+              "title": "404 / Error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "frontend-architecture",
+      "title": "Frontend Architecture & Patterns",
+      "description": "How UI code is structured, composed, rendered, themed, and scaled — the patterns and principles behind maintainable frontends, each with code, analogies and real-world examples.",
+      "categories": [
+        {
+          "slug": "component-architecture",
+          "title": "Component Architecture",
+          "subcategories": [
+            {
+              "slug": "atomic-design",
+              "title": "Atomic Design"
+            },
+            {
+              "slug": "compound-components",
+              "title": "Compound Components"
+            },
+            {
+              "slug": "headless-components",
+              "title": "Headless Components"
+            },
+            {
+              "slug": "presentational-container",
+              "title": "Presentational vs Container"
+            },
+            {
+              "slug": "render-props",
+              "title": "Render Props"
+            },
+            {
+              "slug": "controlled-uncontrolled",
+              "title": "Controlled vs Uncontrolled"
+            },
+            {
+              "slug": "component-api-design",
+              "title": "Component API Design"
+            }
+          ]
+        },
+        {
+          "slug": "state-management",
+          "title": "State Management",
+          "subcategories": [
+            {
+              "slug": "local-vs-global-state",
+              "title": "Local vs Global State"
+            },
+            {
+              "slug": "lifting-state-up",
+              "title": "Lifting State Up"
+            },
+            {
+              "slug": "context-pattern",
+              "title": "Context Pattern"
+            },
+            {
+              "slug": "reducer-pattern",
+              "title": "Reducer Pattern"
+            },
+            {
+              "slug": "external-store",
+              "title": "External Store"
+            },
+            {
+              "slug": "server-state",
+              "title": "Server State"
+            },
+            {
+              "slug": "state-machines",
+              "title": "State Machines"
+            }
+          ]
+        },
+        {
+          "slug": "project-structure",
+          "title": "Project Structure",
+          "subcategories": [
+            {
+              "slug": "feature-based-structure",
+              "title": "Feature-Based Structure"
+            },
+            {
+              "slug": "colocation",
+              "title": "Colocation"
+            },
+            {
+              "slug": "barrel-files",
+              "title": "Barrel Files"
+            },
+            {
+              "slug": "module-boundaries",
+              "title": "Module Boundaries"
+            }
+          ]
+        },
+        {
+          "slug": "rendering-data",
+          "title": "Rendering & Data",
+          "subcategories": [
+            {
+              "slug": "rendering-strategies",
+              "title": "Rendering Strategies (CSR/SSR/SSG/ISR)"
+            },
+            {
+              "slug": "react-server-components",
+              "title": "React Server Components"
+            },
+            {
+              "slug": "streaming-suspense",
+              "title": "Streaming & Suspense"
+            },
+            {
+              "slug": "islands-architecture",
+              "title": "Islands Architecture"
+            },
+            {
+              "slug": "data-fetching-patterns",
+              "title": "Data-Fetching Patterns"
+            },
+            {
+              "slug": "caching-strategies",
+              "title": "Caching Strategies"
+            }
+          ]
+        },
+        {
+          "slug": "design-systems-tokens",
+          "title": "Design Systems & Tokens",
+          "subcategories": [
+            {
+              "slug": "design-tokens",
+              "title": "Design Tokens"
+            },
+            {
+              "slug": "token-tiers",
+              "title": "Token Tiers"
+            },
+            {
+              "slug": "theming-architecture",
+              "title": "Theming Architecture"
+            },
+            {
+              "slug": "multi-brand-theming",
+              "title": "Multi-Brand Theming"
+            }
+          ]
+        },
+        {
+          "slug": "performance",
+          "title": "Performance Patterns",
+          "subcategories": [
+            {
+              "slug": "code-splitting",
+              "title": "Code Splitting"
+            },
+            {
+              "slug": "memoization",
+              "title": "Memoization"
+            },
+            {
+              "slug": "list-virtualization",
+              "title": "List Virtualization"
+            },
+            {
+              "slug": "debounce-throttle",
+              "title": "Debounce & Throttle"
+            },
+            {
+              "slug": "avoiding-rerenders",
+              "title": "Avoiding Re-renders"
+            },
+            {
+              "slug": "web-vitals",
+              "title": "Web Vitals"
+            }
+          ]
+        },
+        {
+          "slug": "robustness-quality",
+          "title": "Robustness & Quality",
+          "subcategories": [
+            {
+              "slug": "error-boundaries",
+              "title": "Error Boundaries"
+            },
+            {
+              "slug": "accessibility-architecture",
+              "title": "Accessibility Architecture"
+            },
+            {
+              "slug": "form-architecture",
+              "title": "Form Architecture"
+            },
+            {
+              "slug": "type-safety-patterns",
+              "title": "Type-Safety Patterns"
+            },
+            {
+              "slug": "testing-strategy",
+              "title": "Testing Strategy"
+            },
+            {
+              "slug": "feature-flags",
+              "title": "Feature Flags"
+            }
+          ]
+        },
+        {
+          "slug": "data-flow",
+          "title": "Data Flow & Communication",
+          "subcategories": [
+            {
+              "slug": "unidirectional-data-flow",
+              "title": "Unidirectional Data Flow"
+            },
+            {
+              "slug": "prop-drilling-vs-composition",
+              "title": "Prop Drilling vs Composition"
+            },
+            {
+              "slug": "api-adapter-facade",
+              "title": "API Adapter / Facade"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

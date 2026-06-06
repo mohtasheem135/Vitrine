@@ -1,0 +1,74 @@
+---
+slug: auth-card
+title: Auth Card (Sign In)
+pillar: page-templates
+category: templates
+subcategory: auth
+tags: [auth, login, signup, form, template]
+summary: A focused sign-in card — heading, email/password fields, primary action, and a social provider button.
+difficulty: beginner
+stack: [react, tailwind]
+preview: auth-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A compact, centered authentication card with the minimum fields, a clear primary CTA, and an alternative SSO option.
+whereToUse:
+  - Login / signup screens
+  - Modal auth flows
+  - Gated app entry points
+whenNotToUse:
+  - Multi-step enterprise onboarding (use a wizard)
+  - When SSO-only is the policy (drop the password fields)
+related: [saas-landing-hero, pricing-section, accordion]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a sign-in card in React + Tailwind: a centered white card with a
+      heading, email + password inputs, a primary "Sign in" button, and a
+      "Continue with Google" outline button.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an AuthCard (React + TypeScript + Tailwind):
+      - Heading + subtext, email and password fields with labels, a primary CTA,
+        a divider ("or"), and a Google SSO button.
+      - Include inline validation states (error ring + message) and a
+        "Forgot password?" link.
+      - Use a <form> with proper input types, autoComplete, and required.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production AuthCard in React + TypeScript: a semantic <form> with
+      associated <label>s, autoComplete tokens (email, current-password),
+      aria-describedby error wiring, a show/hide password toggle, disabled+spinner
+      submitting state, and a clear primary vs secondary action hierarchy.
+      Document how to connect it to an auth provider and prevent double-submit.
+---
+
+## How it works
+
+A centered card with the **minimum** fields: email, password, a dominant primary
+action, and one alternative (SSO). Keep it a real `<form>` with correct input types
+and `autoComplete` so password managers and validation work.
+
+```tsx
+<form className="w-80 rounded-2xl border bg-white p-6 shadow-xl">
+  <h3 className="text-lg font-bold">Welcome back</h3>
+  <p className="text-sm text-slate-500">Sign in to continue</p>
+  <div className="mt-5 space-y-3">
+    <input type="email" autoComplete="email" placeholder="Email" required className="w-full rounded-lg border px-3 py-2" />
+    <input type="password" autoComplete="current-password" placeholder="Password" required className="w-full rounded-lg border px-3 py-2" />
+    <button className="w-full rounded-lg bg-slate-900 py-2 font-medium text-white">Sign in</button>
+    <button type="button" className="w-full rounded-lg border py-2">Continue with Google</button>
+  </div>
+</form>
+```
+
+## Tips & accessibility
+
+- Always associate **`<label>`s** with inputs; placeholders are not labels.
+- Set proper **`autoComplete`** tokens (`email`, `current-password`) for managers.
+- Give the submit button a **loading/disabled** state to prevent double-submit.
+- Make **one** action visually primary; SSO is secondary, not competing.

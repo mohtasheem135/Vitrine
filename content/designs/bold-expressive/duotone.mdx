@@ -1,0 +1,125 @@
+---
+slug: duotone
+title: "Duotone"
+pillar: design-styles
+category: bold-expressive
+subcategory: duotone
+tags: [duotone, high-contrast, halftone, photography, bold]
+summary: A graphic style that maps imagery to a single high-contrast two-color pair, often with halftone texture.
+difficulty: beginner
+stack: [css, tailwind]
+preview: duotone
+images: { cover: "", gallery: [] }
+whatItIs: A bold treatment that recolors photographs into two contrasting tones to create a unified, punchy graphic look.
+whereToUse:
+  - Music, festival, and editorial cover art
+  - Brand systems wanting a consistent photo treatment
+  - Posters and hero imagery needing punch
+whenNotToUse:
+  - Product photography where true color matters
+  - Interfaces relying on color-coded status meaning
+related: [pop-art, risograph, monochrome]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a duotone card that recolors a thumbnail into deep indigo #1b1464
+      shadows and hot coral #ff5a5f highlights, with a bold condensed label in
+      the paper tone #f4f4f4 over the lower edge.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full duotone hero section.
+      Layout: full-bleed portrait, headline anchored bottom-left, small kicker above.
+      Color: map the photo to indigo #1b1464 shadows and coral #ff5a5f highlights on #f4f4f4 paper.
+      Type: bold condensed uppercase sans, headline set in the lighter coral or paper tone.
+      Motifs: optional halftone dot overlay for print texture, hard edges, posterized contrast.
+      CTA: a flat coral button with paper-tone label, no rounding, hard edge.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable duotone Card component.
+      Props: image, headline, kicker, shadowTone, highlightTone, href.
+      Colors: shadow token #1b1464, highlight token #ff5a5f, paper token #f4f4f4.
+      Treatment: grayscale base image plus two stacked layers, multiply for shadow and lighten for highlight.
+      Borders and shadows: 1px paper hairline, no soft shadow, keep it flat and graphic.
+      Place the label on a solid paper-tone strip so text never sits on the raw duotone.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production duotone design-token system.
+      Color tokens: --shadow #1b1464, --highlight #ff5a5f, --paper #f4f4f4, --ink #101010.
+      Type scale: kicker 14, body 16, h3 28, h2 40, hero 64, bold condensed uppercase.
+      Spacing: 4 8 16 24 40 64 scale; radius 0 for a hard graphic edge.
+      Elevation: no soft shadows, use flat paper hairlines instead.
+      Recipes: duotone image via SVG feComponentTransfer filter or layered blend modes, label strip, flat button.
+      A11y: alt text since color is decorative, overlaid text meets WCAG AA, solid label background, focus-visible outlines.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a duotone style.
+      Buttons: flat coral #ff5a5f fill with paper #f4f4f4 label, indigo #1b1464 outline variant, no rounding.
+      Inputs: paper background, 2px indigo border, coral focus ring, condensed uppercase labels.
+      Include default, hover, focus and disabled states; keep edges hard and contrast at AA.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a duotone look.
+      Edit the pricing files and reuse our Tailwind tokens, mapping them to shadow #1b1464, highlight #ff5a5f and paper #f4f4f4.
+      Each plan card: duotone header image strip, condensed uppercase plan name, flat coral CTA.
+      Keep it responsive with a single column on mobile and three columns on desktop, and preserve existing props and data.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a duotone style.
+      Background: a duotone portrait mapped to indigo #1b1464 shadows and coral #ff5a5f highlights.
+      Form: a solid paper #f4f4f4 panel floating over the image with email and password inputs and a flat coral sign-in button.
+      Add condensed uppercase labels, an OAuth row, and keep all form text on the opaque paper panel for contrast.
+  - tool: generic
+    variant: minimal
+    body: |
+      A duotone style maps imagery to one dark and one bright tone, indigo shadows and coral
+      highlights on pale paper, with bold condensed type and optional halftone texture for a
+      punchy graphic look.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the duotone style with a scroll-driven tone-shift twist.
+      Keep the indigo #1b1464 and coral #ff5a5f mapping, but animate the duotone split as the user scrolls so highlights bloom.
+      Add a dark-mode variant that swaps paper #f4f4f4 for near-black and brightens the coral.
+      Respect prefers-reduced-motion by freezing the shift to a static duotone.
+---
+
+## Origins & feel
+
+Duotone has roots in offset printing, where two ink plates extended tonal range cheaply. Spotify's 2015 rebrand made it a digital staple. The mood is bold, cohesive, and graphic, photos become brand assets rather than literal images.
+
+## Signature traits
+
+- **Color:** One dark and one bright tone mapped to shadows and highlights.
+- **Type:** Bold condensed sans, set in one of the two duotone colors.
+- **Shape-shadow-texture:** Flat two-tone imagery, optional halftone dots, hard edges.
+- **Motifs:** Recolored portraits, gradient maps, posterized contrast.
+
+## How to build it
+
+```tsx
+<section className="relative overflow-hidden">
+  <img src="/portrait.jpg" alt="Musician on stage" className="h-[60vh] w-full object-cover grayscale" />
+  <div className="absolute inset-0 bg-[#1b1464] mix-blend-multiply" />
+  <div className="absolute inset-0 bg-[#ff5a5f] mix-blend-lighten" />
+  <h1 className="absolute bottom-8 left-8 text-6xl font-black uppercase text-[#f4f4f4]">Live Tour</h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- **Shines** for cohesive brand photo systems and punchy poster-style heroes.
+- **Pitfall:** Some images lose vital detail when posterized, so pick high-contrast source photos.
+- **Accessibility:** Never encode meaning in the two colors alone, and ensure overlaid text meets AA against the mapped image, using a solid label background where contrast varies.
+
+## Applying it across surfaces
+- **Hero:** Full-bleed duotone portrait with a condensed uppercase headline in coral or paper tone bottom-left.
+- **Cards:** Duotone image strip plus a solid paper label band so copy never sits on raw two-tone.
+- **Buttons & inputs:** Flat coral fills and indigo outlines, hard edges, paper inputs with a coral focus ring.
+- **Pricing / Auth:** Plan cards and login panels keep text on opaque paper while the image carries the indigo-and-coral mapping.

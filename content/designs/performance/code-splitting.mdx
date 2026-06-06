@@ -1,0 +1,171 @@
+---
+slug: code-splitting
+title: Code Splitting
+pillar: frontend-architecture
+category: performance
+subcategory: code-splitting
+tags: [performance, lazy-loading, bundles, react, suspense]
+summary: Breaking a JavaScript bundle into smaller chunks that load on demand so users download only the code they need for the current view.
+difficulty: intermediate
+stack: [react, typescript]
+preview: code-splitting
+images:
+  cover: ""
+  gallery: []
+whatItIs: A technique that splits one large JavaScript bundle into many smaller chunks loaded on demand, so the browser fetches and parses only the code required for what the user sees right now.
+whereToUse:
+  - Route-level boundaries where each page pulls in its own chunk
+  - Heavy components like charts, editors, or maps that few users open
+  - Modals, drawers, and tabs whose contents are hidden until interaction
+whenNotToUse:
+  - Tiny components where the chunk overhead outweighs the saved bytes
+  - Code that is needed immediately on the critical render path
+related: [list-virtualization, web-vitals, avoiding-rerenders]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain code splitting in React and show a route lazy-loaded with React.lazy
+      and Suspense in TypeScript.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain code splitting in a React 19 plus TypeScript app. Show before and after
+      where a heavy chart component is eagerly imported, then converted to React.lazy
+      with a Suspense fallback. Cover route-level versus component-level splitting,
+      what a chunk is, and how to measure the win in the bundle analyzer before and
+      after the change.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement code splitting for a dashboard in React plus TypeScript. Lazy-load the
+      analytics route and a heavy data-grid component, wrap each in Suspense with a
+      skeleton fallback, and add an error boundary for failed chunk loads. Type
+      everything and explain why the editor chunk should not block first paint.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for code splitting in React plus TypeScript and
+      Next.js. Cover route-based splitting, next/dynamic with ssr false, prefetching
+      on hover, retry logic for chunk load errors after a deploy, and how to verify
+      reduced initial bundle size with a bundle analyzer. Measure first, then optimize.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit my repo for components that are eagerly imported but rarely used. Convert
+      the heaviest ones to React.lazy with Suspense fallbacks and an error boundary,
+      keep types intact, and report the before and after initial bundle size.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show how to split a large JS bundle so only the current view's code loads, using
+      dynamic imports and a loading fallback.
+---
+
+## What it is
+
+Code splitting takes one big JavaScript bundle and carves it into smaller files
+called chunks, each loaded only when it is actually needed. Instead of shipping the
+entire application on first visit, the browser downloads the shell plus the current
+view, then fetches the rest lazily as the user navigates or interacts. The
+mechanism is the dynamic `import()` expression, which a bundler turns into a
+separate chunk fetched at runtime.
+
+## The analogy
+
+Think of a restaurant. The eager-import approach is forcing every diner to eat the
+entire menu before they can leave the table. Code splitting is à la carte: the
+kitchen plates only what each guest ordered, when they order it. Nobody waits on a
+dessert they will never touch. The full menu still exists in the back, ready the
+moment someone asks.
+
+## Why it matters
+
+Two principles drive this. **Do it later**: defer downloading and parsing code
+until the moment of need, so the first byte-to-interactive path stays short.
+**The main thread is sacred**: parsing JavaScript blocks the main thread, so fewer
+upfront bytes means the browser becomes interactive sooner. The user-facing payoff
+is a faster first load and a quicker time-to-interactive, which directly moves LCP
+and INP. But **measure before optimizing** — split based on bundle-analyzer
+evidence, not a hunch about what feels heavy.
+
+## How it works
+
+Eager import — the chart ships in the main bundle even if no one opens it:
+
+```tsx
+import { HeavyChart } from "./HeavyChart";
+
+export function Dashboard() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setOpen(true)}>Show chart</button>
+      {open && <HeavyChart />}
+    </div>
+  );
+}
+```
+
+After — the chart becomes its own chunk fetched on first open:
+
+```tsx
+import { lazy, Suspense, useState } from "react";
+
+const HeavyChart = lazy(() => import("./HeavyChart"));
+
+export function Dashboard() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setOpen(true)}>Show chart</button>
+      {open && (
+        <Suspense fallback={<ChartSkeleton />}>
+          <HeavyChart />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+```
+
+Route-level splitting in Next.js with `next/dynamic`, disabling SSR for a
+client-only widget:
+
+```tsx
+import dynamic from "next/dynamic";
+
+const MapView = dynamic(() => import("./MapView"), {
+  ssr: false,
+  loading: () => <MapSkeleton />,
+});
+```
+
+## Real-world examples
+
+`React.lazy` plus `Suspense` is the canonical client-side approach, usually paired
+with an error boundary so a failed chunk fetch (common right after a deploy
+invalidates old hashes) degrades gracefully. In Next.js, `next/dynamic` wraps the
+same idea with built-in loading states and an `ssr` flag. Most teams confirm the
+result in a bundle analyzer such as `@next/bundle-analyzer` or
+`rollup-plugin-visualizer`, watching the initial chunk shrink while a new
+on-demand chunk appears.
+
+## When to reach for it (and when not)
+
+Reach for it at natural boundaries — routes, modals, tabs, and genuinely heavy
+dependencies like rich-text editors or data grids. Do not split prematurely:
+slicing a 2 KB component into its own chunk adds a network round trip and request
+overhead that costs more than it saves. Let the analyzer tell you which modules
+dominate the bundle, and split those first.
+
+## Pitfalls
+
+- **No fallback or error boundary.** A lazy component without `Suspense` throws, and
+  a failed chunk load after a deploy leaves a blank region unless you catch it.
+- **Over-splitting.** Hundreds of tiny chunks create request waterfalls that are
+  slower than one modest bundle; balance granularity against round trips.
+- **Splitting on the critical path.** Lazy-loading code needed for first paint just
+  adds a round trip before content appears and can hurt LCP.
+- **Forgetting to prefetch.** Lazy-loading a route the user is about to click feels
+  laggy; prefetch the chunk on hover or intent to hide the latency.

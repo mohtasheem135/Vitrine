@@ -1,0 +1,138 @@
+---
+slug: profile-card
+title: Profile Card
+pillar: sections-blocks
+category: content-cards
+subcategory: profile-card
+tags: [profile, avatar, social, user, card]
+summary: A user profile card with a cover banner, overlapping avatar, name, bio, and follow and message buttons.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: profile-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed card that introduces a person or account with a cover banner, an avatar that overlaps the banner edge, their name and bio, and primary actions like follow and message. It is a compact identity summary.
+whereToUse:
+  - Team or member directories
+  - Social network profile previews and hover cards
+  - Author or contributor sidebars
+whenNotToUse:
+  - When you only need a tiny avatar and name inline
+  - When the entity is not a person or account
+related: [stat-card, blog-card, glass-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind profile card with a cover banner, an avatar overlapping the banner, a name, a short bio, and follow and message buttons. Use semantic HTML and accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained React + Tailwind profile card. Include a colored cover banner at the top, a circular avatar that overlaps the bottom edge of the banner, the person's name and a handle, a one or two line bio, an optional small stats row (followers, following), and two actions: a primary follow button and a secondary message button. Make it responsive, use semantic HTML, give the avatar descriptive alt text, ensure both buttons are keyboard focusable with visible focus rings, and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete, responsive React + Tailwind profile card showing a cover image banner, an overlapping circular avatar, a display name and handle, a short bio, and follow plus message buttons. Use semantic tags, alt text on the avatar, hover and focus states, and realistic placeholder data in one component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready React + TypeScript + Tailwind profile card. Define a typed props interface (name, handle, avatarUrl, coverUrl, bio, followers, following, isFollowing, onFollow, onMessage). Handle edge cases like a missing cover (fall back to a gradient), a long bio that truncates, and a toggled following state that swaps the button label. Ensure responsiveness, semantic HTML, accessible labels and focus styles, and provide placeholder defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a refined React + Tailwind profile card. A gradient cover banner, a ring-bordered avatar overlapping it, clean typography for name and handle, a muted bio, and two buttons where follow is solid and message is outlined. Support dark mode with dark: variants, add subtle hover transitions, and keep it fully responsive with realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible profile card in React and Tailwind with a cover banner, overlapping avatar, name, bio, and follow and message buttons using placeholder content.
+---
+
+## What it is
+
+A profile card condenses a person's identity into a single, repeatable unit: a banner sets the visual tone, the overlapping avatar anchors recognition, and the name, bio, and action buttons give viewers everything they need to engage. It is a staple of social and directory interfaces.
+
+## Build it
+
+```tsx
+interface ProfileCardProps {
+  name: string;
+  handle: string;
+  avatarUrl: string;
+  coverUrl?: string;
+  bio: string;
+  followers: number;
+  following: number;
+  isFollowing?: boolean;
+  onFollow?: () => void;
+  onMessage?: () => void;
+}
+
+export function ProfileCard({
+  name,
+  handle,
+  avatarUrl,
+  coverUrl,
+  bio,
+  followers,
+  following,
+  isFollowing = false,
+  onFollow,
+  onMessage,
+}: ProfileCardProps) {
+  return (
+    <article className="w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <div
+        className="h-24 w-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"
+        style={coverUrl ? { backgroundImage: `url(${coverUrl})`, backgroundSize: "cover" } : undefined}
+        role="presentation"
+      />
+      <div className="px-5 pb-5">
+        <img
+          src={avatarUrl}
+          alt={`${name}'s profile picture`}
+          className="-mt-10 h-20 w-20 rounded-full border-4 border-white object-cover dark:border-zinc-900"
+        />
+        <div className="mt-3">
+          <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">{name}</h3>
+          <p className="text-sm text-zinc-500">@{handle}</p>
+        </div>
+        <p className="mt-2 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-300">{bio}</p>
+        <dl className="mt-3 flex gap-5 text-sm">
+          <div className="flex gap-1">
+            <dt className="sr-only">Followers</dt>
+            <dd className="font-semibold text-zinc-900 dark:text-zinc-50">{followers}</dd>
+            <span className="text-zinc-500">Followers</span>
+          </div>
+          <div className="flex gap-1">
+            <dt className="sr-only">Following</dt>
+            <dd className="font-semibold text-zinc-900 dark:text-zinc-50">{following}</dd>
+            <span className="text-zinc-500">Following</span>
+          </div>
+        </dl>
+        <div className="mt-4 flex gap-2">
+          <button
+            onClick={onFollow}
+            className="flex-1 rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-900"
+          >
+            {isFollowing ? "Following" : "Follow"}
+          </button>
+          <button
+            onClick={onMessage}
+            className="flex-1 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            Message
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+```
+
+## Tips
+
+- Pull the avatar up over the banner with a negative top margin and add a thick border that matches the card background so it reads as a clean cut-out.
+- Wrap the stats in a `dl` with visually hidden `dt` labels so the numbers are meaningful to screen readers, not just sighted users.
+- Toggle the follow button's label from an `isFollowing` prop rather than local-only state if the parent owns the source of truth, to avoid the UI drifting out of sync.
+- Always provide a gradient fallback for the cover so a missing image never collapses the banner height.

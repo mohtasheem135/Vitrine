@@ -1,0 +1,67 @@
+---
+slug: writing-for-coding-agents
+title: Writing for Coding Agents
+summary: Prompting Claude Code, Cursor, v0 and the chat models well takes different framing than a casual chat — here is how each one wants to be asked.
+order: 5
+tags: [workflow, tools, claude-code]
+---
+
+A coding agent that edits your repo is not the same audience as a chat window that returns a snippet. Same techniques, different framing.
+
+## Principles that apply everywhere
+
+- **Constraints first.** State the hard limits up front so the model does not wander: stack, dependencies allowed, file count, line budget. "Tailwind only, no new dependencies, under 120 lines."
+- **Scope to one thing.** One component or section per prompt. Big "build the whole app" prompts dilute attention and are hard to review.
+- **Name the stack and the output shape.** "React + Tailwind + framer-motion, one self-contained `.tsx` file" removes a dozen guesses.
+- **Give an example to match.** Point at an existing file or pattern: "match the structure of our other section components."
+- **Ask for a short rationale.** "Briefly explain the key decisions" turns the output into a lesson and surfaces assumptions you can correct.
+- **Iterate in small steps.** Get the structure right, then ask for motion, then polish. Each step is reviewable.
+
+## How the tools differ
+
+### Claude Code & Cursor (agents in your repo)
+
+They read and write your actual files, so lean on context and ask for minimal, idiomatic diffs:
+
+```text
+You are working in my Next.js + Tailwind repo. Create a new
+components/PricingSection.tsx that matches the conventions of the existing
+section components (see components/Hero.tsx). Three tiers, middle highlighted,
+accessible monthly/annual toggle. TypeScript, responsive, prefers-reduced-motion
+safe. Keep the diff minimal and do not touch unrelated files. After writing it,
+list the decisions you made in one or two lines.
+```
+
+Tell them what *not* to touch, and to follow existing patterns — that is their superpower over a chat model.
+
+### v0 (design-first generation)
+
+v0 is tuned for polished React + Tailwind UI from a visual brief. Front-load the look, layout, and responsiveness; it will handle a lot of the styling defaults:
+
+```text
+A pricing section, three tiers, middle plan highlighted. Clean and modern,
+generous whitespace, rounded-2xl cards, subtle shadow, indigo accent. Monthly
+or annual toggle. Fully responsive, dark-mode friendly.
+```
+
+### ChatGPT, Gemini, Claude (chat)
+
+They return a block you copy out, so be explicit that you want a complete, self-contained, runnable component, and specify the format:
+
+```text
+Return one complete, self-contained React + Tailwind component in a single
+code block, with realistic placeholder content. No external assets.
+```
+
+## A reusable harness
+
+Keep a personal "constraints block" you paste at the end of any UI prompt:
+
+```text
+Constraints: React + Tailwind; responsive from 320px; semantic landmarks,
+keyboard operable, ARIA where needed, visible focus, 4.5:1 contrast;
+animation behind a prefers-reduced-motion guard; transform/opacity-only;
+one self-contained file; no new dependencies.
+```
+
+The [Playground](/learn/playground) has a **Target tool** switch that adjusts exactly this framing — the role line and the output format change depending on whether you pick Claude Code, v0, or a chat model — so you can feel the difference without rewriting the brief.

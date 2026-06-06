@@ -1,0 +1,86 @@
+---
+slug: float-loop
+title: Float
+pillar: motion-animation
+category: attention-loops
+subcategory: float-loop
+tags: [float, loop, hero, translatey, ambient]
+summary: A slow, continuous up-and-down drift that makes a hero illustration or card feel weightless and alive without grabbing focus.
+difficulty: beginner
+stack: [css, tailwind]
+preview: float-loop
+images: { cover: "", gallery: [] }
+whatItIs: An ambient looping motion that eases an element gently up and down over a long duration, lending hero graphics, mockups, or floating cards a buoyant, premium feel.
+whereToUse:
+  - Hero illustrations, devices, or 3D mockups
+  - Decorative cards or badges that should feel weightless
+  - Mascots or product shots in a landing section
+whenNotToUse:
+  - Interactive controls, where drifting motion makes targets feel unstable
+  - Text the user is meant to read, since constant motion hurts legibility
+related: [bounce-loop, pulse-loop, heartbeat]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a slow float loop: translateY 0 to -16px and back, ease-in-out,
+      infinite, ~4s. Transform-only, alternate direction for smoothness.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create an ambient float for a hero image. Use @keyframes float
+      { 0%, 100% { transform: translateY(0) } 50% { transform:
+      translateY(-16px) } } running 4s ease-in-out infinite. The long
+      duration and gentle amplitude keep it calm. Optionally add a faint
+      rotate for organic drift. Animate transform only. Disable under
+      prefers-reduced-motion and keep the element static there.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a weightless float. Explain how a long duration (4 to 6s)
+      plus ease-in-out and a small translateY amplitude reads as buoyancy
+      rather than bouncing. Show how staggering two floating elements with
+      different durations and animation-delay avoids a synchronized,
+      mechanical look. Note why translateY stays on the compositor.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Float wrapper. Props: amplitude, duration. Applies an
+      infinite ease-in-out translateY keyframe to its child. Wrap the loop
+      in a prefers-reduced-motion media query so it is disabled when
+      requested. Expose a paused prop via animation-play-state. Provide
+      TypeScript types and keep it purely decorative with no ARIA noise.
+  - tool: v0
+    variant: detailed
+    body: |
+      Hero mockup that floats. Tailwind: define a float keyframe with
+      translateY -16px at 50% over 5s ease-in-out infinite in the config.
+      Apply to the image wrapper. Add a motion-reduce variant that removes
+      the animation. Keep it transform-only and decorative.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make an element slowly drift up and down forever, like it is
+      floating. Use a long, smooth ease over a few seconds with a small
+      vertical distance. Vertical transform only.
+---
+
+## How it works
+
+A float is the calm cousin of the bounce: the same `transform: translateY()` loop, but stretched over a **long duration** (4–6s) with a **small amplitude** and `ease-in-out` timing. That combination — slow, gentle, smoothly eased — reads as buoyancy rather than bouncing, so the element feels suspended in air. Running two floating elements with slightly different durations and `animation-delay` breaks up any mechanical, in-sync look. Like all good motion of this type it is transform-only, so it lives on the compositor and costs nothing per frame even while looping forever.
+
+## Build it
+
+```css
+.float { animation: float 5s ease-in-out infinite; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-16px); }
+}
+```
+
+## Tips & gotchas
+
+- **Honor `prefers-reduced-motion: reduce`** — disable the loop and leave the element still, since persistent drifting can cause vestibular discomfort.
+- Even a slow float is an **infinite, accessibility-sensitive loop**: keep it on decorative elements only, use it sparingly, and consider pausing it (`animation-play-state`) when the tab is hidden or the user interacts.
+- Animate `translateY` (not `top`/`margin`) so the loop never triggers layout and stays GPU-composited.

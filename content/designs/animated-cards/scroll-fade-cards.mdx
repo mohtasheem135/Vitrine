@@ -1,0 +1,120 @@
+---
+slug: scroll-fade-cards
+title: Scroll Fade Cards
+pillar: sections-blocks
+category: animated-cards
+subcategory: scroll-fade-cards
+tags: [scroll-reveal, fade, framer-motion, cards, grid]
+summary: A grid of cards that fade in and rise gently as they scroll into view, with a reduced-motion fallback that simply shows them.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: scroll-fade-cards
+images:
+  cover: ""
+  gallery: []
+whatItIs: A responsive card grid where each card animates from transparent and slightly lowered to fully visible as it enters the viewport. The reveal fires once per card so scrolling back up does not replay it.
+whereToUse:
+  - Feature or benefit grids on a marketing landing page
+  - Blog or article index cards as the reader scrolls
+  - Product or portfolio galleries that should feel alive on entry
+whenNotToUse:
+  - Dense dashboards where instant data visibility matters more than polish
+  - Above-the-fold content that must be readable on first paint without delay
+related: [stagger-reveal-cards, zoom-reveal-cards, slide-reveal-cards]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion card grid where each card fades
+      in and rises (opacity 0 to 1, y 16 to 0) using whileInView with viewport
+      once true. Add a prefers-reduced-motion fallback that just shows the cards.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a ScrollFadeCards component in React with Tailwind and framer-motion.
+      Render a responsive grid (1 col mobile, 2 tablet, 3 desktop) of placeholder
+      cards. Each card uses initial opacity 0 and y 16, whileInView opacity 1 and
+      y 0, transition duration 0.5 ease easeOut, viewport once true amount 0.3.
+      Gate the motion with useReducedMotion so reduced-motion users see the cards
+      immediately with no transform. Only animate opacity and transform.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + framer-motion card grid and explain the reveal mechanic.
+      The reveal uses whileInView so each card animates the moment its viewport
+      threshold (amount 0.3) is crossed, and viewport once true means it fires a
+      single time instead of replaying on every re-entry. Animate opacity 0 to 1
+      and a 16px upward translate. When prefers-reduced-motion is reduced, drop
+      the animation and render the cards in their final state.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ScrollFadeCards in TypeScript for a React/Tailwind design system.
+      Typed CardData props, framer-motion variants for hidden and shown states,
+      whileInView with viewport once true amount 0.3 so the reveal never replays.
+      Use useReducedMotion to skip transforms and durations for motion-sensitive
+      users while keeping content fully accessible. Animate only opacity and
+      transform to avoid layout shift. Include semantic markup and focus styles.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a polished card grid that fades and rises in on scroll. Tailwind,
+      dark-mode ready with subtle borders and shadows, rounded-2xl cards, three
+      columns on desktop. framer-motion whileInView once with opacity and y.
+      Keep it reduced-motion safe by showing cards instantly when motion is off.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a grid of cards that fade in and rise as they scroll into view, each
+      revealing once. Respect prefers-reduced-motion by showing cards instantly.
+---
+
+## What it is
+
+Scroll Fade Cards use a scroll-reveal entrance: each card starts transparent and slightly lowered, then eases to opaque and into place the moment it crosses a viewport threshold. The mechanic is `whileInView` with `viewport={{ once: true }}`, so a card animates a single time rather than replaying every scroll pass.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+
+const cards = [
+  { title: "Fast", body: "Ships in milliseconds." },
+  { title: "Secure", body: "Encrypted end to end." },
+  { title: "Simple", body: "No setup required." },
+  { title: "Scalable", body: "Grows with your team." },
+  { title: "Reliable", body: "99.99% uptime." },
+  { title: "Open", body: "Built on standards." },
+];
+
+export function ScrollFadeCards() {
+  const reduce = useReducedMotion();
+
+  return (
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3">
+      {cards.map((card, i) => (
+        <motion.article
+          key={card.title}
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: i * 0.05 }}
+          className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+            {card.title}
+          </h3>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{card.body}</p>
+        </motion.article>
+      ))}
+    </div>
+  );
+}
+```
+
+## Tips
+
+- With `useReducedMotion` true, pass `initial={false}` and skip `whileInView` so motion-sensitive users get the cards in their final state instantly.
+- Keep `viewport={{ once: true }}` so the fade plays exactly once; drop `once` only if you intentionally want a replay on every re-entry.
+- Animate only `opacity` and `transform` — never `height` or `margin` — to stay on the compositor and avoid layout shift.
+- A small per-card `delay` reads as a gentle cascade without needing a full stagger container.

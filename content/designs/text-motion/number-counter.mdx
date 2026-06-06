@@ -1,0 +1,75 @@
+---
+slug: number-counter
+title: Animated Number Counter
+pillar: motion-animation
+category: text-motion
+subcategory: number-counters
+tags: [counter, stats, count-up, animation, framer-motion]
+summary: Stats that count up from zero with easing when they scroll into view — making metrics feel earned.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: number-counter
+images:
+  cover: ""
+  gallery: []
+whatItIs: A number that animates from 0 to its target value with an easing curve, typically triggered when the element enters the viewport.
+whereToUse:
+  - Stats / "by the numbers" sections
+  - Dashboards revealing KPIs
+  - Hero metrics and social proof
+whenNotToUse:
+  - Live/real-time values that change frequently
+  - Precise figures users must read instantly (finance)
+related: [marquee, text-split-reveal, skeleton-loader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an animated number counter in React using framer-motion's `animate`:
+      tween from 0 to a target over ~1.4s easeOut, updating state each frame, and
+      format with toLocaleString.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Counter component (React + TypeScript + framer-motion):
+      - Props: to: number; duration?; decimals?; prefix/suffix?.
+      - Use animate(0, to, { duration, ease:'easeOut', onUpdate }) to drive a state
+        value; format with Intl.NumberFormat.
+      - Start only when in view (useInView) and run once.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Counter in React + TypeScript that uses a motion value
+      + useTransform for frame-accurate updates without re-rendering every tick,
+      triggers via IntersectionObserver once, respects prefers-reduced-motion
+      (jump straight to the value), supports locale-aware formatting, decimals,
+      prefix/suffix, and very large numbers without precision loss.
+---
+
+## How it works
+
+Use Framer Motion's imperative `animate()` to tween from `0` to the target with an
+easing curve, updating a state value on each frame (`onUpdate`). Format the output
+with `toLocaleString`. Trigger it with `useInView` so it counts up when scrolled
+into view.
+
+```tsx
+const [val, setVal] = useState(0);
+useEffect(() => {
+  const controls = animate(0, 12840, {
+    duration: 1.4, ease: "easeOut",
+    onUpdate: (v) => setVal(v),
+  });
+  return () => controls.stop();
+}, []);
+
+<span className="text-3xl font-extrabold">{Math.round(val).toLocaleString()}</span>
+```
+
+## Tips & accessibility
+
+- For many counters, prefer a **motion value + `useTransform`** over `setState` per
+  frame to avoid re-rendering the tree 60×/sec.
+- Trigger **once** when in view; re-running on every scroll is distracting.
+- Under `prefers-reduced-motion`, **render the final value immediately**.
+- Keep the **format stable** (don't let width jump) — tabular-nums helps alignment.

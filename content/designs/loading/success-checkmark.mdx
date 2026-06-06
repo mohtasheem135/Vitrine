@@ -1,0 +1,103 @@
+---
+slug: success-checkmark
+title: Success Checkmark
+pillar: motion-animation
+category: loading
+subcategory: success-checkmark
+tags: [success, checkmark, svg, stroke-dashoffset, draw]
+summary: An SVG circle and tick that draw themselves on completion using stroke-dashoffset, confirming an async action succeeded.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: success-checkmark
+images: { cover: "", gallery: [] }
+whatItIs: A two-path SVG — a circle then a check — each animated from hidden to drawn via stroke-dashoffset, sequenced so the ring completes and the tick strokes in, marking the end of a loading state.
+whereToUse:
+  - The moment a form submit, payment, or save resolves successfully
+  - Replacing a button spinner with a confirmation before resetting
+  - Toasts and dialogs that report a completed operation
+whenNotToUse:
+  - While work is still in progress — pair it only with the success state
+  - For frequent, rapid-fire actions where repeated draws feel noisy
+related: [checkmark-draw, draw-path, circular-progress]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an SVG success check: a circle path and a check polyline, each with
+      stroke-dasharray=pathLength and stroke-dashoffset animating from pathLength to 0.
+      Draw the circle first, then the tick. Wrap in role=status with an sr-only "Success".
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a React + Tailwind SuccessCheckmark (SVG).
+      - Two strokes: a circle and a check polyline, fill none, strokeLinecap/Linejoin round.
+      - For each, set strokeDasharray to its path length and animate strokeDashoffset from
+        that length down to 0 (draw-in).
+      - Sequence: circle draws first (~0.4s), then the check (~0.3s, delayed).
+      - Trigger the animation only when an `isComplete` prop turns true.
+      - Accessibility: container role=status, aria-live=polite, sr-only "Success".
+      - prefers-reduced-motion: show the final drawn state with no stroke animation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an animated success checkmark in React + Tailwind using SVG. Give the circle
+      and the check each a stroke-dasharray equal to their length and animate stroke-dashoffset
+      from length to 0 so they draw on. Sequence the circle before the tick with an
+      animation-delay. Fire it when loading resolves to success. Add role=status with an
+      sr-only "Success" label and a prefers-reduced-motion fallback showing the static result.
+  - tool: gemini
+    variant: production
+    body: |
+      Production success-checkmark (SVG draw-on). Circle and check paths each animate
+      stroke-dashoffset from path length to 0; sequence circle then tick. Use round linecaps,
+      animate stroke only. role=status + aria-live=polite + sr-only "Success". Include a
+      prefers-reduced-motion path that renders the final state instantly, and only show it on
+      the success transition (not during loading).
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a SuccessCheckmark (React + Tailwind, SVG): a circle and a check polyline that
+      draw in via strokeDasharray/strokeDashoffset, circle first then tick, triggered by an
+      isComplete prop. role=status with sr-only "Success" and a reduced-motion fallback that
+      shows the drawn result.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make an SVG checkmark that draws itself on success: circle then tick, each animating
+      stroke-dashoffset from full length to 0. Include role=status and an sr-only "Success".
+---
+
+## How it works
+
+Each SVG path — the surrounding circle and the check itself — gets a `stroke-dasharray` equal to its own length, which turns the whole stroke into one long dash. Setting `stroke-dashoffset` to that same length pushes the dash entirely out of view, leaving the path blank. Animating the offset down to `0` "draws" the stroke from start to end. Sequencing is just timing: the circle runs first, then the check starts after a short `animation-delay`. The effect fires on the success transition, giving a satisfying confirmation that the loading state has resolved.
+
+## Build it
+
+```tsx
+function SuccessCheckmark({ isComplete }: { isComplete: boolean }) {
+  return (
+    <div role="status" aria-live="polite">
+      <svg viewBox="0 0 52 52" className={isComplete ? "draw" : ""} fill="none"
+        stroke="#22c55e" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+        <circle className="ring" cx="26" cy="26" r="24" />
+        <path className="tick" d="M14 27 l8 8 l16 -18" />
+      </svg>
+      <span className="sr-only">Success</span>
+    </div>
+  );
+}
+```
+
+```css
+.ring { stroke-dasharray: 151; stroke-dashoffset: 151; }
+.tick { stroke-dasharray: 40; stroke-dashoffset: 40; }
+.draw .ring { animation: draw 0.4s ease-out forwards; }
+.draw .tick { animation: draw 0.3s ease-out 0.4s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+```
+
+## Tips & gotchas
+
+- Under `@media (prefers-reduced-motion: reduce)` skip the draw and render the final checkmark statically.
+- Wrap it in `role="status"` with `aria-live="polite"` and an `sr-only` "Success" so screen readers hear the outcome.
+- Only show it on the success transition — not during loading — and avoid replaying it on rapid repeat actions.

@@ -1,0 +1,91 @@
+---
+slug: chrome-surface
+title: Chrome / Metallic
+pillar: visual-effects
+category: surfaces
+subcategory: chrome-surface
+tags: [chrome, metallic, gradient, brushed-metal, sheen]
+summary: A banded silver gradient that simulates polished brushed metal with a bright sheen.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: chrome-surface
+whatItIs: A surface built from hard-banded grayscale gradient stops that read as reflective brushed chrome.
+whereToUse:
+  - Metallic buttons, badges, and award-style elements
+  - Industrial or automotive themed hero panels
+  - Display type that needs a polished steel finish
+whenNotToUse:
+  - For long-form text where the banding reduces legibility
+  - In flat, soft, or pastel design systems
+related: [holographic-foil, sheen-highlight, soft-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make this bar look like brushed chrome. Use a vertical linear-gradient
+      with hard silver bands from #f5f5f5 to #888 to #fff to #555, and a thin
+      bright highlight line near the top.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a chrome metallic panel. Requirements:
+      - linear-gradient to bottom with banded stops white, #cfcfcf, #8a8a8a,
+        #f5f5f5, #6b6b6b for the reflective steel look
+      - a 1px bright sheen line via an inset top highlight
+      - subtle inner shadow at the bottom edge for thickness
+      - rounded corners and a faint outer drop shadow
+      - keep any label text dark and bold for contrast against the silver
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable ChromeSurface component. Props: angle (default 180deg),
+      tint (default neutral). CSS background: linear-gradient(var(--angle),
+      #ffffff, #cfcfcf 20%, #8a8a8a 50%, #f5f5f5 60%, #6b6b6b 100%); add
+      box-shadow inset 0 1px 0 #fff and inset 0 -2px 4px rgba(0,0,0,0.3) for
+      the sheen and edge.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production chrome surface using a static banded grayscale
+      linear-gradient plus inset highlight and shadow. No animation needed so
+      it is cheap, but if a moving sheen is added gate it behind
+      prefers-reduced-motion. Ensure label text meets AA contrast by using a
+      dark color with a light text-shadow on the bright bands.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 award badge with a brushed chrome face using a vertical
+      banded silver linear-gradient (#ffffff, #8a8a8a, #f5f5f5, #6b6b6b), an
+      inset top sheen line, and a dark embossed label.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a brushed metal surface with a banded vertical linear-gradient
+      from #ffffff to #8a8a8a to #f5f5f5 to #6b6b6b plus an inset top
+      highlight.
+---
+
+## How it works
+
+Chrome is faked with a `linear-gradient` whose grayscale stops jump abruptly rather than blend smoothly. Alternating bright (`#ffffff`, `#f5f5f5`) and dark (`#8a8a8a`, `#6b6b6b`) bands read as the high-contrast reflections of polished steel. An inset `box-shadow` adds a crisp white sheen line at the top and a dark edge at the bottom, giving the panel apparent thickness and a specular pop.
+
+## Build it
+
+```css
+.chrome {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%, #cfcfcf 20%, #8a8a8a 50%,
+    #f5f5f5 60%, #6b6b6b 100%
+  );
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+  border-radius: 0.5rem;
+}
+```
+
+## Tips & gotchas
+
+- Hard, closely-spaced stops sell metal; smooth blends just look gray.
+- Keep label text dark and bold with a light `text-shadow` so it stays AA-legible across the bright bands.
+- This is a static gradient and costs nothing to paint; only an animated sheen needs a `prefers-reduced-motion` guard.

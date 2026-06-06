@@ -1,0 +1,139 @@
+---
+slug: multi-column-footer
+title: Multi-Column Footer
+pillar: sections-blocks
+category: footers
+subcategory: multi-column-footer
+tags: [footer, multi-column, links, social, legal]
+summary: A composed footer with a brand blurb and social icons beside several columns of grouped links and a bottom legal bar.
+difficulty: beginner
+stack: [react, tailwind]
+preview: multi-column-footer
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete site footer that pairs a brand blurb and social icons with three or four columns of grouped navigation links, closing with a bottom legal bar. The columns stack into a single accessible list on small screens.
+whereToUse:
+  - Marketing and product sites that need a substantial site-wide footer
+  - SaaS dashboards that group product, company, and resource links
+  - Any page that needs a clear, scannable map of secondary navigation
+whenNotToUse:
+  - When a single compact row of links is enough for a small site
+  - When the footer must surface a prominent newsletter signup first
+related: [minimal-footer, mega-footer, newsletter-footer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind footer with a brand blurb and social icons on the left, plus three columns of grouped links, and a bottom legal bar with copyright. Use a semantic footer element and nav landmarks, and stack the columns on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained footer as a single React component styled with Tailwind. Requirements.
+      - A left brand area with a logo wordmark, a short blurb sentence, and a row of social icons from lucide-react.
+      - Three or four link columns (Product, Company, Resources, Legal) each with a heading and four placeholder links.
+      - A bottom legal bar with a copyright line and a small set of policy links.
+      - Use a semantic footer element, wrap each link column group in a nav with an aria-label, and give every link hover and focus-visible states.
+      - Columns stack to one per row on mobile and spread into a grid from the md breakpoint. Return the full component.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a single self-contained React functional component for a multi-column site footer using Tailwind CSS. Include a brand blurb with a wordmark and social icons, then three to four columns of grouped links each with a heading, and a bottom bar with a copyright line and policy links. Use a semantic footer landmark, nav elements with aria-labels around the link groups, and visible focus states. Stack the columns vertically below the md breakpoint and use realistic placeholder labels. Return complete code.
+  - tool: gemini
+    variant: production
+    body: |
+      Generate a production-ready multi-column footer as a typed React + TypeScript component using Tailwind CSS. Requirements.
+      - A link-column config array typed with an interface, mapped to render each group, plus a default export.
+      - A semantic footer landmark, nav elements with aria-labels per link group, and a brand blurb with social icon links that have accessible names.
+      - Responsive grid that stacks to one column on mobile and expands at md and lg breakpoints.
+      - Handle edge cases such as an empty link group and long link labels wrapping cleanly.
+      - Keyboard navigable with focus-visible rings and lucide-react social icons. Return the full TypeScript component.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished multi-column footer in React + Tailwind with strong visual craft and dark-mode support. A left brand blurb with a wordmark and circular social icon buttons, then four neat link columns, and a divided bottom legal bar. Use dark: variants throughout, a subtle top border, generous spacing, hover and focus states, and lucide-react icons. Keep it semantic with a footer element and nav landmarks, and stack the columns on mobile.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive footer component in React and Tailwind with a brand blurb and social icons, three columns of grouped links, and a bottom legal bar. Use a semantic footer element with nav landmarks and keyboard-accessible focus states, and stack the columns on mobile.
+---
+
+## What it is
+
+A composed site footer that places a brand blurb and social icons alongside several columns of grouped navigation links, finished with a bottom legal bar. It gives visitors a clear map of secondary navigation while reinforcing the brand. The link columns stack into a single readable list on small screens.
+
+## Build it
+
+```tsx
+import { Github, Twitter, Linkedin } from "lucide-react";
+
+const columns = [
+  { title: "Product", links: ["Features", "Pricing", "Integrations", "Changelog"] },
+  { title: "Company", links: ["About", "Careers", "Blog", "Press"] },
+  { title: "Resources", links: ["Docs", "Guides", "Support", "API"] },
+  { title: "Legal", links: ["Privacy", "Terms", "Security", "Cookies"] },
+];
+
+export default function MultiColumnFooter() {
+  return (
+    <footer className="border-t border-gray-200 bg-white text-gray-600">
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-6">
+          <div className="lg:col-span-2">
+            <a href="#" className="text-lg font-bold text-gray-900">Vitrine</a>
+            <p className="mt-3 max-w-xs text-sm">
+              Composed UI sections you can drop into any project and ship the same day.
+            </p>
+            <div className="mt-4 flex gap-3">
+              {[Github, Twitter, Linkedin].map((Icon, i) => (
+                <a
+                  key={i}
+                  href="#"
+                  aria-label={["GitHub", "Twitter", "LinkedIn"][i]}
+                  className="rounded-full border border-gray-200 p-2 text-gray-500 transition hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <Icon size={18} />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {columns.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h2 className="text-sm font-semibold text-gray-900">{col.title}</h2>
+              <ul className="mt-3 space-y-2">
+                {col.links.map((link) => (
+                  <li key={link}>
+                    <a
+                      href="#"
+                      className="text-sm transition hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    >
+                      {link}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-gray-200 pt-6 text-sm sm:flex-row">
+          <p>© {new Date().getFullYear()} Vitrine, Inc. All rights reserved.</p>
+          <div className="flex gap-4">
+            <a href="#" className="hover:text-gray-900">Privacy</a>
+            <a href="#" className="hover:text-gray-900">Terms</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+```
+
+## Tips
+
+- Map the columns from a config array so adding or reordering a link group is a one-line change.
+- Give each column its own `nav` with an `aria-label` so screen-reader users can jump straight to a group.
+- Use `grid-cols-1` then `md:grid-cols-2 lg:grid-cols-6` so columns stack cleanly on mobile and spread on wide screens.
+- Always provide an accessible name on icon-only social links via `aria-label`; the icon alone is invisible to assistive tech.
+- Gotcha: compute the copyright year with `new Date().getFullYear()` rather than hardcoding it so the footer never goes stale.

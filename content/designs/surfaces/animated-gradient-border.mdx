@@ -1,0 +1,83 @@
+---
+slug: animated-gradient-border
+title: Animated Gradient Border
+pillar: visual-effects
+category: surfaces
+subcategory: gradient-borders
+tags: [border, gradient, glow, conic, animated]
+summary: A card wrapped in a rotating conic-gradient border that looks like a slow neon halo.
+difficulty: intermediate
+stack: [react, tailwind, css]
+preview: animated-gradient-border
+images:
+  cover: ""
+  gallery: []
+whatItIs: A rotating conic gradient placed behind a slightly inset card, revealing a moving colored border ring.
+whereToUse:
+  - Featured/pro pricing tiers
+  - AI or premium feature callouts
+  - Buttons and badges that need to stand out
+whenNotToUse:
+  - Calm/minimal layouts
+  - Many at once (visual noise)
+related: [neo-brutalism-card, spotlight-card, glassmorphism-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a card with an animated gradient border. Put a conic-gradient layer
+      behind the card, inset the inner content by 2px with a solid background, and
+      slowly rotate the gradient with a CSS keyframe animating an @property angle
+      or background rotation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a GradientBorderCard (React + Tailwind + a little CSS):
+      - Outer wrapper has padding (the border thickness) and a conic-gradient
+        background that rotates via @property --angle and keyframes.
+      - Inner element is the actual card with a solid background and matching
+        rounded corners.
+      - Add a blurred copy of the gradient behind for a glow.
+      - Make the duration and colors configurable via CSS variables.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement an AnimatedGradientBorder in React + TypeScript that uses the
+      registered @property --angle for GPU-friendly rotation, with a static
+      fallback where @property is unsupported. Pause the animation under
+      prefers-reduced-motion. Expose thickness, radius, speed, and a color-stop
+      array as props. Note paint-cost considerations for the blur glow.
+---
+
+## How it works
+
+Wrap the card in a container whose padding equals the border thickness. The
+container's background is a **conic gradient** rotated by a registered CSS
+`@property --angle` so it can be animated smoothly. The inner card has a solid
+fill, leaving only the rotating ring visible at the edges.
+
+```css
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --angle: 360deg; } }
+
+.gradient-border {
+  padding: 2px; border-radius: 1rem;
+  background: conic-gradient(from var(--angle), #6366f1, #ec4899, #22d3ee, #6366f1);
+  animation: spin 4s linear infinite;
+}
+```
+
+```tsx
+<div className="gradient-border">
+  <div className="rounded-[calc(1rem-2px)] bg-slate-950 p-6 text-white">
+    Pro plan
+  </div>
+</div>
+```
+
+## Tips
+
+- Use `@property --angle` so the browser can interpolate the angle (smoother than
+  rotating `background-image`).
+- Add a blurred duplicate behind for a glow halo.
+- Respect `prefers-reduced-motion` by pausing the keyframe.

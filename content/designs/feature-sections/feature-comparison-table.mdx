@@ -1,0 +1,169 @@
+---
+slug: feature-comparison-table
+title: Feature Comparison Table
+pillar: sections-blocks
+category: feature-sections
+subcategory: feature-comparison-table
+tags: [features, comparison, table, pricing, competitors]
+summary: An us-versus-others comparison table with check and cross cells that highlights your column against alternatives.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: feature-comparison-table
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete section that lays out a feature-by-feature comparison grid with your product in a highlighted column beside competitors. Each row shows which option supports a capability using check and cross cells.
+whereToUse:
+  - Marketing pages positioning you against named or generic competitors
+  - Pricing and plan pages contrasting tiers feature by feature
+  - Sales enablement sections that need a clear at-a-glance verdict
+whenNotToUse:
+  - When differences are nuanced and a binary check or cross would mislead
+  - When you have only one or two features to contrast
+related: [feature-carousel, feature-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Feature Comparison Table section in React and Tailwind. A heading,
+      then a table with a feature column and three product columns (yours plus two
+      others). Each cell shows a check or cross icon. Highlight your column.
+      Make it responsive and accessible with proper table semantics.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained FeatureComparisonTable section in React and Tailwind.
+      Render a centered eyebrow, an h2, and a supporting paragraph, then a comparison
+      table driven by arrays. Columns are a feature label plus three plans where the
+      first is "yours" and visually highlighted with a tinted background and a top
+      badge. Each cell renders a check (supported) or cross (not supported) icon with
+      an accessible text alternative. Use a proper <table> with <thead>, <th scope>,
+      <tbody>, and a <caption>. Highlight the active column across all rows. Include
+      realistic placeholder feature names and make the table scroll horizontally on
+      small screens.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Feature Comparison Table section in React and Tailwind as
+      one exported component. Start with a header (eyebrow, h2, paragraph), then a
+      semantic table comparing your product against two alternatives across several
+      feature rows. Each plan cell shows a green check or a muted cross icon, each
+      with screen-reader text. Highlight your column with a tinted background and a
+      "Recommended" badge. Use thead, th with scope, a caption, and make the table
+      wrap in a horizontally scrollable container on mobile. Include placeholder
+      content for six features.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready FeatureComparisonTable in React with TypeScript
+      and Tailwind. Accept typed props { heading; subheading; plans: { id; name;
+      highlighted?: boolean }[]; rows: { feature; support: boolean[] }[] }. Render a
+      semantic <table> with a <caption>, a <thead> using th scope="col", and a
+      <tbody> with th scope="row" for each feature. Map each boolean to a check or
+      cross icon paired with visually-hidden "Yes"/"No" text. Highlight the plan
+      flagged highlighted across header and body cells. Handle edge cases: a support
+      array shorter than the plan count, no highlighted plan, and an empty rows array.
+      Wrap the table in an overflow-x-auto container for small screens, ensure WCAG-AA
+      contrast, and provide sensible default props.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished us-versus-others comparison table with Tailwind. Centered
+      header with a small uppercase eyebrow and large heading. Below it a clean table
+      where your column is highlighted with a tinted background, a rounded top cap,
+      and a "Recommended" pill, while competitor columns stay neutral. Use green
+      check icons for supported features and faint gray cross icons for unsupported
+      ones, with zebra-striped or hairline-divided rows. Support dark mode with dark:
+      variants and make the table scroll horizontally on mobile. Semantic, accessible
+      markup throughout.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible feature comparison table section in React and
+      Tailwind. A heading plus a table comparing your product against two others
+      across several rows, using check and cross icons, with your column highlighted
+      and horizontal scrolling on mobile.
+---
+
+## What it is
+
+A Feature Comparison Table is the section that closes the "why you over them" question. It lists capabilities down the side and options across the top, marking each cell with a check or a cross so a visitor can scan to a verdict in seconds. Your column is highlighted to keep the eye on the option you want chosen, and the table scrolls horizontally when space runs out on mobile.
+
+## Build it
+
+```tsx
+import { Check, X } from "lucide-react";
+
+const plans = [
+  { id: "yours", name: "Vitrine", highlighted: true },
+  { id: "alt-a", name: "Competitor A", highlighted: false },
+  { id: "alt-b", name: "Competitor B", highlighted: false },
+];
+
+const rows = [
+  { feature: "Unlimited projects", support: [true, true, false] },
+  { feature: "Real-time collaboration", support: [true, false, true] },
+  { feature: "Custom branding", support: [true, false, false] },
+  { feature: "Priority support", support: [true, true, false] },
+  { feature: "API access", support: [true, false, true] },
+  { feature: "SSO & audit logs", support: [true, false, false] },
+];
+
+export default function FeatureComparisonTable() {
+  return (
+    <section aria-labelledby="compare-heading" className="mx-auto max-w-5xl px-4 py-16 sm:py-24">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Compare</p>
+        <h2 id="compare-heading" className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          See how we stack up
+        </h2>
+      </div>
+
+      <div className="mt-10 overflow-x-auto">
+        <table className="w-full min-w-[36rem] border-collapse text-left">
+          <caption className="sr-only">Feature comparison of Vitrine against competitors</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="p-4 text-sm font-medium text-slate-500 dark:text-slate-400">Feature</th>
+              {plans.map((p) => (
+                <th key={p.id} scope="col"
+                  className={`p-4 text-center text-sm font-semibold ${p.highlighted ? "rounded-t-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300" : "text-slate-700 dark:text-slate-200"}`}>
+                  {p.name}
+                  {p.highlighted && (
+                    <span className="ml-2 rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-medium text-white">Recommended</span>
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.feature} className="border-t border-slate-200 dark:border-slate-800">
+                <th scope="row" className="p-4 text-sm font-medium text-slate-900 dark:text-white">{row.feature}</th>
+                {plans.map((p, i) => (
+                  <td key={p.id}
+                    className={`p-4 text-center ${p.highlighted ? "bg-indigo-50/60 dark:bg-indigo-500/5" : ""}`}>
+                    {row.support[i] ? (
+                      <><Check className="mx-auto h-5 w-5 text-emerald-500" aria-hidden="true" /><span className="sr-only">Yes</span></>
+                    ) : (
+                      <><X className="mx-auto h-5 w-5 text-slate-300 dark:text-slate-600" aria-hidden="true" /><span className="sr-only">No</span></>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use real table semantics — `<table>`, `<caption>`, `<th scope="col">`, and `<th scope="row">` — so screen readers can announce each cell as "feature × plan".
+- Never rely on color or icon shape alone; pair every check and cross with visually-hidden "Yes" / "No" text for assistive tech.
+- Highlight your column on both the header and the body cells so the emphasis reads as one continuous column, not a stray header.
+- Gotcha: comparison tables overflow narrow screens. Wrap the table in `overflow-x-auto` with a `min-w-*` so it scrolls instead of squashing — avoid restructuring it into cards, which breaks the at-a-glance scan.
+- Keep rows binary; if a feature is "partial", footnote it rather than forcing a misleading check or cross.

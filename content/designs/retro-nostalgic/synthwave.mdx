@@ -1,0 +1,124 @@
+---
+slug: synthwave
+title: "Synthwave / Outrun"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: synthwave
+tags: [neon, grid, sunset, chrome, retrofuture]
+summary: A neon-drenched 80s revival built on magenta and cyan glow, perspective grids, banded sunsets and chrome lettering.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: synthwave
+images: { cover: "", gallery: [] }
+whatItIs: A retrofuturist music-driven style channeling 1980s sci-fi and arcade culture through neon grids, gradient sunsets and chrome type.
+whereToUse: [Game and music landing pages, Event and DJ promos, Retro-tech product reveals]
+whenNotToUse: [Calm reading-focused content sites, Low-light accessibility-sensitive medical UI]
+related: [vaporwave, retrofuturism, cyberpunk]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a synthwave CARD with a magenta #FF00FF to deep indigo #1A0033 sky, a glowing
+      banded sun, and a cyan #00FFFF perspective grid floor. Use a chrome beveled title and
+      add subtle horizontal scanlines for an 80s arcade feel.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full synthwave / outrun HERO section.
+      Palette: magenta #FF00FF, cyan #00FFFF, sunset orange #FF6A00, deep indigo #1A0033.
+      Sky: gradient from magenta through purple to deep indigo with a faint star field.
+      Sun: orange-to-pink banded disc with horizontal cutout lines on the horizon.
+      Floor: cyan wireframe grid receding to a vanishing point with a slow scroll.
+      Type: bold italic chrome headline with a magenta-cyan edge glow; clean sans body.
+      Add neon-outline CTA buttons and a scanline overlay; gate grid motion behind reduced-motion and keep copy on solid panels at 4.5:1.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable synthwave CARD component.
+      Props: title, body, ctaLabel, glow (magenta | cyan), showGrid.
+      Tokens: magenta #FF00FF, cyan #00FFFF, sunset orange #FF6A00, deep indigo #1A0033.
+      Borders: 1px neon outline with an outer glow; rounded panel over deep indigo.
+      Shadows: layered box-shadow neon glow on buttons and frame; inner scanline overlay.
+      Type: bold italic chrome headline; clean sans body. Add a banded-sun and grid-floor slot.
+      Include a neon-outline CTA and a hover glow intensify.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production synthwave DESIGN-TOKEN system.
+      Colors: magenta #FF00FF, cyan #00FFFF, sunset orange #FF6A00, deep indigo #1A0033.
+      Type scale: bold italic chrome display 60/44/30, clean sans 16/14/12 body.
+      Spacing: 4px base, 8 / 16 / 24 / 48 rhythm. Radius: 16 panels, 9999 pills.
+      Elevation: layered neon glow box-shadow ramp, scanline overlay, no soft daylight shadows.
+      Recipes: banded sun, perspective grid floor, chrome headline, neon-outline CTA, star field.
+      A11y: prefers-reduced-motion stops the grid scroll, body on solid panels at 4.5:1, never rely on glow alone for focus. Deliver responsive Tailwind.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a synthwave BUTTONS and INPUTS gallery.
+      Buttons: neon-outline primary with a cyan #00FFFF glow, magenta #FF00FF fill secondary,
+      sunset orange #FF6A00 accent, each with hover glow and disabled states.
+      Inputs: deep indigo #1A0033 fields with cyan labels, a 1px neon outline and glow focus ring.
+      Include a grid toggle and a scanline checkbox. Keep readable text on solid panels above 4.5:1.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the PRICING section to a synthwave / outrun look.
+      Render tiers as deep indigo #1A0033 cards with 1px cyan #00FFFF neon outlines and a magenta
+      #FF00FF glow Popular badge. Set prices in a bold italic chrome headline and add a banded sun
+      and perspective grid behind the row. Reuse the existing pricing data and grid; only swap
+      presentation, tokens and classes, and gate grid motion behind reduced-motion.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a synthwave LOGIN screen.
+      Center a deep indigo #1A0033 card with a 1px cyan #00FFFF neon outline over a banded sun and
+      grid backdrop. Email and password inputs use cyan labels and a glow focus ring. Primary
+      sign-in is a magenta #FF00FF glow button, with a cyan Forgot link. Keep copy on solid panels
+      above 4.5:1 and respect reduced-motion.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a synthwave UI with a magenta #FF00FF to deep indigo #1A0033 sky, a banded sun, a cyan
+      #00FFFF perspective grid, a chrome italic headline and neon-glow buttons.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the synthwave style with an Arcade Cabinet twist. Keep the magenta, cyan and indigo
+      neon and banded sun, but frame the UI as a CRT screen with a curved bezel, add a pixel-font
+      HUD score bar, and give buttons a coin-slot press animation.
+---
+
+## Origins & feel
+
+Synthwave, also called outrun, grew in the late 2000s and 2010s as a tribute to 1980s film, arcade and synth-pop culture, drawing on Blade Runner, Tron and Miami sunsets. It feels nocturnal, cinematic and electric, a high-octane drive into a neon horizon.
+
+## Signature traits
+
+- **Color**: magenta, cyan, sunset orange and purple on near-black.
+- **Type**: bold italic chrome display faces with metallic bevels.
+- **Shape-shadow-texture**: perspective grids, neon glow, scanlines.
+- **Motifs**: banded suns, mountains, palms, sports cars and star fields.
+
+## How to build it
+
+```tsx
+<section className="relative overflow-hidden bg-gradient-to-b from-[#FF00FF] via-[#6A00FF] to-[#1A0033] p-12">
+  <div className="mx-auto h-40 w-40 rounded-full bg-gradient-to-b from-[#FF6A00] to-[#FF00FF] [mask-image:repeating-linear-gradient(#000_0_8px,transparent_8px_12px)]" />
+  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(#00FFFF_1px,transparent_1px),linear-gradient(90deg,#00FFFF_1px,transparent_1px)] bg-[length:48px_48px] opacity-70 [transform:perspective(220px)_rotateX(62deg)]" />
+  <h1 className="relative mt-6 text-center text-6xl font-black italic text-white [text-shadow:0_0_12px_#00FFFF,0_0_24px_#FF00FF]">
+    OUTRUN
+  </h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for games, music and high-energy event branding.
+- Intense glow on dark can cause eye strain; balance with neutral sections.
+- Accessibility: gate grid animation behind prefers-reduced-motion and keep readable copy on solid, contrast-safe surfaces.
+
+## Applying it across surfaces
+- **Hero:** Chrome italic headline over a banded sun and a scrolling cyan perspective grid.
+- **Cards:** Deep indigo panels with neon outlines and layered magenta-cyan glow.
+- **Buttons & inputs:** Neon-outline buttons and indigo fields with glow focus rings.
+- **Pricing / Auth:** Tier cards and login frames carry a glow Popular badge over a grid backdrop.

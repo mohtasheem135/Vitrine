@@ -1,0 +1,154 @@
+---
+slug: build-an-animated-feature-section
+title: Build an Animated Feature Section, Step by Step
+summary: Build a bento feature grid whose cards reveal on scroll with a stagger, using in-view animation with a reduced-motion fallback.
+kind: walkthrough
+order: 3
+tags: [features, bento, scroll, motion, walkthrough]
+---
+
+## The goal
+
+We are building a feature section as a [bento grid](/design/bento-features) — a mix of tile sizes that together form a tidy mosaic — whose cards fade and rise into view as you scroll to them, one after another in a stagger. We will be precise about the kind of scroll motion we want: in-view reveal (fire once when the card enters the viewport) rather than scroll-linked (tied continuously to scroll position), which matters a lot for feel and performance. See the [scroll fade cards pattern](/design/scroll-fade-cards) for the reveal behavior. As always, we build in layers.
+
+## The plan
+
+- Step 1 — Define feature data and scaffold the bento grid.
+- Step 2 — Style the tiles into a balanced bento mosaic.
+- Step 3 — Add the staggered in-view reveal.
+- Step 4 — Add per-card hover and icon detail.
+- Step 5 — Polish responsiveness and reduced-motion.
+
+### Step 1 — Define data and scaffold the grid
+
+We begin with feature data and a plain grid. Keeping features in a typed array makes the grid a `.map`, and starting unstyled lets us confirm the structure before tuning the mosaic. See [bento features](/design/bento-features) for the target.
+
+```text
+You are an expert front-end engineer. Build a feature section in React with
+TypeScript and Tailwind, data-driven. Structure first, no motion yet.
+
+Define a Feature type { title, description, icon (a lucide-react icon name or
+component), span ("sm" | "lg") }. Create an array of about six features for a
+developer-tools product, marking one or two as "lg" so they take more space.
+
+Render them into a CSS grid by mapping the array. Each card shows the icon,
+title, and description. One self-contained file.
+```
+
+**What you get:** A `Feature` type, a `features` array, and a grid of six cards rendered from a `.map`, each with icon, title, and description, unstyled.
+
+**Check & refine:** Confirm the `span` field exists on each feature even if it is not visually used yet — we will need it next. If the model hardcoded six cards instead of mapping, follow up: "Render all cards from a single map over the features array so adding a feature is a one-line data change."
+
+### Step 2 — Style the bento mosaic
+
+Now we turn the plain grid into a bento layout where the `lg` tiles span more columns/rows, creating a deliberate mosaic. Naming the column count and the span behavior keeps the result balanced rather than ragged.
+
+```text
+Style the grid as a bento mosaic. Use a 3-column grid (grid-cols-3) with a
+consistent gap. Cards with span "lg" take col-span-2 (and optionally
+row-span-2); "sm" cards take a single cell. Aim for a balanced arrangement
+with no gaps.
+
+Each card: rounded-2xl, dark surface, subtle border, padding, the icon in an
+accent-tinted rounded square at the top, the title in font-semibold, and a
+muted description below. Keep heights consistent within each row.
+```
+
+**What you get:** A balanced bento grid where larger tiles anchor the layout and smaller tiles fill around them, each card styled with an accent icon chip, title, and muted body.
+
+**Check & refine:** Scan for holes in the mosaic — if an `lg` tile leaves a gap, follow up: "Use grid-auto-flow: dense so smaller cards backfill the gaps left by spanning tiles." Verify icon-chip contrast against the card surface.
+
+### Step 3 — Add the staggered in-view reveal
+
+Here is the key step. We add the scroll reveal and are explicit that we want in-view (`whileInView`) firing once, not scroll-linked animation. Naming the distinction prevents the model from wiring a `useScroll` jank-fest.
+
+```text
+Animate the cards revealing on scroll with framer-motion. Use IN-VIEW
+animation, not scroll-linked: each card uses whileInView with
+viewport={{ once: true, amount: 0.2 }} so it animates a single time when ~20%
+of it enters the viewport and never re-triggers on scroll back.
+
+Each card goes from opacity 0, y: 24 to opacity 1, y: 0, duration 0.5s,
+ease-out. Stagger the cards: wrap the grid in a parent motion element with a
+variant using staggerChildren 0.08s and give each card the child variant, so
+they cascade in reading order rather than all at once.
+
+Do not use useScroll / scroll-linked transforms here — we want a one-shot
+reveal, not motion bound to scroll position.
+```
+
+**What you get:** As you scroll the section into view, the cards rise and fade in one after another in a smooth cascade, and they stay put once revealed.
+
+**Check & refine:** Scroll past the section and back up — the cards should not replay (that is what `once: true` guarantees). If they all appear simultaneously, the stagger is not wired: follow up: "Move the staggerChildren onto the parent's container variant and ensure each card consumes the matching item variant via the variants prop."
+
+### Step 4 — Add hover detail
+
+A small interaction on hover makes the tiles feel alive without competing with the reveal. We keep it transform- and opacity-only so it stays cheap.
+
+```text
+Add a subtle hover state to each card: on hover, lift it 2px (translateY) and
+brighten the border to the accent color, with a transform- and opacity-only
+transition around 150ms. The icon chip can gain a slightly stronger accent
+tint on hover. Keep the reveal animation and the hover state independent so
+they do not fight each other.
+```
+
+**What you get:** Cards that lift slightly and gain an accent border on hover, layered cleanly on top of the scroll reveal.
+
+**Check & refine:** Hover a card mid-reveal and confirm nothing snaps or resets. If the hover lift cancels the reveal transform, follow up: "Apply the hover lift via a CSS transition on a child wrapper so it does not overwrite framer-motion's animated y on the card itself."
+
+### Step 5 — Polish responsiveness and reduced-motion
+
+Final layer: collapse the bento to fewer columns on small screens and provide a reduced-motion fallback that shows everything immediately.
+
+```text
+Make the feature section responsive and accessible. The 3-column bento
+collapses to 2 columns below lg and a single column below md; spanning "lg"
+cards become full-width when stacked so nothing overflows from 320px.
+
+Respect prefers-reduced-motion: when reduced motion is preferred, render every
+card fully visible (opacity 1, no y offset) with no stagger and no reveal —
+the section is complete on load — and disable the hover lift. Confirm 4.5:1
+contrast on titles and descriptions and that the section uses a landmark with
+a heading.
+```
+
+**What you get:** A grid that reflows to two then one column on smaller screens, and a reduced-motion mode where all features are visible instantly with no animation.
+
+**Check & refine:** Enable "Reduce motion" and reload — every card should be present and static, with no cards stuck at opacity 0. If any stay hidden, follow up: "When reduced motion is set, skip whileInView and the variants entirely and render the cards in their final visible state, rather than animating with zero duration."
+
+## The finished prompt
+
+```text
+You are an expert front-end engineer. Build an animated feature section in
+React with TypeScript, Tailwind, and framer-motion, as one self-contained
+file.
+
+Data: a Feature type { title, description, icon, span: "sm" | "lg" }. About
+six features for a developer-tools product, one or two marked "lg". Render via
+a map.
+
+Layout: a bento mosaic on a grid-cols-3 with consistent gap and
+grid-auto-flow: dense; "lg" cards span col-span-2 (and optionally row-span-2),
+"sm" cards take one cell. Each card: rounded-2xl, dark surface, subtle border,
+padding, an accent-tinted icon chip, font-semibold title, muted description.
+Collapse to 2 columns below lg and 1 below md, with "lg" cards full-width when
+stacked; no overflow from 320px.
+
+Motion: in-view reveal only (not scroll-linked). Wrap the grid in a parent
+motion element with staggerChildren 0.08s; each card uses a child variant from
+opacity 0 / y:24 to opacity 1 / y:0, 0.5s ease-out, with
+whileInView and viewport={{ once: true, amount: 0.2 }} so it fires once when
+20% enters view and never replays. Do not use useScroll. Add a transform-only
+hover lift (2px) with an accent border, ~150ms, kept independent of the reveal.
+
+Accessibility: section landmark with a heading, 4.5:1 contrast. Under
+prefers-reduced-motion, render all cards fully visible with no stagger,
+reveal, or hover lift — complete on load.
+```
+
+## What you learned
+
+- In-view (`whileInView` with `viewport.once`) and scroll-linked (`useScroll`) are different animation models; naming which one you want is the difference between a clean one-shot reveal and continuous, often janky, scroll motion.
+- A stagger lives on the parent's container variant, not the individual cards — if everything animates at once, the cascade was never wired through the variants chain.
+- A reduced-motion fallback must render cards in their final visible state, not just animate them with zero duration, or users who opt out can be left staring at empty space.

@@ -1,0 +1,74 @@
+---
+slug: neon-glow
+title: Neon Glow
+pillar: visual-effects
+category: glow-light
+subcategory: neon-glow
+tags: [neon, glow, box-shadow, dark-ui, accent]
+summary: Layered box-shadow and inset highlights in a saturated neon hue make elements look lit from within against a dark backdrop.
+difficulty: beginner
+stack: [css, tailwind]
+preview: neon-glow
+images: { cover: "", gallery: [] }
+whatItIs: A glow built from several stacked box-shadows in one neon color, paired with an inset shadow and a matching text-shadow so an element appears to emit light on a dark surface.
+whereToUse:
+  - Call-to-action buttons on dark landing pages
+  - Cyberpunk or arcade-themed UI accents
+  - Active or selected states for cards and tabs
+whenNotToUse:
+  - On light backgrounds where the glow washes out and reads as blur
+  - For dense text-heavy layouts where saturated halos cause eye strain
+related: [text-glow, pulse-glow, glowing-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      provider: claude style: minimal body: | Give me a CSS class for a neon glow button on a dark background using stacked box-shadow layers in cyan (#22d3ee) plus a faint inset highlight.
+  - tool: claude
+    variant: detailed
+    body: |
+      provider: claude style: detailed body: | Build a hero CTA for a dark landing page with a neon-glow effect. Use a 1px solid border in the neon hue, three to four box-shadow layers at increasing blur radii in the same color, an inset box-shadow for an inner rim of light, and a subtle text-shadow on the label. Keep the fill near black so the glow reads. Provide the full CSS and the markup.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      provider: chatgpt style: detailed body: | Write a reusable .neon class with a --neon CSS custom property so I can swap colors. Compose box-shadow from 0 0 4px, 0 0 12px and 0 0 28px of var(--neon), add inset 0 0 8px for the inner glow, and a matching text-shadow. Give exact CSS values and one usage example.
+  - tool: gemini
+    variant: production
+    body: |
+      provider: gemini style: production body: | Production neon-glow button. Ensure text stays legible by keeping the label color near white with only a light text-shadow, meet 4.5:1 contrast against the dark fill, and avoid animating box-shadow. Note any GPU cost from large blur radii. Provide CSS and accessibility notes.
+  - tool: v0
+    variant: detailed
+    body: |
+      provider: v0 style: detailed body: | Create a showcase grid of neon-glow buttons in cyan, magenta and lime on a near-black panel, each using layered box-shadow plus inset glow and text-shadow, with hover intensifying the outer shadow layers.
+  - tool: generic
+    variant: minimal
+    body: |
+      provider: generic style: minimal body: | Make a dark-background element glow neon using stacked box-shadow and a matching text-shadow.
+---
+
+## How it works
+
+A neon look comes from emitting the *same* hue at multiple blur radii. Several `box-shadow` layers — a tight bright one plus wider, softer ones — stack into a halo, while an `inset` shadow paints an inner rim so the surface itself looks charged. A light `text-shadow` ties the label into the glow. Keeping the fill near black is what lets the color read as light rather than mud.
+
+## Build it
+
+```css
+.neon {
+  --neon: #22d3ee;
+  color: #ecfeff;
+  background: #0a0a0f;
+  border: 1px solid var(--neon);
+  box-shadow:
+    0 0 4px var(--neon),
+    0 0 12px var(--neon),
+    0 0 28px var(--neon),
+    inset 0 0 8px color-mix(in srgb, var(--neon) 60%, transparent);
+  text-shadow: 0 0 6px var(--neon);
+}
+```
+
+## Tips & gotchas
+
+- Swap the hue via a single `--neon` custom property so every shadow layer stays in sync.
+- Heavy `text-shadow` blurs hurt legibility — keep the label near-white and the shadow light, and lean on `box-shadow` for the drama.
+- Large blur radii are GPU-cheap when static but expensive to animate; transition `opacity` of a glow layer instead of the radius.

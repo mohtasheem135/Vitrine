@@ -1,0 +1,129 @@
+---
+slug: isometric
+title: "Isometric"
+pillar: design-styles
+category: geometric-dimensional
+subcategory: isometric
+tags: [isometric, 3d, depth, illustration, technical]
+summary: A pseudo-3D style using 30-degree projection to render scenes and objects with consistent depth.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: isometric
+images: { cover: "", gallery: [] }
+whatItIs: A dimensional aesthetic that projects objects at fixed angles to suggest depth without true perspective.
+whereToUse: [Product explainer illustrations, Infrastructure and architecture diagrams, Onboarding and feature graphics]
+whenNotToUse: [Text-dense reading interfaces, Ultra-minimal flat brands]
+related: [geometric, claymation-3d, material]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch an isometric card showing a small stack of 3D cubes at a 30-degree angle. Top faces indigo #6366F1, left faces #4F46E5, right faces #4338CA, on a soft #EEF2FF panel with a clean geometric sans label.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full isometric hero section in React and Tailwind.
+      - Background a soft gradient from #EEF2FF to white, ink #1E1B4B
+      - A focal isometric scene of stacked cubes, cards, and a server in true
+        30-degree projection with parallel, never-converging edges
+      - Three-tone shading per solid (top light, left mid, right dark) drawn from
+        indigo #6366F1, #4F46E5, #4338CA
+      - Headline in a crisp geometric sans kept flat and 2D beside the scene, a
+        subline, and one solid indigo CTA
+      - A soft contact shadow under the stack, consistent cube height and depth
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable isometric panel component in React and Tailwind.
+      - Props for title, items array, accent, and elevation
+      - True isometric projection via rotateX(60deg) rotateZ(-45deg) on a 2:1 grid
+      - Three fixed face tones per solid drawn from #6366F1, #4F46E5, #4338CA
+      - Border 1px #C7D2FE, panel background #EEF2FF, ink #1E1B4B
+      - Soft contact shadow 0 16px 32px rgba(67,56,202,0.18) under the scene
+      - Keep all text outside the transformed layer so it stays selectable
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production isometric design-token system in React and Tailwind.
+      Colors: bg #EEF2FF, top #6366F1, left #4F46E5, right #4338CA, ink #1E1B4B,
+      border #C7D2FE, muted #6366F1 at reduced opacity. Type scale geometric sans
+      13 / 15 / 20 / 32 / 48px. Spacing on an 8px grid, radius 4 / 8 / 12px.
+      Elevation tokens as contact shadows 0 8px 16px and 0 16px 32px of
+      rgba(67,56,202,0.18). Recipes for iso-card, iso-stack, and iso-scene built
+      on rotateX(60deg) rotateZ(-45deg). Accessibility: descriptive alt or
+      aria-label, never encode meaning in depth alone, keep real text outside the
+      transformed layer, maintain 4.5:1 contrast, and honor prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate an isometric buttons and inputs gallery in React and Tailwind.
+      Show primary, secondary, and ghost buttons with a 4px bottom face in
+      #4338CA so each reads as a pressable 3D block on indigo #6366F1, plus a
+      pressed state that flattens the depth. Show text inputs, a select, and a
+      toggle on #EEF2FF panels with 1px #C7D2FE borders and 8px radius. Use a
+      geometric sans, ink #1E1B4B, and visible indigo focus rings.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into an isometric
+      look. Reuse the current pricing data and tier logic; only change
+      presentation. Render each plan as an isometric card stacked at a 30-degree
+      angle, the featured tier raised on a taller base with a deeper #4338CA side
+      face. Apply bg #EEF2FF, faces #6366F1 / #4F46E5 / #4338CA, ink #1E1B4B,
+      and keep prices and CTAs as flat selectable text above the transform.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the isometric style. Center a card on a
+      soft #EEF2FF to white gradient with a small isometric cube cluster in
+      #6366F1, #4F46E5, and #4338CA as the brand mark. Email and password inputs
+      with 1px #C7D2FE borders and 8px radius, a solid indigo sign-in button with
+      a 4px #4338CA bottom face, ink #1E1B4B labels, and a soft contact shadow
+      under the card. Keep all text flat and selectable.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design an isometric UI section in 30-degree projection. Three-tone shading per solid from indigo #6366F1, #4F46E5, and #4338CA on a #EEF2FF background, ink #1E1B4B, flat geometric sans text kept outside the transform.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the isometric style with a blueprint twist. Keep the 30-degree
+      projection and stacked solids but render them as wireframe line art on a
+      deep #1E1B4B background, edges in glowing #818CF8 with faint #6366F1 fill,
+      a faint iso grid floor, and a mono technical sans for labels. Treat it like
+      an engineering blueprint that still reads as clean and dimensional.
+---
+
+## Origins & feel
+
+Isometric projection comes from technical and engineering drawing, where objects are shown at fixed 30-degree angles so parallel lines never converge. Popularized in flat-illustration trends and game art, it brings playful depth without photographic perspective. The feel is clear, structured, and quietly three-dimensional.
+
+## Signature traits
+
+- **Color**: Cohesive hues with three tonal steps per object for shading.
+- **Type**: Clean geometric sans kept flat and 2D beside the illustration.
+- **Shape-shadow-texture**: Parallel 30-degree edges, three-face shading, soft contact shadows.
+- **Motifs**: Stacked cubes, servers, buildings, devices, modular scenes.
+
+## How to build it
+
+```tsx
+<section className="flex min-h-screen items-center gap-12 bg-[#EEF2FF] p-16">
+  <div className="[transform:rotateX(60deg)_rotateZ(-45deg)]">
+    <div className="h-40 w-40 bg-[#6366F1] shadow-[20px_20px_0_#4338CA]" />
+  </div>
+  <h1 className="text-5xl font-bold text-[#1E1B4B]">See it in 3D.</h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for explaining systems, infrastructure, and products with tangible depth.
+- Pitfall: complex iso scenes are slow to build and can look dated if overused, so keep them purposeful.
+- Accessibility: give the illustration a descriptive alt or aria-label and keep real text outside the transformed layer so it stays selectable.
+
+## Applying it across surfaces
+- **Hero:** A focal isometric scene of stacked cubes and servers beside flat geometric sans copy on a soft #EEF2FF gradient.
+- **Cards:** Tilt each card to 30 degrees with three-tone indigo faces and a soft contact shadow for tangible depth.
+- **Buttons & inputs:** Give buttons a 4px #4338CA bottom face so they read as pressable 3D blocks, with #C7D2FE-bordered inputs on flat panels.
+- **Pricing / Auth:** Stack pricing tiers as raised iso blocks and anchor auth screens with a small cube-cluster brand mark, keeping all text flat and selectable.

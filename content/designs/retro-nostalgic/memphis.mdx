@@ -1,0 +1,124 @@
+---
+slug: memphis
+title: "Memphis"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: memphis
+tags: [memphis-group, squiggle, terrazzo, 80s, confetti]
+summary: Playful 80s design language of clashing pastels, squiggles, confetti shapes, and terrazzo over black accents.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: memphis
+images: { cover: "", gallery: [] }
+whatItIs: An anti-modernist 1980s style from the Memphis Group that piles geometric confetti, squiggles, and terrazzo onto clashing pastels for joyful chaos.
+whereToUse: [Fun event microsites, Youthful product launches, Creative agency portfolios]
+whenNotToUse: [Serious financial or medical products, Minimal content-first reading apps]
+related: [pop-art, maximalism, geometric]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Memphis card, scatter black squiggles, triangles and dots in clashing
+      pastels of teal #2DD4BF, hot pink #FF6FB5 and yellow #FFD23F over cream #FBF7EF,
+      drop in a terrazzo speckle block and a chunky tilted geometric headline.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full 1980s Memphis Group hero section, joyful chaos.
+      - Clashing pastels, teal #2DD4BF, hot pink #FF6FB5, yellow #FFD23F, lilac #B49BE8 on cream #FBF7EF
+      - Bold black squiggle lines, zigzags and outline accents
+      - Confetti motifs, scattered triangles, circles and dots absolutely positioned
+      - A terrazzo speckle panel built from many small multicolor dots
+      - A chunky geometric sans headline tilted a couple degrees, optional black outline, anchored by ink black #111
+      - Deliberately asymmetric and dense, but reserve one calm flat panel for copy at 4.5:1
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable Memphis card component.
+      - Props, title, body, ctaLabel, accent (teal | pink | yellow | lilac)
+      - Tokens, cream #FBF7EF, teal #2DD4BF, hot pink #FF6FB5, yellow #FFD23F, lilac #B49BE8, ink black #111
+      - Borders, a bold 3px black outline with scattered confetti shapes around it
+      - Shadows, hard flat offset block shadow, no blur
+      - A tilted geometric sans heading slot and a terrazzo speckle decoration slot
+      - Keep one calm flat panel so copy stays readable
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Memphis design-token system in React + Tailwind.
+      Colors, cream #FBF7EF, teal #2DD4BF, hot pink #FF6FB5, yellow #FFD23F, lilac #B49BE8, ink black #111.
+      Type scale, bold geometric sans for headings with slight rotation, clean sans body, 1.25 modular ratio.
+      Spacing, 4px base with 8/16/24/40 steps; radius, mixed, 0 for triangles and full for dots.
+      Elevation, hard flat offset block shadows in black, no blur.
+      Recipes, motif tokens for squiggle strokes, scattered triangles/circles/zigzags, terrazzo speckle blocks.
+      Accessibility, body text confined to a flat panel at 4.5:1, decorative shapes aria-hidden, reduced-motion for any wiggle animation.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a Memphis buttons and inputs gallery.
+      Buttons, teal #2DD4BF and hot pink #FF6FB5 primaries with a 3px black outline and a hard yellow #FFD23F offset shadow, chunky geometric sans labels.
+      Inputs, cream #FBF7EF fields with a bold black border and a lilac #B49BE8 focus block, plus a little squiggle accent on focus.
+      Include default, hover, focus and disabled states.
+      Keep labels on flat color at 4.5:1 and focus states visible without relying on color alone.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into 1980s Memphis.
+      Reuse the current pricing data and tier structure, only change presentation.
+      Outline each tier card in 3px black on cream #FBF7EF, scatter confetti triangles and dots in teal #2DD4BF, hot pink #FF6FB5 and yellow #FFD23F, and add hard offset block shadows.
+      Tilt tier names in a geometric sans, mark the featured tier with a terrazzo speckle band, keep prices on a calm flat panel at 4.5:1.
+      Preserve the existing CTA handlers, just restyle buttons, and keep confetti aria-hidden.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a 1980s Memphis login screen.
+      Center an outlined card on a cream #FBF7EF page scattered with squiggles, triangles and dots in teal #2DD4BF, hot pink #FF6FB5 and yellow #FFD23F.
+      Email and password fields with bold black borders and a lilac #B49BE8 focus block, a chunky geometric sans heading, and a hot pink sign-in button with a hard offset shadow.
+      Add a terrazzo speckle accent, keep decorative shapes aria-hidden and labels readable at 4.5:1.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a 1980s Memphis UI, clashing teal, hot pink, yellow and lilac pastels on cream, black squiggles, scattered confetti shapes and terrazzo speckle, with a tilted geometric sans and copy kept on a flat panel at 4.5:1.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Memphis with a neon-night twist, keep the squiggles, confetti and terrazzo but flip the cream ground to ink black #111 and let teal #2DD4BF, hot pink #FF6FB5 and yellow #FFD23F glow like a postmodern arcade, while keeping body copy on a flat panel at 4.5:1.
+---
+
+## Origins & feel
+
+The Memphis Group, led by Ettore Sottsass in Milan, launched in 1981 as a rebellion against sober modernist "good taste." Their furniture and graphics reveled in clashing colors, plastic laminates, squiggles, and geometric confetti. The vibe is playful, irreverent, and unapologetically loud, a postmodern party that defined much of mid-80s visual culture and keeps resurfacing in youthful branding.
+
+## Signature traits
+
+- **Color:** Clashing pastels and brights, mint, hot pink, yellow, lilac, anchored by black.
+- **Type:** Bold geometric sans, often tilted, sometimes outlined.
+- **Shape-shadow-texture:** Flat shapes, black squiggle lines, terrazzo speckle, no soft shadows.
+- **Motifs:** Squiggles, zigzags, scattered triangles and dots, grid patterns, the "Bacterio" texture.
+
+## How to build it
+
+```tsx
+<div className="relative overflow-hidden bg-[#FBF7EF] p-10">
+  <svg className="absolute right-6 top-6 h-16 w-32" viewBox="0 0 120 40">
+    <path d="M2 20 Q 17 2 32 20 T 62 20 T 92 20" fill="none"
+          stroke="#111" strokeWidth="5" />
+  </svg>
+  <div className="absolute left-8 bottom-8 h-10 w-10 rounded-full bg-[#FF6FB5]" />
+  <div className="absolute right-24 bottom-12 h-0 w-0
+                  border-l-[24px] border-r-[24px] border-b-[40px]
+                  border-l-transparent border-r-transparent border-b-[#2DD4BF]" />
+  <h1 className="relative -rotate-2 text-5xl font-black text-[#111]">Hello 80s</h1>
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines on playful launches, creative portfolios, and event sites craving personality.
+- The intentional chaos can overwhelm content, so reserve one calm flat panel for copy at 4.5:1 contrast.
+- Mark decorative shapes aria-hidden and honor reduced-motion so the busyness stays accessible.
+
+## Applying it across surfaces
+- **Hero:** Clashing pastels, black squiggles and scattered confetti around a tilted geometric headline on cream.
+- **Cards:** Bold black outlines, hard offset block shadows and a terrazzo speckle decoration slot.
+- **Buttons & inputs:** Outlined fields with lilac focus blocks and offset-shadow buttons with squiggle accents.
+- **Pricing / Auth:** Outlined tier and login cards strewn with confetti, the featured plan banded in terrazzo, copy on a calm panel at 4.5:1.

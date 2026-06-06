@@ -1,0 +1,159 @@
+---
+slug: two-column-faq
+title: Two-Column FAQ
+pillar: sections-blocks
+category: faq-sections
+subcategory: two-column-faq
+tags: [faq, two-column, layout, disclosure, accessibility]
+summary: A two-column FAQ with the heading and intro pinned on the left and the expandable question list on the right.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: two-column-faq
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete FAQ section split into two columns, with a sticky heading, intro, and contact prompt on the left and a stack of expandable question rows on the right. On mobile the two columns stack into one.
+whereToUse:
+  - Marketing pages that want a strong section title alongside the answers
+  - Pages with a supporting call to action next to the FAQ list
+  - Wide desktop layouts where a single centered column feels empty
+whenNotToUse:
+  - On narrow or content-light pages where a single column reads better
+  - When you need search or category filtering across many questions
+related: [accordion-faq, searchable-faq, categorized-faq]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete Two-Column FAQ section in React and Tailwind. The left
+      column has a heading and a short intro, the right column has a stack of five
+      expandable question rows with aria-expanded buttons and rotating chevrons.
+      Use useState, stack to one column on mobile, and include realistic
+      placeholder Q&A. Make it accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained TwoColumnFAQ section component in React and Tailwind.
+      Use a responsive grid that is one column on mobile and two columns on
+      desktop. The left column holds an h2 heading, an intro paragraph, and a small
+      contact link, and is sticky on large screens. The right column renders a
+      stack of expandable rows from a data array of question and answer objects.
+      Each row is a button with aria-expanded and aria-controls referencing a
+      region holding the answer, plus a chevron that rotates when open. Track open
+      state with useState, support Enter and Space, add focus rings, and wrap the
+      section in a landmark with aria-labelledby. Include placeholder copy for five
+      questions.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Two-Column FAQ section in React and Tailwind as one
+      exported component. Lay it out as a grid with a heading column on the left
+      and a question list on the right, stacking to a single column on mobile. The
+      left side has an h2, supporting text, and a help link. The right side maps a
+      questions array into expandable rows, each with a button toggling an answer,
+      aria-expanded reflecting state, and a chevron that rotates when open. Manage
+      open state with useState, support keyboard activation, and include
+      placeholder content for five FAQs.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready TwoColumnFAQ in React with TypeScript and
+      Tailwind. Accept a typed prop { heading; intro; items: { id; question;
+      answer }[] }. Render a section with aria-labelledby and a two-column grid
+      that collapses to one column below the lg breakpoint, with the left column
+      sticky on desktop. Each right-column item is a button with aria-expanded and
+      aria-controls referencing a region with role region. Manage open state with
+      useState keyed by id, handle an empty items array, support Enter and Space,
+      ensure visible focus styles, and verify WCAG AA contrast. Provide placeholder
+      defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished Two-Column FAQ section with Tailwind. Left column has a
+      large heading, muted intro text, and a subtle contact card or link, sticky on
+      desktop. Right column is a stack of rounded question rows with dividers, a
+      question button, and a chevron that rotates smoothly when expanded to reveal
+      the answer. Stack to one column on mobile, support dark mode with dark
+      variants, add gentle hover states, and keep markup semantic with
+      aria-expanded.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible two-column FAQ section in React and
+      Tailwind. Heading and intro on the left, a stack of five expandable rows
+      with aria-expanded buttons and rotating chevrons on the right, stacking to
+      one column on mobile.
+---
+
+## What it is
+
+A Two-Column FAQ pairs a strong, sticky heading block on the left with the actual question list on the right, making good use of wide layouts where a single centered column would feel sparse. The left side often carries a short intro and a contact prompt, while the right side behaves like a standard accessible accordion. Below the desktop breakpoint the columns simply stack.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+const faqs = [
+  { q: "What's included in each plan?", a: "Every plan includes core features, updates, and email support — higher tiers add seats and analytics." },
+  { q: "Can I invite my team?", a: "Yes, invite teammates from settings; seats are added to your plan automatically." },
+  { q: "Do you offer refunds?", a: "We offer a 30-day money-back guarantee on all annual plans, no questions asked." },
+  { q: "Is there an API?", a: "A fully documented REST API ships with every paid plan, with generous rate limits." },
+  { q: "How do I get support?", a: "Reach us in-app or by email; paid plans get priority responses within hours." },
+];
+
+export default function TwoColumnFAQ() {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <section aria-labelledby="faq2-heading" className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-16">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <h2 id="faq2-heading" className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+            Questions &amp; answers
+          </h2>
+          <p className="mt-3 text-slate-600 dark:text-slate-400">
+            Can't find what you need? Our team is one message away.
+          </p>
+          <a href="#contact" className="mt-4 inline-block text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+            Contact support →
+          </a>
+        </div>
+        <div className="lg:col-span-2 divide-y divide-slate-200 dark:divide-slate-800">
+          {faqs.map((item, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={item.q} className="py-1">
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq2-panel-${i}`}
+                    id={`faq2-button-${i}`}
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    className="flex w-full items-center justify-between gap-4 py-4 text-left font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-white"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                  </button>
+                </h3>
+                <div id={`faq2-panel-${i}`} role="region" aria-labelledby={`faq2-button-${i}`} hidden={!isOpen} className="pb-4 text-sm text-slate-600 dark:text-slate-400">
+                  {item.a}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use a `lg:grid-cols-3` grid and let the answer column span two of the three tracks so the heading stays comfortably narrow on desktop while the list gets the room it needs.
+- Make the left column `lg:sticky lg:top-24` so the heading and contact prompt stay in view as a visitor scrolls a long list — but only at the desktop breakpoint, since sticky is pointless once the columns stack.
+- Keep the accessibility wiring identical to a single-column accordion: `aria-expanded`, `aria-controls`, a `role="region"` panel, and native buttons for free keyboard support.
+- Gotcha: a sticky left column can overlap a fixed site header — match the `top` offset to your header height so it doesn't tuck underneath.
+- Test the mobile stack order so the heading still appears above the questions when the grid collapses to one column.

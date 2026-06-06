@@ -1,0 +1,77 @@
+---
+slug: clip-reveal
+title: Clip-path Reveal
+pillar: visual-effects
+category: image-treatments
+subcategory: clip-reveal
+tags: [clip-path, reveal, polygon, inset, animation]
+summary: Use clip-path inset or polygon, animated, to wipe content into view from an edge or angle.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: clip-reveal
+images: { cover: "", gallery: [] }
+whatItIs: A treatment that clips an image to a polygon or inset region and animates the clip on load, hover, or scroll to wipe the content into view.
+whereToUse:
+  - On-scroll image reveals that wipe in from an edge
+  - Hover states that uncover a second image or caption
+  - Angled or diagonal section transitions between media blocks
+whenNotToUse:
+  - When the clipped-away region holds content users must read
+  - On long lists where many simultaneous clip animations cost frames
+related: [image-mask, glitch-image, text-clip-image]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Reveal an image by animating clip-path from inset(0 100% 0 0) to inset(0) with transition clip-path
+      500ms ease.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a clip-path reveal. Start the image at clip-path inset(0 0 100% 0) so it is fully hidden, then
+      animate to inset(0) on a visible class added by IntersectionObserver. Use transition clip-path 600ms
+      cubic-bezier(0.22, 1, 0.36, 1). Offer a polygon variant that wipes diagonally using a four-point polygon.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable ClipReveal React component with props src, alt, direction. Use exact CSS — img with
+      clip-path inset(...) and transition clip-path 500ms ease, plus a data-visible state that sets
+      clip-path inset(0). Drive visibility with IntersectionObserver. Provide full tsx and CSS module.
+  - tool: gemini
+    variant: production
+    body: |
+      Production clip-path reveal. Under prefers-reduced-motion reduce, skip the animation and show the image
+      already at clip-path inset(0). Keep descriptive alt text on the <img>. Note clip-path animates on the
+      compositor so it is performant, and add a fallback so the image is fully visible if clip-path is unsupported.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Tailwind clip-path reveal using arbitrary values — [clip-path:inset(0_100%_0_0)] transitioning
+      to [clip-path:inset(0)] on a visible state, with transition-[clip-path] duration-500.
+  - tool: generic
+    variant: minimal
+    body: |
+      Wipe an image into view by animating clip-path inset or polygon.
+---
+
+## How it works
+
+`clip-path` defines a region of an element that stays visible; anything outside it is clipped away. An `inset(0 100% 0 0)` clip hides the element by collapsing the visible box from one side, and animating toward `inset(0)` slides that edge open like a wipe. Because `clip-path` is interpolatable, a `transition: clip-path` smoothly reveals the content. A `polygon()` with matching point counts lets the wipe run on a diagonal or angle. The reveal is typically triggered by a class toggled via IntersectionObserver on scroll, or on hover.
+
+## Build it
+
+```css
+.reveal img {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible img {
+  clip-path: inset(0);
+}
+```
+
+## Tips & gotchas
+
+- Keep a real `<img alt="...">`; the clip is decorative, so the description must remain available even while the image is partially hidden.
+- Under `@media (prefers-reduced-motion: reduce)`, set the final `inset(0)` immediately so motion-sensitive users see the full image without a wipe.
+- `clip-path` animates on the compositor and is performant, but ensure clipped-away regions never contain essential content, and fall back to fully visible where unsupported.

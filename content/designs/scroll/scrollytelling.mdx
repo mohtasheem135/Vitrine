@@ -1,0 +1,106 @@
+---
+slug: scrollytelling
+title: Scrollytelling
+pillar: motion-animation
+category: scroll
+subcategory: scrollytelling
+tags: [scrollytelling, sticky, useScroll, steps, narrative]
+summary: A pinned graphic stays fixed while captions scroll past and drive it through narrative steps.
+difficulty: advanced
+stack: [react, tailwind, framer-motion]
+preview: scrollytelling
+images: { cover: "", gallery: [] }
+whatItIs: A narrative pattern where a sticky visual panel updates its state as a column of text steps scrolls past, mapping scroll progress to discrete or continuous changes.
+whereToUse:
+  - Data stories where a chart morphs through stages as you read
+  - Explainer pages walking a diagram through sequential states
+  - Onboarding or product tours that reveal a UI step by step
+whenNotToUse:
+  - Short content that fits one screen and needs no progression
+  - Audiences likely browsing on small screens where side-by-side fails
+related: [parallax-scroll, sticky-stack, scroll-reveal]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Framer Motion scrollytelling layout. Sticky graphic on the
+      left, scrolling text steps on the right. Track which step is active with
+      useInView on each step and update the graphic. Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a scrollytelling component in React + TypeScript with Framer Motion.
+      Requirements:
+      - Two-column grid: left column is position:sticky top:0, right column is a
+        stack of tall "step" sections.
+      - Each step uses useInView (amount:0.6) to report when it is centered;
+        setActiveStep accordingly.
+      - The sticky graphic animates between states keyed by activeStep.
+      - Optionally drive a continuous value with useScroll scrollYProgress.
+      - Honor useReducedMotion by cross-fading instead of transforming.
+      Tailwind. Include three steps and a placeholder graphic.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React scrollytelling section with Framer Motion. Pin a graphic with
+      sticky positioning while text steps scroll beside it. Use useInView on each
+      step (threshold ~0.5) to set the active index, then animate the pinned
+      graphic to match. Style with Tailwind and degrade to simple cross-fades when
+      prefers-reduced-motion is set.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Framer Motion scrollytelling. Sticky visual
+      column plus a steps column. Use useInView per step for the active state and
+      useScroll for a continuous scrollYProgress to interpolate the graphic. Keep
+      the sticky element within a tall enough container, avoid layout thrash by
+      animating transforms/opacity only, and provide a reduced-motion fallback.
+      SSR-safe, responsive (stacks on mobile). Tailwind + JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a scrollytelling layout: a sticky image/chart on one side, and a
+      column of scrolling captions on the other. As each caption enters view, the
+      sticky graphic changes. Framer Motion useInView + sticky positioning,
+      Tailwind, responsive, reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Build scrollytelling: a pinned (sticky) graphic that updates as text captions
+      scroll past it. Use IntersectionObserver/useInView per step to set the active
+      state.
+---
+
+## How it works
+
+The layout is a two-column grid. The visual column is `position: sticky`, so it pins to the top while the adjacent column of tall text "steps" scrolls past. Each step is watched with `useInView`; when one becomes centered it sets the active index, and the pinned graphic animates to match. For continuous effects you can also read `scrollYProgress` from `useScroll` and interpolate the visual directly.
+
+## Build it
+
+```tsx
+import { motion, useInView } from "framer-motion";
+import { useRef, useState } from "react";
+
+function Step({ i, onActive }: { i: number; onActive: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.6 });
+  if (inView) onActive(i);
+  return <div ref={ref} className="min-h-screen flex items-center">Step {i}</div>;
+}
+
+export function Scrollytelling() {
+  const [active, setActive] = useState(0);
+  return (
+    <div className="grid grid-cols-2 gap-8">
+      <motion.div className="sticky top-0 h-screen" animate={{ opacity: 1 }} key={active} />
+      <div>{[0, 1, 2].map((i) => <Step key={i} i={i} onActive={setActive} />)}</div>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Provide a reduced-motion path: under `prefers-reduced-motion`, cross-fade between graphic states instead of transforming or animating position.
+- `useInView` is IntersectionObserver-based, so step tracking costs no per-frame scroll listener; reserve `useScroll` for the one continuous value you actually interpolate.
+- The sticky column only pins while its parent container is tall enough — give the steps column real height or the graphic will scroll away early.

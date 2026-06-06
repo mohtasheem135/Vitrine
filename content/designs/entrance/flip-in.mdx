@@ -1,0 +1,100 @@
+---
+slug: flip-in
+title: Flip In
+pillar: motion-animation
+category: entrance
+subcategory: flip-in
+tags: [flip, rotate3d, perspective, entrance, framer-motion]
+summary: An element rotates in 3D around its X or Y axis into view, using perspective for a depth-rich reveal.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: flip-in
+images: { cover: "", gallery: [] }
+whatItIs: A three-dimensional entrance where rotateX or rotateY animates from a tilted angle to flat, with perspective creating real depth.
+whereToUse:
+  - Cards or tiles flipping into a grid for a tactile reveal
+  - Notification badges or feature callouts that should feel physical
+  - Hero panels where a dramatic, dimensional entry suits the brand
+whenNotToUse:
+  - For body text, where 3D rotation hurts legibility during the flip
+  - In dense lists where many simultaneous flips become chaotic
+related: [card-flip, scale-in, bounce-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Framer Motion flip-in on X axis: parent perspective 800px, child
+      initial { opacity: 0, rotateX: -90 }, animate { opacity: 1, rotateX: 0 },
+      duration 0.5, easeOut. React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a FlipIn component with framer-motion and Tailwind. Wrap in a parent
+      with style perspective: 800px. Accept an `axis` prop (x | y). Child initial
+      { opacity: 0, rotateX/rotateY: -90 }, animate to opacity 1 and rotation 0,
+      transition duration 0.5 ease [0.16,1,0.3,1], transformOrigin center. Use
+      whileInView viewport once:true. Add backfaceVisibility hidden. Under
+      prefers-reduced-motion, drop the rotation and only fade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + framer-motion FlipIn. Put perspective: 800px on a wrapper,
+      then rotate the child from -90deg (rotateX or rotateY via an axis prop) to
+      0 while opacity goes 0 to 1, over 500ms easeOut, centered origin. Trigger
+      once on view, set backface-visibility hidden. Under reduced motion, fade
+      only. Keep the wrapper sized so the flip doesn't shift layout.
+  - tool: gemini
+    variant: production
+    body: |
+      Production FlipIn for a React/Tailwind system. Wrapper perspective 800px;
+      typed `axis` prop choosing rotateX or rotateY. framer-motion initial
+      opacity 0 + rotation -90, animate opacity 1 + 0, ease [0.16,1,0.3,1] 0.5s,
+      origin center, backfaceVisibility hidden. whileInView once:true.
+      useReducedMotion to drop rotation. Reserve space to prevent CLS.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a FlipIn component. Wrapper perspective 800px, child rotateX (or
+      rotateY via axis prop) -90 to 0 + opacity 0 to 1, 0.5s easeOut, center
+      origin, whileInView once. Tailwind, reduced-motion safe. Demo with a card.
+  - tool: generic
+    variant: minimal
+    body: |
+      Add perspective on a wrapper and flip the child from rotateX -90deg to 0
+      while fading in, 0.5s easeOut. Trigger once; under reduced motion, fade
+      only.
+---
+
+## How it works
+
+A flip-in rotates the element in 3D — `rotateX` for a top-to-bottom flip, `rotateY` for a left-to-right swing — from a steep angle like `-90deg` back to `0`, while opacity fades in. The key is `perspective` on the parent: it gives the rotation real depth instead of a flat squash. The element's `transform-origin` (center, or an edge for a hinge effect) determines where it pivots. `backface-visibility: hidden` keeps the reverse side from flashing through mid-rotation.
+
+## Build it
+
+```tsx framer-motion
+import { motion } from "framer-motion";
+
+export function FlipIn({ children, axis = "x" }) {
+  const start = axis === "x" ? { rotateX: -90 } : { rotateY: -90 };
+  const end = axis === "x" ? { rotateX: 0 } : { rotateY: 0 };
+  return (
+    <div style={{ perspective: 800 }}>
+      <motion.div
+        style={{ transformOrigin: "center", backfaceVisibility: "hidden" }}
+        initial={{ opacity: 0, ...start }}
+        whileInView={{ opacity: 1, ...end }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, skip the rotation and animate only opacity — 3D spins are among the most discomforting effects for sensitive viewers.
+- Trigger once with `viewport={{ once: true }}` so cards don't re-flip on every scroll, and set `backface-visibility: hidden` to avoid flicker.
+- Keep the wrapper's box size fixed so the rotating child doesn't change layout dimensions and cause shift.

@@ -1,0 +1,163 @@
+---
+slug: server-state
+title: Server State
+pillar: frontend-architecture
+category: state-management
+subcategory: server-state
+tags: [server-state, react-query, swr, cache, async]
+summary: Treating fetched data as a cache of remote truth with staleness and invalidation rather than as ordinary client state.
+difficulty: advanced
+stack: [react, typescript]
+preview: server-state
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern that recognizes data fetched from a server as a cached copy of state that lives elsewhere, managed by a query library that handles caching, staleness, refetching, and invalidation rather than by manual useState and useEffect.
+whereToUse:
+  - Reading and mutating data owned by a backend API
+  - Lists and detail views that need caching and background refresh
+  - Replacing hand-rolled fetch-in-useEffect loops
+whenNotToUse:
+  - Purely local UI state like a modal toggle
+  - Real-time streams better served by sockets or subscriptions
+related: [external-store, local-vs-global-state, state-machines]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain server state versus client state in React and show a typed TanStack Query
+      useQuery example for fetching a list.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain the server-state concept in React + TypeScript. Contrast the naive fetch
+      in useEffect with useState against TanStack Query. Cover caching, staleness,
+      background refetch, and invalidation after a mutation, and explain why server data
+      should not be copied into client state.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a todos feature in React + TypeScript with TanStack Query. Use useQuery
+      to read and useMutation to add, invalidate the list query on success, and type the
+      data and error. Explain in comments how the cache replaces manual state syncing.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for server state in React + TypeScript with TanStack
+      Query. Cover edge cases such as loading and error states, stale-while-revalidate,
+      query keys, optimistic updates and rollback, and invalidation. Include a test
+      outline that mocks the API and asserts cache behavior after a mutation.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor data fetching in my repo that uses useEffect plus useState to load API
+      data. Replace it with TanStack Query useQuery and useMutation, add query keys,
+      invalidate on mutation, and remove the manual loading and error bookkeeping.
+      Preserve types and behavior and explain each change.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain why fetched server data should be treated as a cache, with a short
+      useQuery example and how invalidation works.
+---
+
+## What it is
+
+Server state is data that truly lives on a backend; what your app holds is a **cached
+copy**. Unlike client state, you do not own it — it can change behind your back, go
+stale, and must be re-synced. A query library manages this cache: it deduplicates
+requests, tracks staleness, refetches in the background, and invalidates entries after
+mutations. Recognizing this distinction is the whole pattern.
+
+## The analogy
+
+Server state is like a printed train timetable. The real schedule lives at the station;
+your printout is a snapshot that may already be out of date. A good app does not pretend
+the printout is the truth — it checks for a fresher one when it matters (you open the
+app, refocus the window) and reprints after you make a change. Treating the printout as
+permanent truth is how you miss your train.
+
+## Why it matters
+
+The defining principle is **separation of server state from client state**. They have
+different lifecycles: client state is owned and synchronous; server state is borrowed,
+asynchronous, and shared with other users. Forcing fetched data into `useState` means
+hand-building caching, deduplication, loading and error tracking, and refetch logic —
+badly. A query library provides a **single source of truth** for each remote resource,
+keyed by a query key, so every component reading that key sees one consistent, cached
+value. It also embodies **derive don't store**: loading and error are derived from the
+query's status, not separate booleans you must keep in sync.
+
+## How it works
+
+```tsx
+// Naive: manual fetch in useEffect. You hand-maintain three pieces of state,
+// there is no caching or dedup, and a refocus never refreshes the data.
+function Todos() {
+  const [data, setData] = useState<Todo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  useEffect(() => {
+    fetch("/api/todos")
+      .then((r) => r.json())
+      .then(setData)
+      .catch(setError)
+      .finally(() => setLoading(false));
+  }, []);
+}
+```
+
+```tsx
+// Better: the query owns caching, staleness, and derived status.
+import { useQuery } from "@tanstack/react-query";
+
+function useTodos() {
+  return useQuery<Todo[]>({
+    queryKey: ["todos"],
+    queryFn: () => fetch("/api/todos").then((r) => r.json()),
+    staleTime: 30_000, // serve cached data fresh for 30s before refetching
+  });
+}
+```
+
+```tsx
+// Canonical mutation: write, then invalidate so reads re-sync with the server.
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+function useAddTodo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (title: string) =>
+      fetch("/api/todos", { method: "POST", body: JSON.stringify({ title }) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["todos"] }),
+  });
+}
+```
+
+## Real-world examples
+
+**React Query**/**TanStack Query** is the dominant tool — query keys, `staleTime`,
+background refetch, `useMutation`, optimistic updates, and cache invalidation. **SWR**
+offers the same stale-while-revalidate idea with a lighter API. Apollo Client and
+urql do this for GraphQL with normalized caches. The key contrast is with **client**
+tools: keep modal toggles and form drafts in `useState`, and shared client preferences
+in a store like **Zustand** — but route the fetched data itself through the cache, never
+duplicated into those stores.
+
+## When to reach for it (and when not)
+
+Reach for a query library whenever you read or mutate API data — it eliminates a whole
+class of manual sync bugs. Keep purely local UI state out of it. For continuous
+real-time data, a WebSocket or server-sent-events subscription (sometimes feeding the
+query cache) fits better than polling.
+
+## Pitfalls
+
+- **Copying server data into useState.** This creates a second, drifting source of
+  truth; read from the cache directly.
+- **Forgetting invalidation.** A mutation that does not invalidate leaves the UI showing
+  stale data.
+- **Unstable query keys.** Inconsistent keys fragment the cache and break dedup; keep
+  them structured and consistent.
+- **Manual loading booleans.** Re-deriving `isLoading` by hand reintroduces the sync bug
+  the library already solved.

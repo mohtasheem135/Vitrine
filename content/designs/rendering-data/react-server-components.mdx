@@ -1,0 +1,168 @@
+---
+slug: react-server-components
+title: React Server Components
+pillar: frontend-architecture
+category: rendering-data
+subcategory: react-server-components
+tags: [rsc, react, server, use-client, nextjs, hydration]
+summary: Components that render on the server and ship zero JavaScript for the browser while client components add interactivity across an explicit boundary.
+difficulty: advanced
+stack: [react, typescript, next]
+preview: react-server-components
+images:
+  cover: ""
+  gallery: []
+whatItIs: A React 19 model where components render on the server and send serialized UI to the client, shipping no JavaScript unless a component is explicitly marked as a client component.
+whereToUse:
+  - Reading data and rendering it without sending fetch logic or secrets to the browser
+  - Shrinking client bundles by keeping heavy formatting and markdown work on the server
+  - Composing server data components with small interactive client leaves
+whenNotToUse:
+  - Components that need state effects or browser-only APIs in their core behavior
+  - Static sites with no server runtime where islands or plain SSG fit better
+related: [rendering-strategies, streaming-suspense, data-fetching-patterns]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain React Server Components and the use client boundary. Show a server component
+      that fetches data and renders a small client component for a like button. Type both.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me the server and client boundary in the Next.js App Router. Show an async
+      server component that queries a database directly, passes serializable props to a
+      client component marked use client that owns interactivity, and explain what may and
+      may not cross the boundary, including functions, dates, and class instances.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Compare React Server Components with traditional client components and with SSR.
+      Explain what zero bundle means, how the RSC payload is streamed, where use client
+      goes, and how server and client components interleave. Show a realistic example.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide to React Server Components in Next.js. Cover the use
+      client boundary, keeping secrets server-side, passing serializable props, the
+      children-as-slot trick for nesting server inside client, and common build errors.
+      Include pitfalls around accidentally importing server-only code into the client.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit my Next.js App Router components for the use client directive. Find client
+      components that do not actually need interactivity and convert them to server
+      components, and find data fetching pushed into client components that should move to
+      the server. Preserve behavior.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a Next.js App Router page with an async server component that loads a post and
+      renders a client LikeButton with use client. Explain why the button needs the
+      directive and the page does not.
+---
+
+## What it is
+
+**React Server Components (RSC)** render exclusively on the server and ship **zero
+JavaScript** for themselves to the browser. They can `await` data, read the filesystem, or
+query a database directly, then send a serialized description of the rendered UI to the
+client. **Client Components** — marked with the `"use client"` directive — are the
+interactive parts: they run in the browser, can hold state, use effects, and attach event
+handlers. The line between them is the **server/client boundary**, and crossing it has
+rules.
+
+In the Next.js App Router, every component is a server component **by default**; you opt
+into the client only when you need interactivity.
+
+## The analogy
+
+Think of a magazine layout. The **printed pages** are server components: composed and
+fixed before they reach you, with no machinery inside. The few **scratch-and-sniff
+patches or pop-up tabs** are client components: little interactive inserts glued onto the
+page. The printer does the heavy work once; the reader only "runs" the small interactive
+bits. You would not power the whole magazine with batteries just to make one tab pop up.
+
+## Why it matters
+
+The guiding principle is **push work down to the server, ship interactivity up to the
+client — and nothing more**. Data fetching, secret keys, and large formatting libraries
+(markdown parsers, date utilities, syntax highlighters) stay on the server and never bloat
+the bundle. The client only downloads JavaScript for the parts that genuinely need to
+react to the user.
+
+This sharpens the **freshness/speed/cost** balance: less JavaScript means faster
+**hydration** and a smaller download, while server rendering means meaningful content
+arrives in the initial HTML. The cost is conceptual — you must hold the boundary in your
+head and remember that **props crossing into a client component must be serializable**.
+
+## How it works
+
+A server component fetches and renders, then hands serializable props to a client leaf:
+
+```tsx
+// app/post/[id]/page.tsx — server component (no "use client")
+import { LikeButton } from "./like-button";
+
+export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const post = await db.post.findUnique({ where: { id } }); // direct DB access, server only
+  return (
+    <article>
+      <h1>{post.title}</h1>
+      <p>{post.body}</p>
+      <LikeButton postId={post.id} initialLikes={post.likes} />
+    </article>
+  );
+}
+```
+
+The interactive leaf declares the boundary and owns state:
+
+```tsx
+// app/post/[id]/like-button.tsx
+"use client";
+import { useState } from "react";
+
+export function LikeButton({ postId, initialLikes }: { postId: string; initialLikes: number }) {
+  const [likes, setLikes] = useState(initialLikes);
+  return <button onClick={() => setLikes((n) => n + 1)}>♥ {likes}</button>;
+}
+```
+
+To nest a *server* component inside a *client* one, pass it as `children` so it is rendered
+on the server and slotted in:
+
+```tsx
+"use client";
+export function Panel({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return open ? <div>{children}</div> : null; // children may be a server component
+}
+```
+
+## Real-world examples
+
+**Next.js** App Router is the reference RSC implementation; **Vercel** streams the RSC
+payload over the wire. **Remix** is exploring RSC adoption on top of its loader model.
+**Astro** reaches a similar "ship less JS" goal through **islands** rather than RSC. **TanStack
+Query** complements RSC by handling client-side mutations and refetches inside client
+components after the initial server render.
+
+## When to reach for it (and when not)
+
+Reach for RSC when a component mostly **reads and displays data**, embeds secrets, or pulls
+in heavy server-only libraries. Keep `"use client"` for genuine interactivity — forms,
+toggles, anything touching `window`, `useState`, or `useEffect`. Do not adopt RSC if you
+have **no server runtime** (a pure static export); islands or SSG fit better there.
+
+## Pitfalls
+
+- **Marking too much as client.** A single `"use client"` at the top of a tree pulls the
+  whole subtree into the bundle. Push the directive to the smallest interactive leaf.
+- **Non-serializable props.** Passing functions, class instances, or Dates across the
+  boundary throws; serialize to plain data and reconstruct on the client.
+- **Leaking server code.** Importing a module with database creds into a client component
+  exposes secrets; guard server-only files with the `server-only` package.
+- **Hydration mismatch.** Rendering `Date.now()` or random values differently on server
+  and client triggers warnings; compute volatile values inside an effect.

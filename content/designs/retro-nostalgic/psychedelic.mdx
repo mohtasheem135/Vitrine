@@ -1,0 +1,125 @@
+---
+slug: psychedelic
+title: "Psychedelic"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: psychedelic
+tags: [60s, swirl, rainbow, warped-type, saturated]
+summary: Mind-bending 60s aesthetic of swirling rainbow gradients, melting warped type, and intense saturation.
+difficulty: advanced
+stack: [css, tailwind]
+preview: psychedelic
+images: { cover: "", gallery: [] }
+whatItIs: A 1960s counterculture style that swirls high-saturation rainbow gradients with hand-warped liquid lettering to evoke an altered, hypnotic state.
+whereToUse: [Music festival posters, Bold creative landing pages, Experiential campaign art]
+whenNotToUse: [Information-dense interfaces, Accessibility-critical government services]
+related: [synthwave, maximalism, holographic]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a 1960s psychedelic card, a swirling conic rainbow through magenta #E5007E,
+      orange #FF7A00 and acid green #7CFF00, a warped melting display headline curving
+      with the swirl, maximum saturation so it feels hypnotic.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full 1960s psychedelic concert-poster hero section, Fillmore mood.
+      - High-saturation rainbow, magenta #E5007E, orange #FF7A00, acid green #7CFF00, electric blue #00B3FF, deep violet #4B0082
+      - A swirling conic or radial gradient base, optionally rotating slowly
+      - Warped liquid display type bending along an SVG textPath
+      - Tight nested-letter Art Nouveau-derived lettering, organic and flowing
+      - A wavy SVG feDisplacementMap distortion filter for the melting effect
+      - A prefers-reduced-motion fallback that freezes the swirl, CTA labels in plain type at 4.5:1
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable psychedelic poster card component.
+      - Props, title, body, ctaLabel, animate (true | false)
+      - Tokens, magenta #E5007E, orange #FF7A00, acid green #7CFF00, electric blue #00B3FF, deep violet #4B0082
+      - Borders, flowing organic swirl frames rather than straight edges
+      - Shadows, none, rely on glowing saturated gradient fields
+      - A warped textPath heading slot and a concentric-swirl decoration slot
+      - Keep one calm panel for legible copy and a reduced-motion fallback
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production psychedelic design-token system in React + Tailwind.
+      Colors, magenta #E5007E, orange #FF7A00, acid green #7CFF00, electric blue #00B3FF, deep violet #4B0082.
+      Type scale, liquid display headline along SVG textPath with feDisplacementMap warp, plain legible sans for body and CTAs, 1.3 ratio.
+      Spacing, 8px base with 16/24/40/64 steps; radius, large organic curves, no hard corners.
+      Elevation, none, glowing saturated gradient fields and concentric swirls instead.
+      Recipes, motif tokens for animated conic-gradient swirls, textPath headlines, displacement filters, nested organic lettering.
+      Accessibility, prefers-reduced-motion fallback that freezes the swirl, CTA labels in plain type at 4.5:1, no body copy over high-vibration color clashes.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a psychedelic buttons and inputs gallery.
+      Buttons, glowing magenta #E5007E to electric blue #00B3FF gradient fills with warped liquid labels, secondary in an acid green #7CFF00 swirl outline.
+      Inputs, deep violet #4B0082 fields with a rainbow focus glow ring.
+      Include default, hover, focus and disabled states, plus a reduced-motion variant that stills the glow.
+      Keep label text in plain legible type at 4.5:1, not over high-vibration clashes.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into 1960s psychedelic.
+      Reuse the current pricing data and tier structure, only change presentation.
+      Wrap each tier in a swirling conic-gradient field through magenta #E5007E, orange #FF7A00 and acid green #7CFF00 with organic curved frames, and set warped textPath tier names.
+      Mark the featured tier with a concentric swirl halo and a glowing CTA, keep prices on a calm panel in plain type at 4.5:1.
+      Preserve the existing CTA handlers and add a prefers-reduced-motion fallback that freezes the swirls.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a 1960s psychedelic login screen.
+      Center a card with an organic swirl frame on a slowly rotating conic rainbow of magenta #E5007E, orange #FF7A00, acid green #7CFF00 and electric blue #00B3FF.
+      Email and password fields in deep violet #4B0082 with a rainbow focus glow, a warped textPath heading, and a glowing gradient sign-in button.
+      Include a prefers-reduced-motion fallback that freezes the swirl, keep labels in plain type at 4.5:1, not over high-vibration clashes.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a 1960s psychedelic UI, maximum-saturation rainbow swirls of magenta, orange, acid green and electric blue, warped melting textPath lettering and concentric swirls, with a reduced-motion fallback and labels in plain type at 4.5:1.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix psychedelic with a blacklight-poster twist, keep the swirling rainbows, warped lettering and concentric ripples but set them glowing on a deep violet #4B0082 near-black ground so the magenta #E5007E and acid green #7CFF00 fluoresce, while keeping a reduced-motion fallback and labels in plain type at 4.5:1.
+---
+
+## Origins & feel
+
+Psychedelic design bloomed in mid-1960s San Francisco, fueled by the counterculture and artists like Wes Wilson, Victor Moscoso, and Bonnie MacLean who designed Fillmore concert posters. Inspired by Art Nouveau curves and the visuals of altered consciousness, they pushed color to vibrate and bent type until it nearly dissolved. The feel is intense, hypnotic, joyful, and deliberately disorienting.
+
+## Signature traits
+
+- **Color:** Maximum-saturation rainbows and intentionally clashing complementary pairs that shimmer.
+- **Type:** Hand-drawn, warped, melting letterforms that fill every gap, derived from Art Nouveau.
+- **Shape-shadow-texture:** Swirling gradients, concentric ripples, liquid distortion, no flat negative space.
+- **Motifs:** Spirals, mandalas, flowing organic borders, optical vibration.
+
+## How to build it
+
+```tsx
+<div className="relative grid place-items-center p-16
+                [background:conic-gradient(from_0deg,#E5007E,#FF7A00,#7CFF00,#00B3FF,#E5007E)]
+                animate-[spin_24s_linear_infinite]">
+  <svg viewBox="0 0 300 120" className="w-80">
+    <defs>
+      <path id="wave" d="M10 80 Q 80 10 150 70 T 290 60" fill="none" />
+    </defs>
+    <text className="fill-[#4B0082] text-3xl font-black">
+      <textPath href="#wave">FAR OUT</textPath>
+    </text>
+  </svg>
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines on festival posters and bold creative pages that want a hypnotic, immersive hit.
+- High-saturation clashes literally vibrate, so never run paragraph text over them and keep CTAs at 4.5:1 contrast.
+- Honor prefers-reduced-motion by freezing the swirl to avoid triggering discomfort.
+
+## Applying it across surfaces
+- **Hero:** A rotating conic rainbow swirl behind a warped textPath headline, maximum saturation.
+- **Cards:** Organic swirl frames over glowing gradient fields with concentric-ripple accents, no hard corners.
+- **Buttons & inputs:** Glowing gradient buttons with liquid labels and violet fields with a rainbow focus glow.
+- **Pricing / Auth:** Swirl-framed tier and login cards, featured plan haloed in concentric ripples, copy on a calm panel at 4.5:1 with a reduced-motion fallback.

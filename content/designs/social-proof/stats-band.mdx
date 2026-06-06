@@ -1,0 +1,130 @@
+---
+slug: stats-band
+title: Stats Band
+pillar: sections-blocks
+category: social-proof
+subcategory: stats-band
+tags: [stats, metrics, numbers, social-proof, band]
+summary: A band of three or four oversized metric numbers with short labels that quantifies impact at a glance.
+difficulty: beginner
+stack: [react, tailwind]
+preview: stats-band
+images:
+  cover: ""
+  gallery: []
+whatItIs: A horizontal band of three to four large headline numbers, each paired with a short descriptive label. It is often set on a dark background so the metrics read as a confident, scannable proof of scale or results.
+whereToUse:
+  - On marketing pages to summarize traction or scale
+  - In an about or company section highlighting key figures
+  - Between narrative sections to break up long pages with proof
+whenNotToUse:
+  - When the numbers are unimpressive or unverified
+  - When metrics need rich context or footnotes to be honest
+related: [logo-cloud, case-study-cards, rating-block]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a stats band in React and Tailwind on a dark background. Show four
+      big metric numbers like 10M plus users, 99.9 percent uptime, 4.9 rating,
+      and 120 countries, each with a small label underneath, in a responsive row.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a StatsBand section in React + Tailwind. Use a dark background section
+      with generous vertical padding. Render three to four metrics in a responsive
+      grid that stacks to one column on mobile and spreads evenly on desktop. Each
+      metric shows a large bold value and a smaller muted label below it. Mark up
+      each pair as a definition with the value emphasized. Center the content and
+      add a thin divider between items on wide screens. Use realistic placeholder
+      figures.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive StatsBand React component with Tailwind. Accept a stats
+      array of { value, label }. Render a dark section with a centered grid that
+      shows one column on mobile and matches the number of stats on desktop. Each
+      stat displays a large value above a muted label. Keep numbers visually
+      dominant and labels quiet. Ensure the layout stays balanced whether there
+      are three or four stats.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production StatsBand in React + TypeScript + Tailwind. Define a
+      Stat type ({ value: string; label: string; description?: string }) and props
+      with a stats array and optional theme of light or dark. Render a semantic
+      section with an sr-only heading describing the metrics, and a responsive grid
+      (1 col mobile, up to 4 on desktop). Use a dl with dt for the value and dd for
+      the label so the relationship is exposed to assistive tech. Handle 3 or 4
+      stats gracefully, guard against an empty array, and ensure sufficient color
+      contrast in both themes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a striking stats band in React + Tailwind. Dark slate background,
+      four oversized gradient or solid numbers with small uppercase labels beneath,
+      evenly spaced with vertical dividers on desktop. Numbers should feel bold and
+      confident with tight tracking. Add a light-mode variant where the band sits
+      on a soft tinted background instead. Keep everything responsive and centered.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive, accessible stats band with four big numbers and labels on
+      a dark background using React and Tailwind. Stacks on mobile, spreads on
+      desktop.
+---
+
+## What it is
+
+A stats band turns your strongest numbers into a single scannable row. Three or
+four oversized figures, each with a terse label, sit on a confident background
+and quantify scale or results in the time it takes to glance. It is proof you
+can read without slowing down.
+
+## Build it
+
+```tsx
+const stats = [
+  { value: "10M+", label: "Active users" },
+  { value: "99.9%", label: "Uptime SLA" },
+  { value: "4.9/5", label: "Average rating" },
+  { value: "120", label: "Countries served" },
+];
+
+export function StatsBand() {
+  return (
+    <section
+      aria-labelledby="stats-heading"
+      className="bg-slate-950 py-16 text-white"
+    >
+      <h2 id="stats-heading" className="sr-only">
+        Key metrics
+      </h2>
+      <dl className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-4 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-white/10">
+        {stats.map((stat) => (
+          <div key={stat.label} className="text-center lg:px-6">
+            <dt className="text-4xl font-bold tracking-tight sm:text-5xl">
+              {stat.value}
+            </dt>
+            <dd className="mt-2 text-sm font-medium uppercase tracking-wide text-slate-400">
+              {stat.label}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use a `grid` that collapses to one column on mobile so each number gets room
+  to breathe instead of cramming four across a phone screen.
+- Wrap the pairs in a `dl` with `dt`/`dd` so screen readers announce the value
+  and its label as a connected term, and add an `sr-only` heading for the section.
+- Keep labels muted and the values dominant; the contrast is what makes the band
+  feel like proof rather than a generic row of text.
+- Gotcha: `lg:divide-x` only draws dividers between grid columns on one row, so
+  it reads cleanly at 3 or 4 items but can look uneven if the count wraps — keep
+  the desktop column count equal to the number of stats.

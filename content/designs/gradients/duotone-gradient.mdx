@@ -1,0 +1,69 @@
+---
+slug: duotone-gradient
+title: Duotone Gradient
+pillar: visual-effects
+category: gradients
+subcategory: duotone-gradient
+tags: [gradient, duotone, two-color, poster, css]
+summary: A bold two-color gradient that maps shadows and highlights to a striking poster palette.
+difficulty: beginner
+stack: [css, tailwind]
+preview: duotone-gradient
+images:
+  cover: ""
+  gallery: []
+whatItIs: A gradient built from exactly two brand colors for a high-impact, poster-style look.
+whereToUse:
+  - Bold marketing heroes and campaign banners
+  - Brand sections that lean on a two-color identity
+  - Duotone-style overlays on photography
+whenNotToUse:
+  - When you need many colors or subtle mid-tones
+  - When the two colors lack enough luminance separation for legible text
+related: [linear-gradient, grainy-gradient, duotone-image]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      id: minimal tool: claude label: Quick prompt body: | Give me a bold duotone gradient. Use linear-gradient(120deg, #ff006e 0%, #3a86ff 100%) on a full-width banner.
+  - tool: claude
+    variant: detailed
+    body: |
+      id: detailed tool: claude label: Hero background body: | Build a poster-style hero using a duotone gradient. Requirements: - Use exactly two colors: linear-gradient(120deg, #ff006e 0%, #3a86ff 100%). - Cover the full viewport with min-height 100vh. - Add a subtle grain or a darkening overlay so the oversaturated colors do not bleed white text. - Center a large uppercase headline in white.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      id: detailed tool: chatgpt label: Reusable util body: | Create a reusable React Duotone component. Props: shadow (hex), highlight (hex), angle (default 120). Render a div with background linear-gradient({angle}deg, {shadow} 0%, {highlight} 100%). Optionally support a photo mode that applies the two colors as a duotone over an img via mix-blend. Include TypeScript types and the exact CSS.
+  - tool: gemini
+    variant: production
+    body: |
+      id: production tool: gemini label: Production body: | Ship a production duotone gradient hero. - Store the two colors as CSS custom properties for easy theme swaps. - Provide a solid background-color fallback equal to the shadow color. - Static by default; gate any animation behind prefers-reduced-motion. - Two saturated hues can fail contrast, so verify text meets WCAG AA 4.5:1 over both ends.
+  - tool: v0
+    variant: detailed
+    body: |
+      id: detailed tool: v0 label: Showcase body: | Generate a v0 showcase of six duotone gradient pairings (pink to blue, teal to lime, amber to violet, and more). Each card shows the gradient, the pair name, and the exact linear-gradient() CSS to copy.
+  - tool: generic
+    variant: minimal
+    body: |
+      id: minimal tool: generic label: One-shot body: | Write CSS for .poster with a duotone linear-gradient(120deg, #8338ec 0%, #ffbe0b 100%).
+---
+
+## How it works
+
+A duotone gradient restricts the palette to two colors, usually one dark and one bright, so the result reads as a confident, poster-like statement rather than a soft blend. Technically it is just a `linear-gradient` with two stops, but the design discipline is in the color choice: pick hues with strong luminance separation so the transition stays vivid. For a photographic duotone, the same two colors are mapped to an image's shadows and highlights using `mix-blend-mode` or an SVG `feComponentTransfer`.
+
+## Build it
+
+```css
+.duotone {
+  min-height: 100vh;
+  background-color: #ff006e; /* shadow fallback */
+  background-image: linear-gradient(120deg, #ff006e 0%, #3a86ff 100%);
+}
+```
+
+## Tips & gotchas
+
+- Choose two hues with clear luminance contrast or the gradient looks muddy in the middle.
+- Saturated duotones can break text legibility — add a grain or dark overlay and verify WCAG AA.
+- Expose the two colors as custom properties so the whole identity reskins in one place.

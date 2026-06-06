@@ -1,0 +1,112 @@
+---
+slug: trust-badges
+title: Trust Badges
+pillar: sections-blocks
+category: social-proof
+subcategory: trust-badges
+tags: [security, compliance, badges, trust, social-proof]
+summary: A row of security and compliance badges with check icons that signals enterprise readiness.
+difficulty: beginner
+stack: [react, tailwind]
+preview: trust-badges
+images:
+  cover: ""
+  gallery: []
+whatItIs: A compact strip of certification and compliance badges such as SOC 2, GDPR, ISO 27001, and HIPAA, each paired with a check icon. It reassures visitors that the product meets recognized security and privacy standards.
+whereToUse:
+  - Near a signup or pricing call to action to reduce hesitation
+  - In the footer of a marketing or product page
+  - On a security or compliance landing page
+whenNotToUse:
+  - When you cannot truthfully claim the certifications shown
+  - When the page already has a dense block of legal disclaimers nearby
+related: [customer-logos-grid, logo-cloud]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React and Tailwind trust badges row showing SOC 2, GDPR, ISO 27001, and HIPAA, each with a check icon. Use semantic HTML and accessible labels.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained trust badges section in React and Tailwind. Show a short headline like Trusted and secure, then a centered wrapping row of four badges (SOC 2 Type II, GDPR, ISO 27001, HIPAA). Each badge is a pill with a lucide-react check or shield icon, the standard name, and a short caption. Make it responsive so badges stack gracefully on mobile, use semantic markup, give every icon an accessible name, and use realistic placeholder text.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, responsive, accessible trust badges block using React and Tailwind CSS. Include a heading and a flex-wrap row of compliance badges (SOC 2, GDPR, ISO 27001, HIPAA) with check icons from lucide-react. Each badge should be keyboard and screen-reader friendly, use proper semantic tags, and include realistic placeholder labels and captions. Return one single component file.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready React and TypeScript trust badges section styled with Tailwind. Define a typed Badge interface (name, caption, icon) and render an array of badges (SOC 2, GDPR, ISO 27001, HIPAA) in a responsive flex-wrap list. Handle edge cases like long captions and an empty array, ensure full keyboard and screen-reader accessibility with aria labels, and keep all content as realistic placeholders.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished trust badges strip in React and Tailwind with light and dark mode support. Use pill-shaped badges with subtle borders, a soft hover lift, and green check icons for SOC 2, GDPR, ISO 27001, and HIPAA. Center the row under a small heading, wrap nicely on mobile, and use semantic, accessible markup with placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible row of compliance trust badges (SOC 2, GDPR, ISO 27001, HIPAA) with check icons using React and Tailwind. Single self-contained component, semantic HTML, placeholder text.
+---
+
+## What it is
+
+Trust Badges is a compact social-proof strip that displays recognized security and compliance certifications alongside check icons. It communicates, at a glance, that a product meets standards buyers care about. Placed near a conversion point, it lowers perceived risk and builds confidence.
+
+## Build it
+
+```tsx
+import { ShieldCheck, Lock, FileCheck, HeartPulse } from "lucide-react";
+
+interface Badge {
+  name: string;
+  caption: string;
+  icon: React.ElementType;
+}
+
+const badges: Badge[] = [
+  { name: "SOC 2 Type II", caption: "Independently audited", icon: ShieldCheck },
+  { name: "GDPR", caption: "EU data compliant", icon: Lock },
+  { name: "ISO 27001", caption: "Certified ISMS", icon: FileCheck },
+  { name: "HIPAA", caption: "Health data ready", icon: HeartPulse },
+];
+
+export default function TrustBadges() {
+  return (
+    <section aria-labelledby="trust-heading" className="bg-white px-6 py-12">
+      <div className="mx-auto max-w-4xl text-center">
+        <h2
+          id="trust-heading"
+          className="text-sm font-semibold uppercase tracking-wide text-slate-500"
+        >
+          Trusted and secure
+        </h2>
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {badges.map(({ name, caption, icon: Icon }) => (
+            <li key={name}>
+              <span className="flex items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 transition hover:-translate-y-0.5 hover:shadow-sm">
+                <Icon
+                  className="h-5 w-5 shrink-0 text-emerald-600"
+                  aria-hidden="true"
+                />
+                <span className="text-left">
+                  <span className="block text-sm font-semibold text-slate-900">
+                    {name}
+                  </span>
+                  <span className="block text-xs text-slate-500">{caption}</span>
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use `flex-wrap` so badges reflow into multiple rows on narrow screens instead of overflowing.
+- Mark decorative icons with `aria-hidden` and rely on the visible badge name for screen readers; never convey a certification by icon alone.
+- Gotcha: only show certifications you actually hold. Fabricated compliance claims erode trust and can carry legal risk.
+- Keep captions short so badges stay roughly equal in width and the row reads as a clean, scannable group.

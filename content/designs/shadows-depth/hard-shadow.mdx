@@ -1,0 +1,80 @@
+---
+slug: hard-shadow
+title: Hard Shadow
+pillar: visual-effects
+category: shadows-depth
+subcategory: hard-shadow
+tags: [shadow, neo-brutalism, hard-shadow, flat, offset]
+summary: A zero-blur solid offset shadow that lands like a sticker, the signature crisp drop of neo-brutalist interfaces.
+difficulty: beginner
+stack: [css, tailwind]
+images:
+  cover: ""
+  gallery: []
+preview: hard-shadow
+whatItIs: A hard shadow is a box-shadow with zero blur and a solid color offset, producing a sharp duplicate edge instead of a soft glow, central to neo-brutalism and sticker-style UI.
+whereToUse:
+  - Neo-brutalist buttons and cards
+  - Playful or editorial layouts with bold borders
+  - Tags and badges that want a sticker feel
+whenNotToUse:
+  - When you want realistic, diffuse depth
+  - In understated, minimal corporate UIs
+related: [long-shadow, soft-shadow, colored-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Give my button a hard neo-brutalist shadow box-shadow 6px 6px 0 #000 with a 2px black border.
+  - tool: claude
+    variant: detailed
+    body: |
+      Style a neo-brutalist button with a hard shadow. Use box-shadow 6px 6px 0 #000, zero blur, a solid 2px black border and a flat fill. On press, translate it 6px down-right and remove the shadow so it looks pushed into the surface.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable hard-shadow class. Recipe is box-shadow 6px 6px 0 #000 with border 2px solid #000 and no border-radius softening. Explain that zero blur and full-opacity color give the crisp sticker edge. Add an active state that shifts translate and drops the shadow.
+  - tool: gemini
+    variant: production
+    body: |
+      Define hard-shadow tokens at a few offset sizes (4px, 6px, 8px) all zero-blur solid. Provide dark-mode where the shadow color flips to a high-contrast accent. For a11y warn that the shifted-on-press effect must be paired with aria-pressed or a real focus ring, do not rely on the shadow alone.
+  - tool: v0
+    variant: detailed
+    body: |
+      Build a Tailwind neo-brutalist button with shadow-[6px_6px_0_#000], border-2 border-black, rounded-none, bold text, and an active:translate-x-1 active:translate-y-1 active:shadow-none press effect.
+  - tool: generic
+    variant: minimal
+    body: |
+      Add a hard offset shadow with zero blur in solid black for a sticker, neo-brutalist look.
+---
+
+## How it works
+
+A hard shadow is just a box-shadow with the blur radius set to 0 and a fully opaque color. With no blur there is no penumbra, so the shadow is a crisp, displaced copy of the element silhouette. The offset (here 6px down and right) reads as a flat plate sitting behind the element, the hallmark of neo-brutalism.
+
+## Build it
+
+```css
+.btn {
+  border: 2px solid #000;
+  background: #fde047;
+  box-shadow: 6px 6px 0 #000;
+  transition: transform 0.05s, box-shadow 0.05s;
+}
+.btn:active {
+  transform: translate(6px, 6px);
+  box-shadow: 0 0 0 #000;
+}
+```
+
+```tsx
+<button className="border-2 border-black bg-yellow-300 px-5 py-2 font-bold shadow-[6px_6px_0_#000] active:translate-x-1.5 active:translate-y-1.5 active:shadow-none">
+  Press me
+</button>
+```
+
+## Tips & gotchas
+
+- Keep the offset equal on X and Y for the classic 45-degree drop, or split them for a directional look.
+- The press effect should animate transform, not box-shadow, to avoid repaint cost. Toggling shadow to none on active is fine since it is a discrete state, not a continuous tween.
+- A11y: the pushed-in look is visual only, expose state with aria-pressed and keep a visible focus ring.

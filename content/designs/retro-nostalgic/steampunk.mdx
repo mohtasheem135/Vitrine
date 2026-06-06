@@ -1,0 +1,130 @@
+---
+slug: steampunk
+title: "Steampunk"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: steampunk
+tags: [victorian, brass, gears, leather, sepia]
+summary: Victorian-industrial fantasy of brass and copper, mechanical gears, leather textures, and sepia tones.
+difficulty: advanced
+stack: [css, tailwind]
+preview: steampunk
+images: { cover: "", gallery: [] }
+whatItIs: A retrofuturist fantasy that imagines advanced technology built from Victorian brass, copper gears, leather, and ornate serif craftsmanship.
+whereToUse: [Fantasy game and book sites, Themed event branding, Craft and maker brands]
+whenNotToUse: [Clean modern SaaS products, Fast lightweight mobile flows]
+related: [retrofuturism, art-nouveau, dark-luxury]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a steampunk CARD on aged parchment #E9DCC0 with brass #B5894D and copper #9C5B34,
+      a riveted brass border, a corner gear motif, and an ornate Victorian serif headline in
+      sepia ink #2A1F16.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full steampunk HERO section.
+      Palette: brass #B5894D, copper #9C5B34, oxblood #4A2C20, parchment #E9DCC0, ink #2A1F16.
+      Frame: riveted brass border with a metallic gradient bevel and bolt-dot accents.
+      Motifs: slowly rotating gear SVGs in corners, a leather grain and sepia paper overlay.
+      Type: ornate Victorian serif display headline with a fine engraved/embossed text-shadow.
+      Layout: leather-textured panels, brass capsule CTA with pressed-engraving label, blurb.
+      Gate gear rotation behind prefers-reduced-motion and keep ink on parchment at 4.5:1.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable steampunk CARD component.
+      Props: title, body, ctaLabel, metal (brass | copper), showGears.
+      Tokens: brass #B5894D, copper #9C5B34, oxblood #4A2C20, parchment #E9DCC0, ink #2A1F16.
+      Borders: riveted brass frame via layered box-shadows and a linear-gradient bevel with bolt dots.
+      Shadows: engraved/embossed text-shadow and a warm panel drop shadow, plus button inner highlight.
+      Type: ornate Victorian serif title, sepia-toned. Add corner gear SVG slots and a leather-grain panel.
+      Include a brass capsule button with a pressed-engraving label.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production steampunk DESIGN-TOKEN system.
+      Colors: brass #B5894D, copper #9C5B34, oxblood #4A2C20, parchment #E9DCC0, ink #2A1F16.
+      Type scale: ornate Victorian serif display 48/36/28, ink body 16/14/12.
+      Spacing: 4px base, 8 / 16 / 24 / 40 rhythm. Radius: 12 panels, 9999 capsules and rivets.
+      Elevation: riveted brass box-shadow stack, engraved text-shadow, warm panel drop shadow.
+      Recipes: riveted brass frame, corner gear, leather-grain panel, brass capsule CTA.
+      A11y: gear rotation behind prefers-reduced-motion, ink on parchment at 4.5:1, gears and textures aria-hidden. Deliver responsive Tailwind.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a steampunk BUTTONS and INPUTS gallery.
+      Buttons: brass #B5894D capsule primary with bolt-dot rivets and an engraved label, copper
+      #9C5B34 secondary, oxblood #4A2C20 outline, each with hover and disabled states.
+      Inputs: parchment #E9DCC0 fields with ink #2A1F16 serif labels, a riveted brass frame and
+      leather-grain fill, brass focus ring. Include a gear toggle and a riveted checkbox.
+      Keep all text above 4.5:1.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the PRICING section to a steampunk look.
+      Render tiers as parchment #E9DCC0 panels with riveted brass #B5894D frames and a copper
+      #9C5B34 Recommended gear badge. Set prices in an ornate Victorian serif with an engraved
+      text-shadow and add corner gears plus a leather-grain background. Reuse the existing pricing
+      data and grid; only swap presentation, tokens and classes, and gate gear motion behind reduced-motion.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a steampunk LOGIN screen.
+      Center a parchment #E9DCC0 panel inside a riveted brass #B5894D frame with corner gears and
+      an ornate serif title. Email and password inputs use ink labels, a leather-grain fill and a
+      brass focus ring. Primary sign-in is a brass capsule button with a pressed-engraving label,
+      beside a copper Forgot link. Keep ink on parchment at 4.5:1 and respect reduced-motion.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a steampunk UI on parchment #E9DCC0 with brass #B5894D and copper #9C5B34, riveted
+      brass borders, corner gears, leather grain, and an ornate Victorian serif in sepia ink.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the steampunk style with a Pressure-Gauge Dashboard twist. Keep the brass, copper and
+      parchment palette and riveted frames, but add round brass gauges with needle dials, copper
+      pipe connectors between panels, and engraved tickmark labels.
+---
+
+## Origins & feel
+
+Steampunk fuses 19th-century Victorian industrial design with speculative invention, the world of Jules Verne and H.G. Wells reimagined with working brass machinery. Crystallized as a genre in the 1980s and popularized through fiction, cosplay, and maker culture, it celebrates visible mechanisms, hand-crafted ornament, and the romance of steam power. The mood is ornate, warm, tactile, and adventurous.
+
+## Signature traits
+
+- **Color:** Brass, copper, and oxblood leather over aged sepia parchment, lit by warm ink browns.
+- **Type:** Ornate Victorian serifs and engraved display faces with fine detailing.
+- **Shape-shadow-texture:** Riveted metal bevels, leather grain, gear teeth, embossed and engraved depth.
+- **Motifs:** Cogs and gears, pressure gauges, rivets, pipes, filigree, keys and clockwork.
+
+## How to build it
+
+```tsx
+<div className="relative rounded-xl bg-[#E9DCC0] p-10 text-[#2A1F16]
+                shadow-[inset_0_0_0_6px_#B5894D,inset_0_0_0_8px_#9C5B34]">
+  <svg className="absolute right-4 top-4 h-12 w-12 animate-[spin_12s_linear_infinite]"
+       viewBox="0 0 24 24" fill="#9C5B34">
+    <path d="M12 2l2 3 3-1 1 3 3 1-1 3 2 3-3 1-1 3-3-1-2 3-2-3-3 1-1-3-3-1 1-3-2-3 3-1 1-3 3 1z" />
+    <circle cx="12" cy="12" r="3" fill="#E9DCC0" />
+  </svg>
+  <h1 className="font-serif text-5xl font-bold tracking-wide
+                 [text-shadow:1px_1px_0_#B5894D]">
+    Aether Engine
+  </h1>
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines on fantasy game and book sites, themed events, and maker brands wanting tactile romance.
+- Heavy ornament and gear animation can slow pages, so respect prefers-reduced-motion and lazy-load textures.
+- Keep ink-on-parchment body text at 4.5:1 contrast and mark gears and metal textures aria-hidden.
+
+## Applying it across surfaces
+- **Hero:** Ornate serif headline in a riveted brass frame with rotating corner gears.
+- **Cards:** Parchment panels with metallic brass bevels, bolt dots and leather grain.
+- **Buttons & inputs:** Brass capsule buttons with engraved labels and grain-filled parchment fields.
+- **Pricing / Auth:** Tier panels and login frames carry a gear badge and pressed-engraving prices.

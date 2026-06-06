@@ -1,0 +1,132 @@
+---
+slug: blob-fluid
+title: "Blob / Fluid"
+pillar: design-styles
+category: organic
+subcategory: blob-fluid
+tags: [blob, fluid, pastel, playful, gooey]
+summary: A playful style defined by asymmetric blob shapes soft pastel gradients and gooey flowing forms.
+difficulty: beginner
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: blob-fluid
+whatItIs: A cheerful aesthetic that replaces rigid rectangles with irregular liquid blob shapes in soft pastel colors.
+whereToUse:
+  - Friendly SaaS onboarding and illustration-heavy landing pages
+  - Kids education and creative tool products
+  - Health and mood apps wanting approachable warmth
+whenNotToUse:
+  - Dense enterprise tables and serious financial reports
+  - Minimalist brands that rely on strict grids
+related: [organic-earthy, gradient-heavy, aurora-ui]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a playful blob card with an asymmetric blob background using
+      border-radius 42% 58% 70% 30% in soft lilac #C9B6F2 and mint #A8E6CF
+      pastels, a chunky friendly sans heading, and a rounded-full pill CTA.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full blob / fluid hero section in React and Tailwind for a mood
+      app. Layer three overlapping organic blobs with irregular border-radius
+      like 42% 58% 70% 30% in pastels mint #A8E6CF, lilac #C9B6F2, peach #FFD6BA,
+      and sky #BAE1FF. Add a slow gentle floating animation on the blobs, a white
+      rounded-3xl content card with backdrop blur layered above them, a chunky
+      friendly geometric sans headline, and a bouncy rounded-full pill CTA.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable BlobCard component in React and Tailwind. Props for title,
+      blob colors, and CTA label. Tokens: mint #A8E6CF, lilac #C9B6F2, peach
+      #FFD6BA, sky #BAE1FF, ink #5B4B8A. Use two overlapping blobs via custom
+      border-radius values and a pastel gradient peach to lilac. White content
+      sits on a rounded-3xl card with soft diffuse shadow and backdrop blur above
+      the blobs. Buttons are rounded-full pills with a friendly bold sans label.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production design-token system for the blob / fluid style in
+      React and Tailwind. Colors: mint #A8E6CF, lilac #C9B6F2, peach #FFD6BA, sky
+      #BAE1FF, ink #5B4B8A. Type: a rounded geometric sans scale (14, 16, 20, 28,
+      44) with friendly bold weights. Spacing on a 4px base, radius from rounded-
+      2xl to rounded-full, elevation as soft diffuse pastel shadows. Provide
+      recipes for hero, card, pill button, and input plus a morphing-blob helper.
+      A11y: AA contrast by keeping text on solid white cards and a prefers-
+      reduced-motion static fallback for the blob animation.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a blob / fluid buttons and inputs gallery. Rounded-full pill
+      buttons in pastel gradients (peach #FFD6BA to lilac #C9B6F2, mint #A8E6CF
+      to sky #BAE1FF) with a gentle bounce on hover. Soft rounded-2xl inputs with
+      pastel focus rings and friendly bold sans labels. Show default, hover,
+      focus, and disabled states on a soft pastel background.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into the blob /
+      fluid style. Keep current tiers and data, but place soft pastel blobs
+      behind the cards using irregular border-radius, round card corners to
+      rounded-3xl, and turn CTAs into rounded-full pills in mint #A8E6CF and
+      lilac #C9B6F2. Keep plan text on solid white for contrast and reuse our
+      Tailwind tokens instead of adding new dependencies.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the blob / fluid style. Layer floating
+      pastel blobs (lilac #C9B6F2, mint #A8E6CF, peach #FFD6BA) behind a white
+      rounded-3xl card with backdrop blur. Email and password inputs are soft
+      rounded-2xl fields, the sign-in button is a bouncy rounded-full pill, and
+      the heading uses a chunky friendly geometric sans.
+  - tool: generic
+    variant: minimal
+    body: |
+      Design a blob / fluid section. Soft pastel palette, overlapping organic
+      blobs with irregular border-radius, rounded-3xl cards, rounded-full pill
+      buttons, a friendly bold sans, and gentle floating motion.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the blob / fluid style with a sunset-gradient twist. Keep the
+      organic blobs, rounded-3xl cards, and pill buttons, but shift the pastels
+      to a warm sunset gradient (coral #FF8A65, amber #FFB347, rose #FF6F91) with
+      a soft glow behind the blobs and a slow gradient-hue shift on the CTA.
+---
+
+## Origins & feel
+
+Blob design exploded around 2018 alongside illustration-driven startups and tools like Blobmaker. It rejects the hard rectangle in favor of soft, liquid, slightly random shapes that feel friendly and alive. The mood is upbeat, approachable, and a little gooey, like cartoon water or melting candy.
+
+## Signature traits
+
+- **Color:** soft pastels such as mint (#A8E6CF), lilac (#C9B6F2), peach (#FFD6BA), and sky (#BAE1FF).
+- **Type:** rounded geometric sans-serifs with friendly bold weights.
+- **Shape-shadow-texture:** asymmetric organic border-radius, overlapping translucent gradients, minimal hard edges.
+- **Motifs:** floating blobs, morphing gradients, bouncy pill buttons.
+
+## How to build it
+
+```tsx
+<div className="relative p-12">
+  <div className="absolute h-64 w-64 bg-gradient-to-br from-[#C9B6F2] to-[#A8E6CF]"
+       style={{ borderRadius: "42% 58% 70% 30% / 45% 45% 55% 55%" }} />
+  <div className="relative rounded-3xl bg-white/80 p-8 backdrop-blur">
+    <h2 className="text-2xl font-bold text-[#5B4B8A]">Track your mood</h2>
+    <button className="mt-4 rounded-full bg-[#FFD6BA] px-6 py-2">Start</button>
+  </div>
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines for playful approachable products that want personality without heavy illustration budgets.
+- Pitfall: animated morphing blobs can distract or trigger motion sickness, so honor prefers-reduced-motion.
+- Pitfall: pale pastel text on pastel blobs often fails contrast, so keep body copy on solid cards.
+
+## Applying it across surfaces
+- **Hero:** Three layered floating blobs sit behind a white rounded-3xl card with a chunky friendly headline and pill CTA.
+- **Cards:** Rounded-3xl cards with backdrop blur layer above overlapping pastel blobs while keeping text on solid white.
+- **Buttons & inputs:** Rounded-full pill buttons in pastel gradients and soft rounded-2xl inputs with gentle bounce and pastel focus rings.
+- **Pricing / Auth:** Pricing cards float over soft blobs with pill CTAs, login uses a blurred white card on a drifting pastel blob field.

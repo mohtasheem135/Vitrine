@@ -1,0 +1,157 @@
+---
+slug: split-hero
+title: Split Hero
+pillar: sections-blocks
+category: heroes
+subcategory: split-hero
+tags: [hero, landing, two-column, cta, responsive]
+summary: A two-column hero with headline, subcopy, and two CTAs on the left beside a product visual on the right that stacks on mobile.
+difficulty: beginner
+stack: [react, tailwind]
+preview: split-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete page-opening hero section split into a text column and a media column. On desktop the two columns sit side by side, and on mobile they stack into a single readable flow.
+whereToUse:
+  - SaaS and product marketing landing pages
+  - App or feature launch pages that have a strong visual
+  - Above-the-fold sections that pair a pitch with a screenshot
+whenNotToUse:
+  - When you have no compelling image or illustration to show
+  - When the message needs a single centered focal point
+related: [centered-hero, screenshot-hero, gradient-mesh-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive two-column hero section in React and Tailwind. Left column
+      has an eyebrow, an h1 headline, a paragraph of subcopy, and two buttons
+      (primary plus secondary). Right column shows a product image in a rounded card.
+      Columns sit side by side on desktop and stack on mobile. Use semantic HTML.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained Split Hero section as a React + Tailwind
+      component. Requirements:
+      - A wrapping <section> with generous vertical padding and a max-width container.
+      - Two-column layout using a responsive grid that collapses to one column under md.
+      - Left column order on desktop, but text first when stacked on mobile.
+      - Left: small eyebrow label, an <h1> headline (~3 lines), a subcopy paragraph,
+        and a button row with a primary CTA and a ghost/secondary CTA.
+      - Right: a media frame (rounded-2xl, ring, shadow) holding a placeholder image
+        with descriptive alt text.
+      - Realistic placeholder copy for a developer-tooling product.
+      - Accessible focus styles on both buttons and a logical heading order.
+      Return one component with no external dependencies beyond React and Tailwind.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      First explain in two sentences why a split hero works (scannable text plus a
+      product visual). Then build it. Output a single React component styled with
+      Tailwind that renders a full hero section: a left text column (eyebrow, h1,
+      subcopy, primary and secondary CTA buttons) and a right image column inside a
+      rounded card with a soft shadow. Make it responsive so the columns stack
+      vertically on small screens, keep text above the image when stacked, and use
+      semantic tags plus visible focus rings.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready SplitHero component in React with TypeScript and
+      Tailwind. Define a typed props interface for eyebrow, title, subtitle, an array
+      of CTAs ({ label, href, variant }), and an image ({ src, alt }). Render a
+      semantic <section> with a responsive two-column grid that stacks under the md
+      breakpoint. Handle edge cases: missing image (render a gradient placeholder),
+      zero or one CTA, and very long titles via balanced wrapping. Ensure WCAG-AA
+      contrast, keyboard-focusable buttons with visible rings, an aria-labelledby
+      link between the section and its h1, and alt text on the image. Include sensible
+      default props so it renders with no arguments.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a modern, dark-mode-friendly Split Hero. Left side: a pill-shaped eyebrow
+      badge, a large bold headline with a gradient-accented keyword, muted subcopy, and
+      two CTAs (a solid primary and an outlined secondary). Right side: a floating
+      product screenshot in a rounded-2xl frame with a subtle ring, soft shadow, and a
+      faint glow behind it. Use a tasteful neutral palette with one accent color, with
+      dark: variants throughout. Responsive: two columns on desktop, stacked and
+      center-aligned on mobile. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind hero section with a two-column
+      layout: text and two CTA buttons on the left, a product image on the right, stacking
+      to one column on mobile. Use semantic HTML and placeholder content.
+---
+
+## What it is
+
+A Split Hero divides the top of a page into a text column and a media column. The text column carries the pitch — eyebrow, headline, subcopy, and calls to action — while the media column shows the product in context. On wide screens the two sit side by side; on narrow screens they stack so the message stays readable.
+
+## Build it
+
+```tsx
+import { ArrowRight } from "lucide-react";
+
+export default function SplitHero() {
+  return (
+    <section
+      aria-labelledby="hero-title"
+      className="mx-auto max-w-6xl px-6 py-20 sm:py-28"
+    >
+      <div className="grid items-center gap-12 md:grid-cols-2">
+        {/* Text column */}
+        <div className="order-1">
+          <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+            New · v2.0 is live
+          </span>
+          <h1
+            id="hero-title"
+            className="mt-5 text-balance text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl dark:text-white"
+          >
+            Ship your product{" "}
+            <span className="text-indigo-600 dark:text-indigo-400">twice as fast</span>
+          </h1>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+            A complete toolkit for building, testing, and deploying — so your team can
+            focus on the work that matters instead of the plumbing.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              href="#"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              Start free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="#"
+              className="inline-flex items-center justify-center rounded-lg px-6 py-3 font-semibold text-slate-700 ring-1 ring-slate-300 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800"
+            >
+              Book a demo
+            </a>
+          </div>
+        </div>
+
+        {/* Media column */}
+        <div className="order-2">
+          <div className="overflow-hidden rounded-2xl ring-1 ring-slate-200 shadow-xl dark:ring-slate-800">
+            <img
+              src="https://placehold.co/640x440/png"
+              alt="Dashboard showing project status and deployment history"
+              className="h-full w-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Set `order-1` on the text and `order-2` on the media so the headline always leads when the layout stacks on mobile, regardless of grid order.
+- Use `text-balance` (or `max-w-*`) on the `<h1>` to avoid lopsided line breaks on the headline at large sizes.
+- Connect the `<section>` to its heading with `aria-labelledby` and give the image meaningful `alt` text — screen readers should understand the visual, not just hear "image".
+- Gotcha: a tall product image can blow out the fold on small laptops. Constrain the media with `max-h` or `aspect-*` rather than letting it dictate section height.
+- Keep secondary CTAs as real links/buttons with visible `focus-visible` rings so keyboard users can see where they are.

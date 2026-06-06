@@ -1,0 +1,166 @@
+---
+slug: api-adapter-facade
+title: API Adapter / Facade
+pillar: frontend-architecture
+category: data-flow
+subcategory: api-adapter-facade
+tags: [data-flow, adapter, facade, api, typescript]
+summary: A boundary layer that maps messy external API shapes into clean internal domain types so the UI never depends on the wire format.
+difficulty: advanced
+stack: [react, typescript]
+preview: api-adapter-facade
+images:
+  cover: ""
+  gallery: []
+whatItIs: A thin module sitting between your app and an external API or SDK that translates raw response shapes into stable domain models and exposes intent-named functions, so components depend on your types rather than someone else's wire format.
+whereToUse:
+  - Wrapping a third-party REST API whose JSON shape is awkward or unstable
+  - Normalizing snake_case or nested payloads into clean domain objects
+  - Isolating an SDK so it can be swapped or mocked without touching the UI
+whenNotToUse:
+  - A tiny app calling one endpoint whose shape already matches your needs
+  - Throwaway scripts where an extra abstraction is pure overhead
+related: [unidirectional-data-flow, prop-drilling-vs-composition]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the adapter or facade pattern for an API in React + TypeScript and show a
+      function that maps a raw response into a clean domain type.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain the API adapter and facade pattern in TypeScript. Show a raw external
+      response with snake_case and nested fields, define a clean domain type, and write an
+      adapter that maps one to the other. Then expose a facade function the UI calls.
+      Discuss dependency inversion and why components should never see the wire format.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an API facade in React + TypeScript for a third-party user endpoint that
+      returns snake_case fields and timestamps as strings. Define the domain User type,
+      write a mapToUser adapter, and expose getUser and listUsers functions that fetch and
+      adapt. Show a component consuming only the domain type and explain the boundary.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for an API adapter and facade layer in a React +
+      TypeScript app. Cover validating responses with a schema, mapping to domain types,
+      centralizing error handling, and swapping the backend without UI changes. Include a
+      test outline that asserts a raw payload maps to the expected domain object.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor my repo where components call fetch directly and read raw snake_case API
+      fields. Introduce an adapter that maps responses to domain types and a facade module
+      exposing intent-named functions. Update components to use the domain types only.
+      Keep behavior intact and explain each change.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain the API adapter and facade pattern with a short TypeScript example mapping a
+      raw response to a clean domain type.
+---
+
+## What it is
+
+An API adapter is a translation layer that takes the raw shape an external service returns
+and maps it into a clean **domain type** your app defines. A **facade** wraps that adapter
+behind a small set of intent-named functions — `getUser`, `listOrders` — hiding the fetch
+calls, the URLs, and the mapping. Together they form a boundary: components import your types
+and your functions, and never see the wire format, the SDK, or the network details.
+
+## The analogy — a power-plug adapter
+
+Travel from the US to Europe and your laptop charger will not fit the wall socket. You do not
+rewire the laptop — you carry a plug adapter that translates one interface into another. The
+laptop keeps its single, stable plug; only the adapter knows about foreign sockets. An API
+adapter is exactly this: your UI keeps one stable shape it understands, and the adapter
+absorbs whatever odd shape the backend hands you. Swap the backend and you change the adapter,
+not the appliance.
+
+## Why it matters
+
+The governing principle is **dependency inversion**: high-level UI code should depend on
+abstractions it owns, not on low-level details it does not control. By defining the domain
+type yourself, you invert the dependency — the API conforms to your contract through the
+adapter, instead of your components conforming to the API. This **decouples** the UI from the
+wire format, so a renamed field, a new API version, or even a different vendor is a one-file
+change. It also gives you a **single source of truth** for shape: every component agrees on
+what a `User` is, because there is exactly one definition.
+
+## How it works
+
+```ts
+// Raw shape from the external API — snake_case, strings for dates, nested noise.
+type RawUser = {
+  user_id: number;
+  full_name: string;
+  email_address: string;
+  created_at: string; // ISO string
+  profile: { avatar_url: string | null };
+};
+
+// Clean domain type the app actually wants.
+type User = { id: string; name: string; email: string; createdAt: Date; avatar: string | null };
+```
+
+```ts
+// The adapter: one function, the only place that knows both shapes.
+function mapToUser(raw: RawUser): User {
+  return {
+    id: String(raw.user_id),
+    name: raw.full_name,
+    email: raw.email_address,
+    createdAt: new Date(raw.created_at),
+    avatar: raw.profile.avatar_url,
+  };
+}
+```
+
+```ts
+// The facade: intent-named functions the UI calls. fetch and mapping stay hidden.
+export const usersApi = {
+  async getUser(id: string): Promise<User> {
+    const res = await fetch(`/api/users/${id}`);
+    if (!res.ok) throw new Error(`Failed to load user ${id}`);
+    const raw = (await res.json()) as RawUser;
+    return mapToUser(raw);
+  },
+  async listUsers(): Promise<User[]> {
+    const res = await fetch(`/api/users`);
+    const raw = (await res.json()) as RawUser[];
+    return raw.map(mapToUser);
+  },
+};
+
+// Component depends only on User and usersApi — never on RawUser or fetch.
+```
+
+## Real-world examples
+
+This is the classic **Adapter** and **Facade** patterns from the Gang of Four, applied at the
+network edge. The **repository pattern** is the same idea named for data access: a repository
+exposes `findById` / `save` while hiding whether the source is REST, GraphQL, or local
+storage. Validation libraries like **Zod** strengthen the adapter — `schema.parse(raw)` both
+checks the payload and produces a typed value before mapping. Wrapping a vendor SDK (a
+payments client, an analytics tool) in a facade is the same move: it keeps the SDK swappable
+and your app testable, since you can mock one small module instead of the network.
+
+## When to reach for it (and when not)
+
+Reach for it whenever the external shape is awkward, unstable, or owned by someone else, and
+whenever more than one component reads the same resource. It pays for itself the first time an
+API field is renamed. Skip it for a tiny app hitting a single endpoint whose JSON already
+matches what you render, where the indirection would be pure ceremony.
+
+## Pitfalls
+
+- **Leaky abstraction.** If raw fields like `user_id` slip past the adapter into components,
+  the boundary is broken — keep the raw type private to the module.
+- **Adapters that hide errors.** Swallowing a failed response returns a half-empty domain
+  object; validate and throw at the boundary instead.
+- **Over-mapping.** Renaming every field for cosmetics adds churn; adapt where the shape is
+  genuinely awkward or unstable, not everywhere.
+- **Type lies.** Casting `as RawUser` without validation trusts the server blindly; pair the
+  adapter with a runtime schema check for untrusted sources.

@@ -1,0 +1,102 @@
+---
+slug: sticky-stack
+title: Sticky Stack
+pillar: motion-animation
+category: scroll
+subcategory: sticky-stack
+tags: [sticky, stack, useScroll, scale, cards]
+summary: Cards pin one after another and scale down as later cards slide up and stack on top.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: sticky-stack
+images: { cover: "", gallery: [] }
+whatItIs: A stacking scroll effect where each card sticks at the top, then shrinks slightly as the next card scrolls up and overlaps it, building a layered deck.
+whereToUse:
+  - Feature or pricing cards that should be read one at a time
+  - Step sequences where each stage stacks over the previous
+  - Storytelling sections wanting a tactile, deck-of-cards feel
+whenNotToUse:
+  - Lists users need to compare side by side at a glance
+  - Very long sets where deep stacking buries early content
+related: [scrollytelling, horizontal-scroll, scroll-reveal]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Framer Motion sticky stack. Each card is position:sticky
+      top:0 and scales down slightly as the next card scrolls over it, using
+      useScroll + useTransform per card. Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a sticky-stack section in React + TypeScript with Framer Motion.
+      Requirements:
+      - Render an array of cards in a tall container.
+      - Each card is position:sticky top:N (or a small per-index offset).
+      - Per card, useScroll({ target: cardRef, offset:["start start","end start"] })
+        gives progress while it is pinned.
+      - useTransform maps that to a scale (1 -> ~0.9) and slight y so it recedes as
+        the next card covers it.
+      - Add rounded corners + shadow so the stacking depth reads clearly.
+      - Freeze scale under useReducedMotion.
+      Tailwind. Include four cards with index-based offsets.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a Framer Motion sticky card stack in React. Each card uses sticky
+      positioning so it pins at the top, then useScroll/useTransform scale it from
+      1 down to about 0.92 as the following card scrolls up and overlaps it. Give
+      each card a small incremental top offset so earlier cards peek out. Tailwind
+      styling, and keep scale static when prefers-reduced-motion is set.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Framer Motion sticky stack. Map an array to
+      sticky cards with index-based top offsets. Per card, useScroll with
+      offset ["start start","end start"] and useTransform to a receding scale and
+      subtle y. Animate transform/opacity only, set will-change, and clamp scale
+      under useReducedMotion. SSR-safe, responsive, accessible (focus order
+      preserved). Tailwind + JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a sticky stacking cards section: as you scroll, each card pins at
+      the top and shrinks while the next card slides up over it, forming a stack.
+      Use Framer Motion useScroll + useTransform for the scale, sticky positioning,
+      Tailwind, responsive, reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Build a sticky card stack: each card pins (sticky top) and scales down as the
+      next card scrolls over it. Drive the scale with scroll progress (useScroll +
+      useTransform).
+---
+
+## How it works
+
+Each card is `position: sticky` with a small per-index `top` offset, so cards pin sequentially at the top of the viewport. For each pinned card, `useScroll` measures progress over the window where the *next* card is scrolling up to cover it (`offset: ["start start", "end start"]`). `useTransform` maps that progress to a `scale` from `1` down to about `0.9` plus a touch of `y`, so the covered card recedes — building the visual depth of a stack.
+
+## Build it
+
+```tsx
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+
+function Card({ i, total }: { i: number; total: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
+
+  return (
+    <div ref={ref} className="sticky" style={{ top: `${i * 24}px` }}>
+      <motion.div style={{ scale }} className="h-[70vh] rounded-2xl shadow-xl bg-white" />
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, hold `scale` at `1` (gate the transform with `useReducedMotion`) so cards still stack via sticky positioning but don't shrink.
+- Each card's `useScroll` writes a motion value in the rAF loop, not a separate `scroll` listener per card; still, animate only `scale`/`y` (transform props) to keep the stack on the compositor and avoid layout reflow.
+- Give each card an incremental `top` offset so earlier cards peek out behind later ones — without it, every card pins to the exact same line and the depth disappears.

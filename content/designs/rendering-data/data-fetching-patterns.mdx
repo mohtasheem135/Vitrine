@@ -1,0 +1,181 @@
+---
+slug: data-fetching-patterns
+title: Data-Fetching Patterns
+pillar: frontend-architecture
+category: rendering-data
+subcategory: data-fetching-patterns
+tags: [data-fetching, waterfalls, suspense, nextjs, parallel, react]
+summary: Approaches to when and how components request data covering fetch-on-render fetch-then-render and render-as-you-fetch and how to avoid request waterfalls.
+difficulty: intermediate
+stack: [react, typescript, next]
+preview: data-fetching-patterns
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of patterns describing when data requests start relative to rendering — on render, before render, or in parallel with render — and techniques to colocate fetches and avoid sequential waterfalls.
+whereToUse:
+  - Pages that load several independent resources you want to fetch in parallel
+  - Eliminating request waterfalls where one fetch blocks the next unnecessarily
+  - Deciding between colocated server fetches and a client query library
+whenNotToUse:
+  - Trivial pages with a single fetch where any pattern performs the same
+  - When a query library already manages caching and you only need its defaults
+related: [streaming-suspense, react-server-components, caching-strategies]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain fetch-on-render, fetch-then-render, and render-as-you-fetch with one short
+      example each, and show how to fix a two-request waterfall by fetching in parallel.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me data-fetching patterns in the Next.js App Router. Show a page that
+      accidentally creates a waterfall by awaiting user then awaiting their orders
+      sequentially, then fix it with Promise.all where possible and with parallel sibling
+      server components plus Suspense where the requests are independent. Explain
+      colocation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Compare fetch-on-render, fetch-then-render, and render-as-you-fetch in React.
+      Explain how each affects waterfalls and time to content, where Suspense and server
+      components fit, and how TanStack Query differs. Include code for the parallel case.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide to data fetching in Next.js. Cover colocating fetches in
+      server components, parallelizing with Promise.all and parallel Suspense boundaries,
+      deduplication via the request cache, when to use a client query library, and how to
+      detect waterfalls. Include pitfalls around over-fetching.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Scan my Next.js App Router code for request waterfalls where awaits run
+      sequentially even though the requests are independent. Refactor them to fetch in
+      parallel with Promise.all or sibling Suspense components, and flag any over-fetching
+      that pulls more fields than the UI uses.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a Next.js server component that fetches a user and their posts in parallel with
+      Promise.all instead of awaiting one after the other, and explain the waterfall it
+      avoids.
+---
+
+## What it is
+
+A **data-fetching pattern** describes *when a request starts relative to rendering*. There are
+three classic shapes. **Fetch-on-render**: a component mounts, *then* fires its request, so
+data starts loading only after render begins. **Fetch-then-render**: you fetch all data
+*first*, then render once it is ready — no spinners mid-tree, but nothing shows until
+everything arrives. **Render-as-you-fetch**: requests fire **as early as possible**, in
+parallel with rendering, and components read the results as they resolve — the modern ideal
+that Suspense and server components enable.
+
+The villain across all three is the **request waterfall**: independent requests forced to run
+one after another.
+
+## The analogy
+
+Think of cooking dinner with three dishes. **Fetch-on-render** is starting each pot only after
+you finish the previous dish — pasta, *then* sauce, *then* salad, end to end. **Fetch-then-render**
+is doing all your shopping before you cook anything; you start late but never pause once you
+begin. **Render-as-you-fetch** is a good line cook: the moment you walk in, you put the water
+on, fire the oven, and prep the salad **simultaneously**, then assemble as each finishes.
+Three burners running at once beats one burner three times.
+
+## Why it matters
+
+The principle is **start every independent request as early as possible, and never make one
+wait on another it does not depend on**. A waterfall turns three 200ms requests into 600ms of
+total latency; running them in parallel keeps it at 200ms.
+
+Where requests live also matters. **Colocating** a fetch inside the server component that needs
+the data keeps logic readable and lets Next **deduplicate** identical fetches automatically. On
+the **freshness/speed/cost** triangle, parallel fetching is pure speed with no freshness cost.
+The subtle trap is **over-fetching** — pulling fields or whole resources the UI never renders —
+which wastes bandwidth and server time regardless of how cleverly you parallelize.
+
+## How it works
+
+A sequential waterfall — `orders` cannot start until `user` resolves, even though it only needs
+the id:
+
+```tsx
+// ❌ waterfall: two round trips back to back
+export default async function Page() {
+  const user = await getUser();              // 200ms
+  const orders = await getOrders(user.id);   // +200ms, starts only after user
+  return <Dashboard user={user} orders={orders} />;
+}
+```
+
+When requests are truly independent, start them together with `Promise.all`:
+
+```tsx
+// ✅ parallel: both fire immediately, total ≈ max(200, 200)
+export default async function Page() {
+  const [user, stats] = await Promise.all([getUser(), getGlobalStats()]);
+  return <Dashboard user={user} stats={stats} />;
+}
+```
+
+When sections are independent *and* one is slow, render-as-you-fetch with sibling Suspense
+boundaries so each streams on its own timeline:
+
+```tsx
+import { Suspense } from "react";
+
+export default function Page() {
+  return (
+    <>
+      <Suspense fallback={<ProfileSkeleton />}>
+        <Profile /> {/* awaits getUser() internally */}
+      </Suspense>
+      <Suspense fallback={<OrdersSkeleton />}>
+        <Orders /> {/* awaits getOrders() internally, in parallel */}
+      </Suspense>
+    </>
+  );
+}
+```
+
+On the client, a query library does render-as-you-fetch with caching:
+
+```tsx
+"use client";
+import { useQuery } from "@tanstack/react-query";
+
+export function Profile({ id }: { id: string }) {
+  const { data } = useQuery({ queryKey: ["user", id], queryFn: () => fetchUser(id) });
+  return <span>{data?.name}</span>;
+}
+```
+
+## Real-world examples
+
+**Next.js** server components colocate fetches and dedupe them through the request-scoped
+cache. **Remix** hoists fetching into route **loaders** so all data for a route starts in
+parallel before render — a clean fetch-then-render. **TanStack Query** gives client
+render-as-you-fetch with caching and background refetch. **Relay** pioneered render-as-you-fetch
+with GraphQL fragments. **Vercel** traces help spot waterfalls in production.
+
+## When to reach for it (and when not)
+
+Reach for **parallel / render-as-you-fetch** whenever a route loads multiple independent
+resources — it is the default you should aim for. Reach for **route loaders** (Remix style)
+when you want all fetching declared up front. Use a **client query library** when data is
+interactive, user-triggered, or needs background refresh. Do not over-engineer a page with a
+**single fetch** — every pattern collapses to the same thing there.
+
+## Pitfalls
+
+- **Hidden waterfalls.** Sequential `await`s on independent data are the most common one; reach
+  for `Promise.all` or sibling Suspense.
+- **Awaiting at the parent.** `await`-ing slow data above a Suspense boundary re-serializes
+  what you meant to parallelize.
+- **Over-fetching.** Requesting whole objects or nested relations the UI never shows; select
+  only the fields you render.
+- **Cache surprises.** In Next, two identical `fetch` calls dedupe but different options or
+  `no-store` can split them; verify you are getting one round trip, not two.

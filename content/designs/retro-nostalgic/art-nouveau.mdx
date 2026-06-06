@@ -1,0 +1,122 @@
+---
+slug: art-nouveau
+title: "Art Nouveau"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: art-nouveau
+tags: [organic, florals, whiplash, mucha, naturals]
+summary: A turn-of-the-century decorative style built on organic florals, whiplash curves and muted natural tones inspired by Mucha.
+difficulty: advanced
+stack: [css, tailwind]
+preview: art-nouveau
+images: { cover: "", gallery: [] }
+whatItIs: An 1890s-1910s ornamental style flowing with sinuous plant-like lines, framed florals and soft muted naturals.
+whereToUse: [Boutique cosmetics and tea brands, Cultural and museum sites, Elegant editorial features]
+whenNotToUse: [Fast functional SaaS dashboards, High-density information tables]
+related: [art-deco, organic-earthy, hand-drawn-sketch]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch an Art Nouveau card. Muted naturals of sage #8C9B6E, ochre #C9A14A and
+      dusty rose #C68C8C on cream #F1EAD8, a thin whiplash vine border, an arched top
+      corner, and a flowing display serif title.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full Art Nouveau hero section, Mucha poster style.
+      - Muted naturals, sage #8C9B6E, ochre #C9A14A, dusty rose #C68C8C, cream #F1EAD8, deep moss #3F4A2E
+      - Sinuous whiplash curves and intertwining vine ornament framing the content
+      - A decorative arched frame with a circular halo motif behind the focal point
+      - Flowing organic display serif headline with custom flourishes, humanist serif body
+      - Botanical line motifs in the corners and a thin curved-flourish CTA
+      - Fine inline-SVG linework with a subtle paper grain, restrained and elegant
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable Art Nouveau panel component.
+      - Props, title, subtitle, body, ctaLabel, ornament (vine | arch | halo)
+      - Tokens, sage #8C9B6E, ochre #C9A14A, dusty rose #C68C8C, cream #F1EAD8, deep moss #3F4A2E
+      - Borders, a 1px ochre whiplash frame drawn as inline SVG with rounded arch corners
+      - Shadows, none harsh, only a soft inset paper-grain wash
+      - A flowing display serif heading slot and humanist serif body slot
+      - Keep one calm cream content zone so copy stays readable
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Art Nouveau design-token system in React + Tailwind.
+      Colors, sage #8C9B6E, ochre #C9A14A, dusty rose #C68C8C, cream #F1EAD8, deep moss #3F4A2E.
+      Type scale, flowing display serif for headings, humanist serif body, generous leading at 1.25 modular ratio.
+      Spacing, 4px base with 8/16/24/40 steps; radius, large arched corners up to 120px plus 0 for frames.
+      Elevation, no blur shadows, only paper-grain washes and 1px ochre line frames.
+      Recipes, ornament tokens for vine borders, arched frames, halo circles, botanical corner motifs.
+      Accessibility, body copy on cream at 4.5:1, ornament SVG aria-hidden, curved CTAs with clear hit areas and focus outlines.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate an Art Nouveau buttons and inputs gallery.
+      Buttons, primary in deep moss #3F4A2E on cream, secondary thin ochre #C9A14A outline with curved-flourish end caps, all in flowing display serif labels.
+      Inputs, cream #F1EAD8 fields with a 1px sage #8C9B6E underline that blooms into a small vine flourish on focus.
+      Include default, hover, focus and disabled states, plus dusty rose #C68C8C validation accents.
+      Keep focus outlines visible and label text at 4.5:1 on cream.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into Art Nouveau.
+      Reuse the current pricing data and tier structure, only change presentation.
+      Wrap each tier card in a thin ochre #C9A14A whiplash frame with an arched top corner, set cream #F1EAD8 backgrounds and deep moss #3F4A2E text.
+      Use a flowing display serif for tier names and prices, mark the featured tier with a sage #8C9B6E halo motif behind the price.
+      Keep the existing CTA handlers, just give buttons curved flourishes and 4.5:1 contrast.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build an Art Nouveau login screen.
+      Center an arched-frame card on a cream #F1EAD8 page with intertwining vine borders in sage #8C9B6E and ochre #C9A14A.
+      Email and password fields with thin underline inputs that bloom a vine flourish on focus, a deep moss #3F4A2E sign-in button, and a dusty rose #C68C8C link for forgot password.
+      Flowing display serif heading, humanist serif labels, decorative ornament marked aria-hidden, focus outlines preserved.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make an Art Nouveau UI, muted naturals of sage, ochre, dusty rose and cream, whiplash vine ornament, arched frames, halo circles, and a flowing display serif, with copy kept readable at 4.5:1 on cream.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Art Nouveau with a midnight twist, keep the whiplash vines, arched frames and halo motifs but invert to deep moss #3F4A2E and near-black grounds with luminous ochre #C9A14A and dusty rose #C68C8C linework, like a stained-glass window lit from behind, while keeping body copy at 4.5:1.
+---
+
+## Origins & feel
+
+Art Nouveau bloomed from the 1890s to around 1910, championed by Alphonse Mucha, Hector Guimard and the Vienna Secession. Reacting against industrial rigidity, it celebrates nature with flowing organic lines, feeling romantic, decorative and handcrafted, like an illustrated poster come to life.
+
+## Signature traits
+
+- **Color**: muted sage, ochre, dusty rose and cream naturals.
+- **Type**: flowing organic display serifs with custom flourishes.
+- **Shape-shadow-texture**: whiplash curves, fine linework, soft grain.
+- **Motifs**: vines, flowers, female figures, arches and halo circles.
+
+## How to build it
+
+```tsx
+<section className="relative bg-[#F1EAD8] p-12 text-center text-[#3F4A2E]">
+  <svg viewBox="0 0 200 60" className="mx-auto h-16 w-64 stroke-[#8C9B6E]" fill="none" strokeWidth="2">
+    <path d="M10 50 C 40 10, 80 10, 100 30 S 160 50, 190 10" strokeLinecap="round" />
+  </svg>
+  <div className="mx-auto mt-6 max-w-md rounded-t-[120px] border border-[#C9A14A] p-8">
+    <h1 className="font-serif text-5xl italic text-[#C68C8C]">Fleur</h1>
+    <p className="mt-2 font-serif text-[#3F4A2E]">parfums et fleurs naturelles</p>
+  </div>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for cosmetics, culture and editorial brands wanting elegance.
+- Intricate ornament is time-consuming and can crowd small screens.
+- Accessibility: keep decorative SVG curves aria-hidden and ensure flowing serif copy still meets 4.5:1 on cream.
+
+## Applying it across surfaces
+- **Hero:** A Mucha-style arched frame with whiplash vines and a halo behind a flowing display-serif headline on cream.
+- **Cards:** Thin ochre line frames with one arched corner and botanical motifs tucked into the edges.
+- **Buttons & inputs:** Curved-flourish CTAs and underline fields that bloom a small vine on focus.
+- **Pricing / Auth:** Tier cards and login panels wrapped in vine borders, the featured plan haloed in sage, copy held at 4.5:1.

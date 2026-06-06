@@ -1,0 +1,168 @@
+---
+slug: categorized-faq
+title: Categorized FAQ
+pillar: sections-blocks
+category: faq-sections
+subcategory: categorized-faq
+tags: [faq, categories, tabs, pills, accessibility]
+summary: A FAQ section with category pills that switch between grouped sets of expandable questions.
+difficulty: advanced
+stack: [react, tailwind]
+preview: categorized-faq
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete FAQ section that groups questions into categories and exposes a row of tab-like pills to switch between them, showing only the selected group's expandable rows. It keeps large FAQ sets organized without forcing visitors to scroll past irrelevant topics.
+whereToUse:
+  - FAQs that naturally split into topics like billing, account, and security
+  - Help centers where visitors browse by area rather than search
+  - Larger marketing pages consolidating many question types
+whenNotToUse:
+  - When you have one short, undifferentiated list of questions
+  - When free-text search would serve visitors better than browsing by topic
+related: [accordion-faq, searchable-faq, two-column-faq]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete Categorized FAQ section in React and Tailwind. Show a row
+      of category pills above an accordion, and switching pills swaps which grouped
+      questions are shown. Use useState for the active category and open row,
+      aria-expanded buttons, rotating chevrons, and realistic placeholder Q&A.
+      Make it responsive and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained CategorizedFAQ section component in React and
+      Tailwind. Render a heading, a tablist of category pills, and an accordion of
+      expandable rows for the active category, driven by data grouped by category.
+      Implement the pills as a real tablist with role tablist, role tab,
+      aria-selected, and roundtrip arrow-key navigation, and pair each tab with a
+      tabpanel via aria-controls and aria-labelledby. Inside the panel, render rows
+      as buttons with aria-expanded controlling a region holding the answer and a
+      chevron that rotates when open. Track the active category and open id with
+      useState, support Enter and Space, add focus rings, and wrap everything in a
+      section landmark. Include placeholder copy across three categories.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive Categorized FAQ section in React and Tailwind as one
+      exported component. Above the questions, render a row of category pills that
+      act as tabs; clicking one shows that category's expandable rows. Use a data
+      structure grouped by category. Give the pills role tab inside a role tablist
+      with aria-selected, and connect each to a tabpanel. Each question row toggles
+      an answer with aria-expanded and a rotating chevron. Manage the active
+      category and the open row with useState, support keyboard navigation between
+      tabs, and include placeholder content across three categories.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready CategorizedFAQ in React with TypeScript and
+      Tailwind. Accept a typed prop { heading; categories: { id; label; items:
+      { id; question; answer }[] }[] }. Render a section with aria-labelledby, a
+      role tablist of pills with role tab and aria-selected plus arrow-key roving
+      tabindex, and a tabpanel per category linked by aria-controls and
+      aria-labelledby. Each item is a button with aria-expanded and aria-controls
+      referencing a region with role region. Manage active category and open id
+      with useState, handle empty categories and empty items, support Enter and
+      Space, ensure focus styles, and verify WCAG AA contrast. Provide placeholder
+      defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished Categorized FAQ section with Tailwind. A centered heading,
+      then a horizontally scrollable row of rounded category pills where the active
+      pill is filled and the rest are subtle, above a stack of question cards with
+      dividers and rotating chevrons. Switching pills smoothly swaps the visible
+      questions. Support dark mode with dark variants, add gentle hover and active
+      states on pills, keep it responsive with a scrollable pill row on mobile, and
+      use semantic accessible markup with a tablist and aria-expanded.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible categorized FAQ section in React and
+      Tailwind. A row of category pills switches between grouped sets of expandable
+      rows with aria-expanded buttons, rotating chevrons, and keyboard support.
+---
+
+## What it is
+
+A Categorized FAQ groups questions by topic and surfaces a row of tab-like pills so visitors can jump straight to the area they care about — billing, account, security, and so on. Selecting a pill swaps the visible accordion to that group's questions, keeping long FAQ sets organized and short on screen. Built as a proper tablist, it stays navigable by keyboard and clear to screen readers.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+const categories = [
+  { id: "billing", label: "Billing", items: [
+    { q: "When am I charged?", a: "On the same day each month, or once a year for annual plans." },
+    { q: "Can I get an invoice?", a: "Invoices are generated automatically and emailed after each payment." },
+  ]},
+  { id: "account", label: "Account", items: [
+    { q: "How do I add teammates?", a: "Invite them from Settings → Team; seats adjust automatically." },
+    { q: "Can I change my email?", a: "Update your email anytime under Settings → Profile." },
+  ]},
+  { id: "security", label: "Security", items: [
+    { q: "Is my data encrypted?", a: "Yes, in transit and at rest, with regular third-party audits." },
+    { q: "Do you support 2FA?", a: "Two-factor authentication is available to every account for free." },
+  ]},
+];
+
+export default function CategorizedFAQ() {
+  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState<number | null>(null);
+  const current = categories[active];
+
+  return (
+    <section aria-labelledby="cfaq-heading" className="mx-auto max-w-2xl px-4 py-16 sm:py-24">
+      <h2 id="cfaq-heading" className="text-center text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        Help center
+      </h2>
+      <div role="tablist" aria-label="FAQ categories" className="mt-8 flex gap-2 overflow-x-auto pb-1">
+        {categories.map((cat, i) => (
+          <button
+            key={cat.id}
+            role="tab"
+            id={`cfaq-tab-${cat.id}`}
+            aria-selected={active === i}
+            aria-controls={`cfaq-tabpanel-${cat.id}`}
+            tabIndex={active === i ? 0 : -1}
+            onClick={() => { setActive(i); setOpen(null); }}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${active === i ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"}`}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+      <div id={`cfaq-tabpanel-${current.id}`} role="tabpanel" aria-labelledby={`cfaq-tab-${current.id}`} className="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+        {current.items.map((item, i) => {
+          const isOpen = open === i;
+          return (
+            <div key={item.q}>
+              <h3>
+                <button type="button" aria-expanded={isOpen} aria-controls={`cfaq-panel-${current.id}-${i}`} id={`cfaq-button-${current.id}-${i}`} onClick={() => setOpen(isOpen ? null : i)} className="flex w-full items-center justify-between gap-4 py-4 text-left font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-white">
+                  <span>{item.q}</span>
+                  <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+              </h3>
+              <div id={`cfaq-panel-${current.id}-${i}`} role="region" aria-labelledby={`cfaq-button-${current.id}-${i}`} hidden={!isOpen} className="pb-4 text-sm text-slate-600 dark:text-slate-400">
+                {item.a}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Model the data as categories that each own their `items` array so the active group is a single index lookup and adding a topic never touches the markup.
+- Build the pills as a real `role="tablist"` with `role="tab"`, `aria-selected`, and a roving `tabIndex` (only the active tab is `0`), then link each tab to its `role="tabpanel"` via `aria-controls`/`aria-labelledby`; ideally add arrow-key navigation between tabs.
+- Reset the open row when switching categories so a previously expanded answer doesn't leak its open state onto a different group's row at the same index.
+- Gotcha: derive panel and button ids from the category id plus the item index, not the index alone — otherwise ids collide across categories and `aria-controls` points at the wrong element.
+- Make the pill row horizontally scrollable (`overflow-x-auto`) so many categories stay usable on narrow mobile screens instead of wrapping awkwardly.

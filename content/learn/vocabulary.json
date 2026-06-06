@@ -1,0 +1,947 @@
+{
+  "terms": [
+    {
+      "slug": "easing",
+      "term": "Easing",
+      "domain": "motion",
+      "definition": "The acceleration curve of an animation — ease-in, ease-out, ease-in-out, or a custom cubic-bezier. It is what makes motion feel mechanical vs natural.",
+      "example": "ease the entrance with cubic-bezier(0.16, 1, 0.3, 1) for a snappy settle",
+      "aka": [
+        "timing function",
+        "bezier"
+      ]
+    },
+    {
+      "slug": "stagger",
+      "term": "Stagger",
+      "domain": "motion",
+      "definition": "A cascading delay applied across sibling elements so they animate one after another instead of all at once.",
+      "example": "reveal the cards with a 60ms stagger",
+      "aka": [
+        "staggerChildren"
+      ]
+    },
+    {
+      "slug": "spring",
+      "term": "Spring physics",
+      "domain": "motion",
+      "definition": "Motion driven by stiffness, damping and mass rather than a fixed duration, producing natural overshoot and settle.",
+      "example": "animate with a spring (stiffness 200, damping 20) instead of a duration",
+      "aka": [
+        "physics-based"
+      ]
+    },
+    {
+      "slug": "keyframes",
+      "term": "Keyframes",
+      "domain": "motion",
+      "definition": "Named steps that define property values at points in a timeline (0%, 50%, 100%).",
+      "example": "a CSS @keyframes loop that pulses opacity from 0.4 to 1",
+      "aka": []
+    },
+    {
+      "slug": "transform-only",
+      "term": "Transform-only animation",
+      "domain": "motion",
+      "definition": "Animating transform/opacity only (translate, scale, rotate) so the GPU compositor handles it without triggering layout or paint.",
+      "example": "animate transform: translateY, never top, for 60fps",
+      "aka": [
+        "compositor-friendly",
+        "gpu"
+      ]
+    },
+    {
+      "slug": "scroll-driven",
+      "term": "Scroll-driven",
+      "domain": "motion",
+      "definition": "Animation progress tied to scroll position via useScroll / ScrollTimeline / scroll() rather than time.",
+      "example": "drive the parallax with a scroll-linked transform",
+      "aka": [
+        "scroll-linked"
+      ]
+    },
+    {
+      "slug": "in-view",
+      "term": "In-view / entrance",
+      "domain": "motion",
+      "definition": "Animate an element the first time it enters the viewport, usually only once.",
+      "example": "fade and rise on whileInView, viewport once",
+      "aka": [
+        "whileInView",
+        "reveal-on-scroll"
+      ]
+    },
+    {
+      "slug": "parallax",
+      "term": "Parallax",
+      "domain": "motion",
+      "definition": "Layers moving at different speeds relative to scroll to imply depth.",
+      "example": "the background drifts at 0.3x scroll speed for parallax",
+      "aka": []
+    },
+    {
+      "slug": "magnetic",
+      "term": "Magnetic / cursor-follow",
+      "domain": "motion",
+      "definition": "An element that translates toward the pointer within a radius, easing back on leave.",
+      "example": "make the CTA magnetic, easing toward the cursor within 40px",
+      "aka": [
+        "cursor-follow"
+      ]
+    },
+    {
+      "slug": "duration-delay",
+      "term": "Duration & delay",
+      "domain": "motion",
+      "definition": "How long an animation runs and how long it waits before starting.",
+      "example": "300ms duration, 80ms delay",
+      "aka": []
+    },
+    {
+      "slug": "orchestration",
+      "term": "Orchestration",
+      "domain": "motion",
+      "definition": "Coordinating several animations in sequence or parallel (delayChildren, staggerChildren, when).",
+      "example": "orchestrate with staggerChildren 0.06 and delayChildren 0.2",
+      "aka": [
+        "sequence"
+      ]
+    },
+    {
+      "slug": "loop",
+      "term": "Loop / infinite",
+      "domain": "motion",
+      "definition": "An animation that repeats, optionally alternating direction.",
+      "example": "an infinite alternate float loop, 6s",
+      "aka": [
+        "infinite",
+        "alternate"
+      ]
+    },
+    {
+      "slug": "css-grid",
+      "term": "CSS Grid",
+      "domain": "layout",
+      "definition": "Two-dimensional, track-based layout (rows and columns) with gaps and spanning.",
+      "example": "a 12-column responsive grid, 24px gap",
+      "aka": [
+        "12-col"
+      ]
+    },
+    {
+      "slug": "flexbox",
+      "term": "Flexbox",
+      "domain": "layout",
+      "definition": "One-dimensional layout along a main axis with alignment and wrapping.",
+      "example": "flex row, items-center, justify-between",
+      "aka": []
+    },
+    {
+      "slug": "bento",
+      "term": "Bento grid",
+      "domain": "layout",
+      "definition": "An asymmetric mosaic of varied-size tiles, like a bento box.",
+      "example": "a bento grid of mixed tile sizes, one feature tile spanning two rows",
+      "aka": []
+    },
+    {
+      "slug": "breakpoints",
+      "term": "Responsive breakpoints",
+      "domain": "layout",
+      "definition": "Width thresholds where the layout changes (sm/md/lg/xl).",
+      "example": "stack to a single column below md",
+      "aka": [
+        "sm md lg"
+      ]
+    },
+    {
+      "slug": "container-query",
+      "term": "Container query",
+      "domain": "layout",
+      "definition": "Styles that respond to a container's width instead of the viewport's.",
+      "example": "use container queries so the card adapts to its column width",
+      "aka": [
+        "cqw"
+      ]
+    },
+    {
+      "slug": "mobile-first",
+      "term": "Mobile-first",
+      "domain": "layout",
+      "definition": "Author base styles for small screens, then layer enhancements upward.",
+      "example": "mobile-first, then enhance the grid at lg",
+      "aka": []
+    },
+    {
+      "slug": "sticky",
+      "term": "Sticky / pinned",
+      "domain": "layout",
+      "definition": "An element that stays fixed within a scroll range (position: sticky).",
+      "example": "pin the visual while the text column scrolls",
+      "aka": [
+        "pinned"
+      ]
+    },
+    {
+      "slug": "aspect-ratio",
+      "term": "Aspect ratio",
+      "domain": "layout",
+      "definition": "A locked width-to-height proportion for media or frames.",
+      "example": "keep the media at 16/9 aspect-ratio",
+      "aka": []
+    },
+    {
+      "slug": "whitespace",
+      "term": "Whitespace",
+      "domain": "layout",
+      "definition": "Intentional empty space that gives content room to breathe and creates focus.",
+      "example": "generous whitespace around a single headline",
+      "aka": [
+        "negative space"
+      ]
+    },
+    {
+      "slug": "split-screen",
+      "term": "Split-screen",
+      "domain": "layout",
+      "definition": "Two equal panes side by side, often copy and media.",
+      "example": "split-screen hero, copy left, product image right",
+      "aka": []
+    },
+    {
+      "slug": "z-index",
+      "term": "Z-index / stacking",
+      "domain": "layout",
+      "definition": "The layering order of overlapping elements.",
+      "example": "raise the dialog above the backdrop with z-index",
+      "aka": [
+        "stacking context"
+      ]
+    },
+    {
+      "slug": "glassmorphism",
+      "term": "Glassmorphism",
+      "domain": "style",
+      "definition": "Frosted translucency: a semi-transparent fill plus backdrop-blur and a thin light border over a colorful backdrop.",
+      "example": "a glass card: bg-white/10, backdrop-blur-xl, white/20 border",
+      "aka": [
+        "frosted glass"
+      ]
+    },
+    {
+      "slug": "neumorphism",
+      "term": "Neumorphism",
+      "domain": "style",
+      "definition": "Soft UI where elements share the background color and gain shape from paired inner and outer shadows.",
+      "example": "a neumorphic button with a soft inset and outer drop shadow",
+      "aka": [
+        "soft UI"
+      ]
+    },
+    {
+      "slug": "neo-brutalism",
+      "term": "Neo-brutalism",
+      "domain": "style",
+      "definition": "Hard edges, thick black borders, flat offset shadows and loud color blocks.",
+      "example": "neo-brutalist card: 3px black border, 6px hard offset shadow",
+      "aka": [
+        "brutalist"
+      ]
+    },
+    {
+      "slug": "minimalism",
+      "term": "Minimalism / Swiss",
+      "domain": "style",
+      "definition": "Restraint, grid discipline, type-led composition and abundant whitespace.",
+      "example": "swiss-minimal: mono palette, strong grid, type-led",
+      "aka": [
+        "swiss"
+      ]
+    },
+    {
+      "slug": "aurora",
+      "term": "Aurora / mesh gradient",
+      "domain": "style",
+      "definition": "A multi-point blurred color blend resembling an aurora or fluid mesh.",
+      "example": "an aurora mesh-gradient background, indigo to fuchsia",
+      "aka": [
+        "mesh gradient"
+      ]
+    },
+    {
+      "slug": "elevation",
+      "term": "Elevation / depth",
+      "domain": "style",
+      "definition": "Perceived height conveyed through layered, soft shadows.",
+      "example": "raise the card to elevation-2 on hover",
+      "aka": [
+        "depth"
+      ]
+    },
+    {
+      "slug": "visual-hierarchy",
+      "term": "Visual hierarchy",
+      "domain": "style",
+      "definition": "Directing attention through size, weight, color and spacing contrast.",
+      "example": "strong hierarchy: one bold headline, muted subcopy, single accent CTA",
+      "aka": []
+    },
+    {
+      "slug": "retro",
+      "term": "Retro (Y2K / vaporwave)",
+      "domain": "style",
+      "definition": "Nostalgic aesthetics — neon, chrome, glossy gradients, pixel and CRT motifs.",
+      "example": "a y2k look: chrome type and glossy gradients",
+      "aka": [
+        "vaporwave",
+        "y2k"
+      ]
+    },
+    {
+      "slug": "monochrome",
+      "term": "Monochrome",
+      "domain": "style",
+      "definition": "A single-hue or grayscale palette for a calm, unified feel.",
+      "example": "a monochrome slate palette with one accent",
+      "aka": []
+    },
+    {
+      "slug": "oklch",
+      "term": "OKLCH / HSL",
+      "domain": "color-effects",
+      "definition": "Color models for authoring; OKLCH keeps perceived lightness even across hues, unlike HSL.",
+      "example": "define color tokens in OKLCH for even contrast across the scale",
+      "aka": [
+        "hsl"
+      ]
+    },
+    {
+      "slug": "contrast-ratio",
+      "term": "Contrast ratio",
+      "domain": "color-effects",
+      "definition": "The luminance difference between fg and bg; WCAG AA needs 4.5:1 for body text.",
+      "example": "ensure at least 4.5:1 contrast for body text",
+      "aka": [
+        "wcag"
+      ]
+    },
+    {
+      "slug": "gradient",
+      "term": "Gradient (linear/radial/conic)",
+      "domain": "color-effects",
+      "definition": "A smooth color transition by direction (linear), center (radial) or angle (conic).",
+      "example": "a conic-gradient border that rotates via an animated angle",
+      "aka": []
+    },
+    {
+      "slug": "glow-neon",
+      "term": "Glow / neon",
+      "domain": "color-effects",
+      "definition": "A luminous bloom created with colored blur or stacked colored box-shadows.",
+      "example": "a neon glow using two layered colored box-shadows",
+      "aka": []
+    },
+    {
+      "slug": "grain",
+      "term": "Noise / grain",
+      "domain": "color-effects",
+      "definition": "A subtle texture overlay that adds tactility and hides gradient banding.",
+      "example": "a faint film-grain overlay at 6% opacity",
+      "aka": [
+        "noise"
+      ]
+    },
+    {
+      "slug": "blend-mode",
+      "term": "Blend mode",
+      "domain": "color-effects",
+      "definition": "How a layer composites with what's beneath it (multiply, screen, overlay, difference).",
+      "example": "mix-blend-mode: overlay on the gradient layer",
+      "aka": []
+    },
+    {
+      "slug": "backdrop-filter",
+      "term": "Backdrop-filter",
+      "domain": "color-effects",
+      "definition": "A filter applied to the content behind an element — blur, saturate, brightness.",
+      "example": "backdrop-blur plus backdrop-saturate on the sticky navbar",
+      "aka": []
+    },
+    {
+      "slug": "vignette",
+      "term": "Vignette / mask",
+      "domain": "color-effects",
+      "definition": "Darkened or faded edges (often a radial mask) that focus attention centrally.",
+      "example": "a soft radial vignette mask at the edges",
+      "aka": [
+        "mask"
+      ]
+    },
+    {
+      "slug": "tokens",
+      "term": "Color tokens / theming",
+      "domain": "color-effects",
+      "definition": "Named, themeable color variables instead of hard-coded hexes.",
+      "example": "semantic tokens --bg, --fg, --accent with dark-mode overrides",
+      "aka": [
+        "design tokens"
+      ]
+    },
+    {
+      "slug": "spotlight",
+      "term": "Spotlight",
+      "domain": "color-effects",
+      "definition": "A radial highlight that follows the cursor to reveal or emphasize.",
+      "example": "a spotlight glow that follows the pointer over the card",
+      "aka": []
+    },
+    {
+      "slug": "type-scale",
+      "term": "Type scale",
+      "domain": "typography",
+      "definition": "A ratio-based set of font sizes (e.g. 1.25 major third) for consistent hierarchy.",
+      "example": "a 1.25 modular type scale",
+      "aka": [
+        "modular scale"
+      ]
+    },
+    {
+      "slug": "variable-font",
+      "term": "Variable font",
+      "domain": "typography",
+      "definition": "A single font file with adjustable axes (weight, width, slant) you can even animate.",
+      "example": "a variable font, animating the weight axis on hover",
+      "aka": []
+    },
+    {
+      "slug": "tracking",
+      "term": "Tracking / letter-spacing",
+      "domain": "typography",
+      "definition": "Uniform horizontal spacing between letters.",
+      "example": "tighten tracking to -0.02em on the display heading",
+      "aka": [
+        "letter-spacing"
+      ]
+    },
+    {
+      "slug": "leading",
+      "term": "Leading / line-height",
+      "domain": "typography",
+      "definition": "Vertical spacing between lines of text.",
+      "example": "leading-relaxed (1.6) for body copy",
+      "aka": [
+        "line-height"
+      ]
+    },
+    {
+      "slug": "text-balance",
+      "term": "Text wrap balance",
+      "domain": "typography",
+      "definition": "Evenly distributing words across wrapped lines (text-wrap: balance/pretty).",
+      "example": "balance the headline wrap so lines are even",
+      "aka": []
+    },
+    {
+      "slug": "font-pairing",
+      "term": "Font pairing",
+      "domain": "typography",
+      "definition": "Combining a display face with a readable body face that complement each other.",
+      "example": "pair a grotesk display with a humanist sans body",
+      "aka": []
+    },
+    {
+      "slug": "fluid-type",
+      "term": "Fluid type / clamp",
+      "domain": "typography",
+      "definition": "Viewport-responsive font sizing using clamp() between a min and max.",
+      "example": "a fluid headline: clamp(2rem, 5vw, 4rem)",
+      "aka": []
+    },
+    {
+      "slug": "text-effects",
+      "term": "Gradient / outline text",
+      "domain": "typography",
+      "definition": "Text filled with a clipped gradient, or rendered as outline/stroke only.",
+      "example": "gradient-clip the headline and use outline-only for the subhead",
+      "aka": []
+    },
+    {
+      "slug": "measure",
+      "term": "Measure / line length",
+      "domain": "typography",
+      "definition": "Characters per line; 45-75 reads best.",
+      "example": "cap the measure at about 65ch",
+      "aka": [
+        "line length"
+      ]
+    },
+    {
+      "slug": "reduced-motion",
+      "term": "prefers-reduced-motion",
+      "domain": "accessibility",
+      "definition": "A media query to disable or soften animation for motion-sensitive users.",
+      "example": "guard all animation behind prefers-reduced-motion: no-preference",
+      "aka": []
+    },
+    {
+      "slug": "semantic-html",
+      "term": "Semantic HTML / landmarks",
+      "domain": "accessibility",
+      "definition": "Using meaningful elements (header, nav, main, section, footer) and a single h1.",
+      "example": "use semantic landmarks and exactly one h1",
+      "aka": [
+        "landmarks"
+      ]
+    },
+    {
+      "slug": "aria",
+      "term": "ARIA roles & states",
+      "domain": "accessibility",
+      "definition": "Attributes that convey widget semantics to assistive tech (role, aria-expanded, aria-controls).",
+      "example": "aria-expanded and aria-controls on the accordion trigger",
+      "aka": []
+    },
+    {
+      "slug": "focus",
+      "term": "Focus management",
+      "domain": "accessibility",
+      "definition": "Visible focus rings, logical order, and trapping/restoring focus in overlays.",
+      "example": "trap focus in the dialog and restore it on close",
+      "aka": [
+        "focus-visible"
+      ]
+    },
+    {
+      "slug": "keyboard",
+      "term": "Keyboard navigation",
+      "domain": "accessibility",
+      "definition": "Full operability without a mouse — Tab, Enter, Space, Esc, arrow keys.",
+      "example": "make the tabs operable with arrow keys",
+      "aka": []
+    },
+    {
+      "slug": "alt-text",
+      "term": "Alt text",
+      "domain": "accessibility",
+      "definition": "A concise text alternative describing an image's purpose.",
+      "example": "meaningful alt text on the cover image",
+      "aka": []
+    },
+    {
+      "slug": "color-independence",
+      "term": "Color independence",
+      "domain": "accessibility",
+      "definition": "Never convey meaning by color alone; pair it with text or an icon.",
+      "example": "pair the status color with an icon and label",
+      "aka": []
+    },
+    {
+      "slug": "visually-hidden",
+      "term": "Visually-hidden",
+      "domain": "accessibility",
+      "definition": "Off-screen text that remains available to screen readers.",
+      "example": "a visually-hidden label for the icon-only button",
+      "aka": [
+        "sr-only"
+      ]
+    },
+    {
+      "slug": "touch-target",
+      "term": "Touch target",
+      "domain": "accessibility",
+      "definition": "A minimum ~44px interactive hit area for fingers.",
+      "example": "44px minimum touch targets",
+      "aka": []
+    },
+    {
+      "slug": "live-region",
+      "term": "Live region",
+      "domain": "accessibility",
+      "definition": "An aria-live area that announces dynamic updates politely or assertively.",
+      "example": "aria-live polite on the toast container",
+      "aka": []
+    },
+    {
+      "slug": "rsc",
+      "term": "Server vs Client Components",
+      "domain": "tech",
+      "definition": "React Server Components render on the server; add 'use client' only where you need state, effects or browser APIs.",
+      "example": "keep it a client component since it uses state",
+      "aka": [
+        "use client"
+      ]
+    },
+    {
+      "slug": "tailwind",
+      "term": "Tailwind utilities",
+      "domain": "tech",
+      "definition": "Composing styles from atomic utility classes rather than writing custom CSS.",
+      "example": "style with Tailwind utilities, no custom CSS file",
+      "aka": []
+    },
+    {
+      "slug": "framer-motion",
+      "term": "framer-motion (motion)",
+      "domain": "tech",
+      "definition": "A React animation library with motion components, variants, AnimatePresence and useScroll.",
+      "example": "use framer-motion variants and AnimatePresence",
+      "aka": [
+        "motion"
+      ]
+    },
+    {
+      "slug": "ts-props",
+      "term": "TypeScript props interface",
+      "domain": "tech",
+      "definition": "A typed contract for a component's inputs, with sensible defaults.",
+      "example": "a typed Props interface with sensible defaults",
+      "aka": []
+    },
+    {
+      "slug": "css-vars",
+      "term": "CSS custom properties",
+      "domain": "tech",
+      "definition": "Runtime CSS variables, settable per element and animatable via @property.",
+      "example": "expose --angle as a CSS variable and animate it",
+      "aka": [
+        "css variables"
+      ]
+    },
+    {
+      "slug": "single-file",
+      "term": "Single-file component",
+      "domain": "tech",
+      "definition": "A self-contained, copy-paste-ready component in one file.",
+      "example": "deliver one self-contained .tsx file",
+      "aka": []
+    },
+    {
+      "slug": "headless",
+      "term": "Composition / headless",
+      "domain": "tech",
+      "definition": "Separating behavior from styling (headless logic, compound components, slots).",
+      "example": "headless behavior with a thin styled wrapper",
+      "aka": [
+        "compound components"
+      ]
+    },
+    {
+      "slug": "rendering",
+      "term": "SSR / SSG / ISR",
+      "domain": "tech",
+      "definition": "When HTML is produced — per request, at build, or revalidated.",
+      "example": "statically generate it (SSG) with no client data fetch",
+      "aka": []
+    },
+    {
+      "slug": "intersection-observer",
+      "term": "IntersectionObserver",
+      "domain": "tech",
+      "definition": "A browser API to detect when elements enter the viewport without scroll handlers.",
+      "example": "reveal via IntersectionObserver and unobserve after the first time",
+      "aka": []
+    },
+    {
+      "slug": "production-ready",
+      "term": "Production-ready",
+      "domain": "quality",
+      "definition": "Robust, typed, accessible code that handles real-world states, not a happy-path sketch.",
+      "example": "production-ready: TypeScript, a11y, loading and empty states",
+      "aka": []
+    },
+    {
+      "slug": "responsive",
+      "term": "Responsive",
+      "domain": "quality",
+      "definition": "Adapts cleanly across screen sizes from small phones up.",
+      "example": "fully responsive from 320px upward",
+      "aka": []
+    },
+    {
+      "slug": "edge-cases",
+      "term": "Edge cases / empty states",
+      "domain": "quality",
+      "definition": "Explicitly handling no-data, loading, errors and overflowing content.",
+      "example": "handle empty, loading and long-content states",
+      "aka": []
+    },
+    {
+      "slug": "performance",
+      "term": "Performance budget",
+      "domain": "quality",
+      "definition": "Constraints that keep it fast — no layout thrash, lazy-load, minimal JS.",
+      "example": "no layout thrash and lazy-load anything below the fold",
+      "aka": []
+    },
+    {
+      "slug": "dark-mode",
+      "term": "Dark mode",
+      "domain": "quality",
+      "definition": "A class- or media-based dark theme with proper token overrides.",
+      "example": "class-based dark mode with .dark overrides",
+      "aka": []
+    },
+    {
+      "slug": "self-contained",
+      "term": "Self-contained",
+      "domain": "quality",
+      "definition": "No external assets or dependencies beyond those explicitly allowed.",
+      "example": "no external images; use inline SVG and CSS gradients",
+      "aka": []
+    },
+    {
+      "slug": "placeholder",
+      "term": "Realistic placeholder content",
+      "domain": "quality",
+      "definition": "Believable copy and data rather than lorem ipsum, so layout reads true.",
+      "example": "realistic placeholder copy, not lorem ipsum",
+      "aka": []
+    },
+    {
+      "slug": "rationale",
+      "term": "Ask for rationale",
+      "domain": "quality",
+      "definition": "Requesting a short explanation of key decisions to learn from the output.",
+      "example": "briefly explain the key design and a11y decisions",
+      "aka": []
+    },
+    {
+      "slug": "constraints-first",
+      "term": "Constraints first",
+      "domain": "quality",
+      "definition": "Stating hard limits up front so the model does not wander.",
+      "example": "constraints: Tailwind only, under 100 lines, no new dependencies",
+      "aka": []
+    },
+    {
+      "slug": "shared-layout",
+      "term": "Shared-layout / FLIP",
+      "domain": "motion",
+      "definition": "Animating an element smoothly between two positions/sizes by measuring first/last and inverting (framer-motion layout / layoutId).",
+      "example": "animate the active tab indicator with a shared layoutId",
+      "aka": [
+        "layout animation"
+      ]
+    },
+    {
+      "slug": "exit-animation",
+      "term": "Exit animation",
+      "domain": "motion",
+      "definition": "Animating an element out before it unmounts, which React cannot do alone — needs AnimatePresence or similar.",
+      "example": "fade and scale the modal out via AnimatePresence before it unmounts",
+      "aka": []
+    },
+    {
+      "slug": "above-the-fold",
+      "term": "Above the fold",
+      "domain": "layout",
+      "definition": "The content visible without scrolling; what must communicate value and load first.",
+      "example": "keep the value prop and primary CTA above the fold",
+      "aka": []
+    },
+    {
+      "slug": "reading-pattern",
+      "term": "Z / F reading pattern",
+      "domain": "layout",
+      "definition": "How eyes scan a page (Z for sparse marketing, F for text-dense); arrange emphasis along it.",
+      "example": "lay the hero out along a Z pattern, CTA at the bottom-right",
+      "aka": [
+        "z-pattern",
+        "f-pattern"
+      ]
+    },
+    {
+      "slug": "color-ramp",
+      "term": "Color ramp / scale",
+      "domain": "color-effects",
+      "definition": "A numbered lightness scale per hue (50–950) so you pick steps, not arbitrary hexes.",
+      "example": "use a 50 to 950 color ramp; surfaces at 50/900, text at 700/100",
+      "aka": [
+        "50-950"
+      ]
+    },
+    {
+      "slug": "hanging-punctuation",
+      "term": "Optical alignment",
+      "domain": "typography",
+      "definition": "Nudging punctuation/bullets outside the text box so edges read as straight.",
+      "example": "optically align the quote marks outside the margin",
+      "aka": []
+    },
+    {
+      "slug": "ui-states",
+      "term": "Hover / focus / active / disabled",
+      "domain": "interaction",
+      "definition": "The interactive states every control needs designed, not just the default look.",
+      "example": "design hover, focus-visible, active and disabled states for the button",
+      "aka": [
+        "states"
+      ]
+    },
+    {
+      "slug": "optimistic-ui",
+      "term": "Optimistic UI",
+      "domain": "interaction",
+      "definition": "Updating the UI immediately on an action and rolling back if the server rejects it, so it feels instant.",
+      "example": "optimistically add the item, reconcile or roll back on the server response",
+      "aka": []
+    },
+    {
+      "slug": "drag-and-drop",
+      "term": "Drag and drop",
+      "domain": "interaction",
+      "definition": "Pointer-driven reordering/moving with a drag handle, drop targets and a drag preview.",
+      "example": "drag-to-reorder the list with a handle, keyboard-accessible fallback",
+      "aka": []
+    },
+    {
+      "slug": "gestures",
+      "term": "Touch gestures",
+      "domain": "interaction",
+      "definition": "Swipe, pinch, long-press and drag interactions for touch devices.",
+      "example": "swipe-to-dismiss the card, with a velocity threshold",
+      "aka": [
+        "swipe",
+        "pinch"
+      ]
+    },
+    {
+      "slug": "keyboard-shortcuts",
+      "term": "Keyboard shortcuts",
+      "domain": "interaction",
+      "definition": "Accelerators for power users (cmd-K palette, j/k navigation) with a discoverable hint.",
+      "example": "a cmd-K command palette plus a visible shortcut hint",
+      "aka": []
+    },
+    {
+      "slug": "inline-edit",
+      "term": "Inline editing",
+      "domain": "interaction",
+      "definition": "Editing a value in place (click to edit) instead of a separate form/modal.",
+      "example": "click-to-edit the title inline, Enter to save, Esc to cancel",
+      "aka": []
+    },
+    {
+      "slug": "infinite-scroll",
+      "term": "Infinite scroll vs pagination",
+      "domain": "interaction",
+      "definition": "Loading more on scroll vs paged navigation; the trade-off for findability and footers.",
+      "example": "paginate the results (infinite scroll buries the footer)",
+      "aka": []
+    },
+    {
+      "slug": "affordance",
+      "term": "Affordance",
+      "domain": "interaction",
+      "definition": "Visual cues that signal how something can be used (a raised button looks pressable).",
+      "example": "give the drop zone a dashed border affordance",
+      "aka": []
+    },
+    {
+      "slug": "perceived-performance",
+      "term": "Perceived performance",
+      "domain": "interaction",
+      "definition": "Making things feel fast with instant feedback, skeletons and optimistic updates even when work is slow.",
+      "example": "show a skeleton instantly so it feels fast while data loads",
+      "aka": []
+    },
+    {
+      "slug": "microcopy",
+      "term": "Microcopy",
+      "domain": "content",
+      "definition": "The tiny functional text — buttons, hints, errors, empty states — that guides and reassures.",
+      "example": "write microcopy for the empty state that suggests the next action",
+      "aka": []
+    },
+    {
+      "slug": "empty-state",
+      "term": "Empty state",
+      "domain": "content",
+      "definition": "What a zero-data view shows: an explanation plus a clear first action, not a blank box.",
+      "example": "design an empty state with an illustration and a Create button",
+      "aka": []
+    },
+    {
+      "slug": "error-state",
+      "term": "Error state",
+      "domain": "content",
+      "definition": "A human, specific error message that says what happened and how to recover.",
+      "example": "show a recoverable error state with a retry action, not a stack trace",
+      "aka": []
+    },
+    {
+      "slug": "progressive-disclosure",
+      "term": "Progressive disclosure",
+      "domain": "content",
+      "definition": "Revealing complexity gradually (advanced options behind a toggle) so the default stays simple.",
+      "example": "hide advanced settings behind a progressive-disclosure toggle",
+      "aka": []
+    },
+    {
+      "slug": "cta-clarity",
+      "term": "Actionable CTA labels",
+      "domain": "content",
+      "definition": "Buttons that name the action and outcome (Start free trial) instead of vague verbs (Submit).",
+      "example": "label the CTA Start free trial, not Submit",
+      "aka": []
+    },
+    {
+      "slug": "label-vs-placeholder",
+      "term": "Label vs placeholder",
+      "domain": "content",
+      "definition": "A persistent visible label for every field; placeholders are hints, never the only label.",
+      "example": "use a persistent label, not a placeholder, for every field",
+      "aka": []
+    },
+    {
+      "slug": "content-hierarchy",
+      "term": "Content hierarchy",
+      "domain": "content",
+      "definition": "Ordering and weighting content by importance so the eye lands on the right thing first.",
+      "example": "lead with the benefit, then features, then proof",
+      "aka": []
+    },
+    {
+      "slug": "scannability",
+      "term": "Scannability",
+      "domain": "content",
+      "definition": "Structuring text so it can be skimmed — short paragraphs, headings, lists, bolding.",
+      "example": "make it scannable: short paragraphs, descriptive subheads, key terms bolded",
+      "aka": []
+    },
+    {
+      "slug": "suspense-boundary",
+      "term": "Suspense boundary",
+      "domain": "tech",
+      "definition": "A <Suspense> wrapper with a fallback that lets part of the tree stream while data loads.",
+      "example": "wrap the slow widget in a Suspense boundary with a skeleton fallback",
+      "aka": []
+    },
+    {
+      "slug": "progressive-enhancement",
+      "term": "Progressive enhancement",
+      "domain": "tech",
+      "definition": "Start with working HTML/CSS, layer JS on top, so the core works without JS.",
+      "example": "progressively enhance the form so it submits without JS",
+      "aka": []
+    },
+    {
+      "slug": "graceful-degradation",
+      "term": "Graceful degradation",
+      "domain": "quality",
+      "definition": "Falling back sensibly when a feature is unsupported instead of breaking.",
+      "example": "if backdrop-filter is unsupported, fall back to a solid surface",
+      "aka": []
+    },
+    {
+      "slug": "i18n-ready",
+      "term": "Internationalization-ready",
+      "domain": "quality",
+      "definition": "Building so text length, direction (RTL) and locale formats can change without breaking layout.",
+      "example": "i18n-ready: no fixed widths on text, mirror for RTL",
+      "aka": [
+        "rtl"
+      ]
+    }
+  ]
+}

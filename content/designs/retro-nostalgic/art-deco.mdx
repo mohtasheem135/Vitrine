@@ -1,0 +1,126 @@
+---
+slug: art-deco
+title: "Art Deco"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: art-deco
+tags: [gold, geometric, symmetry, luxury, gatsby]
+summary: A 1920s luxury style built on gold and black symmetry, zigzags, sunbursts and bold geometric ornament.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: art-deco
+images: { cover: "", gallery: [] }
+whatItIs: A Roaring-Twenties decorative style expressing glamour through symmetrical geometry, gilded ornament and elegant high-contrast type.
+whereToUse: [Luxury hotel and event sites, Premium spirits or jewelry pages, Theatre and gala invitations]
+whenNotToUse: [Casual playful childrens products, Utilitarian admin dashboards]
+related: [bauhaus, dark-luxury, geometric]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch an Art Deco card in black #0E0E0E and gold #C9A24B with a small
+      symmetrical sunburst, stepped zigzag border, an elegant high-contrast serif
+      heading, and thin gold rule lines for a Gatsby gala feel.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Art Deco hero section in React and Tailwind. Use a black
+      #0E0E0E background with gold #C9A24B ornament and ivory #F3ECD8 text, with
+      strong vertical symmetry around a central axis. Place a radiating sunburst
+      or fan motif behind an elegant high-contrast display serif headline
+      (Didot / Broadway feel), frame it with stepped zigzag and chevron borders,
+      and add thin gold dividing rules plus a bordered gold CTA with caps tracking.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable ArtDecoPanel component in React and Tailwind. Props for
+      title, label, and ornament toggle. Tokens: black #0E0E0E, gold #C9A24B,
+      ivory #F3ECD8, deep emerald #11463A. Use a 1px gold border with stepped
+      chevron corners, a subtle gold gradient sheen, and a symmetric layout. A
+      high-contrast serif headline with letter-spaced caps labels and a sunburst
+      or fan ornament behind the title; keep elevation flat with thin gold rules.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production design-token system for the Art Deco style in React
+      and Tailwind. Colors: black #0E0E0E, gold #C9A24B, ivory #F3ECD8, deep
+      emerald #11463A. Type: a high-contrast display serif (Didot / Broadway feel)
+      with letter-spaced caps labels, scale 12, 16, 24, 40, 64. Spacing on a 4px
+      base, radius 0 with stepped chevron corners, elevation as thin gold rules
+      and a restrained gold sheen. Provide recipes for hero, panel, bordered gold
+      button, and input plus sunburst and fan ornament helpers. A11y: gold on
+      black at 4.5:1 for body text, ornament kept aria-hidden, clear focus outlines.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate an Art Deco buttons and inputs gallery. Bordered gold #C9A24B
+      buttons on black #0E0E0E with stepped chevron corners, ivory #F3ECD8
+      letter-spaced caps labels, and a subtle gold sheen on hover. Inputs with
+      thin gold underline rules, caps labels, and a gold focus glow. Show
+      default, hover, focus, and disabled states with symmetric framing.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into the Art Deco
+      style. Keep current tiers and data, but switch to a black #0E0E0E
+      background with gold #C9A24B borders, stepped chevron corners, and a
+      sunburst behind the recommended tier. Use a high-contrast serif heading,
+      letter-spaced caps plan labels, thin gold dividing rules, and bordered gold
+      CTAs. Reuse our Tailwind tokens and keep the layout symmetric.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the Art Deco style. A black #0E0E0E
+      background with a symmetric gold #C9A24B framed card, a small sunburst
+      ornament, and an ivory #F3ECD8 serif heading. Email and password inputs use
+      thin gold underline rules with caps labels, and the sign-in button is a
+      bordered gold block with letter-spaced caps and a subtle sheen.
+  - tool: generic
+    variant: minimal
+    body: |
+      Design an Art Deco section. Black and gold with ivory text, strong vertical
+      symmetry, a sunburst or fan ornament, stepped chevron and zigzag borders, a
+      high-contrast serif heading, and thin gold dividing rules.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Art Deco with an emerald-and-platinum twist. Keep the symmetry,
+      sunbursts, and stepped chevrons, but trade black-and-gold for a deep
+      emerald #0B3D2E ground with platinum #D6DCE0 ornament and a single gold
+      #C9A24B accent line, for a cooler jewel-box feel.
+---
+
+## Origins & feel
+
+Art Deco rose in the 1920s and 1930s, debuting at the 1925 Paris Exposition and defining the glamour of skyscrapers, ocean liners and Gatsby-era nightlife. It feels opulent, confident and modern, expressing machine-age luxury through disciplined symmetry and gilded geometry.
+
+## Signature traits
+
+- **Color**: black and gold with ivory and jewel accents like emerald.
+- **Type**: high-contrast display serifs and letter-spaced caps.
+- **Shape-shadow-texture**: stepped chevrons, zigzags, thin gold rules.
+- **Motifs**: sunbursts, fans, fountains and symmetric geometric ornament.
+
+## How to build it
+
+```tsx
+<section className="relative bg-[#0E0E0E] p-12 text-center text-[#C9A24B]">
+  <div className="mx-auto h-px w-40 bg-[#C9A24B]" />
+  <div className="mx-auto mt-4 h-32 w-32 [background:conic-gradient(from_0deg,#C9A24B_0_8deg,transparent_8deg_30deg)] [mask-image:radial-gradient(circle,#000_60%,transparent_61%)]" />
+  <h1 className="mt-4 font-serif text-5xl font-bold tracking-[0.2em]">GATSBY</h1>
+  <button className="mt-6 border border-[#C9A24B] px-8 py-3 uppercase tracking-[0.3em]">Enter</button>
+  <div className="mx-auto mt-6 h-px w-40 bg-[#C9A24B]" />
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for luxury, events and premium hospitality brands.
+- Heavy ornament can feel dated or stiff if symmetry is too rigid.
+- Accessibility: thin gold on black often fails contrast for small text, so enlarge type or deepen the background and keep ornament aria-hidden.
+
+## Applying it across surfaces
+- **Hero:** A symmetric serif headline over a radiating sunburst, framed by stepped chevron borders and thin gold rules.
+- **Cards:** Gold-bordered panels with stepped chevron corners, a subtle gold sheen, and caps labels on black.
+- **Buttons & inputs:** Bordered gold buttons with letter-spaced caps and inputs marked by thin gold underline rules.
+- **Pricing / Auth:** Pricing tiers gain a sunburst on the recommended plan, login uses a symmetric gold-framed card with underline fields.

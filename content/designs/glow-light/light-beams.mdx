@@ -1,0 +1,72 @@
+---
+slug: light-beams
+title: Light Beams / God Rays
+pillar: visual-effects
+category: glow-light
+subcategory: light-beams
+tags: [linear-gradient, god-rays, beams, atmosphere, dark-ui]
+summary: Angled, blurred linear-gradient strips fan out from a light source to mimic volumetric god rays over a dark scene.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+whatItIs: Several skewed, semi-transparent linear-gradient strips radiating from a common point, softened with filter blur, to suggest shafts of light cutting through atmosphere.
+preview: light-beams
+whereToUse:
+  - Atmospheric dark hero backdrops and splash screens
+  - Behind a centered logo or headline to imply a light source
+  - Event or launch pages wanting a dramatic, lit mood
+whenNotToUse:
+  - Behind dense text where the bright strips reduce reading contrast
+  - On bright pages where low-opacity beams disappear entirely
+related: [spotlight-beam, lens-flare, aurora-background]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      provider: claude style: minimal body: | Give me CSS for angled god-ray beams using skewed linear-gradient strips over a dark background.
+  - tool: claude
+    variant: detailed
+    body: |
+      provider: claude style: detailed body: | Build a dark hero with light-beams fanning from the top center. Use several thin linear-gradient strips at different rotations, low opacity white-to-transparent, softened with filter blur, masked to fade at the bottom. Provide CSS and the markup, with the beams behind the content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      provider: chatgpt style: detailed body: | Write a reusable .god-rays layer using repeating-linear-gradient or stacked linear-gradient strips, rotated via transform, with a radial mask-image to fade the ends. Give exact gradient stops, rotation angles and blur values plus the HTML.
+  - tool: gemini
+    variant: production
+    body: |
+      provider: gemini style: production body: | Production light-beams background. Keep beams aria-hidden and pointer-events none, hold opacity low so overlaid text keeps 4.5:1 contrast, and note that filter:blur on large rotated layers is GPU-heavy so prefer a pre-blurred soft gradient. Provide CSS and notes.
+  - tool: v0
+    variant: detailed
+    body: |
+      provider: v0 style: detailed body: | Create a showcase hero with cool blue god-rays fanning from the top, a headline in front, and a variant where the beams slowly sway via a subtle keyframe rotation.
+  - tool: generic
+    variant: minimal
+    body: |
+      provider: generic style: minimal body: | Make god-ray light beams over a dark background with angled linear-gradient strips.
+---
+
+## How it works
+
+God rays are just shafts of light implied by contrast. Each beam is a narrow `linear-gradient` strip — bright at the source, fading to transparent — rotated to a slightly different angle so they fan out from one point. A `filter: blur()` softens hard edges into volumetric light, and a `mask-image` fades the far ends so they dissolve into the dark.
+
+## Build it
+
+```css
+.god-rays {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(8deg,  transparent 48%, rgba(255,255,255,.08) 50%, transparent 52%),
+    linear-gradient(-4deg, transparent 47%, rgba(255,255,255,.06) 50%, transparent 53%),
+    linear-gradient(16deg, transparent 49%, rgba(180,220,255,.07) 50%, transparent 51%);
+  filter: blur(6px);
+  mask-image: radial-gradient(circle at 50% 0%, #000 30%, transparent 80%);
+}
+```
+
+## Tips & gotchas
+
+- Mark the layer `aria-hidden` and `pointer-events: none`; it is decoration, not content.
+- Keep opacities low (under ~0.1) so headlines layered in front still pass 4.5:1 contrast.
+- Blurring large rotated gradient layers is GPU-heavy — a single soft pre-blurred gradient often performs better than many sharp strips.

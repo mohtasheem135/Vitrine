@@ -1,0 +1,109 @@
+---
+slug: compound-components
+title: Compound Components
+pillar: frontend-architecture
+category: component-architecture
+subcategory: compound-components
+tags: [architecture, react, composition, context, api-design]
+summary: A component API where related parts (Tabs, Tab, Panel) share implicit state via context, giving consumers flexible, readable markup.
+difficulty: advanced
+stack: [react, typescript]
+preview: compound-components
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern where a parent component exposes child sub-components that communicate through shared context, so the consumer composes the UI declaratively without prop-drilling.
+whereToUse:
+  - Flexible UI primitives (Tabs, Accordion, Select, Menu)
+  - Design systems where layout varies per usage
+  - Replacing big config-object props with JSX composition
+whenNotToUse:
+  - Trivial components with no shared state
+  - When a simple props API is clearer for consumers
+related: [atomic-design, accordion, command-palette]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the compound component pattern in React and implement <Tabs>,
+      <Tabs.List>, <Tabs.Tab>, <Tabs.Panel> sharing state via context, with a
+      typed API. Show example usage.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a compound Tabs component in React + TypeScript:
+      - A TabsContext holds the active value + setter.
+      - Tabs (provider, controlled/uncontrolled), Tabs.List, Tabs.Tab (sets active
+        on click, aria-selected), Tabs.Panel (renders when active).
+      - Attach subcomponents as static properties (Tabs.List = List).
+      - Strongly type the context and guard against use outside the provider.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide + implementation for compound components in React +
+      TypeScript using Tabs as the example: controlled/uncontrolled support,
+      full WAI-ARIA tabs keyboard interaction (arrow keys, Home/End), context with a
+      helpful error when used outside the provider, and notes on when to prefer this
+      over a render-prop or a flat props API. Include tests outline.
+---
+
+## The analogy
+
+Think of the native HTML `<select>` and `<option>`. An `<option>` is meaningless on its own — it only makes sense *inside* a `<select>`, and the two coordinate which option is selected without you wiring anything between them. Compound components recreate that relationship in React: `<Tabs>` and `<Tabs.Tab>` are a matched set that quietly share state, the way a TV and its remote share a channel without you passing the channel number by hand.
+
+## Why it matters
+
+- **Inversion of control** — the consumer owns the markup (order, wrapping, extra elements); the component owns the behavior. You hand layout control back to the user instead of dictating it through a config prop.
+- **Composition over configuration** — a flexible `<Tabs><Tabs.Tab/>…</Tabs>` beats a rigid `<Tabs items={[…]} renderTab={…} />` that grows a new prop for every use case.
+- **Implicit shared state** — context carries the coordination, so there is no prop-drilling between the parts and no `cloneElement` hackery.
+
+## How it works
+
+A parent provides **context** holding shared state; its sub-components read that
+context to coordinate. Consumers compose the markup directly — order and layout are
+theirs — without passing state through props. Sub-components are attached as static
+properties for a clean namespace.
+
+```tsx
+const TabsCtx = createContext<{ value: string; setValue: (v: string) => void } | null>(null);
+
+function Tabs({ defaultValue, children }: { defaultValue: string; children: React.ReactNode }) {
+  const [value, setValue] = useState(defaultValue);
+  return <TabsCtx.Provider value={{ value, setValue }}>{children}</TabsCtx.Provider>;
+}
+function Tab({ value, children }: { value: string; children: React.ReactNode }) {
+  const ctx = useContext(TabsCtx)!;
+  return <button aria-selected={ctx.value === value} onClick={() => ctx.setValue(value)}>{children}</button>;
+}
+function Panel({ value, children }: { value: string; children: React.ReactNode }) {
+  const ctx = useContext(TabsCtx)!;
+  return ctx.value === value ? <div role="tabpanel">{children}</div> : null;
+}
+Tabs.Tab = Tab; Tabs.Panel = Panel;
+
+// Usage:
+// <Tabs defaultValue="a">
+//   <Tabs.Tab value="a">A</Tabs.Tab>
+//   <Tabs.Panel value="a">…</Tabs.Panel>
+// </Tabs>
+```
+
+## Real-world examples
+
+This is the backbone of every serious headless UI library. **Radix UI**, **Headless UI**, **Reach UI**, and **React Aria** all expose `Tabs`/`Accordion`/`Select`/`Menu` as compound components so you can style and arrange the parts freely. Chakra UI and MUI offer compound APIs alongside their config props. And the original is right there in the platform: `<select>`/`<option>`, `<table>`/`<thead>`/`<tr>`, `<details>`/`<summary>`.
+
+## When to reach for it (and when not)
+
+Reach for it when **layout flexibility matters** — flexible primitives, design systems, anything where consumers need to inject content between the parts. Prefer a plain flat props API when the component is simple and configuration is genuinely fixed; the compound machinery is overkill for a component with no shared state.
+
+## Pitfalls
+
+- **Context re-renders.** Every consumer re-renders when the context value changes. Memoize the value and split contexts (state vs dispatch) for hot components.
+- **Used outside the provider.** A sub-component reading a null context crashes cryptically — throw a helpful error from a custom hook (`useTabsContext`).
+- **`cloneElement` instead of context.** Coordinating via `React.Children.map` + `cloneElement` breaks the moment a consumer wraps a child in a `<div>`. Use context.
+- **Typing the static properties.** `Tabs.Tab = Tab` needs care in TypeScript; type the parent as an intersection or use an `Object.assign` pattern so the dot-API is typed.
+
+## Accessibility
+
+- Support both **controlled and uncontrolled** modes (`value` vs `defaultValue`).
+- Implement the full **WAI-ARIA tabs** keyboard model (arrow keys, Home/End), `role="tablist"/"tab"/"tabpanel"`, and `aria-controls`/`aria-selected`.

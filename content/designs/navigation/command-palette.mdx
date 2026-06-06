@@ -1,0 +1,83 @@
+---
+slug: command-palette
+title: Command Palette (⌘K)
+pillar: components
+category: navigation
+subcategory: command-palette
+tags: [command, search, cmdk, keyboard, navigation, power-user]
+summary: A keyboard-first overlay that fuzzy-filters commands and actions as you type — the ⌘K pattern.
+difficulty: intermediate
+stack: [react, tailwind, cmdk]
+preview: command-palette
+images:
+  cover: ""
+  gallery: []
+whatItIs: A modal launcher (usually ⌘K / Ctrl-K) listing commands, pages, and actions, filtered live by a fuzzy search, navigable entirely by keyboard.
+whereToUse:
+  - Apps with many actions or pages (dashboards, editors, docs)
+  - Power-user / productivity tools
+  - As a universal search + navigation entry point
+whenNotToUse:
+  - Simple sites with a handful of links
+  - Primarily touch/mobile audiences
+related: [accordion, toast-stack, dark-mode-toggle]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a command palette in React + Tailwind: a centered dark modal with a
+      search input and a filtered list of commands. The first match is highlighted
+      and shows an ↵ hint. Filter the list as the user types.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a CommandPalette using the `cmdk` library + Tailwind:
+      - Open on ⌘K / Ctrl-K (and Esc to close); trap focus.
+      - Groups: "Navigation", "Actions"; each item has an icon + label + optional
+        shortcut hint.
+      - Fuzzy filtering as you type; arrow keys move selection; Enter runs it.
+      - Dark, rounded, shadow-2xl overlay with a dimmed backdrop.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production CommandPalette in React + TypeScript on top of `cmdk`.
+      Register a global key listener (⌘K/Ctrl-K) with cleanup; restore focus to the
+      trigger on close; full ARIA combobox/listbox semantics; async/dynamic command
+      sources; recent-commands memory; and reduced-motion-friendly open animation.
+      Document how to register commands from anywhere in the app.
+---
+
+## How it works
+
+A modal holds a search input and a list. As the user types, the list filters
+(fuzzy match). The first result is highlighted with an Enter hint, and arrow keys
+move the selection. In production, reach for the **`cmdk`** library, which handles
+filtering, keyboard nav, and accessibility for you.
+
+```tsx
+const all = ["Open settings", "Toggle dark mode", "New design", "Search docs"];
+const [q, setQ] = useState("");
+const results = all.filter((x) => x.toLowerCase().includes(q.toLowerCase()));
+
+<div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-2xl">
+  <div className="flex items-center gap-2 border-b border-white/10 px-4">
+    <Search className="h-4 w-4 text-white/40" />
+    <input autoFocus value={q} onChange={(e) => setQ(e.target.value)}
+      placeholder="Type a command…" className="w-full bg-transparent py-3.5 text-white outline-none" />
+    <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/50">⌘K</kbd>
+  </div>
+  <ul className="p-2">
+    {results.map((r, i) => (
+      <li key={r} className={`rounded-lg px-3 py-2 ${i === 0 ? "bg-indigo-500/20 text-white" : "text-white/70"}`}>{r}</li>
+    ))}
+  </ul>
+</div>
+```
+
+## Tips & accessibility
+
+- Bind **⌘K / Ctrl-K** globally and **Esc** to close; always **restore focus** to
+  the trigger afterward.
+- Use proper **combobox/listbox** ARIA roles — `cmdk` provides them.
+- Show **keyboard hints** (↑↓ to move, ↵ to run) so users learn it's keyboard-first.
+- Consider a **recent commands** section to speed up repeat actions.

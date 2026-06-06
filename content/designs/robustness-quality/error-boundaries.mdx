@@ -1,0 +1,200 @@
+---
+slug: error-boundaries
+title: Error Boundaries
+pillar: frontend-architecture
+category: robustness-quality
+subcategory: error-boundaries
+tags: [error-handling, react, resilience, fallback, monitoring]
+summary: A component that catches render-time errors in its subtree and shows a fallback UI instead of a blank screen.
+difficulty: intermediate
+stack: [react, typescript]
+preview: error-boundaries
+images:
+  cover: ""
+  gallery: []
+whatItIs: A React component that catches JavaScript errors thrown during rendering, lifecycle methods, and constructors of its child tree, then renders a fallback UI rather than letting the whole app unmount.
+whereToUse:
+  - Wrapping route segments so one broken page does not blank the entire app
+  - Isolating risky widgets like charts, third-party embeds, and rich editors
+  - Pairing with an error reporter to capture stack traces in production
+whenNotToUse:
+  - Catching errors in event handlers, async code, or effects where try/catch belongs
+  - Hiding bugs in development where a loud crash is more useful
+  - As a substitute for validating data before it reaches a component
+related: [type-safety-patterns, testing-strategy, form-architecture]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain React error boundaries and implement one in TypeScript with a
+      fallback prop and a reset callback. Show wrapping a route in it.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a robust error boundary strategy in React 19 + TypeScript.
+      - A class-based ErrorBoundary with getDerivedStateFromError and
+        componentDidCatch, typed props for fallback render and onReset.
+      - A reset mechanism keyed by resetKeys so navigating clears the error.
+      - Report the error and componentStack to a reporter in componentDidCatch.
+      Explain why event-handler and async errors are not caught and how to handle them.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Design layered error boundaries for a React app. Cover granularity: a top-level
+      boundary, per-route boundaries, and per-widget boundaries for third-party embeds.
+      Show how the react-error-boundary library exposes FallbackComponent, onReset,
+      resetKeys, and useErrorBoundary. Explain when a fallback should offer a retry.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide for error boundaries in React + TypeScript. Include
+      a typed boundary, integration with Sentry via componentDidCatch, resetKeys for
+      route changes, accessible fallback markup with role alert and a focused retry
+      button, and a testing outline using Testing Library that throws in a child.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit my React app for missing error boundaries. Find route roots and risky
+      widgets that can crash the whole tree, wrap them in a typed ErrorBoundary with
+      an accessible fallback and a reset, and ensure every caught error is reported.
+      Leave event-handler and async errors handled with explicit try/catch.
+  - tool: generic
+    variant: minimal
+    body: |
+      Write a reusable React + TypeScript error boundary with a fallback render prop
+      and a reset that clears the error when resetKeys change.
+---
+
+## What it is
+
+An **error boundary** is a React component that catches JavaScript errors thrown
+anywhere in its child component tree during **rendering, lifecycle methods, and
+constructors**. Instead of the error propagating up and unmounting the entire
+application, the boundary catches it and renders a fallback UI. It is the only
+mechanism React gives you for declaratively recovering from render crashes, and as of
+React 19 it still requires a **class component** (or a wrapper library) because the
+catching lifecycle hooks have no Hooks equivalent.
+
+## The analogy — a circuit breaker
+
+An error boundary is the **circuit breaker** in your house. When one appliance shorts
+out, the breaker for that circuit trips and isolates the fault — the kitchen goes dark
+but the rest of the house keeps its lights. Without breakers, a single short would burn
+down the whole panel. Error boundaries let you decide the size of each circuit: one
+giant breaker for the whole house (a single top-level boundary) is safer than nothing,
+but fine-grained breakers per room (per-widget boundaries) mean a fault stays tiny.
+
+## Why it matters
+
+This is **fail gracefully** and **defense in depth** made concrete. A single
+`undefined.map` deep in a chart should not give every user a white screen. Boundaries
+let you **contain blast radius**: a broken sidebar widget degrades to a "couldn't load"
+card while the main content stays interactive. They are also your last line of capture
+for production errors — `componentDidCatch` receives the error and the component stack,
+which is exactly what a reporter like Sentry needs to make a crash debuggable.
+
+## How it works
+
+The boundary derives error state from the thrown error and reports it on catch:
+
+```tsx
+import { Component, type ErrorInfo, type ReactNode } from "react";
+
+type Props = {
+  fallback: (error: Error, reset: () => void) => ReactNode;
+  onError?: (error: Error, info: ErrorInfo) => void;
+  resetKeys?: unknown[];
+  children: ReactNode;
+};
+type State = { error: Error | null };
+
+export class ErrorBoundary extends Component<Props, State> {
+  state: State = { error: null };
+
+  static getDerivedStateFromError(error: Error): State {
+    return { error }; // render the fallback on the next paint
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    this.props.onError?.(error, info); // report stack + componentStack
+  }
+
+  componentDidUpdate(prev: Props) {
+    if (this.state.error && prev.resetKeys !== this.props.resetKeys) {
+      this.reset(); // clear when resetKeys change (e.g. route change)
+    }
+  }
+
+  reset = () => this.setState({ error: null });
+
+  render() {
+    const { error } = this.state;
+    return error ? this.props.fallback(error, this.reset) : this.props.children;
+  }
+}
+```
+
+The fallback should be **accessible and offer recovery**, not a dead end:
+
+```tsx
+function CrashFallback(error: Error, reset: () => void) {
+  return (
+    <div role="alert" className="rounded border p-4">
+      <p>Something went wrong while loading this section.</p>
+      <button onClick={reset}>Try again</button>
+    </div>
+  );
+}
+```
+
+Wire reporting and granularity at the boundary's call site:
+
+```tsx
+import * as Sentry from "@sentry/react";
+
+function Dashboard({ pathname }: { pathname: string }) {
+  return (
+    <ErrorBoundary
+      resetKeys={[pathname]}
+      onError={(e, info) =>
+        Sentry.captureException(e, { extra: { stack: info.componentStack } })
+      }
+      fallback={CrashFallback}
+    >
+      <RiskyChart />
+    </ErrorBoundary>
+  );
+}
+```
+
+## Real-world examples
+
+The **react-error-boundary** library is the de facto standard: it gives you
+`<ErrorBoundary FallbackComponent={...} onReset onError resetKeys>` plus a
+`useErrorBoundary()` hook to imperatively trigger or reset from inside children.
+**Sentry** ships `Sentry.ErrorBoundary` wrapping the same pattern with automatic
+reporting and a feedback dialog. **Next.js** uses the convention `error.tsx` per route
+segment, which is an error boundary the framework wires up for you, with a `reset`
+prop. **TanStack Query** integrates via `throwOnError` so failed queries surface to the
+nearest boundary instead of being swallowed.
+
+## When to reach for it (and when not)
+
+Reach for boundaries at **route roots** and around any **independently failable widget**
+— charts, maps, third-party embeds, markdown renderers. Add a top-level catch-all so no
+crash ever blanks the app. Do **not** reach for them to handle errors in event handlers,
+`setTimeout`, promises, or effects — those run outside React's render cycle and need
+ordinary `try/catch` or `.catch()`. And resist swallowing errors silently in
+development, where a loud crash surfaces the bug faster.
+
+## Pitfalls
+
+- **They do not catch async or event-handler errors.** Only render-phase errors are
+  caught; an `onClick` that throws must be handled manually or re-thrown via
+  `useErrorBoundary`.
+- **A single top-level boundary is too coarse.** One catch-all means any error blanks
+  everything below it. Layer boundaries so faults stay local.
+- **Fallbacks with no escape hatch.** A fallback that cannot reset traps the user;
+  always offer retry and reset on route change via `resetKeys`.
+- **Forgetting to report.** A caught error that is not sent to a reporter is an invisible
+  outage — wire `componentDidCatch`/`onError` to Sentry or your logger.

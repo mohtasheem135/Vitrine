@@ -1,0 +1,100 @@
+---
+slug: glass-card
+title: Glass Card
+pillar: sections-blocks
+category: content-cards
+subcategory: glass-card
+tags: [glassmorphism, blur, frosted, card, modern]
+summary: A glassmorphism card that is semi-transparent with backdrop blur and a thin border over a colorful backdrop.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: glass-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A frosted-glass card that uses semi-transparency, backdrop blur, and a hairline border to float content above a colorful background. The effect adds depth and a modern, premium feel.
+whereToUse:
+  - Hero overlays and landing sections with vivid backgrounds
+  - Pricing or feature callouts on gradient backdrops
+  - Login and onboarding panels over imagery
+whenNotToUse:
+  - Over flat or low-contrast backgrounds where the blur has nothing to act on
+  - When text contrast cannot be guaranteed for readability
+related: [pricing-card, stat-card, profile-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind glassmorphism card that is semi-transparent with backdrop blur and a thin border, placed over a colorful gradient backdrop. Use semantic HTML and accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained React + Tailwind glass card. Render it over a colorful gradient backdrop and style the card with semi-transparent background, backdrop-blur, a thin translucent border, and a soft shadow. Include an icon, a heading, a short paragraph, and a button. Ensure text contrast stays readable on the glass, keep it responsive, use semantic HTML, ensure the button is keyboard focusable with a visible focus ring, and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete, responsive React + Tailwind glassmorphism card over a colorful gradient. The card should be semi-transparent with backdrop blur, a thin border, and a soft shadow, containing an icon, heading, paragraph, and button. Keep text readable, use semantic tags, add hover and focus states, and include realistic placeholder data in one component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready React + TypeScript + Tailwind glass card. Define a typed props interface (icon, title, description, ctaLabel, onClick). Handle edge cases like browsers without backdrop-filter support by keeping a solid-enough fallback background, and ensure text contrast meets WCAG against the translucent surface. Include the colorful backdrop in the example, make it responsive, use semantic HTML, add visible focus styles, and provide placeholder defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a beautiful React + Tailwind glassmorphism card floating over an animated-looking colorful gradient. Frosted semi-transparent surface, backdrop-blur, a subtle white border, an inner highlight, a tinted icon chip, crisp heading, muted body text, and a glassy button. Support dark mode, add gentle hover lift, and keep it fully responsive with realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible glassmorphism card in React and Tailwind with backdrop blur, a thin border, and translucency over a colorful backdrop using placeholder content.
+---
+
+## What it is
+
+A glass card leans on backdrop blur and translucency to make content feel like it is floating on a pane of frosted glass. The effect only works over rich, colorful backdrops where the blur has color to sample, and it demands careful contrast so the text stays legible.
+
+## Build it
+
+```tsx
+import { Sparkles } from "lucide-react";
+
+interface GlassCardProps {
+  title: string;
+  description: string;
+  ctaLabel: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  onClick?: () => void;
+}
+
+export function GlassCard({
+  title,
+  description,
+  ctaLabel,
+  icon: Icon = Sparkles,
+  onClick,
+}: GlassCardProps) {
+  return (
+    <div className="flex min-h-[20rem] items-center justify-center bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-orange-400 p-8">
+      <article className="w-full max-w-sm rounded-2xl border border-white/30 bg-white/15 p-6 shadow-xl backdrop-blur-md transition hover:-translate-y-1 supports-[backdrop-filter]:bg-white/15">
+        <span className="inline-flex rounded-xl border border-white/30 bg-white/20 p-3 text-white">
+          <Icon className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <h3 className="mt-4 text-xl font-bold text-white drop-shadow-sm">{title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-white/90">{description}</p>
+        <button
+          onClick={onClick}
+          className="mt-5 w-full rounded-xl border border-white/40 bg-white/25 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+        >
+          {ctaLabel}
+        </button>
+      </article>
+    </div>
+  );
+}
+```
+
+## Tips
+
+- Glassmorphism only reads as glass over a colorful or busy backdrop; over a flat color the blur has nothing to sample and the card looks merely translucent.
+- Guard the effect with `supports-[backdrop-filter]` and keep a background opacity high enough that the card is still usable where `backdrop-filter` is unsupported.
+- White text on translucent glass can drop below contrast minimums over light areas of the backdrop, so add a subtle text shadow or raise the surface opacity until it passes.
+- Keep the border a low-opacity white hairline; that thin highlight is what sells the glass edge more than the blur itself.

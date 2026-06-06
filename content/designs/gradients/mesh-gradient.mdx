@@ -1,0 +1,77 @@
+---
+slug: mesh-gradient
+title: Mesh Gradient
+pillar: visual-effects
+category: gradients
+subcategory: mesh
+tags: [gradient, mesh, background, color, vibrant]
+summary: Multiple overlapping radial gradients blended into a rich, organic multi-color field.
+difficulty: beginner
+stack: [react, tailwind, css]
+preview: mesh-gradient
+images:
+  cover: ""
+  gallery: []
+whatItIs: A background built by stacking several positioned radial gradients over a base color, producing a smooth, painterly blend of hues.
+whereToUse:
+  - Hero and auth backgrounds
+  - Cards and CTAs needing vibrant depth
+  - Behind glassmorphism (gives the blur color to work with)
+whenNotToUse:
+  - Behind long text without an overlay
+  - When strict single-brand-color is required
+related: [aurora-background, dot-grid-background, glassmorphism-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a mesh gradient background with CSS: stack 3-4
+      radial-gradient(at X% Y%, color 0px, transparent 50%) layers over a dark base
+      color in a single `background` shorthand. Vibrant, smooth blend.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a MeshGradient component (React + Tailwind/CSS):
+      - background = several radial-gradient(at pos, color 0px, transparent 50%)
+        comma-separated over a base color.
+      - Expose a `stops` prop ([{ at:[x,y], color }]) and a base color.
+      - Optional slow animation of the positions for a living gradient.
+      - Children above; ensure an overlay slot for text contrast.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a MeshGradient in React + TypeScript that can render either as
+      layered CSS radial-gradients (cheap, static) or to a <canvas> for animated
+      noise-warped meshes. Provide a palette generator, a contrast-safe text overlay,
+      and a prefers-reduced-motion path that disables animation. Document the
+      trade-offs between the CSS and canvas approaches.
+---
+
+## How it works
+
+Stack several **positioned radial gradients** in one `background` declaration over a
+base color. Each gradient is a soft blob of color anchored at a different corner;
+where they overlap, the colors blend into a smooth mesh.
+
+```tsx
+<div
+  className="relative"
+  style={{
+    background:
+      "radial-gradient(at 20% 20%, #6366f1 0px, transparent 50%)," +
+      "radial-gradient(at 80% 0%, #ec4899 0px, transparent 50%)," +
+      "radial-gradient(at 0% 80%, #22d3ee 0px, transparent 50%)," +
+      "radial-gradient(at 80% 80%, #f59e0b 0px, transparent 50%)," +
+      "#0f172a",
+  }}
+>
+  {/* content */}
+</div>
+```
+
+## Tips & accessibility
+
+- Use **3–4 stops** max; more turns muddy. Keep one base color to unify them.
+- For text on top, add a subtle **scrim** (`bg-black/20`) or place text on a card.
+- Animate the **positions** slowly for a living feel — gate behind reduced-motion.
+- Tools like mesh-gradient generators export these stop lists you can paste in.

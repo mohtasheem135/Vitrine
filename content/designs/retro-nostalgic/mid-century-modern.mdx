@@ -1,0 +1,124 @@
+---
+slug: mid-century-modern
+title: "Mid-Century Modern"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: mid-century-modern
+tags: [atomic, geometric, mustard, teal, clean]
+summary: A clean optimistic 1950s-60s look built on atomic shapes, mustard and teal palettes and confident geometry.
+difficulty: beginner
+stack: [css, tailwind]
+preview: mid-century-modern
+images: { cover: "", gallery: [] }
+whatItIs: A postwar modernist style using simple atomic-era geometry, warm earthy accents and balanced functional layouts.
+whereToUse: [Furniture and home brand pages, Editorial and portfolio sites, Boutique studio landing pages]
+whenNotToUse: [Maximalist entertainment microsites, Dense real-time data consoles]
+related: [bauhaus, scandinavian, retro-vintage]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a mid-century modern card, flat mustard #E1A140, teal #2E7D7B and burnt
+      orange #C8552B blocks on cream #F4ECD8, a simple atomic starburst or boomerang
+      shape, and a clean geometric sans headline with generous whitespace.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full mid-century modern hero section, postwar optimism.
+      - Palette, mustard #E1A140, teal #2E7D7B, burnt orange #C8552B, cream #F4ECD8, charcoal #2B2B2B
+      - Atomic motifs, starbursts, boomerangs, kidney shapes and thin orbit lines
+      - A clean geometric sans headline with a Futura feel and tidy alignment
+      - Flat color blocks, no gradients, lots of negative space
+      - A balanced asymmetric grid with a simple line-icon accent
+      - A flat rectangular CTA, copy at 4.5:1 on cream
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable mid-century modern card component.
+      - Props, title, body, ctaLabel, motif (starburst | boomerang | kidney)
+      - Tokens, mustard #E1A140, teal #2E7D7B, burnt orange #C8552B, cream #F4ECD8, charcoal #2B2B2B
+      - Borders, thin charcoal hairline or none, relying on flat color panels
+      - Shadows, none, keep crisp flat fills, optional thin orbit stroke accent
+      - A geometric sans heading slot and a clean line-icon decoration slot
+      - Generous negative space with a balanced asymmetric layout
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production mid-century modern design-token system in React + Tailwind.
+      Colors, mustard #E1A140, teal #2E7D7B, burnt orange #C8552B, cream #F4ECD8, charcoal #2B2B2B.
+      Type scale, geometric sans for headings with a Futura feel, humanist sans body, generous leading at 1.3 ratio.
+      Spacing, 8px base with 16/24/40/64 steps for ample negative space; radius, small 4px plus full for kidney and orbit shapes.
+      Elevation, none, crisp flat fills only, optional thin orbit strokes.
+      Recipes, motif tokens for starbursts, boomerangs, kidney shapes and orbit lines, flat color panels on a balanced asymmetric grid.
+      Accessibility, 4.5:1 on cream, decorative atomic shapes aria-hidden, focus states with clear outlines not color alone.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a mid-century modern buttons and inputs gallery.
+      Buttons, flat burnt orange #C8552B primary and teal #2E7D7B secondary, both rectangular with crisp edges and geometric sans labels on cream #F4ECD8.
+      Inputs, cream fields with a thin charcoal #2B2B2B underline and a mustard #E1A140 focus underline.
+      Include default, hover, focus and disabled states.
+      Keep contrast at 4.5:1 and use clear focus outlines, not color alone.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into mid-century modern.
+      Reuse the current pricing data and tier structure, only change presentation.
+      Set flat cream #F4ECD8 tier cards with thin teal #2E7D7B accents, generous whitespace and geometric sans names and prices.
+      Mark the featured tier with a mustard #E1A140 starburst motif and a burnt orange #C8552B CTA, no gradients or shadows.
+      Preserve the existing CTA handlers, keep atomic shapes aria-hidden and copy at 4.5:1.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a mid-century modern login screen.
+      Center a flat cream #F4ECD8 card on a teal #2E7D7B page with a single boomerang or starburst accent in mustard #E1A140.
+      Email and password fields with thin charcoal #2B2B2B underlines and a mustard focus state, a flat burnt orange #C8552B sign-in button, and a teal forgot-password link.
+      Geometric sans heading, generous whitespace, decorative shapes aria-hidden, focus outlines clear, copy at 4.5:1.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a mid-century modern UI, flat mustard, teal and burnt orange on cream over charcoal, atomic starbursts and boomerangs, a clean geometric sans, generous whitespace, and copy at 4.5:1.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix mid-century modern with a moonlit twist, keep the atomic starbursts, boomerangs and clean geometry but set them on a charcoal #2B2B2B night ground with mustard #E1A140 and teal #2E7D7B glowing like a planetarium, while keeping copy at 4.5:1.
+---
+
+## Origins & feel
+
+Mid-century modern flourished from roughly 1945 to 1965, shaped by postwar optimism, the space race and designers like the Eameses. It feels calm, confident and functional, balancing organic atomic shapes with clean geometry and warm, restrained color.
+
+## Signature traits
+
+- **Color**: mustard, teal, burnt orange and cream over charcoal.
+- **Type**: geometric sans like Futura with tidy, generous spacing.
+- **Shape-shadow-texture**: flat color blocks, thin orbit lines, minimal shadow.
+- **Motifs**: starbursts, boomerangs, kidney shapes and atomic orbits.
+
+## How to build it
+
+```tsx
+<section className="grid grid-cols-2 gap-8 bg-[#F4ECD8] p-12 text-[#2B2B2B]">
+  <div>
+    <h1 className="font-sans text-5xl font-bold tracking-tight">Atomic Living</h1>
+    <button className="mt-6 bg-[#C8552B] px-6 py-3 font-semibold text-[#F4ECD8]">Shop</button>
+  </div>
+  <div className="relative">
+    <div className="h-40 w-40 rounded-full bg-[#2E7D7B]" />
+    <div className="absolute right-2 top-2 h-16 w-16 rotate-45 bg-[#E1A140]" />
+    <div className="absolute bottom-4 left-6 h-1 w-32 rotate-12 bg-[#2B2B2B]" />
+  </div>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for furniture, lifestyle and editorial brands seeking timeless calm.
+- Flat color blocks can feel sparse without careful balance and rhythm.
+- Accessibility: keep decorative atomic shapes aria-hidden and rely on outlines, not color alone, for interactive states.
+
+## Applying it across surfaces
+- **Hero:** Flat mustard, teal and burnt-orange blocks with an atomic starburst and a clean geometric headline on cream.
+- **Cards:** Flat color panels with thin orbit-stroke accents and lots of negative space, no shadows.
+- **Buttons & inputs:** Crisp rectangular buttons and underline fields with mustard focus states.
+- **Pricing / Auth:** Calm cream tier and login cards, the featured plan flagged by a starburst, copy at 4.5:1.

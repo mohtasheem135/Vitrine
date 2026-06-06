@@ -1,0 +1,70 @@
+---
+slug: radial-gradient
+title: Radial Gradient
+pillar: visual-effects
+category: gradients
+subcategory: radial-gradient
+tags: [gradient, radial, glow, vignette, css]
+summary: A color blend that radiates outward from a center point in a circle or ellipse.
+difficulty: beginner
+stack: [css, tailwind]
+preview: radial-gradient
+images:
+  cover: ""
+  gallery: []
+whatItIs: A background where colors fan out from a focal point, ideal for glows, spotlights, and vignettes.
+whereToUse:
+  - Soft glow behind a hero product or logo
+  - Vignettes that darken edges to focus attention
+  - Spotlight highlights on cards and buttons
+whenNotToUse:
+  - When you need a flat directional sweep, where linear fits better
+  - When the shape must follow a complex path rather than a circle or ellipse
+related: [linear-gradient, conic-gradient, animated-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      id: minimal tool: claude label: Quick prompt body: | Give me a CSS radial-gradient that creates a soft cyan glow. Use radial-gradient(circle at center, #22d3ee 0%, transparent 70%) on a dark div.
+  - tool: claude
+    variant: detailed
+    body: |
+      id: detailed tool: claude label: Hero background body: | Build a hero background with a centered radial glow. Requirements: - Base background #0b0f1a. - Layer radial-gradient(circle at 50% 30%, rgba(99,102,241,0.5) 0%, transparent 60%) for the glow. - Add a vignette via radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%). - Stack both with the vignette last so it sits on top. Center white headline copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      id: detailed tool: chatgpt label: Reusable util body: | Create a reusable React Glow component. Props: color (hex), size (percent for the spread stop, default 70), x and y (percent, default 50). Render an absolutely positioned div with background: radial-gradient(circle at {x}% {y}%, {color} 0%, transparent {size}%). Add pointer-events none and a className passthrough. Include TypeScript types.
+  - tool: gemini
+    variant: production
+    body: |
+      id: production tool: gemini label: Production body: | Ship a production radial glow behind a hero image. - Drive color and spread with CSS custom properties. - Provide a solid background-color fallback for browsers without radial-gradient. - The glow is static; if you animate its position, respect prefers-reduced-motion and hold it still. - Confirm foreground text over the bright center still meets WCAG AA 4.5:1; dim the glow alpha if not.
+  - tool: v0
+    variant: detailed
+    body: |
+      id: detailed tool: v0 label: Showcase body: | Generate a v0 showcase grid of radial-gradient effects. Include circle vs ellipse, off-center focal points, and a vignette example. Each tile shows the rendered gradient plus its exact radial-gradient() CSS in a copy button.
+  - tool: generic
+    variant: minimal
+    body: |
+      id: minimal tool: generic label: One-shot body: | Write CSS for a vignette using radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.7) 100%) on .stage.
+---
+
+## How it works
+
+`radial-gradient()` blends colors outward from a center. You pick a shape (`circle` or `ellipse`), an optional size keyword (`closest-side`, `farthest-corner`), and a position with `at 50% 30%`. Color stops then run from the center toward the edge: `#22d3ee 0%, transparent 70%`. Ending on `transparent` produces a soft glow you can stack over any base; reversing it (transparent in, dark out) yields a vignette. Multiple radial layers can be comma-separated in one `background-image`.
+
+## Build it
+
+```css
+.glow {
+  background-color: #0b0f1a; /* fallback */
+  background-image:
+    radial-gradient(circle at 50% 30%, rgba(99,102,241,0.5) 0%, transparent 60%),
+    radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%);
+}
+```
+
+## Tips & gotchas
+
+- Use `ellipse` for wide containers so the glow does not stretch awkwardly.
+- Soft `transparent` end stops avoid the banding hard edges cause; nudge percentages to taste.
+- A bright center can wash out text — keep alpha modest and re-check WCAG AA contrast.

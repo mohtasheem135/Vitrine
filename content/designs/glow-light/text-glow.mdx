@@ -1,0 +1,71 @@
+---
+slug: text-glow
+title: Text Glow
+pillar: visual-effects
+category: glow-light
+subcategory: text-glow
+tags: [text-shadow, glow, typography, headings, dark-ui]
+summary: Multiple stacked text-shadow layers turn a heading into a luminous, self-lit line of type on dark backgrounds.
+difficulty: beginner
+stack: [css, tailwind]
+whatItIs: A purely typographic glow created by layering several text-shadow declarations of one color at growing blur radii so the letterforms appear to emit light.
+images: { cover: "", gallery: [] }
+preview: text-glow
+whereToUse:
+  - Hero headlines on dark or gradient landing pages
+  - Logotypes and wordmarks that need a lit, signage feel
+  - Section labels and kickers that should pop without a box
+whenNotToUse:
+  - On long paragraphs or body copy where glow blurs the edges and tires the eye
+  - At small font sizes where the halo overwhelms thin strokes
+related: [neon-glow, pulse-glow, text-clip-image]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      provider: claude style: minimal body: | Give me CSS to make an h1 glow on a dark background using stacked text-shadow layers in violet (#a855f7).
+  - tool: claude
+    variant: detailed
+    body: |
+      provider: claude style: detailed body: | Create a dark hero headline with a luminous text-glow. Layer three to four text-shadow values in one hue from tight to wide blur, keep the fill color bright white so strokes stay crisp, and pair it with a muted subheading. Provide the CSS and the heading markup, mobile-friendly sizes.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      provider: chatgpt style: detailed body: | Write a reusable .text-glow utility driven by a --glow custom property. Compose text-shadow from 0 0 2px, 0 0 8px and 0 0 20px of var(--glow) over a white fill. Give exact CSS and a one-line example of swapping the color.
+  - tool: gemini
+    variant: production
+    body: |
+      provider: gemini style: production body: | Production text-glow for a headline. Keep the text color white for legibility, ensure the underlying contrast passes 4.5:1 against the dark background ignoring the glow, and limit blur so anti-aliased edges stay readable. Note that glow on text reduces legibility for long copy.
+  - tool: v0
+    variant: detailed
+    body: |
+      provider: v0 style: detailed body: | Build a showcase of glowing headlines in cyan, pink and amber on a dark panel, each using layered text-shadow, with one example that brightens on hover by adding a wider shadow layer.
+  - tool: generic
+    variant: minimal
+    body: |
+      provider: generic style: minimal body: | Make a heading glow on a dark background using only text-shadow.
+---
+
+## How it works
+
+Unlike `box-shadow`, `text-shadow` follows the exact glyph outlines, so stacking several copies in one hue at increasing blur radii wraps each letter in a halo. A tight, low-blur layer keeps the stroke crisp; wider layers spill soft light outward. Because the fill stays bright white, the eye still resolves the letterforms while the colored shadows do the glowing.
+
+## Build it
+
+```css
+.text-glow {
+  --glow: #a855f7;
+  color: #ffffff;
+  text-shadow:
+    0 0 2px var(--glow),
+    0 0 8px var(--glow),
+    0 0 20px var(--glow);
+  font-weight: 800;
+}
+```
+
+## Tips & gotchas
+
+- Glow on text hurts legibility — reserve it for short headlines and never body copy, and keep the fill white so strokes read.
+- A tight first layer (2px) preserves edge sharpness; only the outer layers should be wide and soft.
+- `text-shadow` is cheap to render but costly to animate per-frame; if it must pulse, fade `opacity` and respect `prefers-reduced-motion`.

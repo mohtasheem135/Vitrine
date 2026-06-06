@@ -1,0 +1,87 @@
+---
+slug: holographic-foil
+title: Holographic Foil
+pillar: visual-effects
+category: surfaces
+subcategory: holographic-foil
+tags: [holographic, iridescent, gradient, hue-rotate, foil]
+summary: An iridescent foil sheen that shifts rainbow hues as a gradient animates across the surface.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: holographic-foil
+whatItIs: A multi-stop iridescent gradient animated with hue-rotate to mimic shifting holographic foil.
+whereToUse:
+  - Collectible or premium card surfaces and badges
+  - Eye-catching CTA buttons and pricing highlights
+  - Hero accents that need a playful futuristic shimmer
+whenNotToUse:
+  - Behind body copy where the shifting hues hurt readability
+  - In dense dashboards where the motion is distracting
+related: [chrome-surface, sheen-highlight, animated-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Give this card a holographic foil look. Use a multi-stop linear-gradient
+      of magenta, cyan, lime and gold, then animate filter hue-rotate from
+      0deg to 360deg in a slow loop.
+  - tool: claude
+    variant: detailed
+    body: |
+      Apply a holographic foil surface to the hero badge. Requirements:
+      - linear-gradient(120deg) with stops magenta, cyan, lime, gold, magenta
+      - background-size 300% and animate background-position for drift
+      - layer filter hue-rotate 0 to 360deg over ~6s for the iridescence
+      - add a faint sheen highlight streak on top via a white gradient
+      - keep any text white with a shadow so it stays legible
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable HoloFoil component. Props: speed (default 6s),
+      angle (default 120deg). CSS background: linear-gradient(var(--angle),
+      #ff00cc, #00eaff, #a6ff00, #ffd000, #ff00cc); background-size 300% 300%;
+      animation: drift var(--speed) linear infinite, hue var(--speed) linear
+      infinite where hue runs filter hue-rotate 0 to 360deg.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production holographic foil. Animate hue-rotate and
+      background-position with transform/filter only to stay on the compositor.
+      Wrap motion in prefers-reduced-motion to freeze on a static iridescent
+      gradient. Ensure foreground text keeps AA contrast with a solid scrim,
+      and provide a no-animation fallback gradient.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 collectible card with a holographic foil surface using a
+      magenta cyan lime gold linear-gradient at background-size 300%, animated
+      hue-rotate 0 to 360deg, and a diagonal white sheen streak on hover.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a surface with a magenta cyan lime gold linear-gradient at
+      background-size 300% and animate filter hue-rotate 0 to 360deg.
+---
+
+## How it works
+
+A wide multi-stop `linear-gradient` (magenta, cyan, lime, gold) seeds the iridescent base. Setting `background-size: 300%` and animating `background-position` slides the spectrum, while a looping `filter: hue-rotate(0 to 360deg)` continuously rotates every color through the wheel, producing the angle-dependent rainbow shimmer of real foil. A thin white sheen streak layered on top adds the specular catch.
+
+## Build it
+
+```css
+.holo {
+  background: linear-gradient(120deg, #ff00cc, #00eaff, #a6ff00, #ffd000, #ff00cc);
+  background-size: 300% 300%;
+  animation: drift 6s linear infinite, hue 6s linear infinite;
+}
+@keyframes drift { to { background-position: 300% 50%; } }
+@keyframes hue   { to { filter: hue-rotate(360deg); } }
+```
+
+## Tips & gotchas
+
+- Animate only `background-position` and `filter`; both stay compositor-friendly.
+- Gate the loop behind `prefers-reduced-motion` and fall back to a static iridescent gradient.
+- Put text on a solid scrim, never directly on the foil, or contrast will fail as hues cycle.

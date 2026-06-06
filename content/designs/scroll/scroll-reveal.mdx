@@ -1,0 +1,100 @@
+---
+slug: scroll-reveal
+title: Scroll Reveal
+pillar: motion-animation
+category: scroll
+subcategory: scroll-reveal
+tags: [scroll, reveal, whileInView, intersection-observer, fade]
+summary: Elements fade and slide up the moment they enter the viewport, triggered once per scroll.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: scroll-reveal
+images: { cover: "", gallery: [] }
+whatItIs: A reveal-on-scroll pattern where each element starts hidden and offset, then animates into place when it crosses an IntersectionObserver threshold.
+whereToUse:
+  - Marketing landing sections that should feel alive as the reader descends
+  - Long-form articles where paragraphs and images enter progressively
+  - Feature grids and testimonial cards that benefit from a staggered entrance
+whenNotToUse:
+  - Above-the-fold content that must be visible instantly without animation
+  - Dense dashboards where motion distracts from data
+related: [fade-in, slide-in, stagger-children]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Framer Motion ScrollReveal wrapper. Use whileInView with
+      viewport once:true and a -100px margin so children fade and slide up from
+      y:24 as they enter the viewport. Tailwind for styling.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a reusable <ScrollReveal> component in React + TypeScript using
+      Framer Motion. Requirements:
+      - initial { opacity:0, y:24 }, animate to { opacity:1, y:0 }.
+      - Trigger via whileInView with viewport={{ once:true, margin:"-80px" }}
+        so it fires slightly before the element is fully on screen.
+      - Accept a delay prop for stagger, plus className passthrough.
+      - Wrap with useReducedMotion to skip the offset when motion is reduced.
+      Tailwind for layout. Include a demo column of three cards.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + Framer Motion scroll-reveal section. Each card uses
+      motion.div with whileInView and once:true so the entrance plays a single
+      time. Set viewport margin to "-100px" to start the reveal before the card
+      is centered. Add a transition with duration 0.5 and an ease-out curve.
+      Style with Tailwind and honor prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Framer Motion ScrollReveal. Use the
+      IntersectionObserver-backed whileInView API with once:true to avoid
+      re-triggering and to detach the observer after firing. Expose direction
+      (up/down/left/right) and distance props that map to initial x/y offsets.
+      Memoize variants, support SSR (no window access at render), and disable
+      the transform offset under useReducedMotion. Add Tailwind classes and
+      JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a scroll-reveal landing section. Stack of feature rows; each
+      animates opacity 0 to 1 and y 24px to 0 with Framer Motion whileInView,
+      viewport once:true, margin "-80px". Tailwind, responsive, clean spacing,
+      reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Fade-and-slide-up elements as they scroll into view using IntersectionObserver
+      (or Framer Motion whileInView once:true). Reveal each element a single time.
+---
+
+## How it works
+
+Each element starts hidden (`opacity:0`) and pushed down a little (`y:24`). An IntersectionObserver watches when the element crosses into the viewport; on the first intersection it animates to its resting state. Framer Motion wraps this in `whileInView` with `viewport={{ once:true }}`, so the observer detaches after firing and the reveal never replays on scroll-back.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+
+export function ScrollReveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: reduce ? 0 : 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.5, ease: "easeOut", delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Respect `prefers-reduced-motion`: drop the `y` offset (via `useReducedMotion`) so reduced-motion users still get opacity but no travel.
+- Use `once: true` so the IntersectionObserver disconnects after firing — no lingering scroll work and no jarring re-reveals on scroll-back.
+- A negative `viewport.margin` starts the reveal slightly early, which reads more naturally than waiting for the element edge to fully clear.

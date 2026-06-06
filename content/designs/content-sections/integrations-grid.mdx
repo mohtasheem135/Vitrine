@@ -1,0 +1,135 @@
+---
+slug: integrations-grid
+title: Integrations Grid
+pillar: sections-blocks
+category: content-sections
+subcategory: integrations-grid
+tags: [integrations, logos, grid, apps, ecosystem, tiles]
+summary: A grid of logo tiles showing the apps and services a product connects with.
+difficulty: beginner
+stack: [react, tailwind]
+preview: integrations-grid
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed page section that arranges supported apps and services into a uniform grid of logo tiles, each with a mark and a name. It signals an ecosystem at a glance and reassures visitors that their existing tools are covered.
+whereToUse:
+  - On a marketing page to show the apps a product natively connects with
+  - On an integrations or marketplace landing page as a browsable directory
+  - On a pricing or feature page to reinforce that a tool fits an existing stack
+whenNotToUse:
+  - When you support only one or two integrations and a sentence reads better
+  - When logos are unlicensed or off-brand and would create legal or trust issues
+related: [metrics-section, gallery-grid, team-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind integrations grid. Render a heading and
+      a grid of logo tiles, each with an icon or logo and a name. Use semantic
+      section markup, give each logo accessible text, and stack to fewer columns
+      on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete integrations grid section in React and Tailwind. Render a
+      <section> with an intro heading and supporting line, then a responsive grid
+      of about eight integration tiles. Each tile has a centered logo mark, the
+      service name, and a one-line category. Use two columns on mobile, three on
+      tablet, four on desktop. Add realistic placeholder services, accessible
+      labels for each logo, and a subtle hover state with a visible focus ring.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained integrations grid as a React component styled
+      with Tailwind. Show a section heading followed by a grid of logo tiles, each
+      containing a logo, a service name, and a short category. Make it responsive,
+      reducing columns on smaller screens. Keep markup semantic with a list for
+      the tiles, give each logo meaningful alt or aria text, and ensure tiles that
+      link out have accessible labels and focus states.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React integrations grid using Tailwind.
+      Accept a typed array of integrations with name, category, logo, and an
+      optional href, mapping over them into tiles. Use semantic section and list
+      tags, responsive grid columns, dark-mode classes, focus-visible rings, and
+      aria-labels on linked tiles. Handle the edge case of a tile without an href
+      by rendering a static card instead of a link. Ensure AA contrast on names
+      and categories.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished integrations grid: clean rounded tiles with a soft border,
+      a centered monochrome logo that gains color on hover, the service name, and
+      a muted category. Gentle shadow, hover lift, even spacing. Responsive across
+      breakpoints and dark-mode friendly. Tailwind only with lucide-react icons as
+      stand-ins for logos.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive integrations grid section with logo tiles showing a logo,
+      name, and category, reducing columns on mobile, semantic and accessible.
+      React + Tailwind.
+---
+
+## What it is
+
+An integrations grid is a section that lays out supported apps and services as a uniform set of logo tiles, each pairing a mark with a name. It communicates an ecosystem in one scannable block so visitors can quickly spot the tools they already use. Because every tile shares the same shape, the grid stays orderly even as the integration list grows.
+
+## Build it
+
+```tsx
+import { Slack, Github, Figma, Mail, Calendar, CreditCard, Database, Cloud } from "lucide-react";
+
+const integrations = [
+  { name: "Slack", category: "Messaging", Icon: Slack },
+  { name: "GitHub", category: "Dev tools", Icon: Github },
+  { name: "Figma", category: "Design", Icon: Figma },
+  { name: "Gmail", category: "Email", Icon: Mail },
+  { name: "Calendar", category: "Scheduling", Icon: Calendar },
+  { name: "Stripe", category: "Payments", Icon: CreditCard },
+  { name: "Postgres", category: "Database", Icon: Database },
+  { name: "AWS", category: "Cloud", Icon: Cloud },
+];
+
+export function IntegrationsGrid() {
+  return (
+    <section aria-labelledby="integrations-heading" className="bg-white px-4 py-16 dark:bg-neutral-950">
+      <div className="mx-auto max-w-6xl">
+        <div className="max-w-2xl">
+          <h2 id="integrations-heading" className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+            Works with your stack
+          </h2>
+          <p className="mt-3 text-neutral-600 dark:text-neutral-400">
+            Connect the tools your team already relies on in just a few clicks.
+          </p>
+        </div>
+        <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {integrations.map(({ name, category, Icon }) => (
+            <li key={name}>
+              <a
+                href="#"
+                aria-label={`${name} integration, ${category}`}
+                className="flex flex-col items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-6 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-800 dark:bg-neutral-900"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-100 text-neutral-600 transition group-hover:text-indigo-600 dark:bg-neutral-800 dark:text-neutral-300">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="text-sm font-semibold text-neutral-900 dark:text-white">{name}</span>
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">{category}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use a `<ul>`/`<li>` structure and give each tile an `aria-label` that pairs the service name with its category, since logos alone carry no readable name.
+- Keep logo marks at a consistent size inside a fixed square so tiles stay visually even regardless of each logo's native aspect ratio.
+- Gotcha: third-party logos are trademarked — only show marks you have permission to use, and prefer monochrome treatments to stay within most brand guidelines.

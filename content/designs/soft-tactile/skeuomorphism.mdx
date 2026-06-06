@@ -1,0 +1,132 @@
+---
+slug: skeuomorphism
+title: "Skeuomorphism"
+pillar: design-styles
+category: soft-tactile
+subcategory: skeuomorphism
+tags: [texture, realism, depth, tactile]
+summary: A richly tactile style that mimics real-world materials with gloss, grain, and convincing depth.
+difficulty: advanced
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: skeuomorphism
+whatItIs: A design approach where interface elements imitate the textures, lighting, and physicality of real objects.
+whereToUse:
+  - Music, calendar, or note apps evoking physical tools
+  - Onboarding where strong affordance helps novices
+  - Nostalgic or premium product showcases
+whenNotToUse:
+  - When fast load and flat scalability are priorities
+  - When a modern, minimal brand voice is required
+related: [neumorphism, material, retro-vintage]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a skeuomorphic card in brushed metal (#D9D9D9 to #9A9A9A gradient)
+      with beveled edges, a glossy top highlight, embossed labels, and a warm
+      #6B4226 leather panel behind a realistic physical control.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full skeuomorphic hero section that mimics a physical device.
+      - Brushed metal backdrop, vertical gradient #D9D9D9 to #9A9A9A, with a
+        warm #6B4226 leather panel and faint linen grain.
+      - Beveled edges: light top highlight (inset 0 1px 0 rgba(255,255,255,0.6))
+        and dark bottom shadow, convincing drop shadows.
+      - A glossy primary button with inner glow that depresses on click.
+      - Engraved/embossed serif labels with subtle text-shadow; warm tactile mood.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable SkeuoPanel card component (React + Tailwind). It should:
+      - Use a brushed-metal vertical gradient #D9D9D9 to #9A9A9A, radius 12px.
+      - Expose props for material (metal or #6B4226 leather) and bevel depth.
+      - Beveled edges via inset highlight rgba(255,255,255,0.6) and dark inner
+        shadow, plus a convincing outer drop shadow as elevation tokens.
+      - Accept children and className; embossed serif labels, realistic depth.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production skeuomorphism design-token system in React + TypeScript
+      + Tailwind. Colors: metal-light #D9D9D9, metal-dark #9A9A9A, leather #6B4226,
+      gloss rgba(255,255,255,0.6), ink #3A3A3A. Type: condensed engraved-looking
+      serif with embossed text-shadow, scale 14/16/22. Spacing 4-point, radius 12,
+      elevation as bevel (inset highlight plus dark inner shadow) and outer drop
+      shadow; inset variant for pressed. Provide recipes for panel, glossy button,
+      input, knob/switch. A11y: never rely on texture alone for state, aria labels
+      for knobs and switches, label contrast 4.5:1, respect reduced motion;
+      responsive stack under 600px with 44px targets.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a skeuomorphism buttons and inputs gallery in brushed metal.
+      Show primary, secondary, and toggle buttons as glossy beveled controls
+      (#D9D9D9 to #9A9A9A gradient, top gloss, inner glow) that physically depress
+      on press. Include text, email, and search inputs as recessed inset fields
+      that look milled into a #6B4226 leather panel. Embossed serif labels with
+      text-shadow, realistic drop shadows, all states visible and AA-legible.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the Pricing section to skeuomorphism.
+      Keep tier data and layout but render tiers as brushed-metal panels
+      (#D9D9D9 to #9A9A9A) with beveled edges, drop shadows, and embossed serif
+      headings on a #6B4226 leather backdrop. Make the featured tier a raised
+      glossy plate, turn CTAs into glossy beveled buttons that depress on click,
+      and add aria labels. Reuse existing components, only swapping classes.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, create a login screen in the skeuomorphism style. Center a
+      brushed-metal panel (#D9D9D9 to #9A9A9A) with beveled edges and a drop
+      shadow on a #6B4226 leather backdrop with linen grain. Email and password
+      fields are recessed inset slots milled into the metal; the sign-in button is
+      a glossy beveled control that physically depresses. Embossed serif heading,
+      aria labels, 4.5:1 label contrast, never state by texture alone.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a skeuomorphic screen that imitates real materials: brushed metal
+      gradients, leather panels, glossy beveled buttons with inner glow, embossed
+      serif labels, and convincing inset and drop shadows for physical depth.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix skeuomorphism with a "warm wood and brass" twist: swap brushed metal
+      for a walnut wood-grain surface, use polished brass #B08D57 for buttons and
+      bezels instead of steel, and keep the gloss, bevels, inner glow, and embossed
+      serif labels. Make controls feel like a vintage wooden radio, still AA-legible
+      with aria labels and depress-on-press feedback.
+---
+
+## Origins & feel
+Skeuomorphism dominated early iOS and Mac apps from 2007 through 2012, with Apple's Game Center felt, Notes leather, and Podcasts reel-to-reel. It borrows cues from physical objects so users instantly understand a switch, dial, or shelf. The feel is warm, tactile, and reassuringly literal, sometimes verging on kitsch.
+
+## Signature traits
+- Color: material-derived browns, metals, greens, with realistic gradients
+- Type: often engraved or embossed labels with subtle text shadows
+- Shape / shadow / texture: gloss highlights, bevels, stitching, grain, deep drop shadows
+- Motifs: leather, brushed metal, wood, paper, real-world controls
+
+## How to build it
+```tsx
+export function SkeuoButton() {
+  return (
+    <button className="rounded-xl bg-gradient-to-b from-[#f4f4f4] to-[#b9b9b9] px-8 py-3 font-semibold text-[#3a3a3a] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_3px_6px_rgba(0,0,0,0.4)] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.4)]">
+      Play
+    </button>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Strong affordances make controls obvious to first-time users
+- Pitfall: heavy textures inflate assets and date quickly
+- A11y: never encode state in texture alone and add aria labels to controls
+
+## Applying it across surfaces
+- **Hero:** A brushed-metal-and-leather backdrop framed by bevels and drop shadows that reads like a physical device.
+- **Cards:** Material panels with beveled edges and engraved labels, each reading as a tangible object.
+- **Buttons & inputs:** Glossy beveled buttons that physically depress; inputs are recessed inset slots milled into the surface.
+- **Pricing / Auth:** Render tiers or an auth card as material plates, raising the featured/primary control as a glossy proud surface.

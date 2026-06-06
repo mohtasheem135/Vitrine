@@ -1,0 +1,98 @@
+---
+slug: animated-line-icon
+title: Animated Line Icon
+pillar: motion-animation
+category: svg-animation
+subcategory: animated-line-icon
+tags: [svg, icon, line-art, stroke, stagger]
+summary: A line-art icon whose individual strokes draw themselves in sequence using staggered stroke-dashoffset animations.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: animated-line-icon
+images: { cover: "", gallery: [] }
+whatItIs: A multi-stroke SVG icon where each path animates its stroke-dashoffset on a staggered delay, so the icon assembles stroke by stroke into a finished line drawing.
+whereToUse:
+  - Feature-list icons that animate as they scroll into view
+  - Onboarding illustrations that build up to guide attention
+  - Empty-state graphics that feel hand-drawn on load
+whenNotToUse:
+  - On filled or multicolor icons where stroke drawing is invisible
+  - In dense icon grids where many simultaneous draws distract
+related: [draw-path, checkmark-draw, morph-shape]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate a multi-path line icon so each stroke draws in with a staggered
+      stroke-dashoffset animation.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a line-art SVG icon in React + Tailwind whose paths draw
+      sequentially. Give every path stroke-dasharray and stroke-dashoffset of
+      its own length, then apply staggered animation-delay values so strokes
+      appear one after another over ~1.5s total. Use round linecaps and
+      linejoins, currentColor for theming, and a prefers-reduced-motion guard
+      that reveals the full icon instantly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an animated line icon (e.g., a mountain) made of three strokes
+      that draw in order. Explain the staggering math: each path gets
+      animation-delay = index * step. Use pathLength="1" so every stroke
+      shares the same dasharray/dashoffset of 1 regardless of real length, and
+      provide the CSS keyframes.
+  - tool: gemini
+    variant: production
+    body: |
+      Production animated line-icon component. Accept an SVG of N stroked
+      paths, auto-assign incremental --i custom properties, and compute
+      animation-delay from var(--i). Trigger draw on IntersectionObserver,
+      keep stroke crisp with vector-effect non-scaling-stroke, and honor
+      prefers-reduced-motion by skipping the stagger.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a self-drawing line icon set. Each path uses pathLength="1",
+      dasharray 1, dashoffset 1 animating to 0, with per-path delays for a
+      cascade. Tailwind layout, currentColor stroke, rounded caps, and a
+      replay-on-hover option.
+  - tool: generic
+    variant: minimal
+    body: |
+      Draw a line-art SVG icon stroke by stroke using staggered
+      stroke-dashoffset animations per path.
+---
+
+## How it works
+
+The icon is several stroked paths in one SVG. Each path gets the self-drawing treatment — `stroke-dasharray` and `stroke-dashoffset` set to its length so it starts hidden, then animated to `0`. To make the icon assemble rather than draw all at once, every path receives an incrementing `animation-delay`. Setting `pathLength="1"` lets all paths share the same `dasharray:1; dashoffset:1` regardless of their true length, keeping the stagger math simple.
+
+## Build it
+
+```css
+.icon path {
+  pathLength: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.6s ease forwards;
+}
+.icon path:nth-child(1) { animation-delay: 0s; }
+.icon path:nth-child(2) { animation-delay: 0.3s; }
+.icon path:nth-child(3) { animation-delay: 0.6s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+```
+
+```html
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <path pathLength="1" d="M3 19 L9 9" />
+  <path pathLength="1" d="M9 9 L15 15" />
+  <path pathLength="1" d="M15 15 L21 5" />
+</svg>
+```
+
+## Tips & gotchas
+
+- Use `pathLength="1"` so every stroke normalizes to the same dash math, making delays trivial.
+- Keep total duration under ~1.5s so the icon doesn't feel sluggish to assemble.
+- Under `prefers-reduced-motion: reduce`, set all paths to `stroke-dashoffset: 0` with no delay so the icon shows complete.

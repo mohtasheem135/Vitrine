@@ -1,0 +1,132 @@
+---
+slug: how-it-works
+title: How It Works
+pillar: sections-blocks
+category: feature-sections
+subcategory: how-it-works
+tags: [steps, onboarding, process, feature, connectors]
+summary: A numbered three-step how it works section with visual connectors guiding the eye from step to step.
+difficulty: beginner
+stack: [react, tailwind]
+preview: how-it-works
+images:
+  cover: ""
+  gallery: []
+whatItIs: A process section that breaks a workflow into three numbered steps, each with an icon, title, and short description, joined by connectors so the reader follows the sequence. It explains how a product or service works at a glance.
+whereToUse:
+  - Onboarding or getting-started explainers on landing pages
+  - Service pages describing a simple three-stage process
+  - Feature pages that benefit from a clear sequence
+whenNotToUse:
+  - When the process has many steps or branching paths
+  - When steps are not truly sequential and order does not matter
+related: [feature-split-list, feature-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive, accessible how it works section in React and Tailwind. Show three numbered steps, each with an icon, title, and short description, connected by a line or arrows. Use semantic HTML, an ordered list, and realistic placeholder content. Stack vertically on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete how it works section as one self-contained React + Tailwind component.
+
+      Requirements:
+      - A section heading and three numbered steps laid out horizontally on desktop, stacked on mobile.
+      - Each step has a numbered badge, an icon, a title, and a short description.
+      - Visual connectors (a line or arrow) between steps on desktop only.
+      - Use semantic HTML: an ordered list so the sequence is conveyed to assistive tech.
+      - Mark decorative connectors aria-hidden.
+      - Responsive, with visible focus where interactive, good contrast, and realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, composed how it works SECTION in React with Tailwind CSS.
+
+      Include a short section title and three numbered steps describing a simple process. Render them as an ordered list so screen readers announce the sequence. Each step gets a circular number badge, an icon, a bold title, and a sentence of description. On desktop, lay the three steps in a row joined by thin connector lines or arrows; on mobile, stack them vertically and drop the horizontal connectors. Keep the connectors aria-hidden, ensure good color contrast, and use realistic placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready how it works section as a single TypeScript React component with Tailwind.
+
+      - A typed steps array (number, icon, title, description) driving the render, with a sensible default of three steps so it works standalone.
+      - Semantic structure: section with a heading and an ordered list; each li contains the number badge, icon, title, and description.
+      - Connectors between steps shown only at the md breakpoint and up, marked aria-hidden.
+      - Responsive: horizontal row on desktop, vertical stack on mobile with appropriate spacing.
+      - Accessibility: the ordered list conveys sequence, icons are decorative/aria-hidden, sufficient contrast, reduced-motion safe.
+      - Edge cases: render gracefully with two or four steps, long titles wrap. Realistic placeholder content, only React and Tailwind plus lucide-react icons.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean how it works section in React + Tailwind with three numbered steps and connectors. Give each step a gradient-ringed number badge, a soft icon chip, a title, and a description. Draw subtle connector lines or arrows between the cards on desktop. Add dark-mode support with dark: variants for backgrounds, badges, connectors, and text. Make it responsive so steps stack and connectors disappear on mobile. Use realistic placeholder copy and a modern, airy look.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible how it works section in React and Tailwind with three numbered steps, each with an icon, title, and description, joined by connectors on desktop. Use an ordered list for semantics, mark connectors aria-hidden, stack on mobile, realistic placeholder content.
+---
+
+## What it is
+
+How It Works distills a workflow into three numbered, connected steps so visitors immediately grasp the sequence. Each step pairs an icon and a number badge with a short title and description, while connectors lead the eye from one to the next. Rendering it as an ordered list keeps the sequence meaningful for assistive technology.
+
+## Build it
+
+```tsx
+import { UserPlus, Settings2, Rocket } from "lucide-react";
+
+const steps = [
+  { icon: UserPlus, title: "Create your account", desc: "Sign up in seconds — no credit card required to get started." },
+  { icon: Settings2, title: "Connect your tools", desc: "Link the apps you already use and import your data automatically." },
+  { icon: Rocket, title: "Launch and grow", desc: "Go live with confidence and watch results roll in from day one." },
+];
+
+export default function HowItWorks() {
+  return (
+    <section className="bg-white py-20 dark:bg-neutral-950">
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">
+            How it works
+          </h2>
+          <p className="mt-4 text-neutral-600 dark:text-neutral-400">
+            Get up and running in three simple steps.
+          </p>
+        </div>
+
+        <ol className="mt-14 grid gap-12 md:grid-cols-3 md:gap-6">
+          {steps.map((step, i) => (
+            <li key={step.title} className="relative flex flex-col items-center text-center">
+              {i < steps.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-[60%] top-7 hidden h-px w-[80%] bg-gradient-to-r from-neutral-300 to-transparent md:block dark:from-neutral-700"
+                />
+              )}
+              <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
+                <step.icon className="h-6 w-6" aria-hidden="true" />
+                <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+                  {i + 1}
+                </span>
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-neutral-900 dark:text-white">
+                {step.title}
+              </h3>
+              <p className="mt-2 max-w-xs text-sm text-neutral-600 dark:text-neutral-400">
+                {step.desc}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use an `<ol>` rather than `<div>`s so screen readers convey that the items are an ordered sequence, not unordered cards.
+- Render connectors only at `md` and up with `hidden md:block`; horizontal lines look broken once the steps stack vertically.
+- Mark icons and connectors `aria-hidden="true"` so they are not announced as content; the visible number and title carry the meaning.
+- Keep descriptions to one short sentence and constrain with `max-w-xs` so all three columns balance.
+- Gotcha: positioning the connector relative to each step works only if the parent `<li>` is `relative`; otherwise the absolute line anchors to the section and drifts.

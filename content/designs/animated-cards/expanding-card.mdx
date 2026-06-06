@@ -1,0 +1,134 @@
+---
+slug: expanding-card
+title: Expanding Card
+pillar: sections-blocks
+category: animated-cards
+subcategory: expanding-card
+tags: [expand, height-auto, framer-motion, disclosure, accordion]
+summary: A card whose body smoothly expands to reveal more content using animated auto height, with a reduced-motion fallback that toggles instantly.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: expanding-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A card with a summary that expands on click to reveal hidden detail, animating from a collapsed height to its natural auto height. Framer Motion measures and tweens the height so the transition is smooth.
+whereToUse:
+  - FAQ or help cards that expand to show an answer
+  - Product or pricing cards revealing extra detail on demand
+  - Settings or list rows that disclose more options inline
+whenNotToUse:
+  - When all content is short enough to show without hiding any
+  - High-frequency lists where animating height repeatedly feels sluggish
+related: [flip-card, scroll-fade-cards, stagger-reveal-cards]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion expanding card. A button toggles an
+      open state that animates the body height from 0 to auto with opacity. Add a
+      prefers-reduced-motion fallback that toggles the content instantly.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create an ExpandingCard component in React with Tailwind and framer-motion.
+      A header button toggles open state and controls aria-expanded. Use AnimatePresence
+      and a motion element animating height from 0 to auto and opacity 0 to 1, with
+      overflow hidden, to smoothly reveal the body. Add a chevron from lucide-react
+      that rotates when open. Use useReducedMotion to swap the height tween for an
+      instant show or hide so motion-sensitive users get no animation. Keep the
+      panel linked to the button via aria-controls.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + framer-motion expanding card and explain the mechanic. A
+      toggle button drives an open state, and the body is rendered inside
+      AnimatePresence so framer-motion can animate height from 0 to auto (measuring
+      the natural height) plus opacity, with overflow hidden to clip during the
+      tween. The button sets aria-expanded and aria-controls. When prefers-reduced-motion
+      is reduced, skip the height animation and toggle the content instantly.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ExpandingCard in TypeScript for a React/Tailwind system. Toggle
+      button with aria-expanded and aria-controls, a motion panel animating height
+      0 to auto and opacity via AnimatePresence with overflow hidden, easeOut. A
+      lucide-react chevron that rotates when open. useReducedMotion swaps to an
+      instant toggle for accessibility. Dark-mode tokens, visible focus styles, and
+      keep the panel keyboard reachable.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate an expanding card with a header and a body that slides open. Tailwind,
+      dark-mode, rounded-2xl with shadow, a rotating chevron icon. framer-motion
+      AnimatePresence animating height 0 to auto plus opacity, overflow hidden.
+      Reduced-motion safe so the content toggles instantly when motion is off.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a card whose body expands to reveal more content, animating height from
+      0 to auto. Under prefers-reduced-motion, toggle the content instantly.
+---
+
+## What it is
+
+The Expanding Card is an inline disclosure: a header toggles an open state and the body animates from a collapsed height to its natural auto height. Framer Motion measures the content and tweens `height` to `"auto"` with overflow hidden, so the panel grows smoothly rather than snapping.
+
+## Build it
+
+```tsx
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
+import { useId, useState } from "react";
+
+export function ExpandingCard() {
+  const reduce = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  return (
+    <div className="mx-auto max-w-md p-6">
+      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <button
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="flex w-full items-center justify-between p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          <span className="font-semibold text-zinc-900 dark:text-zinc-50">
+            What is included?
+          </span>
+          <ChevronDown
+            className={`h-5 w-5 text-zinc-500 transition-transform ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              id={panelId}
+              initial={reduce ? false : { height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden"
+            >
+              <p className="px-5 pb-5 text-sm text-zinc-600 dark:text-zinc-400">
+                Every plan includes unlimited projects, priority support, and access
+                to all upcoming features at no extra cost.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+```
+
+## Tips
+
+- When `useReducedMotion` is true, pass `initial={false}` and exit on opacity only so the panel appears and disappears instantly with no height tween.
+- Keep `overflow-hidden` on the animated panel; without it the content spills out and flickers while the height interpolates.
+- Wire `aria-expanded` on the button and `aria-controls`/`id` on the panel so screen readers announce the disclosure state.
+- Animating to `height: "auto"` requires Framer Motion to measure layout each toggle — fine for a card, but virtualize or avoid it in very long lists.

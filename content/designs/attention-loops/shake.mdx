@@ -1,0 +1,92 @@
+---
+slug: shake
+title: Shake
+pillar: motion-animation
+category: attention-loops
+subcategory: shake
+tags: [shake, error, validation, translatex, keyframes]
+summary: A quick horizontal shudder triggered on an invalid input or failed action, mimicking a head-shake "no" to signal an error.
+difficulty: beginner
+stack: [css, tailwind]
+preview: shake
+images: { cover: "", gallery: [] }
+whatItIs: A short, finite animation that jolts an element left and right a few times then settles, giving immediate physical feedback that an action was rejected or a field is invalid.
+whereToUse:
+  - Form fields that fail validation on submit
+  - A login box after wrong credentials
+  - A disabled button tapped when the action is blocked
+whenNotToUse:
+  - As an infinite loop, which turns urgent feedback into anxiety-inducing noise
+  - For non-error states where a jolt implies something went wrong
+related: [wiggle, jelly-wobble, button-press]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a CSS error shake: translateX oscillating between -8px and 8px
+      a few times over ~400ms, then settle. Run once, not infinite.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a shake-on-error for a form field. Add a keyframe that steps
+      translateX through 0, -8, 8, -6, 6, -3, 3, 0 over 0.4s ease-in-out,
+      running once. Toggle it by adding a .shake class on submit failure
+      and removing it on animationend so it can re-fire. Animate transform
+      only. Pair it with aria-invalid and an error message; do not rely on
+      motion alone to convey the failure.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an input error shake. Explain the re-trigger trick: because
+      a CSS animation will not replay while its class is present, you must
+      remove the class (or force reflow) before re-adding it. Use a
+      decaying translateX keyframe so each swing is smaller, ending at 0.
+      Keep duration under 500ms. Note that shake should accompany a text
+      error, never replace it.
+  - tool: gemini
+    variant: production
+    body: |
+      Production useShake hook returning a ref and a trigger function.
+      On trigger, add a shake class, then remove it on the animationend
+      event so it is reusable. The keyframe oscillates translateX and
+      decays to rest in ~400ms, ease-in-out, single iteration. Skip the
+      motion under prefers-reduced-motion and instead flash a red ring.
+      Provide TypeScript types.
+  - tool: v0
+    variant: detailed
+    body: |
+      Login form that shakes on wrong password. Tailwind: define a shake
+      keyframe in config moving translateX -8px to 8px decaying over 0.4s,
+      iteration-count 1. Add the class on error, remove on animationend.
+      Include a motion-reduce variant that only adds a red border. Pair
+      with an inline error message.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make an element shake side to side a few times then stop, to show an
+      error. Move it horizontally with decreasing distance and settle at
+      center. Play once, not on a loop.
+---
+
+## How it works
+
+A shake animates `transform: translateX()` rapidly through a series of alternating positive and negative offsets within a single short cycle (~300–500ms), then returns to `0`. Letting each swing **decay** (8px → 6px → 3px → 0) makes it feel like energy dissipating, which reads as a deliberate "no" rather than a glitch. Crucially it runs **once** (`iteration-count: 1`), fired by toggling a class on the failure event. The classic gotcha: a CSS animation will not replay while its class is still applied, so you remove the class on `animationend` (or force a reflow) before it can fire again.
+
+## Build it
+
+```css
+.shake { animation: shake 0.4s ease-in-out; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+```
+
+## Tips & gotchas
+
+- **Under `prefers-reduced-motion: reduce`**, skip the shake and signal the error another way — a red ring or icon — since abrupt jitter is uncomfortable for motion-sensitive users.
+- Never make a shake **infinite**: a continuous shake is highly distracting and accessibility-hostile. Keep it to a single brief burst tied to a real error, and always pair it with a text message and `aria-invalid` (don't rely on motion alone).
+- Remove the class on `animationend` so the shake can re-trigger on the next failed attempt.

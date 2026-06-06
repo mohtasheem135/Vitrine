@@ -1,0 +1,92 @@
+---
+slug: wave-background
+title: Waves
+pillar: visual-effects
+category: backgrounds
+subcategory: wave-background
+tags: [background, waves, svg, animation, gradient]
+summary: Layered SVG wave paths translated horizontally on loop to create a gentle parallax tide effect.
+difficulty: intermediate
+stack: [react, tailwind, css]
+whatItIs: Two or more wide SVG wave paths whose horizontal repeat is shifted by a translate keyframe; offset speeds and opacities give a parallax sense of depth.
+preview: wave-background
+images:
+  cover: ""
+  gallery: []
+whereToUse:
+  - Section dividers and footers
+  - Landing-page hero bottoms
+  - Marine, audio, or calm-brand themes
+whenNotToUse:
+  - Behind dense data tables or text columns
+  - When vertical space is tight
+related: [animated-blobs, animated-gradient, floating-orbs]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a layered SVG wave background — two wave paths at the bottom, each twice
+      the viewport width, translated horizontally with a keyframe loop so the crests
+      scroll sideways. Different speeds and opacities per layer.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a waves hero backdrop. Stack three SVG wave paths along the bottom, each
+      path drawn at 2x width and tileable so translateX from 0 to -50% loops seamlessly.
+      Vary speed (12s/18s/26s), opacity, and fill color per layer for parallax depth.
+      Keep the upper area clear for a headline with good contrast.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable Waves background component. Props — layers (array of color +
+      speed + opacity), height, baseColor. Render one SVG per layer with a seamless
+      2x-width path and a CSS translateX loop. Children render above. Expose the wave
+      amplitude as a prop so callers can flatten or exaggerate the curves.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Waves component in React + TypeScript. Animate translateX
+      only (compositor-friendly) and ensure the path tiles so the loop is seamless.
+      Pause animation offscreen via IntersectionObserver and stop motion under
+      prefers-reduced-motion (static waves still look good). GPU cost is low — it is a
+      handful of vector paths. Add an overlay if text sits over the busy crest area.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a layered SVG wave background for a section footer — multiple colored wave
+      bands scrolling sideways at different speeds for parallax. Make colors and height
+      configurable and place content above with readable contrast.
+  - tool: generic
+    variant: minimal
+    body: |
+      Background of stacked SVG waves at the bottom of the page, scrolling sideways on a loop.
+---
+
+## How it works
+
+Each layer is an SVG `path` drawn one full wave wider than the viewport and made
+**tileable** — its right edge matches its left. Animating `translateX` from `0`
+to `-50%` slides one full period and loops seamlessly. Giving each layer a
+different duration, fill, and opacity produces parallax: distant waves move
+slowly and faintly, nearer ones faster and bolder.
+
+## Build it
+
+```css
+.wave { position: absolute; bottom: 0; left: 0; width: 200%;
+  animation: roll 18s linear infinite; }
+.wave--back { opacity: .4; animation-duration: 26s; }
+@keyframes roll { to { transform: translateX(-50%); } }
+```
+
+```tsx
+<svg className="wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+  <path fill="#0ea5e9" d="M0,60 C360,120 1080,0 1440,60 L1440,120 L0,120 Z" />
+</svg>
+```
+
+## Tips & gotchas
+
+- The path must tile (left edge = right edge) or you'll see a jump each loop.
+- Animate only `translateX` so it stays on the GPU; avoid animating the path `d`.
+- Disable the loop under `prefers-reduced-motion` — static layered waves read fine.

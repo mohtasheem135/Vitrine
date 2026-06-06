@@ -1,0 +1,165 @@
+---
+slug: colocation
+title: Colocation
+pillar: frontend-architecture
+category: project-structure
+subcategory: colocation
+tags: [structure, colocation, organization, maintainability, tests]
+summary: Keep files that change together physically near each other so a component sits beside its test, styles, and hooks.
+difficulty: beginner
+stack: [react, typescript]
+preview: colocation
+images:
+  cover: ""
+  gallery: []
+whatItIs: A placement principle that puts a component and the files it depends on most (its test, styles, types, and local hooks) in the same folder, rather than scattering them across global type-based directories.
+whereToUse:
+  - Component folders that own their test and styles
+  - Route or feature folders in Next.js and similar frameworks
+  - Anywhere a unit of work spans several file types
+whenNotToUse:
+  - Genuinely shared utilities used app-wide
+  - When colocation hides code that should be reused broadly
+related: [feature-based-structure, barrel-files]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the colocation principle in a React + TypeScript project and show a
+      component folder with its test, styles, and local hook colocated.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain colocation as a project-structure principle. Cover the rule things
+      that change together live together, what to colocate beside a component
+      (test, styles, types, local hooks, stories), what to keep global, and how
+      Next.js route folders use colocation. Show a before tree (type-based split)
+      and an after tree (colocated).
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Make the case for and against colocation in a React codebase. Show how to
+      colocate a component with its .test.tsx, .module.css, types, and a local
+      hook, and explain the boundary where colocation becomes wrong (truly shared
+      code). Include a concrete folder example.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide on colocation for a large React + TypeScript app.
+      Define what colocates with a component versus what stays global, naming
+      conventions, how this interacts with feature folders and barrel files, and a
+      migration plan from separate tests/ and styles/ trees. Note pitfalls like
+      over-colocating shared code and bloated component folders.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor this repo to colocate component files. For each component currently
+      split across components/, __tests__/, and styles/, move its test, stylesheet,
+      types, and any single-use hook into the component's own folder and update
+      imports. Leave genuinely shared utilities and components where they are. Work
+      in small reviewable commits.
+  - tool: generic
+    variant: minimal
+    body: |
+      Describe the colocation principle and give a folder example where a
+      component lives next to its test and styles.
+---
+
+## What it is
+
+Colocation is the practice of placing files that **change together** physically
+**close together**. In practice that means a component's test, stylesheet, types,
+stories, and any hook used only by that component live in the *same folder* as the
+component — not in a far-off global `__tests__/` or `styles/` directory.
+
+It is a placement rule, not a folder template. The guiding sentence, popularized
+by Kent C. Dodds, is: *"Place code as close to where it's relevant as possible."*
+
+## The analogy
+
+Think of a surgeon's instrument tray. You do not store scalpels in one room,
+clamps in another, and sutures down the hall — when you are operating you need
+them all within reach at the table. The tray *colocates* everything one procedure
+requires. A scattered, type-sorted storage room is tidy in theory and useless
+mid-operation. Your component folder is the tray for one piece of work.
+
+## Why it matters
+
+- **Things that change together live together.** When you edit a component you
+  almost always touch its test and styles too. Colocation makes that one folder,
+  one diff, zero hunting.
+- **Locality of reasoning.** You can understand and review a unit without opening
+  ten distant directories. Lower cognitive load, fewer "where is this?" pauses.
+- **Honest deletion.** Deleting a component means deleting its folder. No orphan
+  test in `__tests__/` rotting for months because no one connected it.
+- **It scales the right way.** Colocation pushes complexity down to the leaf and
+  keeps the top of the tree readable, which complements feature-based structure.
+
+## How it works
+
+Type-based (scattered) layout — every edit spans the tree:
+
+```text
+src/
+  components/UserCard.tsx
+  styles/UserCard.module.css
+  __tests__/UserCard.test.tsx
+  hooks/useUserCard.ts
+```
+
+Colocated layout — one unit, one folder:
+
+```text
+src/components/UserCard/
+  UserCard.tsx
+  UserCard.test.tsx
+  UserCard.module.css
+  UserCard.stories.tsx
+  useUserCard.ts        # used only by UserCard
+  index.ts              # re-exports the public surface
+```
+
+Imports stay short and stable because everything resolves relatively within the
+folder, and consumers import the folder, not deep paths:
+
+```ts
+// inside UserCard.tsx
+import styles from "./UserCard.module.css";
+import { useUserCard } from "./useUserCard";
+
+// from elsewhere — import the folder, not internals
+import { UserCard } from "@/components/UserCard";
+```
+
+The boundary: colocate code with its single consumer. The moment a *second*
+consumer needs it, lift it to a shared location. Colocation and reuse are in
+tension, and the tie-breaker is "how many things depend on this?"
+
+## Real-world examples
+
+- **Next.js App Router** is built on colocation: `page.tsx`, `layout.tsx`,
+  `loading.tsx`, `error.tsx`, and even private `_components/` folders live inside
+  the route segment they serve.
+- **bulletproof-react** colocates tests and stories next to components instead of
+  mirroring the tree under a global `tests/`.
+- **Feature-Sliced Design** colocates each slice's UI, model, and API.
+- **Vitest / Jest** default test discovery picks up `*.test.tsx` files wherever
+  they sit, which is what makes beside-the-component tests practical.
+
+## When to reach for it (and when not)
+
+Reach for it for component-, route-, and feature-scoped files — tests, styles,
+local hooks, stories. Do *not* colocate genuinely shared code: a `Button` used
+everywhere, a `formatDate` util, or domain types consumed app-wide belong in a
+shared location, because colocating them buries reuse and creates duplication.
+
+## Pitfalls
+
+- **Over-colocation.** Burying a util that three features need inside one
+  component leads to copy-paste forks. Promote on the second consumer.
+- **Bloated folders.** A folder with fifteen files signals the component does too
+  much. Split the component, not just the folder.
+- **Index-only deep imports.** If consumers still reach past the folder's
+  `index.ts` into internals, the colocation boundary leaks. Pair with a public API.
+- **Inconsistent naming.** Mixed conventions (`UserCard.test.tsx` vs
+  `userCard.spec.tsx`) defeat tooling discovery and reviewer scanning.

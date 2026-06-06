@@ -1,0 +1,115 @@
+---
+slug: media-card
+title: Media Card
+pillar: sections-blocks
+category: content-cards
+subcategory: media-card
+tags: [media, video, thumbnail, overlay, card]
+summary: A media card with an image or video thumbnail, a play overlay, and a title bar over a gradient scrim.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: media-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A visually driven card built around a thumbnail with a centered play affordance and a title that sits over a gradient scrim at the bottom. It signals playable media and keeps the imagery dominant.
+whereToUse:
+  - Video galleries and watch-next rails
+  - Podcast or course episode grids
+  - Featured media tiles on a landing page
+whenNotToUse:
+  - When the content is not playable and a play icon would mislead
+  - When metadata-heavy listings need more visible text
+related: [blog-card, hover-reveal-card, product-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind media card with a thumbnail image, a centered play button overlay, and a title bar sitting over a gradient scrim. Use semantic HTML and accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained React + Tailwind media card. Use a full-bleed thumbnail, a centered circular play button that brightens on hover, a duration badge in a corner, and a title with a short subtitle placed at the bottom over a dark gradient scrim for legibility. Make the whole card a focusable button or link, keep it responsive, use semantic HTML, give the thumbnail alt text, ensure a visible focus ring, and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete, responsive React + Tailwind media card with a thumbnail, a centered play overlay, a duration badge, and a title plus subtitle over a bottom gradient scrim. Make it keyboard focusable, use semantic tags, provide alt text, add hover and focus states, and include realistic placeholder data in one component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready React + TypeScript + Tailwind media card. Define a typed props interface (thumbnailUrl, thumbnailAlt, title, subtitle, duration, href or onPlay). Handle edge cases like a missing duration, a long title clamped over the scrim, and ensuring the play control has an accessible label. Ensure responsiveness, semantic HTML, sufficient contrast via the gradient, visible focus styles, and provide placeholder defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a cinematic React + Tailwind media card. A 16:9 thumbnail with a slight zoom on hover, a frosted circular play button in the center that scales up on hover, a rounded duration pill, and a bottom-aligned title over a smooth black gradient scrim. Support dark mode, add smooth transitions, and keep it fully responsive with realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible media card in React and Tailwind with a thumbnail, centered play overlay, and a title over a gradient scrim using placeholder content.
+---
+
+## What it is
+
+A media card foregrounds a thumbnail and overlays a play affordance, signaling that the content is watchable or listenable. A gradient scrim along the bottom keeps the title readable against any image, so the card stays visual without sacrificing legibility.
+
+## Build it
+
+```tsx
+import { Play } from "lucide-react";
+
+interface MediaCardProps {
+  thumbnailUrl: string;
+  thumbnailAlt: string;
+  title: string;
+  subtitle?: string;
+  duration?: string;
+  href?: string;
+  onPlay?: () => void;
+}
+
+export function MediaCard({
+  thumbnailUrl,
+  thumbnailAlt,
+  title,
+  subtitle,
+  duration,
+  href,
+  onPlay,
+}: MediaCardProps) {
+  const Wrapper = href ? "a" : "button";
+  return (
+    <Wrapper
+      href={href}
+      onClick={onPlay}
+      aria-label={`Play ${title}`}
+      className="group relative block aspect-video w-full max-w-md overflow-hidden rounded-2xl bg-zinc-900 text-left shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
+    >
+      <img
+        src={thumbnailUrl}
+        alt={thumbnailAlt}
+        className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+      <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm transition group-hover:scale-110 group-hover:bg-white/30">
+        <Play className="h-6 w-6 fill-white text-white" aria-hidden="true" />
+      </span>
+      {duration && (
+        <span className="absolute right-3 top-3 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
+          {duration}
+        </span>
+      )}
+      <div className="absolute inset-x-0 bottom-0 p-4">
+        <h3 className="line-clamp-2 text-base font-semibold text-white">{title}</h3>
+        {subtitle && <p className="mt-0.5 text-sm text-white/70">{subtitle}</p>}
+      </div>
+    </Wrapper>
+  );
+}
+```
+
+## Tips
+
+- The bottom gradient scrim is not decoration, it guarantees the title meets contrast minimums no matter how bright the thumbnail is.
+- Give the whole card a single accessible label like "Play {title}" so the play button and title are announced as one actionable element rather than several.
+- Render the wrapper as a real `a` or `button` rather than a `div` with a click handler, so it is keyboard focusable and operable for free.
+- Use `aspect-video` to lock the 16:9 ratio; centering the play icon with translate keeps it perfectly aligned at any size.

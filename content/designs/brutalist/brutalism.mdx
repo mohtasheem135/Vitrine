@@ -1,0 +1,122 @@
+---
+slug: brutalism
+title: "Brutalism (Web)"
+pillar: design-styles
+category: brutalist
+subcategory: brutalism
+tags: [brutalism, raw, harsh, bold, web]
+summary: Raw unpolished web design that exposes structure with stark borders heavy type and clashing color.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: brutalism
+images: { cover: "", gallery: [] }
+whatItIs: A deliberately raw aesthetic that rejects polish in favor of exposed structure thick borders and unapologetic type.
+whereToUse: [Portfolios for designers and artists, Editorial and zine-style sites, Brand statements that want to feel anti-corporate]
+whenNotToUse: [Conversion-focused e-commerce checkouts, Accessibility-first government or healthcare flows]
+related: [anti-design, monospace-developer, grunge]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a brutalist card on flat electric yellow #FFFF00 with a 4px solid
+      black border and an 8px 8px 0 #000 offset shadow, a huge uppercase
+      Helvetica title in black and a square black button, raw and harsh.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full brutalist hero section.
+      Layout: a 12-col grid with visible 1px black gridlines and intentionally misaligned blocks, headline top-left.
+      Color: flat electric yellow #FFFF00 ground, black #000000 ink, white #FFFFFF card, red #FF0000 accent, no gradients.
+      Type: Helvetica or Arial Bold, 64px uppercase headline with tight leading, body in default serif left-aligned.
+      Motifs: thick 4px black borders, hard offset shadows 8px 8px 0 #000, zero border-radius, exposed grid and raw HTML.
+      CTA: a black-fill white-text button, square corners, 3px border, no hover fade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable brutalist Card component.
+      Props: title, body, ctaLabel, accent, href.
+      Colors: bg token #FFFF00, ink token #000000, card token #FFFFFF, accent token #FF0000.
+      Treatment: flat fills, uppercase Helvetica Bold headings, default serif body, no softening.
+      Borders and shadows: 4px solid black border with a hard 8px 8px 0 0 #000 offset shadow, zero radius.
+      Keep links underlined and expose layout with visible gridlines, no soft hover transitions.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production brutalist design-token system.
+      Color tokens: --bg #FFFF00, --ink #000000, --card #FFFFFF, --accent #FF0000.
+      Type scale: caption 14, body 16, h3 28, h2 44, hero 64, Helvetica Neue or Arial weights 400 and 700, uppercase headings, leading-none.
+      Spacing: 4 8 16 24 40 64 scale; radius 0 everywhere.
+      Elevation: hard offset shadow 8px 8px 0 0 #000, no blur, 4px solid black borders.
+      Recipes: bordered card, square button, exposed 12-col gridlines, unstyled native form elements.
+      A11y: enforce 4.5 to 1 contrast since black on yellow passes, real focus-visible outlines 3px dashed #FF0000, keep underlines on links, label all inputs.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a brutalist style.
+      Buttons: black #000000 fill with white label, square corners, 4px border and an 8px 8px 0 #000 offset shadow, plus a red #FF0000 accent variant.
+      Inputs: unstyled native fields with 4px black borders, uppercase labels and a 3px dashed red focus outline.
+      Include default, hover, focus and disabled states; keep no hover fade and 4.5 to 1 contrast.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a brutalist look.
+      Edit the pricing files and reuse our Tailwind tokens mapped to bg #FFFF00, ink #000000, card #FFFFFF and accent #FF0000.
+      Each plan is a white card with a 4px black border and 8px 8px 0 #000 shadow, an uppercase Helvetica plan name and a square black CTA.
+      Keep it responsive, stacked on mobile and three columns on desktop, with visible gridlines and underlined links preserved.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a brutalist style.
+      Background: flat electric yellow #FFFF00 with a white #FFFFFF card bordered 4px solid black and an 8px 8px 0 #000 offset shadow.
+      Form: unstyled native email and password inputs with 4px black borders, uppercase labels and a square black sign-in button.
+      Keep black-on-yellow at 4.5 to 1, links underlined, all inputs labeled, and a 3px dashed red #FF0000 focus outline.
+  - tool: generic
+    variant: minimal
+    body: |
+      A brutalist web style exposes raw structure with flat electric yellow, thick 4px black borders,
+      hard offset shadows, huge uppercase Helvetica and square black buttons, loud and confrontational
+      with nothing hidden.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the brutalist style with a hard-snap hover motion twist.
+      Keep the #FFFF00 ground, black borders and 8px 8px 0 #000 shadows, but on hover snap cards by their shadow offset with no easing for a mechanical feel.
+      Add a dark-mode variant that inverts to black ground with yellow #FFFF00 ink and red #FF0000 accents.
+      Disable the snap under prefers-reduced-motion, keeping the static offset shadow.
+---
+
+## Origins & feel
+
+Web brutalism borrows its name from Brutalist architecture and its raw concrete honesty. It emerged in the mid-2010s as a reaction against glossy flat design and templated corporate sites. The feel is loud, structural, and a little confrontational: nothing is hidden, nothing apologizes.
+
+## Signature traits
+
+- **Color**: High-voltage flats like electric yellow (#FFFF00), red (#FF0000), and pure black on white. No gradients.
+- **Type**: System fonts and Helvetica/Times set huge, uppercase, tightly packed.
+- **Shape-shadow-texture**: Thick black borders, hard offset shadows (8px 8px 0), zero border-radius.
+- **Motifs**: Exposed grids, raw HTML elements, overlapping blocks, monospace captions.
+
+## How to build it
+
+```tsx
+<section className="min-h-screen bg-[#FFFF00] p-8">
+  <div className="border-4 border-black bg-white p-10 shadow-[8px_8px_0_0_#000]">
+    <h1 className="text-6xl font-bold uppercase leading-none">No Compromise</h1>
+    <button className="mt-6 border-4 border-black bg-black px-6 py-3 font-bold uppercase text-white shadow-[6px_6px_0_0_#FF0000]">
+      Enter
+    </button>
+  </div>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines as a memorable statement for creative brands that want to stand apart from the template crowd.
+- Pitfall: harsh contrast and tiny captions can hurt readability, so keep body text legible and underline links.
+- Accessibility: pure black on #FFFF00 passes contrast, but always add visible focus rings and never strip native form labels.
+
+## Applying it across surfaces
+- **Hero:** Electric yellow ground with a bordered white card, huge uppercase Helvetica headline and exposed gridlines.
+- **Cards:** White panels with 4px black borders and hard 8px 8px 0 #000 offset shadows, zero radius.
+- **Buttons & inputs:** Square black buttons with no hover fade and unstyled native inputs with a dashed red focus outline.
+- **Pricing / Auth:** Plan cards and login panels stay flat and bordered with underlined links and labeled inputs at AA contrast.

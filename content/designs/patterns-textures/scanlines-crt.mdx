@@ -1,0 +1,74 @@
+---
+slug: scanlines-crt
+title: Scanlines / CRT
+pillar: visual-effects
+category: patterns-textures
+subcategory: scanlines-crt
+tags: [scanlines, crt, retro, animated, css]
+summary: A retro CRT look from fixed horizontal scanlines plus a moving scan band and a subtle flicker.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: scanlines-crt
+images: { cover: "", gallery: [] }
+whatItIs: A retro screen overlay where a repeating-linear-gradient draws horizontal scanlines while an animated band sweeps down and a flicker animation modulates opacity.
+whereToUse:
+  - Retro, gaming, or terminal-themed interfaces
+  - Hero overlays evoking old monitors and arcades
+  - Decorative panels behind glitch or neon styling
+whenNotToUse:
+  - Behind body text where lines and motion harm legibility
+  - When users may be sensitive to flicker or motion
+related: [stripes, glitch-image, neon-glow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a CSS CRT scanlines overlay, repeating horizontal lines plus a moving scan band and subtle flicker.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a CRT scanlines overlay. Draw fixed horizontal lines with a repeating-linear-gradient, add a second moving band animated downward with a keyframe, and apply a gentle opacity flicker animation. Make line spacing, line color, and animation speed easy to tune, and keep everything subtle so content beneath stays readable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Give me a reusable CRT scanlines CSS recipe. Use repeating-linear-gradient(to bottom, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px) for the static lines, then add a moving linear-gradient band animated with a keyframe translating background-position, and a separate flicker keyframe on opacity. Explain how the paired pixel stops set line pitch and how to tile and size the overlay over content.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production CRT scanlines overlay themed with CSS variables. Expose --scan-line, --scan-gap, and animation durations, build static lines from a repeating-linear-gradient and a sweeping band plus a flicker keyframe. Add a mask vignette for screen curvature feel, respect prefers-reduced-motion to disable the sweep and flicker, and verify contrast keeps content legible.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React CRT overlay component with Tailwind. Use an arbitrary repeating-linear-gradient for horizontal scanlines, an animated moving band, and a flicker animation via keyframes, layered over slotted children as a pointer-events-none overlay. Keep lines subtle for contrast over content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a CRT scanlines overlay, repeating horizontal lines plus a moving scan band and flicker.
+---
+
+## How it works
+
+A `repeating-linear-gradient` going `to bottom` paints thin dark lines every few pixels, the static scanlines. On top, a second wide soft gradient band is animated by shifting its `background-position` downward, mimicking a CRT refresh sweep. A separate keyframe nudges the overlay's opacity to create a faint flicker. The overlay sits above content and ignores pointer events.
+
+## Build it
+
+```css
+.crt {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.18) 0 1px,
+    transparent 1px 3px
+  );
+  animation: flicker 3s steps(60) infinite;
+}
+@keyframes flicker {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 1; }
+}
+```
+
+## Tips & gotchas
+
+- Keep line opacity low; scanlines should tint the screen, not black out the content under them.
+- Honor `prefers-reduced-motion` by disabling the sweep and flicker for motion-sensitive users.
+- The gradient tiles for free, so add a mask vignette for screen-curvature feel rather than extra layers.

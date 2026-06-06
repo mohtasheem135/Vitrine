@@ -1,0 +1,300 @@
+{
+  "recipes": [
+    {
+      "slug": "animated-hero",
+      "title": "Animated Hero",
+      "goal": "A landing hero that feels alive without being noisy.",
+      "surface": "Hero section",
+      "ingredients": [
+        "split-hero",
+        "text-split-reveal",
+        "aurora-background",
+        "magnetic-button"
+      ],
+      "terms": [
+        "stagger",
+        "easing",
+        "transform-only",
+        "reduced-motion"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "framer-motion",
+        "responsive",
+        "accessible",
+        "reduced-motion",
+        "production"
+      ],
+      "note": "Notice it names the motion precisely (staggered split-reveal, magnetic CTA) and pins a reduced-motion fallback — that is what separates it from 'make a cool animated hero'."
+    },
+    {
+      "slug": "glass-pricing",
+      "title": "Glassmorphism Pricing",
+      "goal": "A three-tier pricing section with frosted glass cards.",
+      "surface": "Pricing section",
+      "ingredients": [
+        "three-tier-pricing",
+        "glassmorphism-card",
+        "frosted-glass"
+      ],
+      "terms": [
+        "glassmorphism",
+        "contrast-ratio",
+        "backdrop-filter",
+        "elevation"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "responsive",
+        "accessible",
+        "dark-mode",
+        "production"
+      ],
+      "note": "Glass over a flat background is invisible — the prompt should specify a colorful backdrop and check contrast on the translucent cards."
+    },
+    {
+      "slug": "bento-features",
+      "title": "Bento Feature Grid",
+      "goal": "An asymmetric feature grid whose tiles reveal on scroll.",
+      "surface": "Feature section",
+      "ingredients": [
+        "bento-features",
+        "scroll-fade-cards",
+        "soft-shadow"
+      ],
+      "terms": [
+        "bento",
+        "in-view",
+        "stagger",
+        "css-grid"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "framer-motion",
+        "responsive",
+        "reduced-motion"
+      ],
+      "note": "Asks for a bento layout (named) plus an in-view stagger, so the reveal is specific rather than 'animate the cards'."
+    },
+    {
+      "slug": "scrollytelling",
+      "title": "Scrollytelling Section",
+      "goal": "A sticky visual that updates as narrative steps scroll past.",
+      "surface": "Scroll section",
+      "ingredients": [
+        "sticky-scroll-narrative",
+        "scroll-reveal",
+        "parallax-scroll"
+      ],
+      "terms": [
+        "scroll-driven",
+        "sticky",
+        "parallax",
+        "reduced-motion"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "framer-motion",
+        "responsive",
+        "reduced-motion",
+        "production"
+      ],
+      "note": "Scroll-linked work is easy to get wrong; the prompt names useScroll, the sticky range, and a reduced-motion fallback that just stacks the steps."
+    },
+    {
+      "slug": "neon-cta",
+      "title": "Neon Gradient CTA",
+      "goal": "A bold call-to-action card with a glowing animated border.",
+      "surface": "CTA section",
+      "ingredients": [
+        "gradient-cta",
+        "neon-glow",
+        "animated-gradient-border"
+      ],
+      "terms": [
+        "glow-neon",
+        "gradient",
+        "css-vars",
+        "contrast-ratio"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "responsive",
+        "accessible",
+        "dark-mode"
+      ],
+      "note": "Specifies the glow technique (layered shadows / animated conic border via a CSS variable) and reminds the model to keep text contrast on the bright background."
+    },
+    {
+      "slug": "minimal-landing",
+      "title": "Minimal SaaS Landing",
+      "goal": "A restrained, type-led landing page that still converts.",
+      "surface": "Full landing page",
+      "ingredients": [
+        "saas-landing-hero",
+        "feature-grid",
+        "logo-cloud",
+        "three-tier-pricing"
+      ],
+      "terms": [
+        "minimalism",
+        "type-scale",
+        "whitespace",
+        "visual-hierarchy"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "responsive",
+        "accessible",
+        "dark-mode",
+        "production"
+      ],
+      "note": "Leads with aesthetic and typographic terms (swiss-minimal, modular scale, hierarchy) instead of just listing sections."
+    },
+    {
+      "slug": "dashboard-shell",
+      "title": "Dashboard Shell",
+      "goal": "An app shell with a sidebar, top bar and a stats grid.",
+      "surface": "Dashboard",
+      "ingredients": [
+        "sticky-header",
+        "stat-card",
+        "metrics-section",
+        "multi-column-footer"
+      ],
+      "terms": [
+        "css-grid",
+        "sticky",
+        "ui-states",
+        "responsive"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "responsive",
+        "accessible",
+        "dark-mode",
+        "production"
+      ],
+      "note": "Names the shell structure (sidebar + sticky top bar + content grid) and the stat-card anatomy, instead of just asking for a dashboard."
+    },
+    {
+      "slug": "auth-screen",
+      "title": "Auth Screen",
+      "goal": "A polished sign-in / sign-up screen with a real form.",
+      "surface": "Form",
+      "ingredients": [
+        "signup-hero",
+        "glass-card",
+        "form-architecture"
+      ],
+      "terms": [
+        "label-vs-placeholder",
+        "ui-states",
+        "error-state",
+        "contrast-ratio"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "responsive",
+        "accessible",
+        "production"
+      ],
+      "note": "Pulls in form architecture so validation, error states and labels are specified — the parts a bare 'make a login form' always misses."
+    },
+    {
+      "slug": "scroll-story",
+      "title": "Scrollytelling Story",
+      "goal": "A narrative section that animates as you scroll.",
+      "surface": "Scroll section",
+      "ingredients": [
+        "sticky-scroll-narrative",
+        "parallax-scroll",
+        "reveal-on-scroll"
+      ],
+      "terms": [
+        "scroll-driven",
+        "parallax",
+        "in-view",
+        "reduced-motion"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "framer-motion",
+        "responsive",
+        "reduced-motion",
+        "production"
+      ],
+      "note": "Distinguishes scroll-linked (useScroll) from in-view reveals and demands a reduced-motion fallback — the two things scroll prompts get wrong."
+    },
+    {
+      "slug": "kinetic-headline",
+      "title": "Kinetic Headline Hero",
+      "goal": "A hero whose headline is the motion centerpiece.",
+      "surface": "Hero section",
+      "ingredients": [
+        "centered-hero",
+        "kinetic-typography",
+        "text-scramble"
+      ],
+      "terms": [
+        "stagger",
+        "easing",
+        "variable-font",
+        "reduced-motion"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "framer-motion",
+        "responsive",
+        "reduced-motion"
+      ],
+      "note": "Specifies the type motion (per-character stagger, variable-font weight) instead of asking for 'animated text'."
+    },
+    {
+      "slug": "social-proof-wall",
+      "title": "Social Proof Wall",
+      "goal": "Logos plus a testimonial wall that builds trust.",
+      "surface": "Social proof section",
+      "ingredients": [
+        "logo-cloud",
+        "testimonial-wall",
+        "stats-band"
+      ],
+      "terms": [
+        "visual-hierarchy",
+        "whitespace",
+        "content-hierarchy",
+        "scannability"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "responsive",
+        "accessible",
+        "dark-mode"
+      ],
+      "note": "Frames it around hierarchy and scannability so the proof reads at a glance, not as a wall of text."
+    },
+    {
+      "slug": "marketing-footer",
+      "title": "Marketing Footer",
+      "goal": "A multi-column footer with a newsletter capture.",
+      "surface": "Footer",
+      "ingredients": [
+        "multi-column-footer",
+        "newsletter-footer"
+      ],
+      "terms": [
+        "css-grid",
+        "semantic-html",
+        "label-vs-placeholder",
+        "contrast-ratio"
+      ],
+      "modifiers": [
+        "react-tailwind",
+        "responsive",
+        "accessible"
+      ],
+      "note": "Asks for semantic landmarks and a properly labelled newsletter field, the bits a quick footer prompt skips."
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+---
+slug: caching-strategies
+title: Caching Strategies
+pillar: frontend-architecture
+category: rendering-data
+subcategory: caching-strategies
+tags: [caching, revalidation, cdn, stale-while-revalidate, nextjs, invalidation]
+summary: Layered caching from the request cache to the data cache to full-route and CDN caches plus stale-while-revalidate and how to invalidate safely.
+difficulty: advanced
+stack: [react, typescript, next]
+preview: caching-strategies
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of layered caches — request, data, full-route, and CDN — together with revalidation and invalidation techniques that trade freshness for speed and lower cost.
+whereToUse:
+  - Reducing repeated database and API hits on high-traffic routes
+  - Serving stale content instantly while refreshing it in the background
+  - Invalidating cached pages or data the moment an editor publishes a change
+whenNotToUse:
+  - Highly personal or real-time data that must never be served stale
+  - Early prototypes where caching hides bugs and complicates debugging
+related: [rendering-strategies, data-fetching-patterns, react-server-components]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the layers of caching in a Next.js app — request, data, full-route, and CDN
+      — and show how stale-while-revalidate serves an old page fast while refreshing it.
+  - tool: claude
+    variant: detailed
+    body: |
+      Teach me caching in the Next.js App Router. Show fetch with next revalidate and
+      tags, explain the request memoization versus the persistent data cache versus the
+      full-route cache versus the CDN, and demonstrate on-demand invalidation with
+      revalidateTag and revalidatePath after a content update. Cover stale-while-revalidate.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Compare time-based revalidation, on-demand revalidation, and stale-while-revalidate
+      caching. Explain the layered caches in Next.js, how a CDN fits in, and how cache
+      invalidation avoids serving stale content after a publish. Include code with tags.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide to caching in Next.js. Cover the four cache layers, fetch
+      cache options, tag-based and path-based invalidation, stale-while-revalidate at the
+      CDN, choosing revalidate windows, and debugging stale content. Include pitfalls
+      around accidental caching of personalized data.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Review caching in my Next.js App Router app. Find fetches that are cached when they
+      should be dynamic and personalized data accidentally stored in the data cache. Add
+      revalidate windows and cache tags where appropriate, and wire revalidateTag into my
+      content mutation actions.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show a Next.js fetch using next revalidate and a tag, plus a server action that
+      calls revalidateTag after updating a record. Explain stale-while-revalidate briefly.
+---
+
+## What it is
+
+**Caching** stores the result of expensive work so you can reuse it instead of recomputing.
+Modern frameworks layer several caches. In the Next.js App Router there are four. The
+**request memoization** cache dedupes identical `fetch` calls *within a single render*. The
+**data cache** persists `fetch` results *across requests and deployments*. The **full-route
+cache** stores the rendered HTML and RSC payload for static routes. And the **CDN cache** holds
+responses at the edge, geographically close to users. Above all of this sits **revalidation**
+— the rules for when a cached entry becomes stale and how it gets refreshed.
+
+## The analogy
+
+Think of a coffee shop. The **request cache** is the barista remembering that two people in one
+order both want oat milk — they pour from the same carton instead of opening two. The **data
+cache** is the fridge of pre-made cold brew, reused all day across many customers. The
+**full-route cache** is a tray of pre-plated pastries ready to hand over instantly. The **CDN**
+is a satellite kiosk across town stocked with the same pastries so locals do not travel to the
+main shop. **Stale-while-revalidate** is handing you yesterday's batch *now* while a fresh pot
+brews in back — you never wait, and the next customer gets the new batch.
+
+## Why it matters
+
+The principle is **compute once, serve many — then refresh on a schedule you can defend**.
+Caching is the lever on the **freshness/speed/cost** triangle: every layer trades a little
+freshness for large gains in speed and cost. Skipping the data cache means every request hits
+your database; skipping the CDN means every user round-trips to your origin.
+
+**Stale-while-revalidate** is the key idea: serve the cached (possibly stale) copy *instantly*
+for great TTFB, then regenerate in the background so the *next* visitor gets fresh content. The
+hard part is **invalidation** — knowing exactly when cached data is wrong and purging it. Get
+this wrong and users see stale prices; over-purge and you lose the cache's benefit entirely.
+
+## How it works
+
+Cache a fetch with a time window and a tag for targeted invalidation:
+
+```ts
+// lib/posts.ts
+export async function getPost(slug: string) {
+  const res = await fetch(`https://api.example.com/posts/${slug}`, {
+    next: { revalidate: 3600, tags: [`post:${slug}`] }, // stale after 1h; taggable
+  });
+  return res.json();
+}
+```
+
+Opt a fetch out of the data cache entirely when it must be fresh per request:
+
+```ts
+const res = await fetch("https://api.example.com/me", { cache: "no-store" }); // never cached
+```
+
+Invalidate on demand from a server action the moment content changes — no waiting for the
+window:
+
+```ts
+// app/actions.ts
+"use server";
+import { revalidateTag, revalidatePath } from "next/cache";
+
+export async function publishPost(slug: string, data: PostInput) {
+  await db.post.update({ where: { slug }, data });
+  revalidateTag(`post:${slug}`); // purges every fetch tagged with this post
+  revalidatePath("/blog");        // purges the index route's full-route cache
+}
+```
+
+Set route-level revalidation to control the full-route cache window:
+
+```ts
+// app/blog/[slug]/page.tsx
+export const revalidate = 3600; // regenerate the cached HTML at most hourly
+```
+
+## Real-world examples
+
+**Next.js** layers request, data, full-route, and CDN caches with `revalidateTag` and
+`revalidatePath`. **Vercel ISR** is stale-while-revalidate at the CDN: a stale page serves
+instantly, then regenerates. **Remix** leans on HTTP `Cache-Control` headers and CDN
+semantics rather than a framework data cache. **TanStack Query** caches on the client with
+`staleTime` and background refetch. **Cloudflare** and **Fastly** provide the edge CDN layer
+with their own stale-while-revalidate directives.
+
+## When to reach for it (and when not)
+
+Reach for caching on **shared, read-heavy** data — articles, catalogs, marketing — and pair it
+with **tag-based invalidation** so publishes are instant. Reach for **stale-while-revalidate**
+when slightly old data is acceptable and speed matters. Avoid caching **personalized or
+real-time** data — account balances, live inventory at checkout — where a stale value is a bug.
+And avoid heavy caching in **early prototypes**, where it masks data bugs and confuses
+debugging.
+
+## Pitfalls
+
+- **Caching personalized data.** A fetch that varies by user but lands in the shared data
+  cache leaks one user's data to another; use `no-store` or scope by request.
+- **Stale after publish.** Relying only on time windows means editors see old content;
+  add `revalidateTag`/`revalidatePath` to your mutations.
+- **Over-broad invalidation.** Purging everything on any change throws away the cache's value;
+  tag granularly so you invalidate only what changed.
+- **Layer confusion.** Forgetting that request memoization is per-render while the data cache
+  is cross-request leads to "why is it still cached" surprises; reason about each layer
+  separately.

@@ -1,0 +1,109 @@
+---
+slug: stagger-children
+title: Stagger Children
+pillar: motion-animation
+category: transitions
+subcategory: stagger-children
+tags: [stagger, variants, staggerchildren, framer-motion, list-reveal]
+summary: A parent variant orchestrates its children with staggerChildren so list items or grid cells reveal in a rhythmic sequence.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+whatItIs: A pattern where a parent motion element defines variants and passes a staggerChildren delay through context, so each child inheriting those variant names animates in turn rather than all at once.
+whereToUse:
+  - Revealing a list, menu, or grid on mount or in view
+  - Cascading nav items when a mobile menu opens
+  - Sequencing feature cards on a landing section
+whenNotToUse:
+  - Very long lists where late items wait too long to appear
+  - Critical UI that must be readable instantly without animation delay
+images:
+  cover: ""
+  gallery: []
+related: [page-transition, accordion-expand, fade-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React list that staggers its items in with framer-motion
+      using a parent variant with staggerChildren and child variants.
+      Tailwind for layout.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a staggered reveal in React, Tailwind, framer-motion. A parent
+      motion.ul defines a container variant with transition.staggerChildren
+      of 0.08 and delayChildren of 0.1. Each motion.li uses an item variant:
+      hidden opacity 0 y 12, show opacity 1 y 0. The parent toggles between
+      hidden and show; children inherit by name. Add a reduced-motion path
+      that reveals everything at once.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement staggerChildren orchestration with framer-motion. Explain how
+      a parent variant propagates to children through variant names rather than
+      props, and how staggerChildren, delayChildren, and staggerDirection
+      interact. Build a grid of cards that cascades in on scroll using
+      whileInView on the parent. Show how to reverse the order on exit.
+  - tool: gemini
+    variant: production
+    body: |
+      Production staggered list reveal in React with framer-motion. Cover the
+      container/item variant pattern, tuning staggerChildren for perceived
+      speed, using whileInView with viewport once true, and capping total
+      duration on long lists so the last item is not unreasonably delayed.
+      Include a prefers-reduced-motion branch that disables stagger.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a feature section where six cards cascade in with a framer-motion
+      stagger. Parent container variant with staggerChildren, child fade-and-rise
+      variants, triggered on scroll into view. Tailwind, dark-mode friendly.
+  - tool: generic
+    variant: minimal
+    body: |
+      Reveal list items in sequence with a parent staggerChildren variant and
+      matching child variants. Add a reduced-motion fallback that shows all at once.
+---
+
+## How it works
+
+Instead of animating each item with its own delay, you let the parent orchestrate. A `motion` parent defines a variant containing `transition.staggerChildren`, and its children declare variants with the *same names* (`hidden`, `show`). When the parent switches state, framer-motion walks its children and offsets each one's start by the stagger interval through context — no per-item math, and the order reverses cleanly on exit via `staggerDirection`.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
+};
+const item = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0 },
+};
+
+export function StaggerList({ items }: { items: string[] }) {
+  return (
+    <motion.ul
+      variants={container}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true }}
+      className="space-y-2"
+    >
+      {items.map((label) => (
+        <motion.li key={label} variants={item} className="rounded-lg bg-white/5 p-3">
+          {label}
+        </motion.li>
+      ))}
+    </motion.ul>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, set `staggerChildren` to 0 and remove the `y` offset so the whole list appears at once without a cascade.
+- Children must use variant *names*, not inline `animate` props, or the parent cannot orchestrate them.
+- On long lists, lower the stagger interval — 0.08s feels lively at six items but sluggish at thirty.

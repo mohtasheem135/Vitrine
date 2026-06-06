@@ -1,0 +1,72 @@
+---
+slug: beam-border
+title: Beam / Trail Border
+pillar: visual-effects
+category: borders-edges
+subcategory: beam-border
+tags: [border, conic-gradient, beam, animation, trail]
+summary: A bright arc of light travels continuously around the edge of a card using a rotating conic-gradient masked to a thin border ring.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: A border ring filled by a spinning conic-gradient that carries one bright arc, so a beam appears to chase around the perimeter.
+whereToUse:
+  - Signalling a loading or live-processing state on a panel
+  - Premium or featured cards that need a kinetic frame
+  - Hero CTAs in dark, neon-leaning interfaces
+whenNotToUse:
+  - On many simultaneous elements where the motion becomes noisy
+  - For static informational content that should not draw the eye
+related: [glowing-border, animated-gradient-border, neon-glow]
+preview: beam-border
+images: { cover: "", gallery: [] }
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a beam border where a bright arc travels around a card using a rotating conic-gradient on a thin border ring.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a beam border card. A conic-gradient with one bright arc against transparent rotates via an animated angle, and a mask cuts a hollow ring so only the border lights up. Add a soft drop glow under the beam.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write reusable CSS for a trail border. Use a pseudo-element with background conic-gradient(from var(--a), transparent 0deg, #fff 30deg, transparent 60deg), animate --a from 0 to 360deg with @property, and clip to a ring using padding plus mask-composite or an inset overlay.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production beam border. Register --a with @property for GPU-friendly angle animation, fall back to a static gradient where @property is unsupported, and stop the rotation under prefers-reduced-motion while keeping a legible static border.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React card whose border has a rotating conic-gradient beam, using a CSS variable for the spin angle and a masked ring pseudo-element.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a card border with a glowing dot of light spinning around the edge.
+---
+
+## How it works
+
+A pseudo-element is filled with a `conic-gradient` that is mostly transparent except for one bright arc. Animating the gradient's starting angle spins that arc around the box. A mask (or an inner inset overlay covering the fill) hollows the center so only a thin ring shows, turning the spinning gradient into a beam that races along the border.
+
+## Build it
+
+```css
+@property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.beam { position: relative; border-radius: 16px; }
+.beam::before {
+  content: ""; position: absolute; inset: 0; padding: 2px; border-radius: inherit;
+  background: conic-gradient(from var(--a), transparent 0 300deg, #6df 340deg, transparent 360deg);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: spin 3s linear infinite;
+}
+@keyframes spin { to { --a: 360deg; } }
+```
+
+## Tips & gotchas
+
+- `@property` lets the angle animate on the GPU; without it, fall back to a static gradient ring.
+- Add `mix-blend-mode: screen` or a faint outer glow so the beam reads as light, not paint.
+- Disable `spin` under `prefers-reduced-motion: reduce` to avoid vestibular strain.

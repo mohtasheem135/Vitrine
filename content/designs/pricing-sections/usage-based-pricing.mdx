@@ -1,0 +1,134 @@
+---
+slug: usage-based-pricing
+title: Usage-Based Pricing
+pillar: sections-blocks
+category: pricing-sections
+subcategory: usage-based-pricing
+tags: [pricing, usage, slider, calculator, metered]
+summary: A metered pricing card with a slider that updates an estimated monthly price in real time.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: usage-based-pricing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pricing section for usage-metered products where a slider lets visitors choose their expected volume and instantly see the estimated monthly cost. It pairs the interactive estimator with included features and a primary call to action.
+whereToUse:
+  - Developer tools or APIs that bill per request or per seat
+  - Infrastructure products with consumption-based plans
+  - Landing pages where buyers want to model their own spend
+whenNotToUse:
+  - Products with simple flat-rate tiers that do not vary by usage
+  - When pricing is custom and must be quoted by sales
+related: [three-tier-pricing, single-plan-pricing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive usage-based pricing section in React and Tailwind. It should have a range slider for monthly usage that updates an estimated price, a list of included features, and a primary call-to-action button. Use semantic HTML, accessible labels, and realistic placeholder content.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a full usage-based pricing section as a self-contained React + Tailwind component. Requirements: a heading and short subhead, a metered pricing card containing a range slider labeled for monthly API calls (e.g. 0 to 1,000,000), a large estimated monthly price that recalculates as the slider moves, a small breakdown line showing the unit rate, a bulleted list of included features, and a primary CTA. Make it responsive (card centered on desktop, full width on mobile), use semantic HTML, link the slider to its label, and announce the price with aria-live. Use realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive React + Tailwind usage-based pricing section. Include a section heading, an interactive card with an accessible range input controlling estimated monthly usage, a computed price that updates live, a unit-rate caption, a feature list with check icons, and a prominent call-to-action. Use semantic landmarks, associate the input with a visible label, and provide realistic placeholder content. Return one complete component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready usage-based pricing section in React with TypeScript and Tailwind CSS. Define a typed config for unit price and tier breakpoints. Render a metered card with a controlled range slider (accessible, keyboard operable, label linked via htmlFor), a live-updating estimated monthly total computed from the slider value, a unit-rate line, an included-features list, and a primary CTA. Handle edge cases such as the zero and maximum slider positions and large-number formatting with Intl.NumberFormat. Use semantic HTML, aria-live for the price, and ensure responsive layout from mobile to desktop.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a visually polished usage-based pricing section with React and Tailwind. A clean centered card with soft shadow and rounded corners holds a usage slider, a bold estimated monthly price, a muted unit-rate caption, a feature list, and a gradient primary button. Support dark mode with dark: variants, add subtle focus rings on the slider, and keep it fully responsive. Include realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a complete responsive usage-based pricing section in React and Tailwind with an accessible usage slider that updates an estimated monthly price, an included-features list, and a call-to-action. Use semantic, accessible markup and placeholder content.
+---
+
+## What it is
+
+A usage-based pricing section turns abstract metered billing into something visitors can model themselves. A slider sets expected monthly volume, and a prominent estimated price recalculates instantly so buyers understand their likely spend before signing up. It combines the interactive estimator with the included features and a clear call to action.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { Check } from "lucide-react";
+
+const UNIT_RATE = 0.0004; // per API call
+const MAX_CALLS = 1_000_000;
+
+const features = [
+  "Unlimited projects",
+  "99.9% uptime SLA",
+  "Email and chat support",
+  "Detailed usage analytics",
+];
+
+export default function UsageBasedPricing() {
+  const [calls, setCalls] = useState(100_000);
+  const estimate = Math.max(calls * UNIT_RATE, 0);
+  const fmt = new Intl.NumberFormat("en-US");
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+  return (
+    <section className="bg-white dark:bg-slate-950 py-16 px-4" aria-labelledby="usage-pricing-heading">
+      <div className="mx-auto max-w-xl text-center">
+        <h2 id="usage-pricing-heading" className="text-3xl font-bold text-slate-900 dark:text-white">
+          Pay only for what you use
+        </h2>
+        <p className="mt-3 text-slate-600 dark:text-slate-400">
+          Move the slider to estimate your monthly bill.
+        </p>
+      </div>
+
+      <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-8 shadow-sm">
+        <label htmlFor="usage-slider" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+          Monthly API calls: <span className="font-semibold">{fmt.format(calls)}</span>
+        </label>
+        <input
+          id="usage-slider"
+          type="range"
+          min={0}
+          max={MAX_CALLS}
+          step={10_000}
+          value={calls}
+          onChange={(e) => setCalls(Number(e.target.value))}
+          className="mt-3 w-full accent-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        />
+
+        <div className="mt-6 text-center" aria-live="polite">
+          <span className="text-4xl font-bold text-slate-900 dark:text-white">{money.format(estimate)}</span>
+          <span className="text-slate-500 dark:text-slate-400"> / month</span>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Billed at {money.format(UNIT_RATE)} per call
+          </p>
+        </div>
+
+        <ul className="mt-8 space-y-3">
+          {features.map((f) => (
+            <li key={f} className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+              <Check className="h-5 w-5 shrink-0 text-indigo-600" aria-hidden="true" />
+              {f}
+            </li>
+          ))}
+        </ul>
+
+        <button className="mt-8 w-full rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+          Start free trial
+        </button>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Format large numbers and currency with `Intl.NumberFormat` so values stay readable across locales.
+- Wrap the live price in an `aria-live="polite"` region so screen readers announce updates as the slider moves.
+- Link the slider to a visible `<label htmlFor>` and keep step values coarse enough that keyboard users can reach meaningful values quickly.
+- Watch the gotcha at the slider extremes—clamp the estimate so a zero position never produces a negative or NaN price.

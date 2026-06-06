@@ -1,0 +1,121 @@
+---
+slug: grunge
+title: "Grunge"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: grunge
+tags: [distressed, texture, splatter, 90s, torn-paper]
+summary: Raw 90s aesthetic of distressed textures, torn paper, ink splatter, and muted dark tones.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: grunge
+images: { cover: "", gallery: [] }
+whatItIs: A gritty 1990s style that layers distressed grain, torn edges, and ink splatter over muted dark palettes for a rebellious lo-fi mood.
+whereToUse: [Music and band sites, Streetwear and skate brands, Edgy editorial features]
+whenNotToUse: [Clinical enterprise tools, Polished luxury storefronts]
+related: [brutalism, collage-cutout, risograph]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a 90s grunge card, muted dark palette of charcoal #1F1B18, washed olive
+      #6B6A4B and faded bone #D8CFC0, a distressed grain overlay, a torn-paper top edge,
+      and a rough rotated slab-serif title.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full 90s grunge hero section, photocopied flyer mood.
+      - Muted desaturated palette, charcoal #1F1B18, olive #6B6A4B, bone #D8CFC0, rust #8A4B2F
+      - Full-bleed distressed grain via SVG feTurbulence at low opacity plus ink splatter
+      - A ragged torn-paper top and bottom edge via SVG clip-path, with tape strips
+      - A rough distressed slab-serif or stencil headline, slightly rotated and worn
+      - Scratchy strokes and spray-paint marks around the edges
+      - One clean flat bone band reserved for readable body copy at 4.5:1
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable grunge card component.
+      - Props, title, body, ctaLabel, edge (torn | taped | clean)
+      - Tokens, charcoal #1F1B18, olive #6B6A4B, bone #D8CFC0, rust #8A4B2F
+      - Borders, ragged torn-paper boundary via SVG clip-path, optional tape strip corners
+      - Shadows, gritty offset photocopy shadow, no soft blur
+      - Distressed slab-serif heading slot with worn texture masked over the glyphs
+      - Keep one flat high-contrast band so copy stays legible
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production grunge design-token system in React + Tailwind.
+      Colors, charcoal #1F1B18, olive #6B6A4B, bone #D8CFC0, rust accent #8A4B2F.
+      Type scale, distressed slab-serif and stencil for headings, clean sans for body, 1.2 modular ratio.
+      Spacing, 4px base with 8/16/24/40 steps; radius, 0 with intentionally ragged clip-path edges instead.
+      Elevation, hard offset photocopy shadows, no blur, plus grain and splatter overlays.
+      Recipes, texture tokens for feTurbulence grain at 12 percent, splatter via mix-blend-multiply, torn-edge masks, tape strips.
+      Accessibility, body copy on a flat high-contrast band at 4.5:1, textures aria-hidden, grain never behind paragraphs.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a grunge buttons and inputs gallery.
+      Buttons, rust #8A4B2F primary with a hard offset photocopy shadow, olive #6B6A4B secondary with a scratchy 2px border, distressed slab-serif labels.
+      Inputs, bone #D8CFC0 fields on charcoal #1F1B18 with a worn 2px border and a rust focus ring.
+      Include default, hover, focus and disabled states, plus a torn-edge variant for the submit button.
+      Keep labels on flat bone at 4.5:1 and focus rings visible.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into 90s grunge.
+      Reuse the current pricing data and tier structure, only change presentation.
+      Give each tier card a torn-paper clip-path edge, charcoal #1F1B18 backgrounds, faded bone #D8CFC0 text and a low-opacity grain overlay marked aria-hidden.
+      Use a distressed slab-serif for tier names, tag the featured tier with a rust #8A4B2F tape strip, keep prices on a flat clean band at 4.5:1.
+      Preserve the existing CTA handlers, just restyle buttons with offset photocopy shadows.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a 90s grunge login screen.
+      Center a torn-paper card on a charcoal #1F1B18 page with grain and ink splatter overlays aria-hidden.
+      Email and password fields in faded bone #D8CFC0 with worn 2px borders and a rust #8A4B2F focus ring, a distressed slab-serif heading, and a rust sign-in button with a hard offset shadow.
+      Add a tape-strip accent in the corner and an olive #6B6A4B forgot-password link, keep labels readable on a flat band at 4.5:1.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a 90s grunge UI, muted charcoal, olive, bone and rust, distressed grain and ink splatter, torn-paper edges and a worn slab-serif, with copy kept on a clean flat band at 4.5:1.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix grunge with a neon-flyer twist, keep the torn paper, grain and splatter but punch in one acid highlighter accent, electric green or shocking pink, over the charcoal and bone, like a spray-painted xerox zine, while keeping body copy on a flat band at 4.5:1.
+---
+
+## Origins & feel
+
+Grunge design emerged in the early 1990s alongside the Seattle music scene and David Carson's deconstructed typography in Ray Gun magazine. It rejected clean corporate polish in favor of dirt, decay, and DIY energy: photocopied flyers, torn edges, and ink-stained textures. The mood is rebellious, raw, and emotional, perfectly matched to alternative music, skate culture, and zines.
+
+## Signature traits
+
+- **Color:** Muted, desaturated, often dark, charcoal, olive, rust, and faded bone.
+- **Type:** Distressed slab-serifs, stencils, and ransom-note mixes with worn, broken edges.
+- **Shape-shadow-texture:** Heavy grain, scratches, ink splatter, torn paper, photocopy degradation.
+- **Motifs:** Tape strips, ripped edges, spray paint, layered collage fragments.
+
+## How to build it
+
+```tsx
+<div className="relative bg-[#1F1B18] p-10 text-[#D8CFC0]"
+     style={{ clipPath: "polygon(0 2%, 8% 0, 30% 3%, 60% 0, 100% 4%, 100% 100%, 0 100%)" }}>
+  <div className="pointer-events-none absolute inset-0 opacity-15 mix-blend-screen"
+       style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
+  <h1 className="relative -rotate-1 text-5xl font-black uppercase tracking-tight">
+    Distorted
+  </h1>
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines on band sites, streetwear, and edgy editorial that want raw attitude.
+- Grain and splatter behind text destroy legibility, so reserve a clean band for copy at 4.5:1 contrast.
+- Mark textures aria-hidden and avoid relying on worn type for critical UI labels.
+
+## Applying it across surfaces
+- **Hero:** A torn-paper banner over charcoal with grain, splatter and a rotated distressed slab-serif headline.
+- **Cards:** Ragged clip-path edges, tape-strip corners and hard offset photocopy shadows.
+- **Buttons & inputs:** Worn-bordered fields with rust focus rings and offset-shadow buttons in slab-serif labels.
+- **Pricing / Auth:** Tier and login cards on torn paper, featured plan flagged with a tape strip, prices and labels on a flat band at 4.5:1.

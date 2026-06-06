@@ -1,0 +1,80 @@
+---
+slug: glitch-image
+title: Glitch Image
+pillar: visual-effects
+category: image-treatments
+subcategory: glitch-image
+tags: [glitch, clip-path, mix-blend-mode, animation, rgb-split]
+summary: Fake digital corruption with offset RGB channel copies, sliced clip-path bands, and jittering keyframes.
+difficulty: advanced
+stack: [css, tailwind]
+preview: glitch-image
+images: { cover: "", gallery: [] }
+whatItIs: A treatment that layers shifted red and blue copies of an image and animates clip-path slices so it appears to tear, jitter, and chromatically split like corrupted video.
+whereToUse:
+  - Cyberpunk or tech hero images and hover states
+  - Glitchy 404 or error pages for personality
+  - Event or music posters wanting a distressed digital vibe
+whenNotToUse:
+  - When clarity of the image content is the priority
+  - For users sensitive to flashing or rapid motion
+related: [clip-reveal, mix-blend, image-mask]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Glitch an image by stacking two copies, shifting one red and one blue with transform translateX,
+      using mix-blend-mode screen, and animating clip-path inset slices.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a glitch image. Render the base img, then two duplicate layers — one tinted toward red, one
+      toward blue — each with mix-blend-mode screen and a transform translateX offset for the RGB split.
+      Animate clip-path inset bands with @keyframes so horizontal slices jump every few frames, and add a
+      slight transform jitter. Trigger only on hover so it stays calm at rest.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable GlitchImage React component with props src, alt, active. Use exact CSS — a relative
+      wrapper, the base img, and two ::before / ::after-style copies using background image, mix-blend-mode
+      screen, transform translateX for channel offset, and @keyframes animating clip-path inset slices.
+      Provide the full tsx and CSS, with the animation gated behind the active prop.
+  - tool: gemini
+    variant: production
+    body: |
+      Production glitch image. Wrap every glitch keyframe animation in prefers-reduced-motion reduce so it
+      stops entirely for sensitive users, showing a clean static image. Keep descriptive alt text on the <img>.
+      Note that animating transform and clip-path is compositor-friendly, and gate the effect to hover so idle
+      frames cost nothing.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Tailwind glitch image. Use a group with the base img plus two absolutely positioned copies
+      carrying mix-blend-screen and arbitrary translate-x offsets, and a custom animate-[glitch] keyframe that
+      steps clip-path inset bands. Activate on group-hover.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create an RGB-split glitch by offsetting colored image copies and animating clip-path slices.
+---
+
+## How it works
+
+The glitch stacks three copies of the same image. The base layer renders normally; two duplicate layers are tinted toward red and blue, given a small `transform: translateX()` offset, and composited with `mix-blend-mode: screen` so the shifted channels create the chromatic-aberration split. A `@keyframes` animation then rapidly changes `clip-path: inset(...)` on those layers, exposing thin horizontal bands at jumping positions to mimic torn scanlines. A touch of `transform` jitter completes the corrupted-signal feel. Gating the animation to `:hover` keeps the image stable at rest.
+
+## Build it
+
+```css
+@keyframes glitch {
+  0% { clip-path: inset(10% 0 85% 0); transform: translateX(-3px); }
+  50% { clip-path: inset(60% 0 20% 0); transform: translateX(3px); }
+  100% { clip-path: inset(30% 0 55% 0); transform: translateX(-2px); }
+}
+.glitch:hover .layer { mix-blend-mode: screen; animation: glitch 0.4s steps(2) infinite; }
+```
+
+## Tips & gotchas
+
+- Keep a real `<img alt="...">` on the base layer so the corrupted visual never strips the description from assistive tech.
+- This is the most important accessibility note: wrap the keyframes in `@media (prefers-reduced-motion: reduce)` and disable the animation so flashing motion stops for sensitive users.
+- Animating only `transform` and `clip-path` stays on the compositor; gate the whole effect behind `:hover` so idle frames cost nothing.

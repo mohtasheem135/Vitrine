@@ -1,0 +1,167 @@
+---
+slug: component-api-design
+title: Component API Design
+pillar: frontend-architecture
+category: component-architecture
+subcategory: component-api-design
+tags: [architecture, react, api-design, props, composition]
+summary: The craft of designing component prop interfaces that are minimal, predictable, composable, and hard to misuse.
+difficulty: advanced
+stack: [react, typescript]
+preview: component-api-design
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of principles for shaping a component's public surface choosing props versus composition, sensible defaults, consistent naming, and types that make wrong usage impossible.
+whereToUse:
+  - Designing reusable components for a shared library or design system
+  - Refactoring a component that has grown a long, confusing prop list
+  - Reviewing a component API before it ships and becomes hard to change
+whenNotToUse:
+  - Throwaway prototypes where iteration speed beats a polished surface
+  - Single-use components that will never be reused or published
+related: [compound-components, controlled-uncontrolled, headless-components]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain principles of good React component API design and refactor a Button with a
+      boolean soup of props (isPrimary, isSecondary, isDanger) into a single typed
+      variant prop with sensible defaults. Show the types.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design the public API for a reusable Card in React + TypeScript.
+      - Decide which parts are props (variant, padding) and which are composition slots
+        (Card.Header, Card.Body, Card.Footer).
+      - Use discriminated unions to make invalid prop combinations unrepresentable.
+      - Provide sensible defaults and consistent on-event naming. Explain each choice.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Review and redesign the API of a Modal in React + TypeScript. Replace boolean flags
+      with a variant union, prefer composition for content over render props where it
+      reads better, name callbacks consistently (onOpenChange), forward refs and rest
+      props to the root, and use TypeScript to forbid contradictory props. Show before
+      and after.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide for designing component APIs in React + TypeScript.
+      Cover props versus composition, discriminated unions for variants, sensible
+      defaults, the asChild and polymorphic as patterns, consistent event naming, rest
+      and ref forwarding, and backward-compatible evolution. Include a checklist and a
+      tests outline.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Audit the components in my repo for API smells: long boolean prop lists, redundant
+      props, inconsistent callback names, and missing defaults. Refactor the worst
+      offenders toward variant unions, composition slots, and consistent on-event naming
+      while keeping public usage backward compatible where feasible.
+  - tool: generic
+    variant: minimal
+    body: |
+      Refactor a React + TypeScript Alert component with separate boolean props for each
+      status into one status union prop with a sensible default and forwarded ref.
+---
+
+## What it is
+
+**Component API design** is the discipline of shaping the props and composition surface a
+component exposes to its consumers. A good API is **minimal** (no more props than
+needed), **predictable** (consistent naming and behavior), **composable** (parts combine
+freely), and **hard to misuse** (the type system rejects nonsense). It decides what
+becomes a prop versus a composition slot, what the defaults are, and how the names read
+at the call site.
+
+## The analogy
+
+Think of a well-designed appliance control panel. A great oven has a few clearly labeled
+dials with sensible defaults — set it to bake at 180 and go. A badly designed one has
+forty unlabeled buttons, three of which must never be pressed together or it shuts off.
+The internal wiring may be identical, but one is a joy and the other a support ticket. A
+component's props are its control panel; consumers feel the difference instantly.
+
+## Why it matters
+
+Good API design embodies **composition over configuration** — prefer combining small
+parts to a single component swollen with config flags — and the **principle of least
+astonishment**, where behavior matches what the name promises. Types that make invalid
+states unrepresentable apply **"make impossible states impossible."** Because a public
+API is the hardest thing to change later, getting it right is a form of **open/closed**:
+extend through new composition rather than breaking existing props. The payoff is
+components people reach for instinctively and rarely misuse.
+
+## How it works
+
+A "boolean soup" API lets contradictory states exist and grows unboundedly:
+
+```tsx
+// Naive: booleans multiply, and isPrimary + isDanger is meaningless yet allowed.
+type ButtonProps = {
+  isPrimary?: boolean;
+  isSecondary?: boolean;
+  isDanger?: boolean;
+  isSmall?: boolean;
+  isLarge?: boolean;
+};
+```
+
+A single discriminated `variant` makes the states explicit and mutually exclusive:
+
+```tsx
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "danger"; // exactly one
+  size?: "sm" | "md" | "lg";
+};
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ variant = "primary", size = "md", className, ...rest }, ref) => (
+    // sensible defaults, rest + ref forwarded so the component composes
+    <button ref={ref} data-variant={variant} data-size={size} className={className} {...rest} />
+  ),
+);
+```
+
+Prefer **composition slots** over a pile of content props, so layout stays the
+consumer's:
+
+```tsx
+// Composition beats config: the consumer arranges the parts.
+function Card({ children }: { children: React.ReactNode }) {
+  return <section className="card">{children}</section>;
+}
+Card.Header = (p: { children: React.ReactNode }) => <header>{p.children}</header>;
+Card.Body = (p: { children: React.ReactNode }) => <div>{p.children}</div>;
+
+// <Card><Card.Header>Title</Card.Header><Card.Body>…</Card.Body></Card>
+// …instead of <Card title="Title" body={…} footer={…} headerIcon={…} />
+```
+
+## Real-world examples
+
+**Radix UI** is a masterclass: tiny prop surfaces, composition via sub-components, the
+`asChild` prop to merge behavior onto a consumer's element, and consistent
+`onOpenChange` callbacks. **Stripe Elements** exposes a deliberately small, opinionated
+API to keep PCI-sensitive internals hidden. **Chakra UI** uses style props with sensible
+token defaults, and **React Aria** ships polymorphic, ref-forwarding primitives. All
+favor consistent event names like `onValueChange` over ad-hoc ones.
+
+## When to reach for it (and when not)
+
+Invest in API design whenever a component is reused, published, or shared across a team —
+the cost of a bad public surface compounds with every call site and every future
+refactor. For a throwaway prototype or a strictly single-use component, polishing the API
+is premature; ship it and extract a clean interface only once reuse appears.
+
+## Pitfalls
+
+- **Boolean explosion.** Multiple booleans that should be mutually exclusive invite
+  invalid combinations; reach for a union.
+- **Inconsistent naming.** Mixing `onChange`, `handleSelect`, and `valueChanged` across a
+  library forces consumers to memorize each component. Standardize `on<Event>`.
+- **Config over composition.** Cramming layout into props (`headerIcon`, `footerButton`)
+  ossifies the layout; slots keep it flexible.
+- **Forgetting ref and rest.** Omitting `forwardRef` and `{...rest}` blocks consumers from
+  attaching refs, `data-*`, `aria-*`, and event handlers, quietly limiting composition.

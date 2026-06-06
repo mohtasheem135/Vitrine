@@ -1,0 +1,185 @@
+---
+slug: pricing-with-faq
+title: Pricing with FAQ
+pillar: sections-blocks
+category: pricing-sections
+subcategory: pricing-with-faq
+tags: [pricing, faq, accordion, cards, conversion]
+summary: A pricing section that pairs plan cards with a short FAQ accordion to answer objections in place.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: pricing-with-faq
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete pricing section that shows plan cards and a short FAQ accordion together, so common billing and plan questions get answered right where the decision happens.
+whereToUse:
+  - Pricing pages where buyers have recurring questions
+  - SaaS plans with billing nuances worth clarifying
+  - Conversion pages that want to handle objections inline
+whenNotToUse:
+  - Very simple offers with no real questions to answer
+  - Pages where a dedicated help center already covers FAQs
+related: [three-tier-pricing, single-plan-pricing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete pricing section in React and Tailwind that shows three plan
+      cards above a short FAQ accordion. Each FAQ item expands and collapses on
+      click. Use semantic HTML, make the accordion keyboard accessible, let the
+      cards stack on mobile, and include check icons in the feature lists.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained PricingWithFaq component in React and Tailwind. The
+      top half is a responsive grid of three plan cards (with a highlighted middle
+      plan, prices, feature lists, and CTAs). The bottom half is a short FAQ
+      accordion driven by a `faqs` array of question and answer pairs. Use
+      useState to track the open item, render each FAQ as a button that toggles an
+      answer panel, wire aria-expanded and aria-controls on the buttons, and let
+      the panels expand and collapse with a transition. Keep it all in one section
+      with a shared max width, stack the cards on mobile, and use semantic headings
+      throughout.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete React and Tailwind pricing section that combines plan cards
+      with an FAQ accordion. Show three responsive cards that collapse to one
+      column on mobile, with the middle plan highlighted, prices, check-icon
+      feature lists, and CTAs. Below the cards add a "Frequently asked questions"
+      area where each question is a button that expands its answer. Manage the open
+      state so multiple can be open or only one at a time, set aria-expanded and
+      aria-controls on each button, give panels unique ids, and animate the
+      expand/collapse. Use semantic markup and keep everything accessible by
+      keyboard.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready PricingWithFaq section in React with TypeScript
+      and Tailwind. Define Plan and Faq interfaces and typed constants. Render a
+      responsive grid of plan cards (highlighted recommended plan, semantic
+      articles with h3, feature lists with decorative icons hidden from assistive
+      tech, descriptive CTAs) followed by an accessible accordion. Each FAQ trigger
+      is a button with aria-expanded and aria-controls pointing to a panel with a
+      matching id and role="region"; manage open state in a way that supports
+      single-open behavior and is fully keyboard operable with focus-visible rings.
+      Handle edge cases like an empty FAQ list and very long answers, ensure
+      contrast, and document the data shape and how to wire CTAs to checkout.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished pricing-with-FAQ section in React and Tailwind. Three
+      rounded-2xl plan cards with a highlighted middle tier and lucide-react check
+      icons, then a clean FAQ accordion below where rows reveal answers with a
+      chevron that rotates and a smooth height transition. Add full dark mode with
+      dark: variants, hover states, generous spacing, and a centered heading for
+      the FAQ block. Make the cards stack on mobile and keep the whole section
+      visually cohesive with realistic placeholder copy.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible pricing section as one React and Tailwind
+      component. Three plan cards on top, a short FAQ accordion below. Cards stack
+      on mobile, the accordion is keyboard accessible with aria-expanded, and
+      features use check icons. Use semantic HTML.
+---
+
+## What it is
+
+This section combines a row of plan cards with a compact FAQ accordion so buyers
+can weigh plans and resolve doubts without leaving the page. The cards carry the
+pricing and the accordion handles the objections, and both live under one heading
+with a shared width. The accordion uses proper `aria-expanded` and `aria-controls`
+wiring so it works with a keyboard and screen readers.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { Check, ChevronDown } from "lucide-react";
+
+const plans = [
+  { name: "Starter", price: "$0", popular: false, features: ["1 project", "Community support"] },
+  { name: "Pro", price: "$19", popular: true, features: ["Unlimited projects", "Priority support", "Analytics"] },
+  { name: "Team", price: "$49", popular: false, features: ["Everything in Pro", "SSO & roles"] },
+];
+
+const faqs = [
+  { q: "Can I change plans later?", a: "Yes, upgrade or downgrade anytime and we prorate the difference." },
+  { q: "Do you offer refunds?", a: "We offer a 30-day money-back guarantee on all paid plans." },
+  { q: "Is there a free trial?", a: "Pro and Team include a 14-day trial, no card required." },
+];
+
+export default function PricingWithFaq() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <section aria-labelledby="pf-heading" className="mx-auto max-w-5xl px-4 py-16">
+      <h2 id="pf-heading" className="mb-8 text-center text-3xl font-bold tracking-tight">Pricing & FAQ</h2>
+      <div className="grid items-stretch gap-6 sm:grid-cols-3">
+        {plans.map((p) => (
+          <article key={p.name} className={`flex flex-col rounded-2xl p-6 ${p.popular ? "ring-2 ring-indigo-500 shadow-xl" : "border border-slate-200"}`}>
+            <h3 className="text-lg font-semibold">{p.name}</h3>
+            <p className="mt-3 text-3xl font-bold">{p.price}<span className="text-sm font-normal text-slate-400">/mo</span></p>
+            <ul className="mt-5 flex-1 space-y-2 text-sm">
+              {p.features.map((f) => (
+                <li key={f} className="flex items-start gap-2">
+                  <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" /><span>{f}</span>
+                </li>
+              ))}
+            </ul>
+            <button className={`mt-6 rounded-lg px-4 py-2.5 text-sm font-medium ${p.popular ? "bg-indigo-500 text-white hover:bg-indigo-600" : "border border-slate-300 hover:bg-slate-50"}`}>
+              Choose {p.name}
+            </button>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-14">
+        <h3 className="mb-4 text-center text-xl font-semibold">Frequently asked questions</h3>
+        <ul className="mx-auto max-w-2xl divide-y divide-slate-200 rounded-xl border border-slate-200">
+          {faqs.map((item, i) => {
+            const isOpen = open === i;
+            return (
+              <li key={item.q}>
+                <button
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${i}`}
+                  id={`faq-btn-${i}`}
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  className="flex w-full items-center justify-between gap-4 p-4 text-left font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                >
+                  {item.q}
+                  <ChevronDown aria-hidden className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                </button>
+                <div
+                  id={`faq-panel-${i}`}
+                  role="region"
+                  aria-labelledby={`faq-btn-${i}`}
+                  hidden={!isOpen}
+                  className="px-4 pb-4 text-sm text-slate-600"
+                >
+                  {item.a}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Wire each FAQ trigger with `aria-expanded` plus `aria-controls`, and point the
+  panel back with `aria-labelledby` so the relationship is explicit.
+- Use the `hidden` attribute on collapsed panels so their content stays out of the
+  tab order and the accessibility tree.
+- Keep the FAQ short and focused on pricing objections; a long list belongs in a
+  dedicated help center, not under the cards.
+- Gotcha: animating height from `hidden` is hard; for a smooth transition animate
+  a wrapper's max-height or grid-template-rows instead of toggling `hidden`.
+- Reuse the section's max width for both the cards and the FAQ so the two blocks
+  feel like one cohesive unit.

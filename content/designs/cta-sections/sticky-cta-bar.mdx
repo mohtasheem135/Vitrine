@@ -1,0 +1,112 @@
+---
+slug: sticky-cta-bar
+title: Sticky CTA Bar
+pillar: sections-blocks
+category: cta-sections
+subcategory: sticky-cta-bar
+tags: [cta, sticky, conversion, banner, dismissible]
+summary: A dismissible bar pinned to the bottom of the viewport with a short pitch and a button.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: sticky-cta-bar
+images:
+  cover: ""
+  gallery: []
+whatItIs: A slim bar fixed to the bottom of the viewport that pairs a short value pitch with a primary action button and a dismiss control. It keeps a call to action persistently visible as the user scrolls.
+whereToUse:
+  - On a long marketing or content page where the hero CTA scrolls out of view
+  - To promote a time-limited offer or signup across the whole page
+  - On a blog post to nudge readers toward a trial or newsletter
+whenNotToUse:
+  - On short pages where the main CTA is always visible
+  - When the page already shows other fixed overlays competing for attention
+related: [cta-band, trust-badges]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive, dismissible sticky CTA bar in React and Tailwind, fixed to the bottom of the viewport with a short pitch and a button. Semantic and accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained sticky CTA bar in React and Tailwind. Fix it to the bottom of the viewport with a short pitch on the left, a primary button, and a dismiss (close) button. Use local state so dismissing hides it, animate it in, make it stack vertically on mobile, use semantic HTML with a complementary role, and label the close button for screen readers. Use realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, responsive, accessible sticky CTA bar using React and Tailwind. It should be fixed to the bottom of the screen, contain a concise pitch, a call to action button, and a dismiss button that hides the bar via state. Ensure it is keyboard accessible, uses semantic markup with an aria label, adapts to mobile, and ships as one component with placeholder content.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready React and TypeScript sticky CTA bar styled with Tailwind. Accept typed props (message, ctaLabel, onCta, onDismiss) and manage dismissed state. Pin it to the bottom of the viewport, handle edge cases like long messages and small screens, ensure the close button has an accessible name and the bar is keyboard reachable, and use realistic placeholder copy.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek dismissible sticky CTA bar in React and Tailwind with light and dark mode. Fix it to the bottom with a subtle top border, a slide-up entrance, a bold button, and a ghost close icon. Make it responsive (stacking on mobile), semantic, and accessible with placeholder copy.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible, dismissible sticky bottom CTA bar with a short pitch and a button using React and Tailwind. Single self-contained component, semantic HTML, placeholder text.
+---
+
+## What it is
+
+Sticky CTA Bar is a persistent conversion strip anchored to the bottom of the viewport. It keeps a concise pitch and a primary action in view no matter how far the user scrolls, and it can be dismissed so it never traps the reader. It is ideal for long pages where the hero call to action disappears early.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { X } from "lucide-react";
+
+interface StickyCtaBarProps {
+  message?: string;
+  ctaLabel?: string;
+  onCta?: () => void;
+}
+
+export default function StickyCtaBar({
+  message = "Start your free 14-day trial — no credit card required.",
+  ctaLabel = "Get started",
+  onCta,
+}: StickyCtaBarProps) {
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed) return null;
+
+  return (
+    <aside
+      aria-label="Promotional call to action"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 backdrop-blur transition animate-[slideup_200ms_ease-out]"
+    >
+      <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 py-3 sm:flex-row sm:justify-between">
+        <p className="text-center text-sm text-slate-700 sm:text-left">
+          {message}
+        </p>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onCta}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+          >
+            {ctaLabel}
+          </button>
+          <button
+            type="button"
+            onClick={() => setDismissed(true)}
+            aria-label="Dismiss promotion"
+            className="rounded-md p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}
+```
+
+## Tips
+
+- Stack the pitch and buttons vertically on mobile with `flex-col sm:flex-row` so nothing gets squeezed on narrow screens.
+- Always give the close button an `aria-label` and visible focus ring; an unlabeled icon button is invisible to screen readers.
+- Gotcha: a `fixed` bottom bar can cover footer content. Add bottom padding to the page or persist the dismissed state (e.g. in `localStorage`) so it does not reappear on every visit.
+- Keep the copy to a single short sentence; the bar competes with page content and only works when it stays unobtrusive.

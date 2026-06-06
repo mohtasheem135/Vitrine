@@ -1,0 +1,94 @@
+---
+slug: card-flip
+title: Card Flip
+pillar: motion-animation
+category: 3d-motion
+tags: [3d, flip, rotateY, preserve-3d, backface]
+subcategory: card-flip
+summary: A two-faced card that flips on its Y axis to reveal a back face, built with perspective, transform-style preserve-3d and backface-visibility hidden.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: card-flip
+images: { cover: "", gallery: [] }
+whatItIs: A card with a front and back stacked in 3D space; rotating the inner wrapper by 180 degrees on rotateY swaps which face is visible, hidden faces culled by backface-visibility.
+whereToUse:
+  - Flashcards and quiz cards revealing answers
+  - Product tiles flipping to show details or pricing on hover
+  - Profile cards exposing contact info on the reverse
+whenNotToUse:
+  - When both faces must be readable at once
+  - On long text content where a flip disorients more than a simple expand
+related: [coin-flip, cube-rotate, flip-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a card that flips on hover to show its back using rotateY,
+      preserve-3d, and backface-visibility hidden.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a flip card in React + Tailwind. The outer element sets
+      perspective; an inner wrapper uses transform-style preserve-3d and
+      transitions rotateY from 0 to 180deg on hover or a flipped prop. Front
+      and back are absolutely stacked with backface-visibility hidden, and the
+      back is pre-rotated 180deg. Add a prefers-reduced-motion fallback that
+      cross-fades instead of flipping.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a CSS 3D flip card. Explain the role of each property:
+      perspective on the parent for depth, transform-style preserve-3d so
+      children share the 3D space, backface-visibility hidden to cull the
+      reverse, and the back face rotated rotateY(180deg). Provide the full
+      markup and a click-to-flip toggle.
+  - tool: gemini
+    variant: production
+    body: |
+      Production flip-card component with a controlled flipped prop and
+      keyboard accessibility (Enter/Space toggles, aria-pressed). Use
+      perspective, preserve-3d, backface-visibility hidden, a ~0.6s
+      cubic-bezier transition, and ensure focus stays on the visible face.
+      Respect prefers-reduced-motion with an instant swap.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a hover flip card. Parent perspective 1000px, inner
+      transform-style preserve-3d, rotateY to 180deg on hover, front and back
+      absolutely positioned with backface-visibility hidden, back pre-rotated.
+      Tailwind sizing, rounded corners, shadow.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a two-sided flip card using perspective, preserve-3d, rotateY
+      180deg, and backface-visibility hidden.
+---
+
+## How it works
+
+The parent sets `perspective` to give depth. An inner wrapper gets `transform-style: preserve-3d` so its children live in the same 3D space rather than being flattened. The front and back faces are absolutely stacked; both get `backface-visibility: hidden` so each disappears when turned away from the viewer. The back is pre-rotated `rotateY(180deg)`. Flipping the wrapper to `rotateY(180deg)` swaps which face points at the camera.
+
+## Build it
+
+```css
+.scene { perspective: 1000px; }
+.card { position: relative; transition: transform .6s; transform-style: preserve-3d; }
+.scene:hover .card { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; }
+.back { transform: rotateY(180deg); }
+```
+
+```tsx
+<div className="scene w-64 h-40">
+  <div className="card w-full h-full">
+    <div className="face front">Front</div>
+    <div className="face back">Back</div>
+  </div>
+</div>
+```
+
+## Tips & gotchas
+
+- Without `preserve-3d` on the inner wrapper, faces flatten and the back never appears correctly.
+- If both faces flash, confirm `backface-visibility: hidden` is on each face, not the wrapper.
+- For `prefers-reduced-motion: reduce`, replace the rotation with an opacity cross-fade between the two faces.

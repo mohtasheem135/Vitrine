@@ -1,0 +1,178 @@
+---
+slug: app-store-hero
+title: App Store Hero
+pillar: sections-blocks
+category: heroes
+subcategory: app-store-hero
+tags: [hero, mobile-app, dark, app-store, phone-mockup]
+summary: A dark hero promoting a mobile app with headline copy, App Store and Google Play badges, and a phone mockup beside it.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: app-store-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: A dark-themed page-opening hero built to sell a mobile app. It pairs marketing copy and store-download badges with a phone mockup, and stacks into a single column on small screens.
+whereToUse:
+  - Landing pages for iOS and Android consumer apps
+  - Product launch pages that drive App Store and Google Play installs
+  - Marketing sites where a phone mockup is the primary visual
+whenNotToUse:
+  - When the product is web-only with no native app to download
+  - When a light, content-dense layout fits the brand better
+related: [signup-hero, split-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a dark, responsive App Store Hero in React and Tailwind. Left column
+      has an eyebrow, an h1 headline, subcopy, and two store-download badges
+      (App Store and Google Play). Right column shows a phone mockup. Columns sit
+      side by side on desktop and stack on mobile. Use semantic HTML.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained App Store Hero as a React + Tailwind
+      component on a dark background. Requirements:
+      - A wrapping <section> with generous vertical padding and a max-width container.
+      - Two-column responsive grid that collapses to one column under md, with the
+        text column first when stacked.
+      - Left: a pill eyebrow, an <h1> headline, a subcopy paragraph, a row of two
+        download badges rendered as accessible links (App Store, Google Play) with
+        small store glyphs and "Download on the" style labels, plus a tiny rating line.
+      - Right: a phone-shaped mockup (rounded frame, notch, screenshot inside) with a
+        soft glow behind it.
+      - Realistic placeholder copy for a fitness-tracking app.
+      - Visible focus rings on the badges and a logical heading order.
+      Return one component with no dependencies beyond React, Tailwind, and lucide-react.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      First explain in two sentences why an app hero leads with store badges and a
+      phone mockup. Then build it. Output a single React component styled with
+      Tailwind that renders a full dark hero: a left text column (eyebrow, h1,
+      subcopy, a row of App Store and Google Play badge links, and a star-rating
+      line) and a right column with a phone mockup containing a screenshot. Make it
+      responsive so columns stack on small screens with text above the mockup, and
+      use semantic tags plus visible focus rings.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready AppStoreHero component in React with TypeScript
+      and Tailwind on a dark theme. Define a typed props interface for eyebrow,
+      title, subtitle, an array of storeBadges ({ store, href, label }), a rating
+      ({ value, count }), and a screenshot ({ src, alt }). Render a semantic
+      <section> with a responsive two-column grid that stacks under md. Handle edge
+      cases: missing screenshot renders a gradient placeholder, an empty badge array
+      renders nothing, and very long titles wrap with balanced text. Ensure WCAG-AA
+      contrast on the dark background, keyboard-focusable badge links with visible
+      rings, an aria-labelledby link between the section and its h1, and alt text on
+      the screenshot. Include sensible default props so it renders with no arguments.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek, dark App Store Hero. Left side: a pill-shaped eyebrow badge, a
+      large bold headline with one gradient-accented keyword, muted subcopy, two
+      glossy black download badges (App Store and Google Play) side by side, and a
+      small star rating with install count. Right side: a floating phone mockup with
+      a rounded bezel, notch, and an app screenshot inside, sitting over a faint
+      colored glow. Use a deep neutral background with one vibrant accent color and
+      dark: variants throughout. Responsive: two columns on desktop, stacked and
+      centered on mobile. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible dark React + Tailwind hero section for a
+      mobile app: headline, subcopy, and App Store plus Google Play badge links on
+      the left, a phone mockup on the right, stacking to one column on mobile. Use
+      semantic HTML and placeholder content.
+---
+
+## What it is
+
+An App Store Hero is a dark, conversion-focused opening section for a mobile app. The text column carries the pitch and the two store-download badges, while the media column shows the app running inside a phone mockup. On wide screens the two sit side by side; on narrow screens they stack so the headline and the install buttons stay front and center.
+
+## Build it
+
+```tsx
+import { Apple, Play, Star } from "lucide-react";
+
+export default function AppStoreHero() {
+  return (
+    <section
+      aria-labelledby="app-hero-title"
+      className="bg-slate-950 text-white"
+    >
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 sm:py-28 md:grid-cols-2">
+        {/* Text column */}
+        <div className="order-1">
+          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-indigo-300">
+            New · 1.0 on iOS &amp; Android
+          </span>
+          <h1
+            id="app-hero-title"
+            className="mt-5 text-balance text-4xl font-bold tracking-tight sm:text-5xl"
+          >
+            Train smarter,{" "}
+            <span className="bg-gradient-to-r from-indigo-400 to-fuchsia-400 bg-clip-text text-transparent">
+              not harder
+            </span>
+          </h1>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-300">
+            Track every workout, follow guided plans, and watch your progress add up — all from your pocket.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              href="#"
+              className="inline-flex items-center gap-3 rounded-xl bg-white px-5 py-3 font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <Apple className="h-6 w-6" aria-hidden="true" />
+              <span className="text-left leading-tight">
+                <span className="block text-[11px] font-normal">Download on the</span>
+                App Store
+              </span>
+            </a>
+            <a
+              href="#"
+              className="inline-flex items-center gap-3 rounded-xl bg-white/10 px-5 py-3 font-semibold ring-1 ring-white/15 transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <Play className="h-6 w-6" aria-hidden="true" />
+              <span className="text-left leading-tight">
+                <span className="block text-[11px] font-normal text-slate-300">Get it on</span>
+                Google Play
+              </span>
+            </a>
+          </div>
+          <p className="mt-5 flex items-center gap-1.5 text-sm text-slate-400">
+            <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+            4.9 · 12k+ ratings
+          </p>
+        </div>
+
+        {/* Media column */}
+        <div className="order-2 flex justify-center">
+          <div className="relative">
+            <div className="absolute -inset-8 -z-10 rounded-full bg-fuchsia-500/20 blur-3xl" aria-hidden="true" />
+            <div className="mx-auto w-64 overflow-hidden rounded-[2.5rem] border-[10px] border-slate-800 bg-slate-900 shadow-2xl">
+              <div className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-slate-700" aria-hidden="true" />
+              <img
+                src="https://placehold.co/280x560/png"
+                alt="App home screen showing today's workout and weekly progress"
+                className="mt-2 h-full w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Put `order-1` on the text and `order-2` on the mockup so the headline and download badges always lead when the layout stacks on mobile.
+- Give each badge a two-line label ("Download on the" / "App Store") and real `<a>` semantics with visible `focus-visible` rings — these are the section's primary conversion targets.
+- Connect the `<section>` to its heading with `aria-labelledby`, mark the store glyphs and the glow `aria-hidden`, and give the screenshot meaningful `alt` text.
+- Gotcha: on a dark background, muted slate text can dip below AA contrast — bump subcopy to `text-slate-300` or lighter and verify the ratio.
+- Constrain the phone mockup width (e.g. `w-64`) so it never dominates the fold on small laptops.

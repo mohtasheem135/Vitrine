@@ -1,0 +1,78 @@
+---
+slug: ambient-glow
+title: Ambient Glow
+pillar: visual-effects
+category: glow-light
+subcategory: ambient-glow
+tags: [glow, blur, color-bleed, card, depth]
+summary: A soft blurred colored glow sitting behind a card bleeds light past its edges for warmth and depth.
+difficulty: beginner
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+whatItIs: A large, heavily blurred colored shape placed behind a card so its color spills out beyond the card edges, creating an ambient halo of bleeding light.
+preview: ambient-glow
+whereToUse:
+  - Feature and pricing cards that need lift off a dark page
+  - Image or avatar thumbnails wanting a soft colored aura
+  - Dashboard panels grouping content with gentle warmth
+whenNotToUse:
+  - When many cards each glow and the page becomes a muddy blur
+  - On busy backgrounds where the soft bleed has no room to read
+related: [neon-glow, pulse-glow, spotlight-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      provider: claude style: minimal body: | Give me CSS for a soft ambient glow behind a card using a blurred colored shape that bleeds past the edges.
+  - tool: claude
+    variant: detailed
+    body: |
+      provider: claude style: detailed body: | Build a feature card with an ambient-glow on a dark section. Place a blurred radial-gradient or colored blob behind the card, slightly larger than it, so color bleeds out on all sides, and keep the card surface solid on top. Provide CSS and markup with the glow behind via z-index.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      provider: chatgpt style: detailed body: | Write a reusable .ambient-glow wrapper: a ::before pseudo-element with a radial-gradient fill, large filter:blur, scaled bigger than the card, and a --glow color variable. Give exact blur, scale, opacity and z-index values plus the HTML.
+  - tool: gemini
+    variant: production
+    body: |
+      provider: gemini style: production body: | Production ambient-glow card. Mark the glow aria-hidden and pointer-events none, keep card text contrast at 4.5:1 regardless of the glow, and note that large filter:blur layers are GPU-heavy so consider a pre-blurred box-shadow alternative. Provide CSS and notes.
+  - tool: v0
+    variant: detailed
+    body: |
+      provider: v0 style: detailed body: | Create a showcase grid of cards on a dark page, each with a different ambient-glow color bleeding behind it, plus a variant where the glow shifts color on hover.
+  - tool: generic
+    variant: minimal
+    body: |
+      provider: generic style: minimal body: | Make a soft colored glow bleed out from behind a card on a dark background.
+---
+
+## How it works
+
+Ambient glow fakes color bleed: a blurred colored shape sits *behind* the card and slightly larger than it, so its edges spill softly past the card on every side. The card surface stays solid and on top, so it reads crisp while floating in a pool of its own color. A heavy `filter: blur()` (or a large soft `box-shadow`) does the bleeding.
+
+## Build it
+
+```css
+.ambient-glow {
+  position: relative;
+  isolation: isolate;
+}
+.ambient-glow::before {
+  content: "";
+  position: absolute; inset: -12%;
+  z-index: -1;
+  background: radial-gradient(circle, var(--glow, #6366f1), transparent 70%);
+  filter: blur(40px);
+  opacity: .7;
+}
+.ambient-glow .card {
+  background: #0f0f17;
+  border-radius: 16px;
+}
+```
+
+## Tips & gotchas
+
+- Mark the glow `aria-hidden` / `pointer-events: none`; it sits behind the card via negative `z-index` and `isolation`.
+- A large `filter: blur()` layer is GPU-heavy — a wide soft `box-shadow` in the same hue is often a cheaper equivalent.
+- Keep card text on the solid surface, not over the bleed, so contrast stays at 4.5:1; lower the glow opacity if the page feels muddy.

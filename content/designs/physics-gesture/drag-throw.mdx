@@ -1,0 +1,95 @@
+---
+slug: drag-throw
+title: Drag / Throw
+pillar: motion-animation
+category: physics-gesture
+subcategory: drag-throw
+tags: [drag, inertia, momentum, dragConstraints, framer-motion]
+summary: A draggable element that flings with momentum and inertia, then settles inside its constraints.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: drag-throw
+images: { cover: "", gallery: [] }
+whatItIs: A gesture pattern where the user grabs an element, throws it with velocity, and it continues moving under inertia before decelerating and snapping back within bounds.
+whereToUse:
+  - Draggable cards, chips, or stickers on a canvas
+  - Bottom sheets and panels that can be flung open or closed
+  - Playful interactive toys and physics demos
+whenNotToUse:
+  - Form controls or precise positioning where free throwing causes errors
+  - Dense scrollable lists where drag conflicts with native scrolling
+related: [swipe-card, spring-motion, elastic]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a draggable motion.div with framer-motion that has momentum:
+      set drag, dragConstraints, and dragTransientity via dragElastic.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion draggable card with throw
+      physics. Use drag, a containerRef as dragConstraints, dragElastic 0.2,
+      and dragMomentum so a flick carries velocity and decelerates with
+      inertia. Snap back inside bounds via the constraints. Gate animation
+      with useReducedMotion. Keep it transform-only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a framer-motion drag-throw component. motion.div with drag,
+      dragConstraints bound to a parent ref, dragMomentum true and dragElastic
+      0.3 so flinging gives inertia and a rubber-band edge. Explain how
+      velocity at release feeds the inertia transition. Use Tailwind.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + Tailwind + framer-motion DragThrow component.
+      Typed props for dragElastic and constraint padding. Use a ref for
+      dragConstraints, enable dragMomentum, and tune the inertia with a
+      power/timeConstant transition. Respect useReducedMotion and pointer
+      events. Export a reusable wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A draggable chip you can throw around a bounded box. framer-motion
+      motion.div with drag, dragConstraints to the container, dragElastic 0.2,
+      dragMomentum so it glides after release. Tailwind styling, soft shadow.
+  - tool: generic
+    variant: minimal
+    body: |
+      Drag-and-throw: a box you can drag and fling with momentum inside its
+      parent using framer-motion drag, dragConstraints, and dragMomentum.
+---
+
+## How it works
+
+Framer Motion's `drag` prop tracks pointer movement and writes it to the element's transform. On release it reads the **release velocity** and hands it to an inertia transition, so a fast flick keeps gliding and decelerates — that's the "throw." **`dragConstraints`** (a `{ top, right, bottom, left }` box or a ref to a container) bounds the motion; **`dragElastic`** controls how far you can pull past those edges before a rubber-band spring pulls back. **`dragMomentum`** toggles the post-release inertia. Together they simulate a thrown object sliding to a stop.
+
+## Build it
+
+```tsx
+import { useRef } from "react";
+import { motion } from "framer-motion";
+
+export function DragThrow() {
+  const box = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={box} className="relative h-64 w-full rounded-xl bg-slate-100">
+      <motion.div
+        drag
+        dragConstraints={box}
+        dragElastic={0.2}
+        dragMomentum
+        whileTap={{ cursor: "grabbing" }}
+        className="h-16 w-16 cursor-grab rounded-xl bg-emerald-500"
+      />
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Pass a ref to `dragConstraints` for a live container box; pull strength past edges is set by `dragElastic` (0 = hard wall, 1 = very loose).
+- Respect `prefers-reduced-motion`: with `useReducedMotion()` disable `dragMomentum` so there's no inertial glide for motion-sensitive users.
+- For touch/pointer, add `touch-action: none` (or `style={{ touchAction: "none" }}`) so the browser doesn't steal the gesture for scrolling.

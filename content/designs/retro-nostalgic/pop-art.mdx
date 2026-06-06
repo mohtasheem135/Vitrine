@@ -1,0 +1,123 @@
+---
+slug: pop-art
+title: "Pop Art"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: pop-art
+tags: [ben-day, halftone, primary, comic, warhol]
+summary: Bold comic-inspired aesthetic of Ben-Day dots, primary colors, thick outlines, and mass-culture imagery.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: pop-art
+images: { cover: "", gallery: [] }
+whatItIs: A 1960s movement that turns advertising and comic-book visuals into art through Ben-Day dot halftones, saturated primaries, and heavy black outlines.
+whereToUse: [Playful product promos, Comic or pop-culture landing pages, Bold campaign banners]
+whenNotToUse: [Understated luxury brands, Long-form reading interfaces]
+related: [memphis, risograph, maximalism]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Lichtenstein Pop Art card, primary red #E5141A, yellow #FFD400 and blue
+      #0050C8 on white, thick 4px black outlines on every shape, a Ben-Day dot halftone
+      fill, and a comic speech bubble with a chunky condensed headline.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Pop Art hero section, Lichtenstein style.
+      - Palette, red #E5141A, yellow #FFD400, blue #0050C8 plus black and white
+      - Ben-Day dots as a repeating radial-gradient halftone background fill
+      - 4 to 5px solid black outlines on shapes and the section frame
+      - A comic speech bubble with a pointed tail and a bold all-caps condensed gothic headline
+      - A burst or starburst badge accent and hard offset black shadows, no blur
+      - Keep dot density low behind text so paragraphs stay at 4.5:1
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable Pop Art card component.
+      - Props, title, body, ctaLabel, panelColor (red | yellow | blue)
+      - Tokens, red #E5141A, yellow #FFD400, blue #0050C8, ink black #111, paper white #FFF
+      - Borders, 4px solid black outlines on the card, badges and the speech bubble
+      - Shadows, a sharp 6px offset black shadow, no blur
+      - A condensed comic uppercase heading slot and a Ben-Day halftone decoration slot
+      - Keep dot density low behind copy so it stays readable
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Pop Art design-token system in React + Tailwind.
+      Colors, red #E5141A, yellow #FFD400, blue #0050C8, ink black #111, paper white #FFF.
+      Type scale, condensed comic-style uppercase for headings with tight tracking, clean sans body, 1.25 ratio.
+      Spacing, 6px halftone grid aligned with 8/16/24/40 layout steps; radius, large for speech bubbles, 0 for panels.
+      Elevation, sharp 6px offset black shadows, no blur, plus 4px black outlines.
+      Recipes, motif tokens for Ben-Day dot fields switchable per color, speech bubbles with pointed tails, burst badges.
+      Accessibility, body text on flat color at 4.5:1, no full-screen dot fields behind paragraphs, low dot density near copy.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a Pop Art buttons and inputs gallery.
+      Buttons, red #E5141A and blue #0050C8 fills with 4px black outlines and a sharp 6px offset black shadow, condensed uppercase labels.
+      Inputs, white fields with 4px black borders and a yellow #FFD400 focus block, optional Ben-Day dot accent.
+      Include default, hover, focus and disabled states.
+      Keep labels on flat color at 4.5:1 and avoid dot fields directly behind input text.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into Pop Art.
+      Reuse the current pricing data and tier structure, only change presentation.
+      Outline each tier card in 4px black on white, fill panels in red #E5141A, yellow #FFD400 or blue #0050C8, and add sharp 6px offset black shadows.
+      Set tier names in condensed uppercase, mark the featured tier with a burst badge and a low-density Ben-Day dot field, keep prices on flat color at 4.5:1.
+      Preserve the existing CTA handlers and avoid dot fields behind paragraph text.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a Pop Art login screen.
+      Center a 4px black-outlined card on a low-density Ben-Day dot field in red #E5141A or blue #0050C8.
+      Email and password fields with 4px black borders and a yellow #FFD400 focus block, a condensed uppercase heading inside a comic speech bubble, and a red sign-in button with a sharp offset shadow.
+      Keep labels on flat color at 4.5:1 and avoid dot fields directly behind input text.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a Pop Art UI, primary red, yellow and blue on white and black, Ben-Day dot halftones, 4px black outlines, comic speech bubbles and burst badges, with copy on flat color at 4.5:1 and no dot fields behind paragraphs.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Pop Art with a Warhol-grid twist, keep the Ben-Day dots, black outlines and speech bubbles but arrange the focal subject into a four-up silkscreen grid, each cell in a different clashing duotone of red #E5141A, yellow #FFD400 and blue #0050C8, while keeping copy on flat color at 4.5:1.
+---
+
+## Origins & feel
+
+Pop Art exploded in the late 1950s and 1960s as Roy Lichtenstein, Andy Warhol, and others elevated comics, soup cans, and advertising into fine art. It celebrates mass culture with brash optimism: loud, graphic, and unmistakably commercial. Lichtenstein's hand-painted Ben-Day dots and Warhol's silkscreen repetitions define the look, which still feels punchy, ironic, and instantly recognizable.
+
+## Signature traits
+
+- **Color:** Saturated primaries, red, yellow, and blue, blocked flat against white and black.
+- **Type:** Bold condensed comic lettering, all caps, often outlined or set in speech bubbles.
+- **Shape-shadow-texture:** Thick black outlines, hard no-blur offset shadows, Ben-Day dot halftones.
+- **Motifs:** Speech bubbles, starbursts, comic panels, repeated portrait grids.
+
+## How to build it
+
+```tsx
+<div className="relative border-4 border-black bg-[#FFD400] p-8
+                shadow-[6px_6px_0_#111]">
+  <div className="absolute inset-0 opacity-30
+                  [background:radial-gradient(#E5141A_1.5px,transparent_1.6px)]
+                  [background-size:8px_8px]" />
+  <div className="relative inline-block border-4 border-black bg-white
+                  rounded-3xl px-6 py-4">
+    <h1 className="text-4xl font-extrabold uppercase text-[#0050C8]">Pow!</h1>
+  </div>
+</div>
+```
+
+## Where it shines & pitfalls
+
+- Shines on playful campaigns, comic landing pages, and bold promos that want energy.
+- Dense dot fields behind text wreck legibility; keep paragraphs on flat color at 4.5:1 contrast.
+- The high-saturation primaries can fatigue eyes, so use white and black as breathing room.
+
+## Applying it across surfaces
+- **Hero:** A speech-bubble headline over a low-density Ben-Day field, primaries outlined in thick black.
+- **Cards:** 4px black-outlined panels with sharp 6px offset shadows and switchable halftone fills.
+- **Buttons & inputs:** Outlined buttons with offset shadows and white fields with yellow focus blocks.
+- **Pricing / Auth:** Outlined tier and login cards in primaries, featured plan flagged by a burst badge, copy on flat color at 4.5:1.

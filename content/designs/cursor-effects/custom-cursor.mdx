@@ -1,0 +1,81 @@
+---
+slug: custom-cursor
+title: Custom Cursor (Trailing Dot)
+pillar: cursor-interaction
+category: cursor-effects
+subcategory: cursor-trails
+tags: [cursor, pointer, trail, follow, interaction]
+summary: A custom cursor where a small dot tracks the pointer exactly and a larger ring lags behind with a spring.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: custom-cursor
+images:
+  cover: ""
+  gallery: []
+whatItIs: A replacement cursor made of a precise dot plus a trailing ring that eases toward the pointer, often growing over interactive elements.
+whereToUse:
+  - Creative/agency and portfolio sites
+  - Immersive product launches
+whenNotToUse:
+  - Productivity apps and dense UIs
+  - Touch devices
+  - Anywhere it could hurt usability/accessibility
+related: [spotlight-card, magnetic-button]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React custom cursor: hide the native cursor, render a fixed dot
+      that follows the pointer exactly and a larger ring that lags using
+      framer-motion springs. Within a demo box only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a CustomCursor (React + framer-motion):
+      - Two fixed elements: a small dot (instant) and a ring (spring-lagged).
+      - Update positions on mousemove via motion values.
+      - Grow the ring when hovering elements with [data-cursor="grow"].
+      - Hide on touch devices; restore native cursor on unmount.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a CustomCursor in React + TypeScript scoped to a container.
+      Use motion values + springs, rAF-friendly, no re-renders on move. Disable on
+      coarse pointers and reduced motion, and never hide the native cursor over
+      form fields. Expose hover-target data attributes and ring/dot styling props.
+---
+
+## How it works
+
+Hide the native cursor and render two fixed elements: a **dot** bound directly to
+the pointer's motion values, and a **ring** bound to springged versions of those
+values so it eases behind. Hovering tagged elements grows the ring.
+
+```tsx
+"use client";
+import { useEffect } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+
+export function CustomCursor() {
+  const x = useMotionValue(0), y = useMotionValue(0);
+  const rx = useSpring(x, { stiffness: 250, damping: 30 });
+  const ry = useSpring(y, { stiffness: 250, damping: 30 });
+  useEffect(() => {
+    const move = (e: MouseEvent) => { x.set(e.clientX); y.set(e.clientY); };
+    window.addEventListener("mousemove", move);
+    return () => window.removeEventListener("mousemove", move);
+  }, [x, y]);
+  return (
+    <>
+      <motion.div style={{ x, y }} className="pointer-events-none fixed -ml-1 -mt-1 h-2 w-2 rounded-full bg-white" />
+      <motion.div style={{ x: rx, y: ry }} className="pointer-events-none fixed -ml-4 -mt-4 h-8 w-8 rounded-full border border-white/60" />
+    </>
+  );
+}
+```
+
+## Tips
+
+- Always keep a **touch/coarse-pointer fallback** to the native cursor.
+- Don't hide the native cursor over inputs/editable text.
+- Keep the ring's spring soft for a pleasing lag.

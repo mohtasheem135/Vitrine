@@ -1,0 +1,125 @@
+---
+slug: blog-listing
+title: Blog Listing
+pillar: sections-blocks
+category: content-sections
+subcategory: blog-listing
+tags: [blog, listing, grid, articles, cards, posts]
+summary: A responsive grid of blog post previews showing image tag title excerpt and meta.
+difficulty: beginner
+stack: [react, tailwind]
+preview: blog-listing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed section that arranges recent articles into a card grid, where each preview pairs a cover image with a category tag, title, excerpt, and meta line. It serves as the index for a blog or news area.
+whereToUse:
+  - On a blog index page to list recent or featured articles
+  - On a homepage to surface a few latest posts
+  - On a resources or news hub to group editorial content
+whenNotToUse:
+  - When you have a single long-form article and need a reading layout instead
+  - When posts lack cover images and a text-only list reads cleaner
+related: [team-grid, gallery-grid, timeline-steps]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind blog listing section. Render a heading
+      and a grid of post preview cards, each with a cover image, category tag,
+      title, excerpt, and a meta line with author and date. Use semantic article
+      markup and stack to one column on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete blog listing section in React and Tailwind. Render a
+      <section> with a heading and a responsive grid of about three post cards.
+      Each card has a cover image, a small category tag, a linked title, a short
+      excerpt, and a meta row with author name and date. Use one column on
+      mobile, two on tablet, three on desktop. Wrap each preview in an article
+      element, give images alt text, and make the title the primary link with a
+      visible focus state.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained blog listing as a React component styled with
+      Tailwind. Show a section heading and a grid of article preview cards
+      containing image, tag, title, excerpt, and meta. Make it responsive,
+      collapsing to one column on small screens. Use article and time elements
+      for semantics, give images meaningful alt text, and ensure each title link
+      has an accessible focus ring.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React blog listing section using
+      Tailwind. Accept a typed array of posts with title, excerpt, tag, cover,
+      author, date, and href, mapping them into article cards. Use semantic
+      article and time tags, responsive grid columns, dark-mode classes,
+      focus-visible rings, and a machine-readable datetime attribute. Handle the
+      edge case of a missing cover with a colored placeholder. Ensure AA
+      contrast on meta text.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a refined blog listing grid: rounded cards with a cover image on
+      top, a colored pill tag, a bold title, a two-line excerpt, and a subtle
+      author-and-date meta row. Hover lift and image zoom, soft shadow,
+      responsive columns, dark-mode friendly. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive blog listing section with post cards showing image, tag,
+      title, excerpt, and meta, stacking to one column on mobile, semantic and
+      accessible. React + Tailwind.
+---
+
+## What it is
+
+A blog listing is a section that turns a set of articles into a uniform grid of preview cards. Each card distills a post into a cover image, a tag, a title, a short excerpt, and a line of meta, so readers can scan and choose what to open. The shared card shape keeps a long list of posts feeling tidy across every breakpoint.
+
+## Build it
+
+```tsx
+const posts = [
+  { title: "Designing for dark mode without the headaches", excerpt: "A practical guide to color tokens, contrast, and testing.", tag: "Design", cover: "/blog/darkmode.jpg", author: "Ava Mercer", date: "2026-05-21" },
+  { title: "Shipping faster with feature flags", excerpt: "How small teams decouple deploys from releases safely.", tag: "Engineering", cover: "/blog/flags.jpg", author: "Lena Okafor", date: "2026-05-14" },
+  { title: "Writing landing copy that converts", excerpt: "Lessons from rewriting our homepage three times.", tag: "Marketing", cover: "/blog/copy.jpg", author: "Mira Solberg", date: "2026-05-02" },
+];
+
+export function BlogListing() {
+  return (
+    <section aria-labelledby="blog-heading" className="bg-white px-4 py-16 dark:bg-neutral-950">
+      <div className="mx-auto max-w-6xl">
+        <h2 id="blog-heading" className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+          From the blog
+        </h2>
+        <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <article key={post.title} className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+              <div className="overflow-hidden">
+                <img src={post.cover} alt="" className="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-105" />
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+                <span className="w-fit rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{post.tag}</span>
+                <h3 className="mt-3 text-lg font-semibold text-neutral-900 dark:text-white">
+                  <a href="#" className="rounded outline-none after:absolute focus-visible:ring-2 focus-visible:ring-indigo-500">{post.title}</a>
+                </h3>
+                <p className="mt-2 flex-1 text-sm text-neutral-600 dark:text-neutral-400">{post.excerpt}</p>
+                <p className="mt-4 text-xs text-neutral-500 dark:text-neutral-500">
+                  {post.author} • <time dateTime={post.date}>{new Date(post.date).toLocaleDateString()}</time>
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Wrap each preview in an `<article>` and use a `<time dateTime>` element so the publish date is machine-readable.
+- Decorative cover images can take an empty `alt=""` when the title beside them already conveys the meaning, avoiding redundant announcements.
+- Gotcha: clamp the excerpt or fix card heights, otherwise uneven copy lengths make the grid rows ragged on desktop.

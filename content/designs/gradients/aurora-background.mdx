@@ -1,0 +1,73 @@
+---
+slug: aurora-background
+title: Aurora Background
+pillar: visual-effects
+category: gradients
+subcategory: aurora
+tags: [gradient, background, aurora, animated, ambient]
+summary: Soft, slowly drifting blobs of color behind blurred layers create a northern-lights ambient backdrop.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: aurora-background
+images:
+  cover: ""
+  gallery: []
+whatItIs: An ambient animated background built from a few large blurred radial-gradient blobs that drift and shift hue slowly.
+whereToUse:
+  - Hero sections and landing pages
+  - Auth screens and empty states
+  - Behind glassmorphism cards
+whenNotToUse:
+  - Behind long-form reading content
+  - When strict brand color control is required
+  - Performance-constrained pages (many large blurs)
+related: [glassmorphism-card, spotlight-card, animated-gradient-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a full-bleed "aurora" background in React + Tailwind: 3-4 large
+      absolutely-positioned blurred radial gradient blobs in different colors,
+      slowly animating position/opacity with CSS keyframes. Content sits above.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an AuroraBackground wrapper component (React + Tailwind). It should:
+      - Render an absolutely-positioned layer with 3-4 blurred blobs
+        (blur-3xl, mix-blend-screen) in a vibrant palette.
+      - Animate each blob's translate and scale on independent slow loops
+        (15-25s) with framer-motion or CSS keyframes.
+      - Accept children rendered above the background.
+      - Default to a dark base so the colors glow.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a performant AuroraBackground in React + TypeScript. Use a single
+      canvas or limited blurred DOM blobs (<=4) to control paint cost. Pause
+      animation when offscreen (IntersectionObserver) and when
+      prefers-reduced-motion is set. Expose a `palette` prop and a `intensity`
+      prop. Document GPU/paint trade-offs.
+---
+
+## How it works
+
+Place a few **large, heavily-blurred** gradient blobs in an absolutely-positioned
+layer behind your content. Animate their position, scale, and opacity on slow,
+offset loops. `mix-blend-screen` (on a dark base) lets the colors melt into each
+other like an aurora.
+
+```tsx
+<div className="relative isolate overflow-hidden bg-slate-950">
+  <div className="absolute -left-32 top-0 h-96 w-96 animate-[drift_18s_ease-in-out_infinite]
+                  rounded-full bg-fuchsia-500/40 blur-3xl mix-blend-screen" />
+  <div className="absolute right-0 top-24 h-96 w-96 animate-[drift_22s_ease-in-out_infinite]
+                  rounded-full bg-cyan-400/40 blur-3xl mix-blend-screen" />
+  {/* content above */}
+</div>
+```
+
+## Tips
+
+- Fewer, bigger blobs look better than many small ones — and cost less to paint.
+- Use 2–3 analogous + 1 contrasting hue.
+- Pause the animation offscreen and under `prefers-reduced-motion`.

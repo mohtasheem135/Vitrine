@@ -1,0 +1,63 @@
+---
+slug: gradient-text
+title: Gradient Text
+pillar: typography
+category: type-treatments
+subcategory: gradient-outline-stroke-text
+tags: [text, gradient, heading, typography]
+summary: A headline filled with a gradient by clipping the background to the text.
+difficulty: beginner
+stack: [react, tailwind]
+preview: gradient-text
+images:
+  cover: ""
+  gallery: []
+whatItIs: Text colored by a gradient using background-clip:text with transparent fill.
+whereToUse:
+  - Hero headlines and key phrases
+  - Logotype and feature names
+  - Highlighting one word in a sentence
+whenNotToUse:
+  - Body text (contrast/readability)
+  - Tiny text where the gradient is invisible
+related: [text-split-reveal, animated-gradient-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a Tailwind gradient heading using bg-gradient-to-r, bg-clip-text and
+      text-transparent. Pick a vivid 2-3 color gradient.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a GradientText component (React + Tailwind): wrap children in a span
+      with bg-gradient-to-r from-X via-Y to-Z, bg-clip-text, text-transparent.
+      Accept a `from/via/to` or a preset name, and an optional animated variant
+      that shifts background-position on a loop.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement GradientText in React + TypeScript with a solid-color fallback for
+      browsers without background-clip:text, and ensure an accessible name (the
+      text remains real text, not an image). Provide presets and an animated
+      option that respects prefers-reduced-motion.
+---
+
+## How it works
+
+Apply a gradient as the element's background, clip that background to the glyph
+shapes with `bg-clip-text`, and make the actual text color transparent so the
+gradient shows through.
+
+```tsx
+<h1 className="bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-cyan-400
+               bg-clip-text text-5xl font-extrabold text-transparent">
+  Build beautiful UI
+</h1>
+```
+
+## Tips
+
+- Keep a **solid fallback color** for unsupported browsers.
+- Animate `background-position` for a slow shimmer; gate behind reduced-motion.
+- The text stays selectable and accessible — it's still text.

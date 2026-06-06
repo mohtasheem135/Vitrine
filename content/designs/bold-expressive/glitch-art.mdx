@@ -1,0 +1,126 @@
+---
+slug: glitch-art
+title: "Glitch Art"
+pillar: design-styles
+category: bold-expressive
+subcategory: glitch-art
+tags: [glitch, rgb-split, datamosh, scanlines, distortion]
+summary: A digital-error aesthetic built from RGB channel splits, datamosh distortion, scanlines, and jittery displacement.
+difficulty: advanced
+stack: [css, tailwind]
+preview: glitch-art
+images: { cover: "", gallery: [] }
+whatItIs: A style that mimics digital corruption using offset color channels, slicing, and jitter to feel broken on purpose.
+whereToUse:
+  - Music, streetwear, and underground event branding
+  - Hover and intro accents on edgy tech sites
+  - Error states or 404 pages with attitude
+whenNotToUse:
+  - Core navigation and primary content text
+  - Any flow where motion sensitivity is a concern
+related: [cyberpunk, vaporwave, holographic]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a glitch-art card on near-black #0a0a0f where the title splits into
+      red #ff003c and cyan #00e5ff ghost layers on hover, with a faint scanline
+      overlay and a clean readable resting state.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full glitch-art hero section.
+      Layout: centered title on a near-black field, a mono kicker above, CTA below.
+      Color: ground #0a0a0f, red #ff003c and cyan #00e5ff channel offsets, ink #f2f2f2.
+      Type: bold sans or mono headline duplicated into displaced ghost layers.
+      Motifs: clip-path slice tearing, low-opacity scanlines, blocky datamosh, RGB fringing.
+      CTA: a sharp mono button that glitches on hover only; stable undistorted default state.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable glitch-art Panel component.
+      Props: text, intensity, accent, triggerOnHover, href.
+      Colors: bg token #0a0a0f, red token #ff003c, cyan token #00e5ff, ink token #f2f2f2.
+      Treatment: ::before and ::after pseudo-layers offset in red and cyan, clip-path keyframes for tearing.
+      Borders and shadows: 1px ink hairline, no soft shadow, optional neon outer glow on the accent.
+      Keep the resting text undistorted and at AA, glitch only on hover or focus.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production glitch-art design-token system.
+      Color tokens: --bg #0a0a0f, --red #ff003c, --cyan #00e5ff, --ink #f2f2f2.
+      Type scale: kicker 14, body 16, h3 28, h2 40, hero 64, mono and bold sans.
+      Spacing: 4 8 16 24 40 64 scale; radius 0 to 4 for sharp panels.
+      Elevation: flat with optional neon glow, no soft drop shadows.
+      Recipes: RGB-split title via pseudo-layers, clip-path tear keyframes, scanline overlay, glitch button.
+      A11y: static text at WCAG AA, glitch on hover or focus only, fully disabled under prefers-reduced-motion, focus-visible outlines.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a glitch-art style.
+      Buttons: near-black #0a0a0f base with ink #f2f2f2 label that RGB-splits red #ff003c and cyan #00e5ff on hover, sharp corners.
+      Inputs: dark fields, cyan focus ring, mono labels, a subtle scanline texture.
+      Include default, hover, focus and disabled states; keep resting text at AA and glitch on hover or focus only.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a glitch-art look.
+      Edit the pricing files and reuse our Tailwind tokens mapped to bg #0a0a0f, red #ff003c, cyan #00e5ff and ink #f2f2f2.
+      Each plan name RGB-splits on hover, prices stay stable and readable, CTAs are sharp mono buttons.
+      Keep it responsive, one column on mobile and three on desktop, and disable the glitch under prefers-reduced-motion.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a glitch-art style.
+      Background: near-black #0a0a0f with a faint scanline overlay and one neon accent.
+      Form: a dark panel with mono labels, cyan #00e5ff focus rings, and a sign-in button that RGB-splits red and cyan on hover.
+      Keep the title glitching on hover only, all form text undistorted and at AA, and honor prefers-reduced-motion.
+  - tool: generic
+    variant: minimal
+    body: |
+      A glitch-art style mimics digital corruption with red and cyan channel splits, clip-path
+      tearing and scanlines on a near-black ground, glitching only on hover so the resting text
+      stays clean and readable.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the glitch-art style with a continuous datamosh motion twist for an intro moment.
+      Keep red #ff003c and cyan #00e5ff offsets on #0a0a0f, but add a brief one-shot tear animation on page load that settles into a stable state.
+      Fuse it with a VHS dark-mode grain for extra texture.
+      Fully disable the auto motion and tearing under prefers-reduced-motion, falling back to a static split.
+---
+
+## Origins & feel
+
+Glitch art celebrates digital failure, corrupted JPEGs, VHS tracking errors, and datamosh frames. Born in net art and album covers, it feels raw, anti-polished, and confrontational. The aesthetic turns the bug into the feature.
+
+## Signature traits
+
+- **Color:** Near-black grounds with red and cyan channel offsets, occasional neon.
+- **Type:** Bold sans or mono, duplicated and displaced into ghost layers.
+- **Shape-shadow-texture:** Slicing clip-paths, scanlines, blocky displacement, noise.
+- **Motifs:** Torn rows, flickering frames, datamosh blocks, RGB fringing.
+
+## How to build it
+
+```tsx
+<section className="grid min-h-[50vh] place-items-center bg-[#0a0a0f]">
+  <h1 className="group relative text-6xl font-black text-[#f2f2f2]">
+    SYSTEM
+    <span aria-hidden className="absolute inset-0 text-[#ff003c] opacity-0 group-hover:opacity-80 group-hover:translate-x-1 motion-reduce:hidden">SYSTEM</span>
+    <span aria-hidden className="absolute inset-0 text-[#00e5ff] opacity-0 group-hover:opacity-80 group-hover:-translate-x-1 motion-reduce:hidden">SYSTEM</span>
+  </h1>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- **Shines** as an attention-grabbing accent for edgy, music-and-fashion-adjacent brands.
+- **Pitfall:** Constant glitching destroys readability, so keep distortion to hover or focus moments.
+- **Accessibility:** Rapid jitter and flicker risk triggering vestibular or photosensitive reactions. Keep a stable AA-contrast default, never auto-loop the effect, and fully disable it under prefers-reduced-motion.
+
+## Applying it across surfaces
+- **Hero:** Centered title on near-black that RGB-splits into red and cyan ghost layers on hover, with scanlines.
+- **Cards:** Dark panels with mono labels and a glitch that fires only on hover or focus, never at rest.
+- **Buttons & inputs:** Sharp dark controls with cyan focus rings and a red-cyan split on interaction.
+- **Pricing / Auth:** Plan names and the login title glitch on hover while prices and form text stay stable and AA-legible.

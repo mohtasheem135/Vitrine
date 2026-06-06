@@ -1,0 +1,171 @@
+---
+slug: render-props
+title: Render Props
+pillar: frontend-architecture
+category: component-architecture
+subcategory: render-props
+tags: [architecture, react, composition, inversion-of-control, hooks]
+summary: A technique where a component takes a function as a prop or child and calls it with state so the consumer controls what gets rendered.
+difficulty: intermediate
+stack: [react, typescript]
+preview: render-props
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern in which a component shares behavior or state by accepting a function as a child or prop and invoking it with internal values, letting the caller decide the output.
+whereToUse:
+  - Sharing stateful logic while leaving rendering fully open to the consumer
+  - Components like virtualized lists or sensors where the container computes values the child renders
+  - Cases where a hook cannot reach across the React tree but a child function can
+whenNotToUse:
+  - Logic that can be shared more simply with a custom hook
+  - Deeply nested cases where multiple render props create a callback pyramid
+related: [headless-components, compound-components, presentational-container]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the render props pattern in React and implement a Mouse component that
+      tracks pointer position and exposes x and y to a children function. Type the
+      render prop. Note how a hook compares.
+  - tool: claude
+    variant: detailed
+    body: |
+      Implement a render-prop Toggle in React + TypeScript.
+      - It owns boolean state and a toggle function.
+      - It accepts children as a function receiving { on, toggle } and returns whatever
+        the consumer renders.
+      - Type the children prop precisely and show two different visual usages from the
+        same Toggle. Then refactor the same logic into a useToggle hook and contrast.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a render-prop DataFetcher in React + TypeScript that takes a url and a
+      children function receiving { data, loading, error }. Handle aborting on unmount,
+      typed generics for the response, and re-fetch on url change. Then explain when a
+      hook would be the better choice and when the render prop still wins.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production guide for render props in React + TypeScript using a
+      virtualized List as the example, where the component computes visible indices and
+      calls a renderItem render prop. Cover typed generics, avoiding inline-function
+      re-render churn with useCallback, the relationship to hooks, and how to avoid
+      render-prop nesting. Include a tests outline and edge cases.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Find higher-order components and tangled stateful components in my repo and refactor
+      the appropriate ones to render props or hooks. Where a child needs to render custom
+      markup from shared state, use a children-as-function render prop with precise types.
+      Keep public behavior the same.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a React + TypeScript Hover component that tracks hover state and passes
+      isHovered to a children render-prop function.
+---
+
+## What it is
+
+A **render prop** is a function passed to a component — as `children` or a named prop —
+that the component calls with its internal state, delegating the actual rendering back to
+the caller. The component owns the *behavior*; the function owns the *output*. Instead of
+returning fixed markup, the component returns `props.children(state)`, so two call sites
+can render wildly different UI from identical logic.
+
+## The analogy
+
+Think of a tour guide who knows the city but lets you choose the itinerary. The guide
+(the component) holds the knowledge — where things are, what's open, the safe routes
+(the state). But rather than marching everyone through a fixed path, the guide asks "what
+do you want to do with this?" and you (the render prop) decide: museums today, food
+tomorrow. The expertise is shared; the experience is yours to compose.
+
+## Why it matters
+
+Render props are a clean form of **inversion of control**: the component dictates *what
+state exists* but surrenders *what to draw*. That makes the logic reusable without
+prescribing a look — the same **separation of concerns** that headless components chase.
+Before hooks, render props were the primary way to share stateful logic without the
+wrapper-hell of higher-order components, and they remain useful where logic must cross
+the component tree. The payoff is maximum rendering flexibility from a single source of
+behavior.
+
+## How it works
+
+The naive approach hard-codes the output, so the logic can't be reused with a different
+look:
+
+```tsx
+// Naive: behavior and markup are welded together.
+function MousePosition() {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  return (
+    <div onMouseMove={(e) => setPos({ x: e.clientX, y: e.clientY })}>
+      Mouse at {pos.x}, {pos.y}
+    </div>
+  );
+}
+```
+
+With a render prop, the component owns the tracking and hands the values to a function:
+
+```tsx
+type MouseProps = {
+  children: (state: { x: number; y: number }) => React.ReactNode;
+};
+
+function Mouse({ children }: MouseProps) {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  return (
+    <div onMouseMove={(e) => setPos({ x: e.clientX, y: e.clientY })}>
+      {children(pos)}
+    </div>
+  );
+}
+
+// Two consumers, one behavior:
+<Mouse>{({ x, y }) => <Crosshair top={y} left={x} />}</Mouse>
+<Mouse>{({ x }) => <p>X is {x}</p>}</Mouse>
+```
+
+Often the same logic is cleaner as a hook — note what is gained and lost:
+
+```tsx
+function useMouse() {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const onMouseMove = (e: React.MouseEvent) => setPos({ x: e.clientX, y: e.clientY });
+  return { pos, onMouseMove };
+}
+// The hook shares logic with no extra tree node, but it can't wrap or
+// inject markup the way a render prop's child can.
+```
+
+## Real-world examples
+
+**React Router** historically used `<Route render={…}>` and **Formik** ships a
+`<Formik>{(formikProps) => …}` children function. **Downshift** exposes its autocomplete
+state through a render prop. **react-virtualized** and **react-window** call a
+`renderItem`/`children` function per visible row. **Framer Motion**'s `AnimatePresence`
+and the older `Context.Consumer` API are render-prop shaped. Many of these now also offer
+hooks, which is the modern default for pure logic sharing.
+
+## When to reach for it (and when not)
+
+Reach for it when a component must compute state but the consumer needs full control over
+the markup — virtualized lists, sensors, or components that must wrap their children.
+Prefer a **custom hook** when you only need to share logic, since hooks avoid the extra
+tree node and read more linearly. Avoid render props when several would nest, producing a
+right-drifting pyramid that hooks flatten cleanly.
+
+## Pitfalls
+
+- **Inline function churn.** A fresh arrow function each render can defeat
+  `React.memo` on the child; memoize the render prop when it matters.
+- **Callback pyramids.** Nesting multiple render-prop components creates deeply indented,
+  hard-to-read trees — a strong signal to switch to hooks.
+- **Naming the function the wrong slot.** Mixing a `render` prop and `children` function
+  confuses consumers; pick one convention per component.
+- **Reaching for it when a hook fits.** If there is no markup to delegate, a render prop
+  is needless indirection over a plain hook.

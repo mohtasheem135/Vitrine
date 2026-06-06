@@ -1,0 +1,92 @@
+---
+slug: ripple
+title: Ripple
+pillar: motion-animation
+category: micro-interactions
+subcategory: ripple
+tags: [ripple, material, click, expand, feedback]
+summary: A Material-style ripple that expands outward from the exact click point and fades away.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: ripple
+images: { cover: "", gallery: [] }
+whatItIs: A circular wave that originates at the pointer location, scales up to cover the surface, and fades to transparent.
+whereToUse:
+  - Material Design buttons, cards, and list rows
+  - Touch surfaces where the user benefits from seeing where they tapped
+  - FABs and icon buttons that need clear hit confirmation
+whenNotToUse:
+  - On surfaces with strong brand styling where a Material ripple feels off-system
+  - When the container cannot clip overflow, since the ripple would bleed outside
+related: [button-press, like-heart-burst, magnetic-button]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React button with a Material ripple that spawns at the click point, scales up, and fades. Use framer-motion for the expand and fade.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a ripple button. On pointer down, read the click coordinates relative to the button, place a circle there, then animate scale 0 to 4 and opacity 0.4 to 0 over 600ms ease-out. Remove the circle on animation complete. overflow-hidden and relative on the button.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable RippleButton React component in TypeScript. Track an array of ripples with id, x, y. On mouse down compute offsetX/offsetY, push a ripple, animate via framer-motion from scale 0 opacity 0.4 to scale 4 opacity 0, duration 0.6s ease-out, then splice it. Absolute-positioned span, rounded-full, bg-white/40.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ripple component. Spawn a circle at pointer coords, animate scale 0 to 4 and opacity 0.4 to 0 over 600ms ease-out, then unmount. Respect prefers-reduced-motion by skipping the ripple. Use overflow-hidden, pointer-events-none on ripples, and clean up ripple state to avoid leaks.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component demonstrating a Material ripple: clicking anywhere on a card spawns an expanding circle from the cursor that scales to cover the card and fades out over 600ms. Show it on a button and a list row.
+  - tool: generic
+    variant: minimal
+    body: |
+      A button where each click spawns a circle at the cursor that grows outward and fades, clipped to the button bounds.
+---
+
+## How it works
+
+On pointer down you capture the click coordinates relative to the element, then render a small absolutely-positioned circle centered there. Each ripple animates from `scale: 0, opacity: 0.4` to `scale: 4, opacity: 0` over roughly 600ms with an ease-out curve, then unmounts on completion. The parent has `overflow-hidden` so the wave is clipped to the surface, and ripples are `pointer-events-none` so they never block clicks.
+
+## Build it
+
+```tsx
+import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+
+export function RippleButton({ children }: { children: React.ReactNode }) {
+  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
+  return (
+    <button
+      className="relative overflow-hidden rounded-lg bg-slate-800 px-5 py-2.5 text-white"
+      onPointerDown={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        setRipples((p) => [...p, { id: Date.now(), x: e.clientX - r.left, y: e.clientY - r.top }]);
+      }}
+    >
+      {children}
+      <AnimatePresence>
+        {ripples.map((rp) => (
+          <motion.span
+            key={rp.id}
+            className="pointer-events-none absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40"
+            style={{ left: rp.x, top: rp.y }}
+            initial={{ scale: 0, opacity: 0.4 }}
+            animate={{ scale: 4, opacity: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            onAnimationComplete={() => setRipples((p) => p.filter((x) => x.id !== rp.id))}
+          />
+        ))}
+      </AnimatePresence>
+    </button>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, skip spawning ripples and rely on a simple background tint so motion-sensitive users still get feedback.
+- Always remove ripples on completion or rapid clicking leaks DOM nodes and memory.
+- Center the circle with `-translate-x-1/2 -translate-y-1/2` so it grows symmetrically from the true click point.

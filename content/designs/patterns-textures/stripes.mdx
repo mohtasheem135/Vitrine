@@ -1,0 +1,69 @@
+---
+slug: stripes
+title: Stripes
+pillar: visual-effects
+category: patterns-textures
+subcategory: stripes
+tags: [stripes, diagonal, pattern, background, css]
+summary: Crisp diagonal stripes drawn in one line with repeating-linear-gradient, with band width and angle fully tunable.
+difficulty: beginner
+stack: [css, tailwind]
+preview: stripes
+images: { cover: "", gallery: [] }
+whatItIs: A banded background where a single repeating-linear-gradient alternates two colors at a fixed angle to produce evenly spaced diagonal stripes.
+whereToUse:
+  - Warning, caution, or progress-style banners
+  - Decorative accent panels and dividers
+  - Loading and busy-state placeholders
+whenNotToUse:
+  - Behind long-form text where motion-like banding tires the eye
+  - When a calm solid fill suits a content-heavy layout
+related: [checkerboard, scanlines-crt, grid-pattern]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a CSS diagonal stripes background using a single repeating-linear-gradient. Keep it subtle.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a reusable diagonal stripes background with one repeating-linear-gradient at 45deg. Alternate two colors using hard color stops so edges stay crisp, and make the angle, band width, and the two colors easy to adjust. Keep contrast modest so any content layered on top remains readable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Give me a reusable CSS stripe recipe. Use repeating-linear-gradient(45deg, #f1f5f9 0 10px, #e2e8f0 10px 20px) so each color holds for 10px before switching, giving 20px diagonal bands. Explain how the angle sets stripe direction and how the paired pixel stops control band width, and how to swap colors or widen the bands.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production diagonal stripes themed with CSS variables. Expose --stripe-a, --stripe-b, --stripe-angle, and --stripe-width, and drive a single repeating-linear-gradient from them. Add a mask vignette so stripes fade at edges, and verify the two band colors keep low contrast over content so text stays legible in light and dark themes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React banner with a Tailwind diagonal stripes background. Use an arbitrary bg-[repeating-linear-gradient(...)] at 45deg with paired pixel stops for the bands, behind slotted children. Keep the two tones close in value for contrast over content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make diagonal stripes with a single repeating-linear-gradient.
+---
+
+## How it works
+
+`repeating-linear-gradient` tiles a gradient automatically. By using hard color stops, where one color ends and the next begins at the same offset, you get solid bands instead of a blend. The angle (45deg) tilts the bands diagonally, and each paired pixel range sets a band's width. One declaration produces the whole repeating field.
+
+## Build it
+
+```css
+.stripes {
+  background-image: repeating-linear-gradient(
+    45deg,
+    #f1f5f9 0 10px,
+    #e2e8f0 10px 20px
+  );
+}
+```
+
+## Tips & gotchas
+
+- Keep the two band colors close in value so the pattern reads as subtle texture, not a barber pole over content.
+- Use hard stops (matching offsets) for crisp edges; gaps between stops would soften the bands into blends.
+- One gradient renders essentially for free, so layer a mask vignette for edges instead of stacking more elements.

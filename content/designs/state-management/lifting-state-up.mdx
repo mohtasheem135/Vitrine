@@ -1,0 +1,148 @@
+---
+slug: lifting-state-up
+title: Lifting State Up
+pillar: frontend-architecture
+category: state-management
+subcategory: lifting-state-up
+tags: [state, react, composition, props, data-flow]
+summary: Moving shared state to the closest common ancestor of the components that need it so siblings stay in sync from one source.
+difficulty: intermediate
+stack: [react, typescript]
+preview: lifting-state-up
+images:
+  cover: ""
+  gallery: []
+whatItIs: A technique where state used by two or more sibling components is hoisted into their nearest common parent, which owns the value and passes it down with a setter so all children read and update one source of truth.
+whereToUse:
+  - Two sibling inputs that must reflect the same value
+  - A list and a detail panel that share the selected item
+  - Coordinating a controlled child component from its parent
+whenNotToUse:
+  - When only one component reads the state and it can stay local
+  - When the common ancestor is many levels up and context fits better
+related: [local-vs-global-state, context-pattern, reducer-pattern]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain lifting state up in React and show a TypeScript example where two
+      sibling inputs share one value held by their parent.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain the lifting-state-up pattern in React + TypeScript. Show a naive version
+      where two siblings each hold their own copy and drift out of sync, then the
+      corrected version where the common parent owns the state and passes value plus an
+      onChange handler down. Discuss unidirectional data flow and when lifting too far
+      becomes prop drilling that context should solve instead.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a temperature converter in React + TypeScript using lifting state up.
+      The parent owns the temperature in one scale, both Celsius and Fahrenheit inputs
+      are controlled children receiving value and onChange, and editing either updates
+      both. Type the props and explain why the parent is the single source of truth.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for lifting state up in React + TypeScript. Cover edge
+      cases such as deeply nested ancestors, performance when many children re-render,
+      and when to stop lifting and reach for context or an external store. Include a
+      test outline asserting that editing one sibling updates the other.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor sibling components in my repo that duplicate the same state and fall out
+      of sync. Lift the shared value into their nearest common parent, pass it down as
+      value plus an onChange callback, make the children controlled, and keep types and
+      behavior intact. Explain each change.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain lifting state up in React with a short example of two siblings sharing a
+      value through their parent.
+---
+
+## What it is
+
+Lifting state up means relocating a piece of state from the children that need it into
+their **nearest common ancestor**. The parent becomes the owner: it holds the value and
+hands each child both the current value and a callback to change it. Now the siblings no
+longer keep their own copies — they read and write one shared source.
+
+## The analogy
+
+Two roommates each keeping their own copy of the grocery list will inevitably drift —
+one buys milk the other already bought. Pin a single shared list to the fridge that both
+read and edit, and they stay in sync by construction. The fridge is the common
+ancestor; the list is the lifted state.
+
+## Why it matters
+
+This is React's mechanism for **single source of truth** among siblings. Because data
+flows down through props and changes flow back up through callbacks, it preserves
+**unidirectional data flow** — there is exactly one direction in which truth moves, so
+you can always answer "where does this value come from". It also keeps children
+**controlled** and predictable rather than holding hidden, divergent local copies.
+Lifting is the natural first response when local state stops being enough, and it
+defers heavier tools until they are actually warranted.
+
+## How it works
+
+```tsx
+// Naive: each input owns its own state, so they drift apart.
+function Celsius() { const [c, setC] = useState(""); return <input value={c} onChange={e => setC(e.target.value)} />; }
+function Fahrenheit() { const [f, setF] = useState(""); return <input value={f} onChange={e => setF(e.target.value)} />; }
+```
+
+```tsx
+// Better: the parent owns the temperature; children are controlled.
+type InputProps = { value: string; onChange: (v: string) => void };
+function TempInput({ value, onChange }: InputProps) {
+  return <input value={value} onChange={(e) => onChange(e.target.value)} />;
+}
+```
+
+```tsx
+// Canonical: one source of truth, both inputs derived from it.
+function Converter() {
+  const [celsius, setCelsius] = useState("0");
+  const fahrenheit = String(Number(celsius) * 9 / 5 + 32);
+  return (
+    <>
+      <TempInput value={celsius} onChange={setCelsius} />
+      <TempInput
+        value={fahrenheit}
+        onChange={(f) => setCelsius(String((Number(f) - 32) * 5 / 9))}
+      />
+    </>
+  );
+}
+```
+
+## Real-world examples
+
+`useState` in a parent is the everyday form. When the shared transitions get complex —
+many actions touching the same state — `useReducer` in the parent keeps updates
+disciplined. Controlled components in design systems (an input or `Select` that takes
+`value` and `onChange`) exist precisely so a parent can own their state. When the common
+ancestor sits many levels above and props would thread through uninterested middle
+components, **Context** removes the drilling; when shared state grows large or
+cross-cutting, **Zustand**/**Redux Toolkit**/**Jotai** take over ownership.
+
+## When to reach for it (and when not)
+
+Lift as soon as a second component genuinely needs the same value and a shared parent is
+close. Keep state local when only one component reads it. Stop lifting when the ancestor
+is far away and you are prop drilling through layers that do not care — that is context's
+job, not the parent's.
+
+## Pitfalls
+
+- **Prop drilling.** Lifting too far threads props through many uninterested components;
+  switch to context or composition.
+- **Re-render breadth.** State in a high ancestor re-renders its whole subtree; memoize
+  or split components where it matters.
+- **Storing derived data.** Keep one canonical value and compute the rest, rather than
+  syncing two stored copies.
+- **Lifting prematurely.** Hoisting state no sibling shares only adds indirection.

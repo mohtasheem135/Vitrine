@@ -1,0 +1,135 @@
+---
+slug: blog-card
+title: Blog / Article Card
+pillar: sections-blocks
+category: content-cards
+subcategory: blog-card
+tags: [blog, article, author, content, card]
+summary: An article card with a cover image, category tag, title, author row, and read time.
+difficulty: beginner
+stack: [react, tailwind]
+preview: blog-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed card that previews a blog post or article with a cover image, a category label, the headline, an author row with avatar and date, and an estimated read time. It links readers from a listing into the full piece.
+whereToUse:
+  - Blog index and category archive grids
+  - Related or recommended articles rails
+  - Editorial homepage feature sections
+whenNotToUse:
+  - When listing dense items where a plain text row is more scannable
+  - When there is no image or author metadata to show
+related: [product-card, media-card, profile-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind blog article card with a cover image, a category tag, a title, an author row with avatar and date, and a read time. Use semantic HTML and accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained React + Tailwind blog card. Include a cover image, a small category pill above the title, the article headline as a link, a short excerpt, and a footer author row with a small avatar, author name, publish date, and an estimated read time. Make the whole card clickable to the article, keep it responsive, use semantic HTML (article, time element), give images alt text, ensure the link is keyboard focusable with a visible focus ring, and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete, responsive React + Tailwind blog article card with a cover image, a category tag, a clickable title, a brief excerpt, and an author row showing avatar, name, date, and read time. Use semantic tags including a time element, descriptive alt text, hover and focus states, and realistic placeholder data in one component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready React + TypeScript + Tailwind blog card. Define a typed props interface (title, href, excerpt, coverUrl, coverAlt, category, author with name and avatar, publishedAt as ISO string, readTimeMinutes). Handle edge cases like a missing excerpt, a long title clamped to two lines, and formatting the date and read time. Ensure responsiveness, semantic HTML with a real time element, accessible focus styles on the title link, and provide placeholder defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an elegant React + Tailwind blog card. A rounded cover image with a subtle zoom on hover, a colored category pill, a bold title that changes color on hover, a muted excerpt, and a clean author footer with a small avatar. Support dark mode with dark: variants and keep it fully responsive with realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible blog article card in React and Tailwind with a cover image, category tag, title, author row, and read time using placeholder content.
+---
+
+## What it is
+
+A blog card turns an article into an inviting, scannable preview. The cover image draws the eye, the category and title communicate the topic, and the author row plus read time set expectations before a reader commits. It is the connective tissue of any content index.
+
+## Build it
+
+```tsx
+import { Clock } from "lucide-react";
+
+interface BlogCardProps {
+  title: string;
+  href: string;
+  excerpt?: string;
+  coverUrl: string;
+  coverAlt: string;
+  category: string;
+  author: { name: string; avatar: string };
+  publishedAt: string;
+  readTimeMinutes: number;
+}
+
+export function BlogCard({
+  title,
+  href,
+  excerpt,
+  coverUrl,
+  coverAlt,
+  category,
+  author,
+  publishedAt,
+  readTimeMinutes,
+}: BlogCardProps) {
+  const date = new Date(publishedAt);
+  return (
+    <article className="group flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="aspect-[16/9] overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+        <img
+          src={coverUrl}
+          alt={coverAlt}
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <span className="mb-2 inline-block w-fit rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+          {category}
+        </span>
+        <h3 className="text-lg font-bold leading-snug text-zinc-900 dark:text-zinc-50">
+          <a
+            href={href}
+            className="line-clamp-2 transition before:absolute hover:text-indigo-600 focus:outline-none focus-visible:underline dark:hover:text-indigo-400"
+          >
+            {title}
+          </a>
+        </h3>
+        {excerpt && (
+          <p className="mt-2 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-300">{excerpt}</p>
+        )}
+        <div className="mt-4 flex items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+          <img src={author.avatar} alt="" className="h-8 w-8 rounded-full object-cover" />
+          <div className="flex-1 text-sm">
+            <p className="font-medium text-zinc-900 dark:text-zinc-50">{author.name}</p>
+            <div className="flex items-center gap-2 text-xs text-zinc-500">
+              <time dateTime={publishedAt}>
+                {date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+              </time>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3" aria-hidden="true" />
+                {readTimeMinutes} min read
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+```
+
+## Tips
+
+- Use a real `time` element with a machine-readable `dateTime` attribute so the publish date is exposed semantically while you display a friendly format.
+- The author avatar is decorative when the name is shown next to it, so give it an empty `alt=""` to avoid screen readers announcing it twice.
+- Fix the cover to a 16:9 ratio so cards line up in a grid regardless of the source image dimensions.
+- Line-clamp both the title and excerpt; varying lengths are the most common cause of ragged, misaligned card rows.

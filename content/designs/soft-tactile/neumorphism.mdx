@@ -1,0 +1,133 @@
+---
+slug: neumorphism
+title: "Neumorphism (Soft UI)"
+pillar: design-styles
+category: soft-tactile
+subcategory: neumorphism
+tags: [soft-ui, shadow, monochrome, extruded]
+summary: A soft extruded look where elements seem pressed out of one continuous monochrome surface.
+difficulty: intermediate
+stack: [css, tailwind]
+images: { cover: "", gallery: [] }
+preview: neumorphism
+whatItIs: A style using paired light and dark shadows so controls appear molded from the same background plane.
+whereToUse:
+  - Concept dashboards and audio or smart-home UI mockups
+  - Toggle and slider showcases emphasizing softness
+  - Single-accent monochrome interfaces
+whenNotToUse:
+  - When accessibility and contrast are non-negotiable
+  - When elements must be clearly distinct and high-contrast
+related: [skeuomorphism, claymorphism-card, aurora-ui]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: >
+      Sketch a neumorphic card on a #E0E5EC base with a light #FFFFFF shadow
+      top-left and a dark #A3B1C6 shadow bottom-right so it looks extruded, plus a
+      soft inset input and a low-contrast monochrome palette.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full neumorphic hero section on a single #E0E5EC plane.
+      - No borders; card and background share the base color.
+      - Extruded slab via dual shadow -8px -8px 16px #FFFFFF and 8px 8px 16px
+        #A3B1C6, soft 16px radii throughout.
+      - One #5B7CFA accent on the primary button (with a subtle glow) that presses
+        into an inset state on click.
+      - Medium-weight geometric sans, #4A5568 ink, minimal copy, calm quiet mood.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable NeuCard component (React + Tailwind). It should:
+      - Share base #E0E5EC with the page, no borders, rounded-2xl (16px).
+      - Expose a depth prop driving the dual shadow -8/-8/16 #FFFFFF and
+        8/8/16 #A3B1C6, plus an inset variant for pressed surfaces.
+      - Provide one #5B7CFA accent token for primary actions.
+      - Accept children and className; medium-weight sans, #4A5568 ink, light only.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production neumorphism design-token system in React + TypeScript
+      + Tailwind. Colors: base #E0E5EC, light-shadow #FFFFFF, dark-shadow #A3B1C6,
+      accent #5B7CFA, ink #4A5568. Type: medium-weight geometric sans, scale
+      14/16/20. Spacing 4-point, radius 16, elevation as extrude shadow 8/16 with
+      an inset variant for pressed. Provide recipes for card, button, input,
+      toggle. A11y: this style has weak contrast, so add a high-contrast accent
+      focus border, ensure interactive text hits 4.5:1, never use shadow as the
+      only state cue; responsive single column under 640px with 44px targets.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a neumorphism buttons and inputs gallery on a #E0E5EC base.
+      Show primary, secondary, and toggle buttons that look extruded via the dual
+      #FFFFFF / #A3B1C6 shadow and switch to an inset pressed state on click.
+      Include text, email, and search inputs as softly debossed inset fields with
+      a #5B7CFA accent focus border. Medium-weight sans, #4A5568 ink, 16px radii,
+      all states visible and AA-legible.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the Pricing section to neumorphism.
+      Keep tier data and grid but flatten everything onto a single #E0E5EC plane
+      with no borders, extruding each tier via the dual #FFFFFF / #A3B1C6 shadow
+      and 16px radii. Make the featured tier sit slightly proud, turn CTAs into
+      extruded #5B7CFA-accented buttons with an inset pressed state, and add a
+      high-contrast focus border. Reuse existing components, only swapping classes.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, create a login screen in the neumorphism style. Center an extruded
+      #E0E5EC card (dual #FFFFFF / #A3B1C6 shadow, 16px radii, no borders) on a
+      matching #E0E5EC page. Email and password fields are softly debossed inset
+      surfaces; the sign-in button is extruded with a #5B7CFA accent and presses
+      inward on click. Add a high-contrast focus border for accessibility,
+      #4A5568 ink, calm monochrome feel, AA-legible labels.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a neumorphic screen where controls appear pressed out of one
+      continuous monochrome surface using paired light and dark shadows, with
+      soft radii, inset pressed states, and a single subtle accent color.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix neumorphism with a "dark soft-UI" twist: move to a #2A2D32 charcoal
+      base with a light shadow #3A3E45 top-left and a near-black #1C1E22 shadow
+      bottom-right. Keep the borderless extruded slabs, inset pressed states, and
+      16px radii, but switch the accent to a glowing #7C9CFF and lift text to a
+      lighter ink so contrast still meets AA.
+---
+
+## Origins & feel
+Neumorphism emerged around 2019-2020 from Dribbble experiments blending skeuomorphism with flat minimalism. Instead of imitating leather or metal, it extrudes shapes from one continuous surface using two opposing shadows. The feel is soft, quiet, and almost ghostly, with everything sculpted from the same monochrome clay.
+
+## Signature traits
+- Color: a single low-contrast base like #E0E5EC with a faint accent
+- Type: clean medium-weight sans-serif, restrained
+- Shape / shadow / texture: paired light and dark shadows, no borders, soft radii, inset pressed states
+- Motifs: extruded toggles, sliders, and cards floating gently off the page
+
+## How to build it
+```tsx
+export function NeuCard() {
+  return (
+    <div className="rounded-2xl bg-[#E0E5EC] p-8 shadow-[-8px_-8px_16px_#ffffff,8px_8px_16px_#a3b1c6]">
+      <button className="rounded-xl bg-[#E0E5EC] px-6 py-3 text-[#4A5568] shadow-[-6px_-6px_12px_#ffffff,6px_6px_12px_#a3b1c6] active:shadow-[inset_-4px_-4px_8px_#ffffff,inset_4px_4px_8px_#a3b1c6]">
+        Sign in
+      </button>
+    </div>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Beautiful for calm, tactile concept work and demos
+- Pitfall: notoriously low contrast and weak affordance for real products
+- A11y: this is the biggest risk, so add focus borders and meet 4.5:1 on text
+
+## Applying it across surfaces
+- **Hero:** One continuous #E0E5EC plane with an extruded slab carrying the headline and a single accent CTA.
+- **Cards:** Borderless tiles pressed out of the base via paired light/dark shadows so they share one material.
+- **Buttons & inputs:** Extruded buttons that depress into an inset state; inputs are softly debossed fields with an accent focus border.
+- **Pricing / Auth:** Extrude tiers or a single auth card from the plane, lifting the featured/primary action slightly proud with a high-contrast focus.

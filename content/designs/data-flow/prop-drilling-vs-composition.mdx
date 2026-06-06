@@ -1,0 +1,171 @@
+---
+slug: prop-drilling-vs-composition
+title: Prop Drilling vs Composition
+pillar: frontend-architecture
+category: data-flow
+subcategory: prop-drilling-vs-composition
+tags: [data-flow, react, composition, props, context]
+summary: A comparison of threading props through uninterested intermediate components versus using children and slots so data reaches where it is needed without passing through.
+difficulty: intermediate
+stack: [react, typescript]
+preview: prop-drilling-vs-composition
+images:
+  cover: ""
+  gallery: []
+whatItIs: Prop drilling is passing a prop through many layers of components that do not use it just to reach a deep descendant, and composition is the technique of passing rendered children or slots instead so intermediate layers never have to know about the data.
+whereToUse:
+  - Layout shells that wrap arbitrary page content
+  - Components whose middle layers do not consume the data they forward
+  - Replacing a tangle of forwarded props with children or render props
+whenNotToUse:
+  - Short chains of one or two layers where a prop is clear enough
+  - Truly global concerns better served by context or a store
+related: [unidirectional-data-flow, api-adapter-facade]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain prop drilling versus composition in React and show how passing children
+      removes a prop that was being threaded through several layers.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain prop drilling and the composition fix in React + TypeScript. Show a layout
+      where a user prop is threaded through three components that do not use it, then
+      refactor so the page composes the deep component as children and the middle layers
+      take a children prop instead. Discuss when composition is the right answer and when
+      context fits better.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Refactor a React + TypeScript dashboard where a theme prop is drilled through
+      Layout, Sidebar, and Panel just to reach a Button. Show a version using component
+      composition with children and slots so the intermediate components no longer mention
+      theme, and explain the trade-offs against context.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide on choosing between prop drilling, composition, and
+      context in a React + TypeScript codebase. Give heuristics for chain length, how many
+      layers actually consume the value, and rendering cost. Include before and after code
+      and a short checklist for picking the right tool.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Find a place in my repo where a prop is passed through three or more components that
+      never read it. Refactor it using composition so the owner passes the consuming
+      component as children or a slot, and remove the now-dead props from the middle
+      layers. Keep types and behavior intact.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain prop drilling versus composition in React with a short before and after
+      example using children.
+---
+
+## What it is
+
+Prop drilling is when a value is passed from a top component down through several
+intermediate components that do not use it, purely to deliver it to a deep descendant. Each
+middle layer grows a prop it neither reads nor cares about. **Composition** is the cure: the
+owner renders the consuming component itself and hands it down as `children` or a named slot,
+so the middle layers only need a generic `children` prop and never learn about the data at
+all.
+
+## The analogy — passing a note through a crowded row
+
+Drilling props is like passing a folded note down a crowded row at a concert. Every person
+between you and the recipient has to take it, hold it, and pass it on, even though it is not
+for them — and if anyone fumbles or peeks, the message is at risk. Composition is handing
+the note directly to a friend you walked in with and then sitting them next to the recipient.
+The people in the middle are no longer part of the delivery; they just occupy their seats.
+
+## Why it matters
+
+The principle at stake is **decoupling**: a component should depend only on what it actually
+uses. When a middle layer carries a prop it ignores, it is falsely coupled to that data — a
+change to the prop's type ripples through files that have nothing to do with it. Composition
+restores **inversion of control**: the parent decides *what* goes in the slot, and the
+container only decides *where* the slot renders. The result is a flatter dependency graph and
+components that stay reusable because they make no assumptions about their contents.
+
+## How it works
+
+```tsx
+// Drilling: user is threaded through Layout and Sidebar, which never read it.
+function App() {
+  const user = useUser();
+  return <Layout user={user} />;
+}
+function Layout({ user }: { user: User }) {
+  return <Sidebar user={user} />;
+}
+function Sidebar({ user }: { user: User }) {
+  return <Avatar user={user} />; // only Avatar actually uses it
+}
+```
+
+```tsx
+// Composition: the owner builds Avatar and passes it as children.
+function App() {
+  const user = useUser();
+  return (
+    <Layout>
+      <Sidebar>
+        <Avatar user={user} />
+      </Sidebar>
+    </Layout>
+  );
+}
+function Layout({ children }: { children: React.ReactNode }) {
+  return <div className="layout">{children}</div>;
+}
+function Sidebar({ children }: { children: React.ReactNode }) {
+  return <aside>{children}</aside>; // no mention of user anywhere
+}
+```
+
+```tsx
+// Named slots give a container several composition points without props leaking through.
+type PageProps = { header: React.ReactNode; sidebar: React.ReactNode; children: React.ReactNode };
+
+function Page({ header, sidebar, children }: PageProps) {
+  return (
+    <div className="page">
+      <header>{header}</header>
+      <div className="body">
+        <nav>{sidebar}</nav>
+        <main>{children}</main>
+      </div>
+    </div>
+  );
+}
+```
+
+## Real-world examples
+
+React's documentation explicitly recommends **composition over deep prop passing**, and the
+`children` prop is the everyday tool. **Compound components** like a `Tabs` /`Tab` set use
+slots so the parent wires shared state once while consumers arrange the pieces. **Layout
+shells** in Next.js apps take `children` so a single shell wraps every page without knowing
+what any page contains. When a value is genuinely cross-cutting — theme, current user, locale
+— **context** is the right escape hatch, providing at the top and consuming at the leaf
+without touching the middle.
+
+## When to reach for it (and when not)
+
+Reach for composition the moment a prop passes through a layer that does not use it, and
+especially when a container wraps content it should not be coupled to. Keep a plain prop for
+short one or two layer chains where it reads clearly. Choose context instead of composition
+when the value is needed in many scattered leaves and lifting it into slots would be awkward.
+
+## Pitfalls
+
+- **Reaching for context too early.** Context fixes drilling but adds implicit coupling and
+  re-render breadth; composition is often the lighter fix.
+- **Over-slotting.** A component with eight named slots is as confusing as eight drilled
+  props; group related content.
+- **Losing type safety in slots.** `React.ReactNode` accepts anything, so a slot meant for a
+  specific component will not be enforced — document the contract.
+- **Prematurely abstracting.** Do not restructure a clean two-layer prop pass just to avoid
+  the word "drilling"; the smell is uninterested layers, not depth alone.

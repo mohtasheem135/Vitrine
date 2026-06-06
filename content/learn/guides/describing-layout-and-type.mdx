@@ -1,0 +1,48 @@
+---
+slug: describing-layout-and-type
+title: Describing Layout & Typography
+summary: The spatial and type vocabulary that gets you the structure and rhythm you pictured, instead of a generic stack of divs.
+order: 3
+tags: [layout, typography, responsive]
+---
+
+Layout and type are where a design either feels considered or feels like a default Bootstrap page. The fix is naming the system, not the vibe.
+
+## Layout vocabulary
+
+- **CSS Grid vs Flexbox** — Grid is two-dimensional (rows *and* columns, spanning, named tracks); Flexbox is one-dimensional (a row or column with alignment). Say "a 12-column grid" or "flex row, `items-center`, `justify-between`" rather than "put them next to each other".
+- **Bento grid** — an asymmetric mosaic of varied-size tiles. A precise instruction: "a bento grid where one feature tile spans two rows".
+- **Responsive breakpoints** — name where things change. "Three columns at `lg`, two at `md`, one below." Pair with **mobile-first**: author the small-screen layout first, then enhance up.
+- **Container queries** — respond to the *container's* width, not the viewport's. Essential for a card that must work in both a wide and a narrow column: "use container queries so the card adapts to its column".
+- **Sticky / pinned** — an element that holds position within a scroll range (`position: sticky`). "Pin the image while the text column scrolls."
+- **Aspect ratio** — lock proportions: "media at 16/9 `aspect-ratio`" prevents layout shift.
+- **Whitespace** — call for it explicitly. "Generous whitespace around a single headline" is a real instruction; designers underuse space and so do models unless told.
+
+```text
+Lay out the features as a responsive CSS grid: 3 columns at lg, 2 at md,
+1 below md, 24px gap. Each card uses container queries so it stays legible
+whether it sits in a wide or narrow column. Keep generous whitespace and
+a clear aspect-ratio on any media.
+```
+
+## Typography vocabulary
+
+Type carries more hierarchy than color or size alone:
+
+- **Type scale** — a ratio-based set of sizes (e.g. a 1.25 "major third" scale) so headings relate to each other. "Use a 1.25 modular type scale."
+- **Tracking (letter-spacing)** — tighten large display text: "tracking -0.02em on the headline". Loosen small caps.
+- **Leading (line-height)** — "leading-relaxed (1.6) for body" aids readability.
+- **Fluid type with `clamp()`** — size that scales with the viewport between a floor and ceiling: "a fluid headline, `clamp(2rem, 5vw, 4rem)`".
+- **Measure** — line length. The 45–75 character range reads best: "cap the measure at ~65ch".
+- **Font pairing** — a display face plus a readable body face: "pair a grotesk display with a humanist sans body".
+- **Text-wrap balance** — even line lengths on headings: "balance the headline wrap".
+
+```text
+Typography: a 1.25 modular scale; fluid h1 with clamp(2rem, 5vw, 4rem),
+tracking -0.02em, balanced wrap; body at leading-relaxed capped to ~65ch.
+Pair a grotesk display with a humanist sans body.
+```
+
+## Put them together
+
+Layout decides where the eye goes; type decides what it reads first. Specify both and you get a composition, not a wireframe. All of these terms are in the [glossary](/learn/glossary) under Layout and Typography, and you can drop them straight into a brief from the [Playground](/learn/playground). For inspiration on structure, browse the [Layout & Structure](/layout-structure) and [Sections & Blocks](/sections-blocks) pillars.

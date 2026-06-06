@@ -1,0 +1,158 @@
+---
+slug: context-pattern
+title: Context Pattern
+pillar: frontend-architecture
+category: state-management
+subcategory: context-pattern
+tags: [context, react, provider, theme, auth]
+summary: Using React Context to share cross-cutting values like theme and auth without prop drilling, while managing the re-render cost.
+difficulty: intermediate
+stack: [react, typescript]
+preview: context-pattern
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pattern where a Provider places a value at the top of a subtree and any descendant reads it with a hook, removing the need to thread props through every intermediate component.
+whereToUse:
+  - App-wide concerns like theme, locale, or authenticated user
+  - Avoiding prop drilling through many uninterested layers
+  - Sharing a stable service or client across a feature
+whenNotToUse:
+  - High-frequency values that change many times per second
+  - When only a parent and one child need the value
+related: [local-vs-global-state, lifting-state-up, external-store]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain the React Context pattern and implement a typed ThemeProvider with a
+      useTheme hook that throws outside the provider.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain the React Context pattern in TypeScript for cross-cutting state. Show a
+      typed provider and a consumer hook that guards against use outside the provider.
+      Then explain the re-render cost of context, why a single big context re-renders
+      every consumer, and how splitting into separate contexts or splitting value from
+      dispatch reduces it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an AuthProvider in React + TypeScript. Hold the user and signIn and
+      signOut, expose a useAuth hook with a not-inside-provider guard, and memoize the
+      context value. Add comments explaining the re-render implications and when to
+      split this into multiple contexts.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for the React Context pattern in TypeScript. Cover
+      edge cases such as preventing unnecessary re-renders, splitting state and
+      dispatch contexts, memoizing the provider value, and when context is the wrong
+      tool versus an external store. Include a test outline for the provider and hook.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Refactor context usage in my repo. Find a large context whose consumers all
+      re-render on any change. Split it into focused contexts or separate value and
+      dispatch, memoize provider values, and add not-inside-provider guards to the
+      hooks. Keep types and behavior intact and explain each change.
+  - tool: generic
+    variant: minimal
+    body: |
+      Explain React Context with a small typed theme provider and consumer hook
+      example, and note the re-render cost.
+---
+
+## What it is
+
+Context lets a component publish a value to an entire subtree, and any descendant read
+it directly with a hook — no matter how deep — without passing props through every layer
+in between. A `Provider` sets the value; consumers subscribe to it. It is React's
+built-in tool for cross-cutting concerns such as theme, locale, and the current user.
+
+## The analogy
+
+Context is the building's PA system. Instead of walking a memo desk to desk down the
+hall (prop drilling), you announce it once and everyone in the building hears it. But a
+PA has a cost: every announcement interrupts everyone, even people who do not care.
+Broadcast too often, or bundle unrelated notices into one announcement, and you have
+disrupted the whole floor for nothing.
+
+## Why it matters
+
+Context solves prop drilling, which keeps **separation of concerns** intact — middle
+components no longer carry props they do not use. It supports a **single source of
+truth** for app-wide values: one provider owns the theme, and everyone reads the same
+one. The catch is its re-render model: when a provider's value changes, **every
+consumer re-renders**, regardless of which part of the value it actually uses. The
+governing principle is **minimize shared mutable state** — keep context values small,
+stable, and split by concern so a change in one does not wake consumers of another.
+
+## How it works
+
+```tsx
+// Naive: one giant context. Any field change re-renders every consumer,
+// and the value object is recreated each render, so it changes every time.
+const AppContext = createContext<{ theme: string; user: User | null } | null>(null);
+function Provider({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useState("light");
+  const [user, setUser] = useState<User | null>(null);
+  return <AppContext.Provider value={{ theme, user }}>{children}</AppContext.Provider>;
+}
+```
+
+```tsx
+// Better: a focused context with a memoized value and a guarded hook.
+type ThemeValue = { theme: "light" | "dark"; toggle: () => void };
+const ThemeContext = createContext<ThemeValue | null>(null);
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const value = useMemo<ThemeValue>(
+    () => ({ theme, toggle: () => setTheme((t) => (t === "light" ? "dark" : "light")) }),
+    [theme],
+  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export function useTheme(): ThemeValue {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error("useTheme must be used within ThemeProvider");
+  return ctx;
+}
+```
+
+```tsx
+// Splitting value from dispatch: components that only dispatch never re-render
+// when the state value changes.
+const StateContext = createContext<State | null>(null);
+const DispatchContext = createContext<React.Dispatch<Action> | null>(null);
+```
+
+## Real-world examples
+
+The **Context API** itself is the tool here, usually wrapping `useState` or
+`useReducer`. Splitting **state and dispatch** into two contexts is a well-known
+React pattern for cutting re-renders. When a context grows hot or large, external stores
+take over while keeping a similar consumer ergonomics: **Zustand** and **Jotai** offer
+selector-based subscriptions so a component only re-renders for the slice it reads, and
+**Redux Toolkit** pairs a store with `useSelector`. For server data, do not pass a query
+result through context — let **React Query**/**TanStack Query** or **SWR** cache it.
+
+## When to reach for it (and when not)
+
+Reach for context when a value is genuinely cross-cutting and changes infrequently —
+theme, auth, locale, a stable client. Avoid it for high-frequency updates (cursor
+position, scroll, animation values) where every consumer re-rendering is costly; a store
+with selectors fits better. And do not use context where lifting one level would do.
+
+## Pitfalls
+
+- **Unstable value object.** Recreating the value each render makes every consumer
+  re-render; memoize it.
+- **One mega-context.** Bundling unrelated state means any change re-renders all
+  consumers; split by concern.
+- **No provider guard.** Reading context outside its provider yields null and confusing
+  crashes; throw a clear error in the hook.
+- **High-frequency updates.** Context has no built-in selector granularity; reach for a
+  store when values change rapidly.

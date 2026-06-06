@@ -1,0 +1,97 @@
+---
+slug: kinetic-typography
+title: Kinetic Typography
+pillar: motion-animation
+category: text-motion
+subcategory: kinetic-typography
+tags: [kinetic, typography, scale, rotate, emphasis]
+summary: Type that scales, rotates, and shifts per word or letter to add rhythm and emphasis, treating text as a moving graphic.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: kinetic-typography
+images: { cover: "", gallery: [] }
+whatItIs: An expressive text animation where individual letters or words transform — scaling up, rotating, sliding — on a staggered timeline so the type itself performs, emphasizing meaning through motion.
+whereToUse:
+  - Bold marketing hero statements and brand moments
+  - Lyric or quote sequences that punch key words
+  - Loading or intro screens where personality matters
+whenNotToUse:
+  - Functional UI copy, labels, or navigation
+  - Accessibility-sensitive flows where heavy motion distracts
+related: [word-stagger, wavy-text, text-scramble]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate a headline where each letter scales and rotates in on a
+      staggered timeline using Framer Motion, treating the type as a moving
+      graphic for emphasis.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a KineticTypography component in React + Framer Motion. Split the
+      phrase into letters, render each as an inline-block motion.span. Drive
+      them with a parent staggerChildren (~0.04s). Each letter animates from
+      opacity 0, scale 0.4, rotate -12 to opacity 1, scale 1, rotate 0 with a
+      stiff spring (stiffness ~400, damping ~16) so it overshoots slightly.
+      Let a key word use a larger scale and color accent. Keep the full
+      readable text in aria-label, letters aria-hidden.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a kinetic type reveal: letters fly in with combined scale +
+      rotate + y offset, staggered for rhythm. Use a parent variant for the
+      stagger and per-letter spring transitions. Explain how transform-origin
+      affects the rotate, and how to emphasize one word by bumping its scale
+      target and giving it its own variant. Use transform-gpu for smoothness.
+  - tool: gemini
+    variant: production
+    body: |
+      Production KineticTypography with props text, stagger, intensity.
+      Intensity scales the rotate and scale deltas. Use whileInView with
+      once: true. Under prefers-reduced-motion, set rotate and scale deltas
+      to 0 so letters only fade. TypeScript types, memoized split, and
+      transform-gpu / will-change on the spans. Letters aria-hidden, parent
+      labeled.
+  - tool: v0
+    variant: detailed
+    body: |
+      Animated hero where the word "MOVE" scales and rotates each letter into
+      place with a springy overshoot. Framer Motion + Tailwind, text-6xl
+      font-black uppercase. Stagger letters, emphasize with rotate -10 ->0 and
+      scale 0.5 ->1. Add a reduced-motion fallback that just fades the word.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate text per letter with scale and rotation on a staggered
+      timeline so the type itself moves and emphasizes the phrase.
+---
+
+## How it works
+
+Kinetic typography treats text as a graphic: the phrase is split into letters (or words), each an `inline-block` element that animates multiple transforms at once — `scale`, `rotate`, and often `y`. A parent `staggerChildren` gives rhythm, while per-letter **springs** add overshoot so letters snap into place with energy. Emphasis comes from selectively pushing one word's `scale` or color further than the rest. The combined transforms run on the GPU, so the type appears to perform rather than simply fade.
+
+## Build it
+
+```tsx
+const letter = {
+  hidden: { opacity: 0, scale: 0.4, rotate: -12 },
+  show: { opacity: 1, scale: 1, rotate: 0,
+    transition: { type: "spring", stiffness: 400, damping: 16 } },
+};
+
+<motion.h1 variants={{ show: { transition: { staggerChildren: 0.04 } } }}
+  initial="hidden" animate="show" aria-label={text} className="transform-gpu">
+  {[...text].map((c, i) => (
+    <motion.span key={i} variants={letter} className="inline-block" aria-hidden>
+      {c === " " ? " " : c}
+    </motion.span>
+  ))}
+</motion.h1>
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, zero out the `rotate` and `scale` deltas so letters only fade in.
+- **Accessibility:** the visible text is shattered into spans, so set `aria-label` with the full phrase on the heading and mark every letter span `aria-hidden` — never let a screen reader read letter-by-letter.
+- Set `transform-gpu`/`will-change: transform` and a sensible `transform-origin` so rotation pivots cleanly without layout jank.

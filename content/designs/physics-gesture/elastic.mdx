@@ -1,0 +1,91 @@
+---
+slug: elastic
+title: Elastic
+pillar: motion-animation
+category: physics-gesture
+subcategory: elastic
+tags: [elastic, overshoot, easing, bounce, framer-motion]
+summary: Overshoot easing that springs past the target, then oscillates back and settles.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: elastic
+images: { cover: "", gallery: [] }
+whatItIs: A motion style where an element accelerates past its destination and rebounds with diminishing oscillation before settling, giving a stretchy, rubber-band feel.
+whereToUse:
+  - Attention-grabbing entrances for badges, toasts, or icons
+  - Toggle and selection states that should feel springy
+  - Playful confirmations where a little overshoot adds delight
+whenNotToUse:
+  - Dense or repeated UI where constant overshoot feels noisy
+  - Precise, professional flows where bounciness reads as unstable
+related: [spring-motion, jelly-wobble, bounce-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate a badge popping in with an elastic overshoot using framer-motion
+      spring (low damping ~10, stiffness ~500) so it springs past then settles.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion Elastic entrance. Scale from 0
+      to 1 using a spring with high stiffness (500) and low damping (10) so it
+      overshoots past 1 and oscillates back. Optionally compare with a custom
+      cubic-bezier easeOut-back tween. Gate with useReducedMotion and animate
+      transform only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a framer-motion elastic component. A motion.div scales in with a
+      spring (stiffness 500, damping 12, mass 0.8) so it shoots past the target
+      and rings down. Explain why low damping produces overshoot. Tailwind
+      styling, transform-based.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + Tailwind + framer-motion Elastic component. Typed
+      props for overshoot intensity mapped to spring damping. Default to
+      stiffness 500, damping 10. Animate scale and rotate on transform only,
+      respect useReducedMotion, and export a reusable wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A confirmation icon that pops with an elastic overshoot. framer-motion
+      motion.div scales 0 to 1 via a springy transition (stiffness 480,
+      damping 11) so it bounces past then settles. Clean Tailwind look.
+  - tool: generic
+    variant: minimal
+    body: |
+      Elastic motion: animate scale in with framer-motion using a low-damping
+      spring so the element overshoots the target and settles back.
+---
+
+## How it works
+
+Elastic motion is a spring tuned with **low damping relative to its stiffness**. Stiffness pulls the element hard toward the target; with little friction to absorb that energy, it overshoots, swings back, overshoots less, and rings down until it settles — the rubber-band effect. Unlike a generic spring you'd use for everyday settling, elastic deliberately keeps damping low (and often raises stiffness) to make the overshoot visible. You can get a similar one-shot look with an "easeOutBack" cubic-bezier, but a real spring keeps the oscillation physically honest.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+
+export function ElasticBadge() {
+  return (
+    <motion.div
+      initial={{ scale: 0 }}
+      animate={{ scale: 1 }}
+      transition={{ type: "spring", stiffness: 500, damping: 10, mass: 0.8 }}
+      className="grid h-16 w-16 place-items-center rounded-full bg-rose-500
+                 text-white"
+    >
+      ✓
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Overshoot scales inversely with damping: drop damping to bounce more, raise it toward `2 × √stiffness` to kill the ring entirely.
+- Respect `prefers-reduced-motion` — with `useReducedMotion()` swap to a plain `duration` tween (no overshoot) so the entrance doesn't bounce for sensitive users.
+- Keep it on `transform` (`scale`) for smooth compositing; if a pointer/touch gesture drives the value, feed it through `useSpring` so raw input inherits the same elastic settling.

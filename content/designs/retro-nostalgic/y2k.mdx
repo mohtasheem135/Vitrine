@@ -1,0 +1,126 @@
+---
+slug: y2k
+title: "Y2K"
+pillar: design-styles
+category: retro-nostalgic
+subcategory: y2k
+tags: [chrome, gloss, bubble, frutiger, millennium]
+summary: A glossy turn-of-the-millennium aesthetic full of chrome, bubble shapes, lens flares and optimistic tech-utopian shine.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: y2k
+images: { cover: "", gallery: [] }
+whatItIs: A late-90s to early-2000s digital style defined by liquid chrome, baby-blue gradients, glossy bubbles and futuristic optimism.
+whereToUse: [Playful product launches, Music or fashion microsites, Nostalgia-driven landing pages]
+whenNotToUse: [Accessibility-critical government tools, Dense data dashboards needing calm neutral UI]
+related: [vaporwave, frutiger-aero, holographic]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Y2K CARD with liquid chrome text, a baby-blue #9FD6F2 to silver #C0C8D0 gradient,
+      and glossy bubble buttons. Add a soft corner lens flare and a rounded techno font like
+      Eurostile. Keep it playful and shiny.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full Y2K HERO section.
+      Palette: baby blue #9FD6F2, silver #C0C8D0, white highlights #FFFFFF, accent lilac #CBA8F0.
+      Background: a baby-blue to silver radial gradient with scattered star and orbit motifs.
+      Headline: a liquid chrome wordmark with a metallic bevel and a flipped reflection.
+      Buttons: glossy bubble CTAs with a white top highlight and a 1px inner shadow.
+      Decoration: a bright lens-flare star burst upper right and floating translucent orbs.
+      Type: Eurostile / Bank Gothic headings, Verdana body. Keep body copy at 4.5:1 over the light gradient and never encode meaning in shine alone.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable Y2K CARD component.
+      Props: title, body, ctaLabel, accent (blue | lilac), showFlare.
+      Tokens: baby blue #9FD6F2, silver #C0C8D0, white #FFFFFF, lilac #CBA8F0.
+      Borders: rounded glossy panel with a white top highlight and a 1px inner shadow.
+      Shadows: soft drop shadow on floating orbs and a specular gloss on buttons.
+      Type: liquid chrome Eurostile title with a bevel and reflection; Verdana body.
+      Add a bubble CTA button and a corner lens-flare slot with a hover shimmer sweep.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Y2K DESIGN-TOKEN system.
+      Colors: baby blue #9FD6F2, silver #C0C8D0, white #FFFFFF, accent lilac #CBA8F0.
+      Type scale: Eurostile / Square 721 display 52/40/28, Verdana body 16/14/12.
+      Spacing: 4px base, 8 / 16 / 24 / 48 rhythm. Radius: 20 panels, 9999 bubble pills.
+      Elevation: glossy specular highlight, 1px inner shadow, soft orb drop shadow ramp.
+      Recipes: chrome wordmark with bevel and reflection flip, bubble button, lens flare, floating orbs.
+      A11y: body text at 4.5:1 over the light gradient, do not encode meaning in shine alone, reserve chrome for large display type. Deliver responsive Tailwind.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a Y2K BUTTONS and INPUTS gallery.
+      Buttons: glossy bubble primary in baby blue #9FD6F2 with a white top highlight and inner shadow,
+      silver #C0C8D0 secondary, lilac #CBA8F0 accent, each with a shimmer hover and disabled states.
+      Inputs: white #FFFFFF fields with a glossy bevel, baby-blue labels and a soft glow focus ring.
+      Include a chrome toggle and a bubble checkbox. Keep body text at 4.5:1 over the light gradient.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the PRICING section to a Y2K look.
+      Render tiers as glossy white #FFFFFF bubble cards over a baby-blue #9FD6F2 to silver #C0C8D0
+      gradient, each with a liquid chrome price and a lilac #CBA8F0 Best Value flare badge. Add bubble
+      CTA buttons and floating orbs behind the row. Reuse the existing pricing data and grid; only
+      swap presentation, tokens and classes, and keep body text at 4.5:1.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a Y2K LOGIN screen.
+      Center a glossy white #FFFFFF bubble card over a baby-blue #9FD6F2 to silver #C0C8D0 gradient
+      with a corner lens flare and a liquid chrome title. Email and password inputs have a glossy
+      bevel, baby-blue labels and a soft glow focus ring. Primary sign-in is a baby-blue bubble
+      button, with a lilac Forgot link. Keep body copy at 4.5:1 over the light gradient.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a Y2K UI with liquid chrome text, a baby-blue #9FD6F2 to silver #C0C8D0 gradient, glossy
+      bubble buttons, a corner lens flare and floating orbs in a rounded Eurostile font.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the Y2K style with a Translucent Gadget twist. Keep the chrome, baby-blue and lilac
+      gloss, but frame panels as a frosted translucent iMac-style shell with colored tint edges,
+      a rubberized bubble dock, and a glossy status LED accent.
+---
+
+## Origins & feel
+
+Y2K design emerged in the late 1990s and peaked around 2000-2003, fueled by millennium optimism, faster home internet and the gleam of new consumer tech like translucent iMacs and flip phones. It feels shiny, weightless and hopeful, picturing a frictionless digital future rendered in liquid metal and soft blue light.
+
+## Signature traits
+
+- **Color**: baby blue, silver, white highlights, lilac and acid accents.
+- **Type**: rounded techno faces like Eurostile and Bank Gothic, often chromed.
+- **Shape-shadow-texture**: bubbles, blobs, beveled chrome, glossy speculars and lens flares.
+- **Motifs**: stars, orbits, sparkles, swirls and floating translucent orbs.
+
+## How to build it
+
+```tsx
+<section className="relative overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#9FD6F2,#C0C8D0)] p-12">
+  <span className="absolute right-8 top-6 text-4xl text-white drop-shadow-[0_0_12px_#fff]">✦</span>
+  <h1 className="bg-gradient-to-b from-white via-[#9FD6F2] to-[#7A8A99] bg-clip-text text-6xl font-black tracking-tight text-transparent drop-shadow-sm">
+    FUTURE 2000
+  </h1>
+  <button className="mt-6 rounded-full bg-gradient-to-b from-white to-[#9FD6F2] px-8 py-3 font-bold text-[#1b3a55] shadow-[inset_0_2px_4px_#fff,0_4px_10px_rgba(0,0,0,.2)]">
+    Enter
+  </button>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for nostalgic, playful brands that want energy and irony.
+- Heavy gloss and gradients can hurt legibility; keep body copy on flat panels.
+- Accessibility: light-on-light chrome text often fails contrast, so reserve effects for large display type and provide solid fallbacks.
+
+## Applying it across surfaces
+- **Hero:** Liquid chrome wordmark over a baby-blue gradient with a lens flare and floating orbs.
+- **Cards:** Glossy white bubble panels with top highlights and soft inner shadows.
+- **Buttons & inputs:** Bubble buttons with specular gloss and beveled white fields with glow focus.
+- **Pricing / Auth:** Tier cards and login frames carry a Best Value flare and chrome prices.

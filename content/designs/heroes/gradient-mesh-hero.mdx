@@ -1,0 +1,154 @@
+---
+slug: gradient-mesh-hero
+title: Gradient Mesh Hero
+pillar: sections-blocks
+category: heroes
+subcategory: gradient-mesh-hero
+tags: [hero, gradient, mesh, animated, vibrant]
+summary: A vivid animated mesh-gradient backdrop with a centered white headline and CTAs that gives a launch page instant energy without any imagery.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: gradient-mesh-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: A hero whose entire background is a colorful, slowly shifting mesh gradient built from layered radial blobs. The centered white headline and CTAs sit on top, so the section feels premium and alive with no photography or video required.
+whereToUse:
+  - Product launches and waitlists that want a bold, modern feel
+  - Developer tools and AI products with a vibrant brand
+  - Pages with no good photography but a strong message
+whenNotToUse:
+  - When brand guidelines demand a single flat color
+  - Behind long-form text that needs maximum legibility
+related: [video-bg-hero, centered-hero, split-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a hero in React and Tailwind with a vivid animated mesh-gradient background
+      (layered radial gradients that slowly drift) and a centered white headline, subcopy,
+      and two CTAs on top. Make it responsive and use semantic HTML.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained Gradient Mesh Hero as a React + Tailwind
+      component. Requirements:
+      - A relative <section> at min-h-[80vh], overflow hidden, on a dark base color.
+      - An absolutely positioned background built from 3-4 large, blurred radial-gradient
+        blobs in different vibrant hues, anchored at different corners.
+      - A slow looping animation that drifts the blobs (via Tailwind animate + keyframes
+        or inline style), gated behind a motion-reduce variant that stops it.
+      - Centered content above: an <h1> in white, subcopy in white/80, and two CTAs
+        (a solid white-on-dark primary and a subtle outlined secondary).
+      - Realistic placeholder copy for an AI writing tool.
+      - aria-hidden on the decorative background and logical heading order.
+      Return one component with no dependencies beyond React and Tailwind.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in two sentences why a mesh gradient gives a hero depth, then build it.
+      Output one React + Tailwind component: a full-bleed section with an animated mesh
+      gradient background (several blurred radial-gradient blobs that slowly move) and a
+      centered white headline, subcopy, and two CTA buttons on top. Keep text readable,
+      make it responsive, gate the animation behind motion-reduce, and use semantic HTML.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready GradientMeshHero component in React with TypeScript and
+      Tailwind. Type the props: title, subtitle, ctas (array of { label, href, variant }),
+      and an optional stops array describing the gradient blobs ({ at, color }). Render a
+      relative min-h-screen <section> with an aria-hidden background of layered, blurred
+      radial gradients that animate slowly, and centered foreground content linked to the
+      h1 via aria-labelledby. Respect prefers-reduced-motion by freezing the animation.
+      Handle edge cases: empty stops (fall back to a default palette) and a single CTA.
+      Ensure WCAG-AA contrast for white text over the gradient, visible focus rings, and
+      default props so it renders unconfigured.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a vibrant, dark-mode-native Gradient Mesh Hero. Background: a deep slate base
+      with several big, heavily blurred radial blobs in indigo, fuchsia, cyan, and amber
+      that drift slowly like lava. Foreground centered: a bold white headline with one
+      word in a brighter gradient, soft white subcopy, a solid light primary CTA, and a
+      glassy outlined secondary CTA. Add a faint grain so the gradient does not band.
+      Responsive: oversized type on desktop, tighter on mobile. Tailwind only.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind hero with an animated mesh
+      gradient background (layered blurred radial blobs) and a centered white headline,
+      subcopy, and two CTA buttons. Gate the motion behind reduced-motion and use
+      semantic HTML.
+---
+
+## What it is
+
+A Gradient Mesh Hero builds its whole background from a handful of large, blurred radial blobs in different hues, then drifts them slowly so the surface feels alive. White text and CTAs sit on top, giving launch and AI pages a premium, energetic look with zero photography.
+
+## Build it
+
+```tsx
+export default function GradientMeshHero() {
+  return (
+    <section
+      aria-labelledby="hero-title"
+      className="relative flex min-h-[80vh] items-center justify-center overflow-hidden bg-slate-950"
+    >
+      {/* Animated mesh background */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 motion-safe:animate-pulse"
+        style={{
+          background:
+            "radial-gradient(40% 40% at 20% 25%, #6366f1 0%, transparent 60%)," +
+            "radial-gradient(40% 40% at 80% 20%, #ec4899 0%, transparent 60%)," +
+            "radial-gradient(45% 45% at 25% 80%, #06b6d4 0%, transparent 60%)," +
+            "radial-gradient(40% 40% at 80% 80%, #f59e0b 0%, transparent 60%)",
+          filter: "blur(60px)",
+        }}
+      />
+      <div className="absolute inset-0 bg-slate-950/30" aria-hidden="true" />
+
+      {/* Foreground */}
+      <div className="relative mx-auto max-w-2xl px-6 text-center">
+        <h1
+          id="hero-title"
+          className="text-balance text-4xl font-bold tracking-tight text-white sm:text-6xl"
+        >
+          Write{" "}
+          <span className="bg-gradient-to-r from-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">
+            anything
+          </span>{" "}
+          in seconds
+        </h1>
+        <p className="mx-auto mt-5 max-w-lg text-lg text-white/80">
+          Your AI writing partner for emails, posts, and docs — drafts that sound like
+          you, only faster.
+        </p>
+        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a
+            href="#"
+            className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3 font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Start writing free
+          </a>
+          <a
+            href="#"
+            className="inline-flex items-center justify-center rounded-lg px-6 py-3 font-semibold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Watch the demo
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Heavy `blur()` is what turns hard radial circles into a soft mesh — without it the blobs read as distinct dots. Push the blur high (40-80px) for a painterly blend.
+- Gate any drift animation behind `motion-safe:` (or `motion-reduce:animate-none`) so the background freezes for users who prefer reduced motion.
+- Add a thin overlay (`bg-slate-950/30`) over the gradient to anchor the brightest blobs and keep white text comfortably above the AA contrast line.
+- Gotcha: large blurred gradients can band on cheap displays. A faint noise/grain layer over the top hides the stepping.
+- Mark the entire background `aria-hidden` — it carries no information, so it should be silent to assistive tech while the headline and CTAs do the talking.

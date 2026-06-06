@@ -1,0 +1,139 @@
+---
+slug: social-footer
+title: Social Footer
+pillar: sections-blocks
+category: footers
+subcategory: social-footer
+tags: [footer, social, icons, links, brand, community]
+summary: A footer led by large social icon buttons sitting above a minimal row of links.
+difficulty: beginner
+stack: [react, tailwind]
+preview: social-footer
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed page footer that puts community first, leading with a row of large social media icon buttons above a tidy single row of essential links and a copyright line. It makes following the brand the clearest closing action.
+whereToUse:
+  - On a brand or creator site where social following is a primary goal
+  - On a small marketing site that needs a clean footer without many link columns
+  - On a community or media product where the channels matter more than a sitemap
+whenNotToUse:
+  - When the site has many pages that need a multi-column footer for navigation
+  - When social presence is thin and the empty icon row would feel unconvincing
+related: [minimal-footer, multi-column-footer, newsletter-footer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind footer led by a centered row of large
+      social icon buttons, then a single row of text links and a copyright line.
+      Use a semantic footer and nav, give each social link an accessible label,
+      and stack cleanly on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete social footer in React and Tailwind. Render a <footer>
+      with a short brand line, a centered row of about five large circular social
+      icon buttons, then a horizontal row of minimal links (About, Pricing, Blog,
+      Contact) and a copyright notice on its own line. Center everything on mobile
+      and keep generous vertical spacing. Give each social button an aria-label, a
+      hover tint, and a visible focus ring.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained social footer as a React component styled with
+      Tailwind. Lead with a row of large social media icon buttons, followed by a
+      minimal row of navigation links and a copyright line. Make it responsive,
+      stacking and centering on small screens. Keep markup semantic with a footer
+      and a nav for the links, give every icon button an accessible name, and
+      ensure links and buttons have visible focus states.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React social footer using Tailwind.
+      Accept a typed array of social links with platform, href, and icon, plus an
+      array of nav links, mapping over both. Use a semantic footer and nav,
+      responsive centered layout, dark-mode classes, focus-visible rings, and
+      aria-labels on every icon button. Handle the edge case of an empty socials
+      array by hiding the icon row cleanly. Derive the copyright year at runtime
+      and ensure AA contrast.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished social-first footer: a calm dark or light band with a
+      centered row of large circular icon buttons that lift and tint with an
+      accent on hover, a slim row of muted text links beneath, and a small
+      copyright line. Generous padding, soft dividers. Responsive and dark-mode
+      friendly. Tailwind only with lucide-react icons.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive footer led by large social icon buttons above a minimal
+      row of links and a copyright line, centered on mobile, semantic and
+      accessible. React + Tailwind.
+---
+
+## What it is
+
+A social footer closes a page by leading with community, placing a row of large social icon buttons front and center above a minimal set of links. It treats following the brand as the headline closing action rather than burying social links in a corner. Beneath the icons, a slim row of essential links and a copyright line keep the footer tidy and complete.
+
+## Build it
+
+```tsx
+import { Twitter, Instagram, Youtube, Github, Linkedin } from "lucide-react";
+
+const socials = [
+  { label: "Twitter", Icon: Twitter },
+  { label: "Instagram", Icon: Instagram },
+  { label: "YouTube", Icon: Youtube },
+  { label: "GitHub", Icon: Github },
+  { label: "LinkedIn", Icon: Linkedin },
+];
+
+const links = ["About", "Pricing", "Blog", "Contact"];
+
+export function SocialFooter() {
+  return (
+    <footer className="border-t border-neutral-200 bg-white px-4 py-14 dark:border-neutral-800 dark:bg-neutral-950">
+      <div className="mx-auto max-w-3xl text-center">
+        <p className="text-lg font-semibold text-neutral-900 dark:text-white">Stay in the loop</p>
+        <ul className="mt-6 flex items-center justify-center gap-3">
+          {socials.map(({ label, Icon }) => (
+            <li key={label}>
+              <a
+                href="#"
+                aria-label={label}
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-200 text-neutral-600 transition hover:-translate-y-0.5 hover:border-indigo-500 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-700 dark:text-neutral-300 dark:hover:text-indigo-400"
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <nav aria-label="Footer" className="mt-8">
+          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
+            {links.map((l) => (
+              <li key={l}>
+                <a href="#" className="rounded text-neutral-600 transition hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-neutral-400 dark:hover:text-white">
+                  {l}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <p className="mt-8 text-xs text-neutral-500 dark:text-neutral-500">
+          © {new Date().getFullYear()} Vitrine. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  );
+}
+```
+
+## Tips
+
+- Give every icon-only social link an `aria-label` naming the platform, since the icon alone provides no accessible name, and wrap the set in a `<ul>` so it reads as a list.
+- Keep the icon buttons large with comfortable tap targets (at least 44px) so they remain easy to hit on touch screens.
+- Gotcha: hardcoding the copyright year goes stale — derive it from `new Date().getFullYear()` so it updates without a redeploy.

@@ -1,0 +1,141 @@
+---
+slug: rating-block
+title: Rating Block
+pillar: sections-blocks
+category: social-proof
+subcategory: rating-block
+tags: [rating, stars, reviews, score, social-proof]
+summary: An aggregate score with stars set beside a couple of short review cards that pairs a headline number with real voices.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: rating-block
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-part block that places a large aggregate rating and star row alongside a small set of short, recent review cards. The headline score earns attention while the snippets make it feel credible.
+whereToUse:
+  - Near a product or pricing CTA to reduce purchase hesitation
+  - On app or marketplace listing pages
+  - In a reviews summary that links to a fuller reviews page
+whenNotToUse:
+  - When you have too few reviews for the average to be meaningful
+  - When ratings are low and would undermine the page
+related: [testimonial-wall, single-testimonial, stats-band]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a rating block in React and Tailwind. On the left a big 4.8 average
+      with five stars and a review count, on the right two short review cards each
+      with stars, a quote, and a name. Make it responsive.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a RatingBlock section in React + Tailwind. Use a two-column layout that
+      stacks on mobile. The left column shows a large aggregate score, a row of
+      five stars reflecting the average, and a muted based on N reviews line. The
+      right column holds two compact review cards, each with a small star row, a
+      short quote, and a reviewer name and date. Use semantic markup and an
+      aria-label conveying the average rating. Use placeholder data.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive RatingBlock React component with Tailwind. Accept an
+      average number, a total count, and a reviews array of { name, date, rating,
+      text }. Render the aggregate on one side with a large number, partial-aware
+      stars, and the count, and a short list of review cards on the other side.
+      Stack the two parts on mobile. Make the star ratings accessible with labels
+      and decorative star icons.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production RatingBlock in React + TypeScript + Tailwind. Define
+      a Review type ({ id: string; name: string; date: string; rating: number;
+      text: string }) and props of average, count, and reviews. Render a Stars
+      helper that fills whole and half stars from a numeric rating and exposes an
+      aria-label like Rated 4.8 out of 5. Lay out the aggregate beside the review
+      cards, stacking on mobile, mark up reviews as articles, and guard against a
+      zero count by showing a no reviews yet state. Support light and dark modes
+      with accessible contrast.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean rating block in React + Tailwind with dark mode. A bold 4.8
+      average with amber stars and a review count on the left, and two soft review
+      cards on the right, each with stars, a short quote, an avatar or initials,
+      and a name. Use rounded cards, subtle borders, and a tidy responsive
+      two-column layout that stacks gracefully on mobile.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive, accessible rating block in React and Tailwind with a big
+      average score and stars next to two short review cards. Stars announce the
+      rating to screen readers.
+---
+
+## What it is
+
+A rating block fuses a headline metric with proof you can read. A big aggregate
+score and star row anchor one side; a couple of short, recent review cards sit
+beside it so the number does not feel hollow. It is a compact reassurance pattern
+that fits neatly next to a CTA.
+
+## Build it
+
+```tsx
+const reviews = [
+  { id: "1", name: "Sam Okoye", date: "May 2026", rating: 5, text: "Setup took ten minutes and it just worked." },
+  { id: "2", name: "Lena Vogt", date: "Apr 2026", rating: 4, text: "Great value. Wish the export was a touch faster." },
+];
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span aria-label={`Rated ${rating} out of 5`} className="inline-flex text-amber-400">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <span key={i} aria-hidden className={i < Math.round(rating) ? "" : "text-slate-300 dark:text-slate-700"}>★</span>
+      ))}
+    </span>
+  );
+}
+
+export function RatingBlock() {
+  return (
+    <section aria-label="Customer rating summary" className="bg-white py-16 dark:bg-slate-950">
+      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-4 md:grid-cols-2 md:items-center">
+        <div className="text-center md:text-left">
+          <div className="text-6xl font-bold text-slate-900 dark:text-white">4.8</div>
+          <div className="mt-2"><Stars rating={4.8} /></div>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Based on 2,140 reviews</p>
+        </div>
+        <ul className="space-y-4">
+          {reviews.map((r) => (
+            <li key={r.id}>
+              <article className="rounded-2xl border border-black/5 bg-slate-50 p-5 dark:border-white/10 dark:bg-slate-900">
+                <div className="flex items-center justify-between">
+                  <Stars rating={r.rating} />
+                  <time className="text-xs text-slate-400">{r.date}</time>
+                </div>
+                <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">"{r.text}"</p>
+                <p className="mt-2 text-xs font-semibold text-slate-900 dark:text-white">{r.name}</p>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use a `grid` that is one column on mobile and two on `md`, with
+  `md:items-center`, so the aggregate and the review list align without manual
+  spacing hacks.
+- Make the `Stars` helper carry the `aria-label` and hide the glyphs from
+  assistive tech, so a screen reader hears "Rated 4.8 out of 5" rather than star
+  characters.
+- Round the average for the visual star fill but show the precise number
+  (4.8) in text — users trust a specific figure more than a rounded one.
+- Gotcha: if the review count can be zero, render a "No reviews yet" state
+  instead of a misleading 0.0 average and empty stars.

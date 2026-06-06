@@ -1,0 +1,166 @@
+---
+slug: pricing-toggle
+title: Pricing with Toggle
+pillar: sections-blocks
+category: pricing-sections
+subcategory: pricing-toggle
+tags: [pricing, toggle, billing, annual, cards]
+summary: A pricing section with a monthly and annual toggle that swaps the displayed prices on the cards below.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: pricing-toggle
+images:
+  cover: ""
+  gallery: []
+whatItIs: A complete pricing section with a billing toggle above a row of plan cards, where flipping between monthly and annual updates every price and surfaces the annual discount.
+whereToUse:
+  - SaaS pricing pages that offer an annual discount
+  - Plan-selection screens with two billing cadences
+  - Marketing pages emphasizing yearly savings
+whenNotToUse:
+  - Products with only one billing period
+  - Usage-based pricing where a fixed per-period price does not apply
+related: [three-tier-pricing, comparison-pricing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete pricing section in React and Tailwind with a monthly and
+      annual toggle above three plan cards. Flipping the toggle updates the price
+      shown on every card, and annual shows a small discount note. Use semantic
+      HTML, make the toggle keyboard accessible, and let the cards stack on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained PricingWithToggle component in React and Tailwind. Use
+      a useState boolean for annual versus monthly billing and a `plans` array
+      where each plan holds both monthlyPrice and annualPrice. Render a toggle
+      control at the top (a switch with two labels) and below it a responsive grid
+      of plan cards that re-render their price based on the toggle. Show a "Save
+      20%" hint next to the annual label, display the effective per-month price
+      under annual billing, and keep cards equal height. The toggle should be a
+      real accessible switch reachable by keyboard, and cards must stack to one
+      column on mobile.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete React and Tailwind pricing section that includes a
+      monthly/annual billing toggle. State controls which prices show. There are
+      three plan cards in a responsive grid that collapses to one column on mobile.
+      When annual is selected, each card shows the discounted annual-equivalent
+      price and a savings badge appears near the toggle. Each card has a name, the
+      dynamic price with a per-month suffix, a short feature list with check icons,
+      and a CTA. Build the toggle as an accessible switch with a visible focus ring,
+      use semantic markup, and keep the cards equal height.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready PricingToggle section in React with TypeScript
+      and Tailwind. Define a BillingCycle type ("monthly" | "annual") and a Plan
+      interface that carries monthlyPrice and annualPrice numbers plus features.
+      Manage the cycle in state and render an accessible toggle using
+      role="switch" with aria-checked, an aria-label, and keyboard support. Below
+      it render a responsive grid of equal-height cards that compute the displayed
+      price and per-month equivalent from the active cycle, formatting currency
+      consistently. Handle edge cases like a free plan with a zero price and a plan
+      without an annual option. Use semantic markup, decorative icons hidden from
+      assistive tech, and clear focus-visible states. Document how prices are
+      derived.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek pricing section in React and Tailwind with an animated
+      monthly/annual toggle pill at the top and three plan cards below. The active
+      side of the toggle slides with a smooth transition, and an annual "Save 20%"
+      badge sits beside it. Cards update their price when the toggle flips, the
+      middle card is highlighted, and the layout stacks on mobile. Add full dark
+      mode with dark: variants, rounded-2xl cards, lucide-react check icons,
+      hover transitions, and realistic placeholder pricing.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible pricing section as one React and Tailwind
+      component. A monthly/annual toggle at the top changes the prices on three
+      cards below. The cards stack on mobile, use semantic HTML, the toggle is
+      keyboard accessible, and features use check icons.
+---
+
+## What it is
+
+This pricing section pairs a billing toggle with a row of plan cards. Switching
+between monthly and annual updates every visible price and reveals the savings of
+paying yearly. The toggle is a real keyboard-accessible switch, and the cards
+collapse to a single column on small screens.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { Check } from "lucide-react";
+
+const plans = [
+  { name: "Starter", monthly: 12, annual: 9, features: ["3 projects", "Email support", "5 GB storage"] },
+  { name: "Pro", monthly: 29, annual: 23, popular: true, features: ["Unlimited projects", "Priority support", "100 GB storage", "Analytics"] },
+  { name: "Team", monthly: 59, annual: 47, features: ["Everything in Pro", "SSO & roles", "1 TB storage", "Audit logs"] },
+];
+
+export default function PricingWithToggle() {
+  const [annual, setAnnual] = useState(true);
+  return (
+    <section aria-labelledby="toggle-pricing-heading" className="mx-auto max-w-5xl px-4 py-16">
+      <div className="mb-8 text-center">
+        <h2 id="toggle-pricing-heading" className="text-3xl font-bold tracking-tight">Plans for every stage</h2>
+        <div className="mt-6 inline-flex items-center gap-3 text-sm">
+          <span className={annual ? "text-slate-400" : "font-medium"}>Monthly</span>
+          <button
+            role="switch"
+            aria-checked={annual}
+            aria-label="Toggle annual billing"
+            onClick={() => setAnnual((v) => !v)}
+            className="relative h-6 w-11 rounded-full bg-indigo-500 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+          >
+            <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${annual ? "left-5" : "left-0.5"}`} />
+          </button>
+          <span className={annual ? "font-medium" : "text-slate-400"}>
+            Annual <span className="text-indigo-500">Save 20%</span>
+          </span>
+        </div>
+      </div>
+      <div className="grid items-stretch gap-6 sm:grid-cols-3">
+        {plans.map((p) => (
+          <article key={p.name} className={`flex flex-col rounded-2xl p-6 ${p.popular ? "ring-2 ring-indigo-500 shadow-xl" : "border border-slate-200"}`}>
+            <h3 className="text-lg font-semibold">{p.name}</h3>
+            <p className="mt-4 text-4xl font-bold">
+              ${annual ? p.annual : p.monthly}<span className="text-base font-normal text-slate-400">/mo</span>
+            </p>
+            <p className="mt-1 text-xs text-slate-400">{annual ? "billed annually" : "billed monthly"}</p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm">
+              {p.features.map((f) => (
+                <li key={f} className="flex items-start gap-2">
+                  <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+            <button className={`mt-8 rounded-lg px-4 py-2.5 text-sm font-medium transition ${p.popular ? "bg-indigo-500 text-white hover:bg-indigo-600" : "border border-slate-300 hover:bg-slate-50"}`}>
+              Choose {p.name}
+            </button>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Use `role="switch"` with `aria-checked` so assistive tech announces the billing
+  state, and give the control an `aria-label`.
+- Store both prices per plan and compute the displayed value from one state flag
+  rather than duplicating cards.
+- Show the per-month equivalent under annual billing so the discount feels
+  concrete; label the cadence ("billed annually").
+- Gotcha: animating the knob with `left` works, but `translate-x` avoids layout
+  reflow and is smoother on low-end devices.
+- Keep the toggle near the prices so the cause and effect stay visible together.

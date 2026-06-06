@@ -1,0 +1,128 @@
+---
+slug: pricing-card
+title: Pricing Card
+pillar: sections-blocks
+category: content-cards
+subcategory: pricing-card
+tags: [pricing, plan, subscription, checklist, cta]
+summary: A standalone plan card with a plan name, price, feature checklist, and a call-to-action button.
+difficulty: beginner
+stack: [react, tailwind]
+preview: pricing-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A single, self-contained pricing plan card that presents the plan name, its price and billing cadence, a checklist of included features, and a clear call-to-action. It is the repeated unit of any pricing table.
+whereToUse:
+  - Pricing pages and plan comparison rows
+  - Upgrade or subscription prompts inside an app
+  - Feature gating and paywall callouts
+whenNotToUse:
+  - When plans are best compared side by side in a single dense table
+  - When pricing is custom and a contact form fits better
+related: [product-card, stat-card, glass-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind pricing card with a plan name, a price with billing period, a feature checklist with check icons, and a call-to-action button. Use semantic HTML and accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained React + Tailwind pricing card. Include the plan name, a short tagline, a large price with a per month suffix, an optional most-popular badge, a checklist of included features each with a check icon, and a full-width call-to-action button. Make it responsive, use semantic HTML including a real list for features, ensure the button is keyboard focusable with a visible focus ring, mark decorative icons as hidden from screen readers, and use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete, responsive React + Tailwind pricing card with a plan name, tagline, price and billing period, a featured badge option, a checklist of features with check icons, and a CTA button. Use semantic tags including a list for features, add hover and focus states, and include realistic placeholder data in one component.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready React + TypeScript + Tailwind pricing card. Define a typed props interface (name, tagline, price, period, features array, ctaLabel, featured boolean, onSelect). Handle edge cases like a featured plan that gets a highlighted border and badge, an empty features list, and a custom-priced plan where price is a string. Ensure responsiveness, semantic HTML with a feature list, accessible focus styles, decorative icons hidden from assistive tech, and provide placeholder defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an attractive React + Tailwind pricing card. A clear plan name, a large bold price with a muted per month label, a ring-highlighted featured variant with a colored most-popular badge, a tidy feature checklist with green check icons, and a prominent CTA button. Support dark mode with dark: variants, add a subtle hover lift, and keep it fully responsive with realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible pricing card in React and Tailwind with a plan name, price, feature checklist, and a CTA button using placeholder content.
+---
+
+## What it is
+
+A pricing card frames a single plan as a clear, scannable choice: the name and price set the offer, the feature checklist justifies it, and the call-to-action drives the decision. A featured variant nudges users toward the recommended tier.
+
+## Build it
+
+```tsx
+import { Check } from "lucide-react";
+
+interface PricingCardProps {
+  name: string;
+  tagline: string;
+  price: string;
+  period?: string;
+  features: string[];
+  ctaLabel: string;
+  featured?: boolean;
+  onSelect?: () => void;
+}
+
+export function PricingCard({
+  name,
+  tagline,
+  price,
+  period = "/mo",
+  features,
+  ctaLabel,
+  featured = false,
+  onSelect,
+}: PricingCardProps) {
+  return (
+    <article
+      className={`relative flex w-full max-w-sm flex-col rounded-2xl border bg-white p-6 shadow-sm transition hover:-translate-y-1 dark:bg-zinc-900 ${
+        featured
+          ? "border-indigo-500 ring-2 ring-indigo-500/40 dark:border-indigo-400"
+          : "border-zinc-200 dark:border-zinc-800"
+      }`}
+    >
+      {featured && (
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white">
+          Most popular
+        </span>
+      )}
+      <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">{name}</h3>
+      <p className="mt-1 text-sm text-zinc-500">{tagline}</p>
+      <div className="mt-4 flex items-baseline gap-1">
+        <span className="text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">{price}</span>
+        <span className="text-sm text-zinc-500">{period}</span>
+      </div>
+      <ul className="mt-6 flex-1 space-y-3">
+        {features.map((feature) => (
+          <li key={feature} className="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
+      <button
+        onClick={onSelect}
+        className={`mt-6 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+          featured
+            ? "bg-indigo-600 text-white hover:bg-indigo-500 focus-visible:ring-indigo-600"
+            : "border border-zinc-300 text-zinc-900 hover:bg-zinc-50 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-800"
+        }`}
+      >
+        {ctaLabel}
+      </button>
+    </article>
+  );
+}
+```
+
+## Tips
+
+- Render features as a real `ul`/`li` list so assistive tech announces the count and lets users navigate item by item.
+- Mark the check icons `aria-hidden` since the adjacent text already conveys the feature; otherwise screen readers repeat redundant noise.
+- Use a `flex-1` feature list with `mt-auto`-style spacing so the CTA buttons align across cards of differing feature counts in a row.
+- For a custom or contact-sales tier, accept the price as a string so you can render words like "Custom" without breaking the layout.

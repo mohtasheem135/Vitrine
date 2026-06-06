@@ -1,0 +1,69 @@
+---
+slug: mixing-and-combining-patterns
+title: Mixing & Combining Patterns
+summary: How to merge several library patterns into one coherent brief by mapping each to a prompt section, ordering them, and resolving the conflicts.
+kind: guide
+order: 8
+tags: [process, patterns, composition, workflow]
+---
+
+Real screens are never one pattern. A hero is a layout plus a background plus a headline animation plus a button treatment. The temptation is to paste four pattern descriptions back to back and hope the model stitches them together. It will — badly — because two of them quietly contradict each other and a third repeats a constraint the first already set. Combining patterns well is its own skill: you compose them into a single brief, not a pile.
+
+## Map each pattern to a section
+
+Every pattern you pull from the library belongs to one of a few prompt sections. Sort your ingredients into these buckets first:
+
+- **Structure** — the layout and how it responds. This is the skeleton; there should be exactly one. A [split hero](/design/split-hero) goes here.
+- **Style** — type scale, color, spacing, depth. Patterns that describe *look*.
+- **Motion** — entrance animations, hover behavior, scroll effects.
+- **Background / surface** — the treatment behind the content, like an [aurora background](/design/aurora-background).
+
+When each pattern has a home, your brief writes itself in that order: structure, then style, then motion, then background.
+
+## Order, dedupe, resolve
+
+**Order** matters because the model reads top to bottom. Lead with structure so the layout frame is set before you describe what fills it. Put background last so it is understood as a surface, not a competing element.
+
+**Dedupe** the constraints. Three patterns will each say "responsive" and "accessible." State those once, in a single constraints block, instead of three times with slightly different wording the model has to reconcile.
+
+**Resolve conflicts** explicitly — this is where most combined prompts fail:
+
+- *Two backgrounds.* A pattern with its own dark gradient plus an aurora mesh is two surfaces fighting. Pick one and say so: "Use the aurora as the only background; the hero sits transparently on top."
+- *Motion vs. a reduced-motion goal.* A scroll-parallax pattern and a "respect prefers-reduced-motion" constraint are not actually in conflict — but you must say how they coexist: "Parallax only when motion is allowed; static positioning otherwise."
+- *Color collisions.* If the button pattern wants a green accent and the hero wants indigo, the model will pick one at random. Name the winner: "One accent color, indigo, across all interactive elements."
+
+## A worked example
+
+Say you want to combine four ingredients: a split hero (structure), a staggered character reveal (motion), an aurora mesh-gradient (background), and a magnetic primary button (motion). Naively pasted, the two motion items scatter and nobody says how the aurora relates to the hero. Composed properly:
+
+```text
+Build a hero section.
+
+Structure: split-screen — headline, subcopy, and two CTAs on the left;
+a product screenshot on the right. Stacks to one column below md. This is
+the only layout container.
+
+Style: clean and minimal, one indigo accent across all interactive
+elements, generous whitespace, strong type hierarchy.
+
+Motion: (1) the headline does a staggered character reveal — each
+character rises 16px, opacity 0 to 1, 40ms stagger, ease-out. (2) The
+primary CTA is magnetic, easing toward the cursor within 40px. No other
+animation.
+
+Background: a subtle aurora mesh-gradient as the ONLY background; the
+hero content sits transparently on top of it.
+
+Constraints (apply to everything above): responsive from 320px; one h1
+and semantic landmarks; keyboard operable with visible focus; 4.5:1
+contrast; all motion behind a prefers-reduced-motion guard with static
+fallbacks; transform/opacity-only.
+
+Tech & output: React + Tailwind + framer-motion, one self-contained file.
+```
+
+Notice the deliberate moves: motion is gathered into one numbered section so neither item gets dropped; the aurora is explicitly the *only* background; the accent is named once and scoped to all interactive elements; and the constraints block consolidates what three patterns would each have repeated.
+
+## Sanity-check the merge
+
+Read the combined brief and ask: is there exactly one structure? one background? one accent? Is every motion item still present and reconciled with reduced-motion? If two sentences could contradict, the model will find the contradiction — so resolve it yourself first. The [Playground](/learn/playground) makes this concrete: each pattern you add drops into its section automatically and flags duplicate constraints, and the [rewrites](/learn/rewrites) show more before/after merges.

@@ -1,0 +1,79 @@
+---
+slug: spotlight-card
+title: Spotlight Card
+pillar: visual-effects
+category: backgrounds
+subcategory: spotlight-cursor-follow
+tags: [hover, spotlight, cursor, card, glow]
+summary: A card with a radial glow that follows the cursor, lighting up the surface where you hover.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: spotlight-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A card that tracks pointer position via CSS custom properties and renders a radial-gradient "spotlight" at the cursor location.
+whereToUse:
+  - Feature/pricing cards on dark backgrounds
+  - Interactive grids and dashboards
+  - Bento cells that reward exploration
+whenNotToUse:
+  - Touch-first UIs (no hover)
+  - Light backgrounds where the glow is invisible
+related: [glassmorphism-card, aurora-background, animated-gradient-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + Tailwind "spotlight card": on mouse move, set CSS vars
+      --x/--y to the cursor position, and render a radial-gradient overlay
+      centered at (--x,--y) that fades in on hover. Dark card, soft white glow.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a SpotlightCard (React + Tailwind):
+      - On mouse move, update style --mouse-x/--mouse-y from the bounding rect.
+      - An absolutely-positioned overlay uses radial-gradient(circle at
+        var(--mouse-x) var(--mouse-y), rgba(255,255,255,.12), transparent 40%).
+      - Overlay opacity transitions 0 -> 1 on group hover.
+      - Add a thin border that brightens on hover. Dark surface.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a SpotlightCard in React + TypeScript that updates the spotlight
+      with requestAnimationFrame-throttled pointer events to avoid layout thrash.
+      Support an optional shared "group spotlight" across a grid of cards. Disable
+      on coarse pointers and reduced motion. Expose glow color/size via props.
+---
+
+## How it works
+
+Track the pointer inside the card and write its coordinates to CSS custom
+properties. A pseudo/overlay element paints a `radial-gradient` centered on those
+variables, fading in on hover. No re-render needed — it's pure CSS variables.
+
+```tsx
+"use client";
+export function SpotlightCard({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+      }}
+      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900 p-6"
+    >
+      <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100"
+        style={{ background: "radial-gradient(240px circle at var(--x) var(--y), rgba(255,255,255,.12), transparent 40%)" }} />
+      <div className="relative">{children}</div>
+    </div>
+  );
+}
+```
+
+## Tips
+
+- Use CSS variables (not React state) so movement never triggers re-renders.
+- Throttle with `requestAnimationFrame` for very large cards.
+- Add a matching border-glow with a second overlay using `mask`.

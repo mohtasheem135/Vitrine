@@ -1,0 +1,124 @@
+---
+slug: holographic
+title: "Holographic / Iridescent"
+pillar: design-styles
+category: bold-expressive
+subcategory: holographic
+tags: [holographic, iridescent, foil, chrome, rainbow]
+summary: A shimmering aesthetic built from rainbow foil sheens, iridescent gradients that shift, and liquid chrome surfaces.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: holographic
+images: { cover: "", gallery: [] }
+whatItIs: A reflective style mimicking holographic foil and oil-slick iridescence with rainbow gradients that appear to shift with view angle.
+whereToUse:
+  - Beauty, fashion, and lifestyle product launches
+  - Music and NFT or web3 brand moments
+  - Premium packaging-inspired marketing pages
+whenNotToUse:
+  - Text-heavy or utility-first interfaces
+  - Contexts demanding stable, calm visuals
+related: [gradient-heavy, glitch-art, y2k]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a holographic card with an oil-slick rainbow gradient through pink
+      #ff9ad5, mint #9affd0, lilac #c4a5ff and sky #9ad8ff that shifts on hover,
+      a chrome sheen and pearly highlights, with text on a neutral panel.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full holographic hero section.
+      Layout: a large foil card centered on a near-black field, headline on an opaque panel, CTA below.
+      Color: oversized conic iridescent gradient through pink #ff9ad5, mint #9affd0, lilac #c4a5ff, sky #9ad8ff with chrome neutrals.
+      Type: clean rounded sans or soft display, white or chrome-toned.
+      Motifs: shifting gradients, pearly highlights, fine grain, soft inner glow, liquid chrome blobs.
+      CTA: a chrome-sheen pill that brightens on hover; keep copy on an opaque panel.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable holographic FoilCard component.
+      Props: title, body, ctaLabel, grain, shiftOnHover, href.
+      Colors: foil tokens h1 #ff9ad5, h2 #9affd0, h3 #c4a5ff, h4 #9ad8ff, neutral chrome panel.
+      Treatment: oversized conic gradient at 200 percent size, animated background-position, grain overlay.
+      Borders and shadows: pearly inner glow plus a soft outer halo, rounded-3xl corners.
+      Keep all text on an opaque neutral panel so it reads against the shimmer.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production holographic design-token system.
+      Color tokens: --h1 #ff9ad5, --h2 #9affd0, --h3 #c4a5ff, --h4 #9ad8ff, --chrome #d8dde6, --panel #0e0e12.
+      Type scale: caption 13, body 16, h3 24, h2 36, hero 56, rounded sans.
+      Spacing: 4 8 16 24 40 64 scale; radius 16 to 24 for foil cards.
+      Elevation: pearly inner glow and soft outer halo, no hard shadows.
+      Recipes: oversized conic gradient with animated background-position, grain overlay, chrome pill, opaque label panel.
+      A11y: text on opaque panels at WCAG AA, animation paused under prefers-reduced-motion with a static sheen fallback, focus-visible rings.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a holographic style.
+      Buttons: chrome-sheen pills with iridescent fills through #ff9ad5, #9affd0, #c4a5ff and #9ad8ff that shift on hover.
+      Inputs: pearly panels with a soft inner glow, lilac focus ring and rounded corners, labels in chrome tone.
+      Include default, hover, focus and disabled states; keep label text on opaque panels at AA.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a holographic look.
+      Edit the pricing files and reuse our Tailwind tokens mapped to h1 #ff9ad5, h2 #9affd0, h3 #c4a5ff and h4 #9ad8ff.
+      Each plan is a foil card with a chrome-sheen header and the price and CTA on opaque panels.
+      Keep it responsive, stacked on mobile and three columns on desktop, and pause the shimmer under prefers-reduced-motion.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a holographic style.
+      Background: an oversized iridescent conic gradient through pink #ff9ad5, mint #9affd0, lilac #c4a5ff and sky #9ad8ff with fine grain.
+      Form: an opaque neutral panel with email and password inputs and a chrome-sheen sign-in pill that shifts on hover.
+      Keep all form text on the opaque panel at AA and pause the shimmer under prefers-reduced-motion.
+  - tool: generic
+    variant: minimal
+    body: |
+      A holographic style mimics foil and oil-slick iridescence with rainbow gradients through pink,
+      mint, lilac and sky that shift with view, chrome sheen and pearly highlights, keeping text on
+      opaque panels.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the holographic style with a pointer-reactive tilt twist.
+      Keep the pink #ff9ad5, mint #9affd0, lilac #c4a5ff and sky #9ad8ff foil but shift the gradient and chrome highlight to follow the cursor like a trading card.
+      Add a dark-mode variant where the foil glows brighter against deep near-black.
+      Disable the tilt and shift under prefers-reduced-motion, falling back to a static sheen.
+---
+
+## Origins & feel
+
+Holographic design echoes Y2K trading cards, foil packaging, and oil-on-water iridescence. The mood is dreamy, futuristic, and tactile, surfaces that seem to catch light and move. It signals novelty and premium playfulness.
+
+## Signature traits
+
+- **Color:** Pastel rainbow iridescence, pink, mint, lilac, and sky, with chrome neutrals.
+- **Type:** Clean rounded sans or soft display, often white or chrome-toned.
+- **Shape-shadow-texture:** Shifting gradients, pearly highlights, fine grain, soft inner glow.
+- **Motifs:** Foil cards, liquid chrome blobs, prismatic sweeps.
+
+## How to build it
+
+```tsx
+<section className="grid min-h-[55vh] place-items-center bg-neutral-950 p-12">
+  <div className="relative h-64 w-96 overflow-hidden rounded-3xl bg-[conic-gradient(from_0deg,#ff9ad5,#9affd0,#c4a5ff,#9ad8ff,#ff9ad5)] [background-size:200%_200%] transition-[background-position] duration-700 hover:[background-position:100%_100%] motion-reduce:transition-none">
+    <span className="absolute bottom-4 left-4 rounded-lg bg-black/60 px-3 py-1 text-sm text-white">Holo Edition</span>
+  </div>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- **Shines** for product moments and launches that benefit from a tactile, premium shimmer.
+- **Pitfall:** Iridescence over text wrecks legibility, so keep copy on opaque panels.
+- **Accessibility:** Shifting low-contrast pastels and motion challenge low-vision and motion-sensitive users. Keep text on solid panels at AA and pause the shimmer under prefers-reduced-motion with a static fallback.
+
+## Applying it across surfaces
+- **Hero:** A large foil card on near-black with an iridescent gradient that shifts on hover and a headline on an opaque panel.
+- **Cards:** Pearly foil panels with grain, inner glow and a soft outer halo, copy kept on neutral surfaces.
+- **Buttons & inputs:** Chrome-sheen pills with iridescent fills and pearly inputs with a lilac focus ring.
+- **Pricing / Auth:** Plan cards and login panels carry the foil shimmer in headers while prices and form text sit on opaque panels.

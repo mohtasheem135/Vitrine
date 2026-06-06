@@ -1,0 +1,128 @@
+---
+slug: stagger-reveal-cards
+title: Stagger Reveal Cards
+pillar: sections-blocks
+category: animated-cards
+subcategory: stagger-reveal-cards
+tags: [stagger, scroll-reveal, framer-motion, variants, grid]
+summary: A card grid whose items cascade in one after another using staggerChildren, with a reduced-motion fallback that shows them all at once.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: stagger-reveal-cards
+images:
+  cover: ""
+  gallery: []
+whatItIs: A parent container drives a staggered reveal so its child cards animate in sequence rather than together. Using variants plus staggerChildren keeps the timing centralized and the markup clean.
+whereToUse:
+  - Feature grids where a wave of motion guides the eye across the row
+  - Pricing tiers or plan cards revealed in sequence
+  - Team or testimonial walls that benefit from rhythmic entry
+whenNotToUse:
+  - Long lists where a visible cascade delays content too much
+  - Interfaces where users repeatedly scroll the same section
+related: [scroll-fade-cards, zoom-reveal-cards, slide-reveal-cards]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion card grid using a container variant
+      with staggerChildren and child variants for hidden and shown. Trigger with
+      whileInView once true. Add a prefers-reduced-motion fallback that shows all
+      cards instantly.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a StaggerRevealCards component with React, Tailwind, and framer-motion.
+      Define a container variant whose visible state sets staggerChildren 0.08 and
+      delayChildren 0.1, and an item variant going from opacity 0 y 20 to opacity 1
+      y 0. The container uses initial hidden, whileInView visible, viewport once
+      true. Each card consumes the item variant. Use useReducedMotion to collapse
+      the stagger and transforms so reduced-motion users see every card at once.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + framer-motion staggered card grid and explain the mechanic.
+      A parent motion element holds variants with transition staggerChildren, so
+      when it switches to its visible state via whileInView the children inherit
+      the same variant name and animate in sequence, each offset by the stagger
+      interval. viewport once true means the cascade runs a single time. When
+      prefers-reduced-motion is reduced, render all cards in their final state
+      with no stagger or transform.
+  - tool: gemini
+    variant: production
+    body: |
+      Production StaggerRevealCards in TypeScript for a React/Tailwind system.
+      Typed Variants for container and item, staggerChildren 0.08, item from
+      opacity 0 y 20 to opacity 1 y 0 with easeOut. Container whileInView visible,
+      viewport once true so it never replays. useReducedMotion must zero out the
+      stagger and transforms for accessibility. Animate only opacity and transform,
+      semantic article elements, visible focus styles, dark-mode tokens.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a card grid where cards cascade in one by one on scroll. Tailwind,
+      dark-mode, rounded-2xl cards with soft shadows, three columns on desktop.
+      framer-motion container with staggerChildren and item variants, whileInView
+      once. Reduced-motion safe so cards appear together when motion is off.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a grid of cards that cascade in one after another on scroll using a
+      stagger. Reveal once, and show all cards instantly under prefers-reduced-motion.
+---
+
+## What it is
+
+Stagger Reveal Cards drive the entrance from a parent container: variants plus `staggerChildren` make each child card animate a beat after the previous one, producing a cascade. The container fires on `whileInView` with `viewport={{ once: true }}`, so the wave plays once as the grid scrolls in.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion, type Variants } from "framer-motion";
+
+const container: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
+};
+
+const item: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
+};
+
+const cards = ["Plan", "Build", "Ship", "Measure", "Iterate", "Scale"];
+
+export function StaggerRevealCards() {
+  const reduce = useReducedMotion();
+
+  return (
+    <motion.div
+      variants={reduce ? undefined : container}
+      initial={reduce ? false : "hidden"}
+      whileInView={reduce ? undefined : "visible"}
+      viewport={{ once: true, amount: 0.2 }}
+      className="mx-auto grid max-w-5xl grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {cards.map((title) => (
+        <motion.article
+          key={title}
+          variants={reduce ? undefined : item}
+          className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">{title}</h3>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+            A short description of this step in the flow.
+          </p>
+        </motion.article>
+      ))}
+    </motion.div>
+  );
+}
+```
+
+## Tips
+
+- Under `useReducedMotion`, drop the variants and pass `initial={false}` on the container so every card lands in its final state with no cascade.
+- Keep `viewport={{ once: true }}` so the stagger runs a single time; without it the whole wave replays on each re-entry, which feels noisy.
+- Tune `staggerChildren` carefully — large grids with a slow stagger leave the last cards hidden for too long.
+- Children only need to share the variant names; the parent's `transition` owns the timing, so you never manually compute per-card delays.

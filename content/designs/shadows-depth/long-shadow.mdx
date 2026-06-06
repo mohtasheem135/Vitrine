@@ -1,0 +1,78 @@
+---
+slug: long-shadow
+title: Long Shadow
+pillar: visual-effects
+category: shadows-depth
+subcategory: long-shadow
+tags: [shadow, flat-design, long-shadow, 45deg, icon]
+summary: A flat-design 45-degree trailing shadow built from many tightly stacked solid offsets, giving icons and text a graphic diagonal cast.
+difficulty: intermediate
+stack: [css, tailwind]
+images:
+  cover: ""
+  gallery: []
+preview: long-shadow
+whatItIs: A long shadow is the flat-design effect where a solid shadow extends diagonally off an element, created by stacking dozens of 1px-incremented zero-blur offsets so the cast looks continuous.
+whereToUse:
+  - Flat-design icons and badges
+  - Display headings and hero text
+  - Logo marks that want a retro graphic feel
+whenNotToUse:
+  - When you want realistic, light-based depth
+  - On dense layouts where the long cast overlaps neighbors
+related: [hard-shadow, soft-shadow, layered-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a 45-degree flat long shadow to my icon by stacking many 1px offsets like box-shadow 1px 1px, 2px 2px, 3px 3px and so on in a flat gray.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a flat long shadow trailing 45 degrees off an icon. Stack many zero-blur offsets, for example box-shadow 1px 1px 0 #cbd5e1, 2px 2px 0 #cbd5e1, 3px 3px 0 #cbd5e1 up to around 20px 20px. Generate the chain in a loop or list so the cast looks solid and continuous.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable long-shadow recipe. Stack incrementing zero-blur offsets in one box-shadow 1px 1px 0 #cbd5e1, 2px 2px 0 #cbd5e1, 3px 3px 0 #cbd5e1, continuing each step by 1px to about 20px 20px 0 #cbd5e1. Explain that equal X and Y gives the 45-degree angle and zero blur keeps it flat. Include a Sass loop version.
+  - tool: gemini
+    variant: production
+    body: |
+      Provide a production long-shadow helper that generates the stacked box-shadow chain (1px steps up to 24) from a single direction and color token. Offer dark-mode shadow colors and warn that long shadows are large paint regions. For a11y note the effect is decorative and must not encode meaning the shadow alone carries.
+  - tool: v0
+    variant: detailed
+    body: |
+      Build a Tailwind icon tile with a 45-degree long shadow using an arbitrary value shadow-[1px_1px_0_#cbd5e1,2px_2px_0_#cbd5e1,3px_3px_0_#cbd5e1,4px_4px_0_#cbd5e1] extended further. Flat colored square, centered glyph.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a flat long shadow by stacking many 1px diagonal offsets with zero blur in a solid gray.
+---
+
+## How it works
+
+A long shadow is an illusion built from repetition. Each box-shadow layer is offset one more pixel on both X and Y with zero blur. Because X equals Y, the trail runs at 45 degrees, and overlapping solid layers fill the gap so the cast reads as one continuous shape. The further it extends, the longer the shadow.
+
+## Build it
+
+```css
+.icon {
+  color: #6366f1;
+  box-shadow:
+    1px 1px 0 #cbd5e1,
+    2px 2px 0 #cbd5e1,
+    3px 3px 0 #cbd5e1,
+    4px 4px 0 #cbd5e1,
+    5px 5px 0 #cbd5e1,
+    6px 6px 0 #cbd5e1; /* continue up to ~20px 20px */
+}
+```
+
+```tsx
+<div className="grid h-16 w-16 place-items-center rounded-xl bg-indigo-500 shadow-[1px_1px_0_#cbd5e1,2px_2px_0_#cbd5e1,3px_3px_0_#cbd5e1,4px_4px_0_#cbd5e1,5px_5px_0_#cbd5e1,6px_6px_0_#cbd5e1]" />
+```
+
+## Tips & gotchas
+
+- Generate the chain with a Sass `@for` loop or build script rather than typing 20 lines by hand.
+- Avoid animating box-shadow, redrawing dozens of solid layers per frame is expensive. Animate transform instead.
+- A11y: the long shadow is purely decorative, never let it be the only thing distinguishing two states or values.

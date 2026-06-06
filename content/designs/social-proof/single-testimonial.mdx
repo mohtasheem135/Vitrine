@@ -1,0 +1,130 @@
+---
+slug: single-testimonial
+title: Single Testimonial
+pillar: sections-blocks
+category: social-proof
+subcategory: single-testimonial
+tags: [testimonial, quote, pull-quote, social-proof, attribution]
+summary: One large centered pull-quote with an avatar and attribution that lets a single strong endorsement carry the section.
+difficulty: beginner
+stack: [react, tailwind]
+preview: single-testimonial
+images:
+  cover: ""
+  gallery: []
+whatItIs: A focused section built around a single oversized pull-quote, with an avatar, a name, and a role beneath it. It trades the breadth of a wall for the weight of one authoritative, well-chosen voice.
+whereToUse:
+  - When one flagship customer or expert endorses you strongly
+  - As a calm beat between dense sections on a landing page
+  - On case-study or partner pages spotlighting a marquee name
+whenNotToUse:
+  - When breadth of approval matters more than a single voice
+  - When the quote is weak and needs others to reinforce it
+related: [testimonial-wall, rating-block, stats-band]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a single testimonial section in React and Tailwind. One large
+      centered pull-quote, then a round avatar, a name, and a role beneath it.
+      Use a placeholder quote and person. Make it responsive.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a SingleTestimonial section in React + Tailwind. Center everything in
+      a narrow max-width container. Show a large serif or display blockquote that
+      scales up on desktop, followed by an avatar, a bold name, and a muted role
+      in a figcaption. Use a semantic figure with a blockquote and figcaption.
+      Add a subtle decorative quotation mark behind the text and keep generous
+      vertical padding. Use realistic placeholder content.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a responsive SingleTestimonial React component with Tailwind. Accept
+      props of quote, name, role, and avatar. Render a centered figure with a
+      large blockquote that scales from text-2xl on mobile to text-4xl on desktop,
+      then an author row with a circular avatar, the name, and the role. Keep line
+      length comfortable with a max-width and ensure the markup uses blockquote
+      and figcaption.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production SingleTestimonial in React + TypeScript + Tailwind.
+      Define a props interface ({ quote: string; name: string; role: string;
+      avatar?: string; company?: string }). Render a semantic figure with a
+      blockquote and a figcaption that includes the avatar, name, and role. When
+      avatar is missing, show initials in a colored circle as a fallback. Ensure
+      the quote remains legible with a constrained measure, support light and dark
+      modes with adequate contrast, and keep any decorative quote glyph aria-hidden.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an elegant single testimonial section in React + Tailwind with dark
+      mode. A large centered pull-quote in a refined display weight, a faint
+      oversized quotation mark behind it, then a circular avatar with a name and
+      muted role. Use lots of whitespace, a tinted or gradient background, and a
+      gentle entrance feel. Scale the quote responsively and keep it centered.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive, accessible single testimonial with one big centered quote
+      plus an avatar, name, and role using React and Tailwind. Use a figure and
+      blockquote.
+---
+
+## What it is
+
+A single testimonial bets the whole section on one voice. A large centered
+pull-quote does the talking, with a small avatar and attribution grounding it in
+a real person. With no other quotes to lean on, it works best when the
+endorsement is strong and the name carries weight.
+
+## Build it
+
+```tsx
+export function SingleTestimonial() {
+  return (
+    <section className="bg-slate-50 py-20 dark:bg-slate-950">
+      <figure className="relative mx-auto max-w-3xl px-6 text-center">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 text-8xl font-serif text-slate-200 dark:text-slate-800"
+        >
+          &ldquo;
+        </span>
+        <blockquote className="relative text-2xl font-medium leading-snug text-slate-900 sm:text-3xl md:text-4xl dark:text-white">
+          This is the first tool the whole team actually agreed on. It paid for
+          itself in the first month and we never looked back.
+        </blockquote>
+        <figcaption className="mt-8 flex flex-col items-center gap-3">
+          <img
+            src="/avatars/jordan.jpg"
+            alt=""
+            className="h-14 w-14 rounded-full object-cover ring-2 ring-white dark:ring-slate-900"
+          />
+          <div>
+            <div className="font-semibold text-slate-900 dark:text-white">
+              Jordan Lee
+            </div>
+            <div className="text-sm text-slate-500 dark:text-slate-400">
+              VP of Product, Acme Corp
+            </div>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Constrain the quote with a `max-w-3xl` measure and scale it responsively
+  (`text-2xl` to `text-4xl`) so it reads as a statement, not a paragraph.
+- Use a real `figure` + `blockquote` + `figcaption` so assistive tech ties the
+  quote to its author; the decorative quote glyph stays `aria-hidden`.
+- Give the avatar an empty `alt=""` since the name beneath it already identifies
+  the speaker — alt text here would just be redundant noise.
+- Gotcha: the giant background quote mark needs `pointer-events-none` and a low
+  z-index/faint color so it decorates without intercepting clicks or hurting
+  contrast on the real quote.

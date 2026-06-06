@@ -1,0 +1,123 @@
+---
+slug: anti-design
+title: "Anti-Design"
+pillar: design-styles
+category: brutalist
+subcategory: anti-design
+tags: [anti-design, chaotic, ironic, experimental, raw]
+summary: A deliberately rule-breaking aesthetic that embraces clashing color awkward type and intentional imperfection.
+difficulty: advanced
+stack: [css, tailwind]
+preview: anti-design
+images: { cover: "", gallery: [] }
+whatItIs: A provocative style that intentionally violates good-taste conventions to feel authentic human and unpolished.
+whereToUse: [Underground music and event sites, Experimental art and fashion brands, Personal projects making an ironic statement]
+whenNotToUse: [Enterprise dashboards needing clarity, High-volume conversion funnels]
+related: [brutalism, grunge, collage-cutout]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch an anti-design card that breaks the rules. Clash lime #BFFF00 with
+      magenta #FF00FF and cyan #00FFFF, mix three random fonts, tilt the title a
+      few degrees and overlap blocks messily, chaotic but intentional.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full anti-design hero section that is deliberately rule-breaking.
+      Layout: overlapping absolutely-positioned blocks, random rotations between -6deg and 8deg, asymmetric gaps and intentional misalignment.
+      Color: clash lime #BFFF00, magenta #FF00FF and cyan #00FFFF on ink #111.
+      Type: mix three unrelated fonts like Comic Sans, Times and a monospace, varied sizes, stretched letter-spacing.
+      Motifs: blinking cursor, marquee strip, raw default scrollbars, exposed alt text.
+      CTA: a dashed-border button tilted at an odd angle; ignore hierarchy on purpose but keep content readable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable anti-design Card component that looks intentionally broken.
+      Props: title, body, rotation, fonts, accent, href.
+      Colors: lime token #BFFF00, magenta token #FF00FF, cyan token #00FFFF, ink token #111.
+      Treatment: mix at least three unrelated fonts, random rotations between -6deg and 8deg, inconsistent spacing.
+      Borders and shadows: clashing dashed and solid borders, stark offset shadows, default browser chrome left exposed.
+      Ignore visual hierarchy on purpose while keeping text readable at contrast.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production anti-design token system that is chaotic yet shippable.
+      Color tokens: --lime #BFFF00, --magenta #FF00FF, --cyan #00FFFF, --ink #111.
+      Type scale: a deliberately mismatched stack of cursive, serif and mono at varied sizes with stretched letter-spacing.
+      Spacing: intentionally inconsistent 4 7 13 22 37 scale with asymmetric gaps; radius randomly 0 or large.
+      Elevation: stark offset shadows, raw default scrollbars left exposed.
+      Recipes: blinking cursor, marquee strip, tilted dashed button, overlapping block.
+      A11y: despite the chaos keep text contrast at least 4.5 to 1, stop blink and marquee under prefers-reduced-motion, keep a logical DOM order and focus path.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in an anti-design style.
+      Buttons: clashing lime #BFFF00, magenta #FF00FF and cyan #00FFFF fills with dashed borders, odd tilts and mismatched fonts.
+      Inputs: raw default-looking fields with inconsistent borders, stretched labels and a garish focus outline.
+      Include default, hover, focus and disabled states; keep contrast at least 4.5 to 1 and a sensible tab order.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into an anti-design look.
+      Edit the pricing files and reuse our Tailwind tokens mapped to lime #BFFF00, magenta #FF00FF and cyan #00FFFF on ink #111.
+      Each plan block is tilted at a random angle with mismatched fonts and a dashed CTA, hierarchy intentionally scrambled but prices readable.
+      Keep it responsive, stacked and overlapping on mobile, and stop any blink or marquee under prefers-reduced-motion.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in an anti-design style.
+      Background: clashing lime #BFFF00, magenta #FF00FF and cyan #00FFFF blocks tilted and overlapping on ink #111.
+      Form: raw default-looking email and password inputs with mismatched fonts, a marquee label and a tilted dashed sign-in button.
+      Keep all form text at 4.5 to 1 contrast, a logical tab order, and stop blink and marquee under prefers-reduced-motion.
+  - tool: generic
+    variant: minimal
+    body: |
+      An anti-design style deliberately breaks good-taste rules with clashing lime, magenta and cyan,
+      three mismatched fonts, random tilts and overlapping blocks, feeling chaotic and human on purpose
+      while keeping text readable.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix the anti-design style with a Web 1.0 cursor-trail motion twist.
+      Keep the clashing lime #BFFF00, magenta #FF00FF and cyan #00FFFF and mismatched fonts, but add a trailing sparkle cursor and a looping marquee.
+      Add a dark-mode variant on ink #111 where the neons glow harder.
+      Stop the cursor trail and marquee under prefers-reduced-motion and keep a logical focus path.
+---
+
+## Origins & feel
+
+Anti-design is a counter-movement that rejects the polished sameness of corporate UI. Rooted in punk zines, Web 1.0 nostalgia, and art-school provocation, it celebrates the awkward and the ugly-on-purpose. The feel is rebellious, ironic, and intensely human.
+
+## Signature traits
+
+- **Color**: Intentionally clashing neons like lime, magenta, and cyan side by side.
+- **Type**: Multiple mismatched fonts including unfashionable ones like Comic Sans and Times.
+- **Shape-shadow-texture**: Random rotations, overlapping blocks, default browser chrome left exposed.
+- **Motifs**: Marquees, blinking cursors, stretched text, visible alt attributes.
+
+## How to build it
+
+```tsx
+<section className="min-h-screen bg-[#BFFF00] p-10">
+  <h1 className="-rotate-3 font-serif text-7xl text-[#FF00FF]">why so neat?</h1>
+  <p className="mt-2 rotate-2 bg-[#00FFFF] p-2 font-mono text-black">
+    rules are boring
+  </p>
+  <button className="mt-6 rotate-6 border-2 border-dashed border-black bg-white px-5 py-2">
+    click maybe
+  </button>
+</section>
+```
+
+## Where it shines & pitfalls
+
+- Shines for subcultural brands that want to signal authenticity and reject mass-market polish.
+- Pitfall: "intentional" chaos still needs a content hierarchy or users get lost, so keep flows usable.
+- Accessibility: maintain readable contrast, honor prefers-reduced-motion, and keep a sensible tab order under the visual chaos.
+
+## Applying it across surfaces
+- **Hero:** Overlapping tilted blocks in clashing neons with three mismatched fonts and a marquee strip.
+- **Cards:** Random rotations, inconsistent spacing and dashed-meets-solid borders with raw browser chrome exposed.
+- **Buttons & inputs:** Tilted dashed buttons and raw default-looking fields with stretched labels and garish focus outlines.
+- **Pricing / Auth:** Plan blocks and login fields scramble hierarchy on purpose while prices and form text stay readable at AA.

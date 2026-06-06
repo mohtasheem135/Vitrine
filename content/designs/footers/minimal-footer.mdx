@@ -1,0 +1,107 @@
+---
+slug: minimal-footer
+title: Minimal Footer
+pillar: sections-blocks
+category: footers
+subcategory: minimal-footer
+tags: [footer, minimal, centered, links, copyright]
+summary: A compact centered footer with a logo, a single row of links, and a copyright line.
+difficulty: beginner
+stack: [react, tailwind]
+preview: minimal-footer
+images:
+  cover: ""
+  gallery: []
+whatItIs: A small centered footer that stacks a logo, one row of primary links, and a copyright line. It is the lightest possible footer for sites that do not need grouped link columns.
+whereToUse:
+  - Personal sites, portfolios, and small landing pages
+  - Single-page apps that only need a few global links
+  - Documentation or marketing pages that want an unobtrusive close
+whenNotToUse:
+  - When the site needs many grouped link columns or a sitemap
+  - When the footer must host a newsletter signup or download badges
+related: [multi-column-footer, newsletter-footer, app-footer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a compact centered React + Tailwind footer with a logo, one horizontal row of nav links, and a copyright line below. Use a semantic footer element and a nav landmark, and let the links wrap on mobile. Keep it small and clean.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete, self-contained minimal footer as a single React component styled with Tailwind. Requirements.
+      - A centered layout with a logo wordmark on top, a single horizontal row of five placeholder links, and a copyright line underneath.
+      - Links wrap gracefully and stay centered on small screens.
+      - Use a semantic footer element and a nav with an aria-label, and give each link hover and focus-visible states.
+      - Keep the styling restrained with generous vertical padding and a subtle top border. Return the full component.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a single self-contained React functional component for a minimal centered footer using Tailwind CSS. It should show a logo wordmark, one centered row of about five navigation links that wrap on small screens, and a copyright line below. Use a semantic footer landmark and a nav element with an aria-label, plus visible focus states and realistic placeholder labels. Keep the design compact with a subtle top border. Return complete code.
+  - tool: gemini
+    variant: production
+    body: |
+      Generate a production-ready minimal footer as a typed React + TypeScript component using Tailwind CSS. Requirements.
+      - A typed links array mapped to render a single centered row, plus a default export.
+      - A semantic footer landmark and a nav with an aria-label, with focus-visible rings on every link.
+      - Responsive behavior where the link row wraps and stays centered on mobile.
+      - Handle edge cases such as many links wrapping to multiple lines and an automatically computed copyright year.
+      - Keyboard navigable and accessible. Return the full TypeScript component.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean minimal footer in React + Tailwind with dark-mode support. Center a logo wordmark, a single row of subtle links with hover underlines, and a muted copyright line, separated by a thin top border. Use dark: variants throughout, smooth color transitions, and clear focus-visible states. Keep it semantic with a footer element and a nav landmark, and let the links wrap and stay centered on mobile.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a compact centered footer component in React and Tailwind with a logo, one row of links, and a copyright line. Use a semantic footer element and a nav landmark with keyboard-accessible focus states, and let the links wrap on mobile.
+---
+
+## What it is
+
+A compact, centered footer that stacks a logo, one horizontal row of links, and a copyright line. It is the lightest footer pattern, ideal for portfolios and small sites that do not need grouped link columns. The link row simply wraps and stays centered on narrow screens.
+
+## Build it
+
+```tsx
+const links = ["Home", "About", "Work", "Blog", "Contact"];
+
+export default function MinimalFooter() {
+  return (
+    <footer className="border-t border-gray-200 bg-white">
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 py-10 text-center">
+        <a href="#" className="text-lg font-bold text-gray-900">
+          Vitrine
+        </a>
+
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            {links.map((label) => (
+              <li key={label}>
+                <a
+                  href="#"
+                  className="text-sm font-medium text-gray-600 transition hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <p className="text-sm text-gray-500">
+          © {new Date().getFullYear()} Vitrine. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  );
+}
+```
+
+## Tips
+
+- Use `flex-wrap` with `gap-x` and `gap-y` so the link row collapses to multiple centered lines on mobile without manual breakpoints.
+- Keep one `nav` landmark with an `aria-label` so the single link row is still discoverable by assistive tech.
+- Center everything with `flex-col items-center text-center` so the layout reads the same at every width.
+- Maintain visible `focus-visible` rings even in a minimal design; sparse footers are easy to lose focus in.
+- Gotcha: do not hardcode the year in the copyright; `new Date().getFullYear()` keeps it current automatically.

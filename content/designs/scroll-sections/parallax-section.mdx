@@ -1,0 +1,125 @@
+---
+slug: parallax-section
+title: Parallax Section
+pillar: sections-blocks
+category: scroll-sections
+subcategory: parallax-section
+tags: [parallax, layers, usescroll, usetransform, depth]
+summary: Layered background elements move at different speeds on scroll to create depth behind centered text.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: parallax-section
+images:
+  cover: ""
+  gallery: []
+whatItIs: A hero-style section where several stacked background layers translate at different rates as the page scrolls, producing a sense of depth behind a centered headline. Each layer's offset is driven by scroll progress.
+whereToUse:
+  - Landing or hero sections that want atmosphere and depth
+  - Storytelling intros where the background sets a mood
+  - Feature or campaign headers that benefit from subtle motion
+whenNotToUse:
+  - Performance-critical or low-power contexts where layered motion costs too much
+  - Content-dense sections where moving backgrounds reduce text legibility
+related: [sticky-scroll-narrative, scroll-snap-sections]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind + framer-motion parallax section. Stack a few
+      absolutely positioned background layers and use useScroll + useTransform to
+      move each at a different y speed behind centered text. Disable the motion
+      under prefers-reduced-motion.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete parallax section in React + Tailwind with framer-motion.
+      Requirements:
+      - A relative h-screen section with centered headline text on top.
+      - 3 absolutely positioned background layers (far, mid, near).
+      - useScroll({ target: sectionRef, offset: ["start end","end start"] }) gives
+        scrollYProgress.
+      - useTransform maps progress to different y ranges per layer (far moves
+        least, near moves most).
+      - Realistic placeholder shapes/blobs for the layers and real headline copy.
+      - Under prefers-reduced-motion, freeze all layers and render a static scene.
+      - Self-contained, responsive, accessible. Tailwind only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a self-contained React + Tailwind parallax hero using framer-motion.
+      A relative full-height section holds centered text over several absolutely
+      positioned layers. Use useScroll with an offset and useTransform to give each
+      layer a different vertical translate speed so far layers move slowly and near
+      ones move fast. Keep text readable, make it responsive, and freeze every
+      layer when prefers-reduced-motion is set so it renders as a static scene.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind + framer-motion parallax section.
+      A relative h-screen section layers typed background elements over which
+      centered copy sits. useScroll({ target, offset }) -> scrollYProgress; map it
+      with useTransform to per-layer y values (speed factor in a typed Layer array).
+      Requirements: animate only transform with will-change, SSR safe, responsive
+      (clamp speeds on small screens), a11y (decorative layers aria-hidden, real
+      heading hierarchy, sufficient contrast), and a useReducedMotion branch that
+      sets all y offsets to 0 and removes motion. Handle the edge case of the
+      section being taller than the viewport. Tailwind + JSDoc.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a parallax hero section: centered headline over layered background
+      blobs that drift at different speeds as you scroll. Use framer-motion
+      useScroll + useTransform per layer. Tailwind with dark-mode support, soft
+      gradient blobs, large display heading. Responsive and reduced-motion safe so
+      it renders static when motion is reduced.
+  - tool: generic
+    variant: minimal
+    body: |
+      Stack absolutely positioned background layers and translate each at a
+      different speed based on scroll progress to create depth behind centered
+      text. Freeze the layers when prefers-reduced-motion is set.
+---
+
+## What it is
+
+A full-height hero whose stacked background layers translate vertically at different rates as the page scrolls, so far layers drift slowly and near layers move quickly — creating depth behind the centered headline. The per-layer offsets come from `useScroll` progress mapped through `useTransform`.
+
+## Build it
+
+```tsx
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+
+export function ParallaxSection() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+
+  const far = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-15%"]);
+  const mid = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-35%"]);
+  const near = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-60%"]);
+
+  return (
+    <section
+      ref={ref}
+      className="relative flex h-screen items-center justify-center overflow-hidden bg-slate-950"
+    >
+      <motion.div style={{ y: far }} aria-hidden className="absolute left-10 top-20 size-72 rounded-full bg-indigo-500/30 blur-3xl" />
+      <motion.div style={{ y: mid }} aria-hidden className="absolute right-16 top-40 size-80 rounded-full bg-fuchsia-500/30 blur-3xl" />
+      <motion.div style={{ y: near }} aria-hidden className="absolute bottom-10 left-1/3 size-64 rounded-full bg-emerald-500/30 blur-3xl" />
+
+      <div className="relative z-10 max-w-2xl px-6 text-center">
+        <h1 className="text-4xl font-bold text-white md:text-6xl">Built with depth in mind</h1>
+        <p className="mt-4 text-lg text-slate-300">Layers drift as you scroll to give the scene a sense of space.</p>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Keep parallax ranges small (a handful of percent) so layers stay within the section and text never collides with a drifting blob.
+- Mark decorative layers `aria-hidden` and ensure the headline keeps strong contrast against every layer position, not just the resting state.
+- Under `prefers-reduced-motion`, set all transform ranges to `0%` (or skip the motion values) so the scene renders completely static.
+- Gotcha: animate `transform`/`y` only and avoid `top`/`background-position` for the motion — and use `overflow-hidden` so offset layers don't leak scrollbars.

@@ -1,0 +1,96 @@
+---
+slug: particles-bg
+title: Particles
+pillar: visual-effects
+category: backgrounds
+subcategory: particles-bg
+tags: [background, particles, canvas, animation, ambient]
+summary: Many small dots drifting across a dark canvas, with optional constellation lines linking nearby points.
+difficulty: intermediate
+stack: [react, tailwind, canvas]
+preview: particles-bg
+images:
+  cover: ""
+  gallery: []
+whatItIs: A canvas of small points each given a slow random velocity, redrawn every frame; nearby points can be joined with faint lines to form a constellation web.
+whereToUse:
+  - Landing-page hero backdrops
+  - Auth and pricing pages
+  - SaaS marketing sections
+whenNotToUse:
+  - Behind long-form reading content
+  - On low-power devices where many points stall the frame
+related: [starfield, floating-orbs, animated-blobs]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas particle background — 80 small white dots, each with a tiny
+      random velocity, redrawn each requestAnimationFrame and wrapped at the edges.
+      Dark background, dots at low opacity.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full-bleed particle field as a hero backdrop. Use a canvas sized to
+      its container with devicePixelRatio scaling. Spawn ~100 points with slow drift
+      and wrap-around. When two points are within ~120px draw a faint connecting line
+      (constellation). Keep dots subtle so headline text stays readable on top.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable Particles React component. Props — count, color, maxSpeed,
+      linkDistance, linkColor. Manage one canvas with a ref, resize via
+      ResizeObserver, and run the animation loop in a useEffect that cancels its
+      rAF on unmount. Children render in an absolutely-positioned layer above.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Particles component in React + TypeScript. Pause the
+      rAF loop when offscreen using IntersectionObserver, and render a single static
+      frame (no loop) when prefers-reduced-motion is set. Note GPU/CPU cost grows
+      with count squared once constellation links are on — cap count and linkDistance.
+      Add a semi-opaque overlay so text contrast stays AA over the moving dots.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a Particles background for a dark hero — canvas-based drifting dots with
+      optional constellation lines. Make count and color configurable, fill the
+      parent, and place a centered headline plus CTA above it with good contrast.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animated canvas background of small drifting dots on a dark sky, with faint
+      lines connecting nearby dots.
+---
+
+## How it works
+
+Each particle is an object with `x`, `y`, and a small `vx`/`vy`. On every
+`requestAnimationFrame` the canvas is cleared, positions advance, and points that
+leave the edge wrap to the opposite side. For the constellation effect, an inner
+loop measures the distance between point pairs and strokes a line whose alpha
+fades with distance — so links appear only between close neighbours.
+
+## Build it
+
+```tsx
+const dots = Array.from({ length: 100 }, () => ({
+  x: Math.random() * w, y: Math.random() * h,
+  vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+}));
+function frame() {
+  ctx.clearRect(0, 0, w, h);
+  for (const d of dots) {
+    d.x = (d.x + d.vx + w) % w; d.y = (d.y + d.vy + h) % h;
+    ctx.fillStyle = "rgba(255,255,255,.5)";
+    ctx.fillRect(d.x, d.y, 2, 2);
+  }
+  requestAnimationFrame(frame);
+}
+```
+
+## Tips & gotchas
+
+- Constellation links are O(n²) — cap `count` and `linkDistance`, or skip linking on mobile.
+- Pause the loop with `IntersectionObserver` offscreen and bail to a static frame under `prefers-reduced-motion`.
+- Scale the canvas by `devicePixelRatio` so dots stay crisp on retina screens.

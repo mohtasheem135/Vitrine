@@ -1,0 +1,71 @@
+---
+slug: checkerboard
+title: Checkerboard
+pillar: visual-effects
+category: patterns-textures
+subcategory: checkerboard
+tags: [checkerboard, checker, pattern, conic, css]
+summary: A classic checkerboard built from a single conic-gradient tile repeated with background-size.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: checkerboard
+images: { cover: "", gallery: [] }
+whatItIs: A two-tone checker where one conic-gradient defines a four-quadrant tile and background-size repeats it into an alternating grid.
+whereToUse:
+  - Transparency backdrops behind images or swatches
+  - Retro or game-inspired hero sections
+  - Editor canvases that signal an empty layer
+whenNotToUse:
+  - Behind text where the alternating cells hurt legibility
+  - When a subtle dot or line texture feels less busy
+related: [stripes, grid-pattern, dot-pattern]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a CSS checkerboard background using a conic-gradient tile repeated with background-size.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a reusable checkerboard from a single conic-gradient that fills two opposite quadrants with one color and two with another, then tile it with background-size so cells alternate. Make the two colors and the cell size easy to adjust, and keep the contrast moderate if anything will sit on top.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Give me a reusable CSS checkerboard recipe. Use background-image conic-gradient(#e2e8f0 90deg, #ffffff 90deg 180deg, #e2e8f0 180deg 270deg, #ffffff 270deg) and tile with background-size 40px 40px so each tile shows the four-quadrant pattern and the grid alternates. Explain how the 90deg quadrant stops form the checker and how background-size sets square size.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production checkerboard themed with CSS variables. Expose --check-a, --check-b, and --check-size, build the four-quadrant conic-gradient from them and tile via background-size of var(--check-size). Add a mask vignette so the pattern fades at edges, and verify the two tones keep enough contrast difference low so layered content stays legible across themes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Create a React panel with a Tailwind checkerboard background. Use an arbitrary bg-[conic-gradient(...)] four-quadrant tile with bg-[size:40px_40px], placed behind slotted children. Keep tones gentle for contrast over content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a checkerboard from a conic-gradient tile repeated with background-size.
+---
+
+## How it works
+
+A `conic-gradient` sweeps color around a center point. Splitting the sweep into four 90deg quadrants and alternating two colors yields a tile that is light, dark, light, dark around the circle, which visually reads as a 2x2 checker square. `background-size` then repeats that single tile, and because adjacent tiles share the alternation, a seamless checkerboard forms.
+
+## Build it
+
+```css
+.checker {
+  background-image: conic-gradient(
+    #e2e8f0 90deg,
+    #ffffff 90deg 180deg,
+    #e2e8f0 180deg 270deg,
+    #ffffff 270deg
+  );
+  background-size: 40px 40px;
+}
+```
+
+## Tips & gotchas
+
+- Each `background-size` tile equals a 2x2 block, so the visible square is half the tile dimension, halve the value for smaller checks.
+- Keep the two colors close in value when content sits on top; high contrast checks are best as standalone decoration.
+- A single conic-gradient tiles for free, so add a mask vignette rather than more layers for edge polish.

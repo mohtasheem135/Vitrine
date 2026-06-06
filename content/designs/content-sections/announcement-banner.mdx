@@ -1,0 +1,119 @@
+---
+slug: announcement-banner
+title: Announcement Banner
+pillar: sections-blocks
+category: content-sections
+subcategory: announcement-banner
+tags: [banner, announcement, dismissible, notice, top-bar, link]
+summary: A dismissible top-of-page banner carrying a short message and a link above the header.
+difficulty: beginner
+stack: [react, tailwind]
+preview: announcement-banner
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed strip that sits at the very top of the page above the header, showing a short message with an optional link and a dismiss button. It surfaces timely news such as a launch, sale, or notice without interrupting the main layout.
+whereToUse:
+  - At the top of a site to promote a launch, sale, or event
+  - To surface a temporary notice like maintenance or shipping delays
+  - Above the header to drive clicks to a single high-priority link
+whenNotToUse:
+  - When the message is critical and must not be dismissable or missed
+  - When the page already has several banners competing for attention
+related: [blog-listing, team-grid, contact-section]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind announcement banner. Render a full-width
+      top strip with a short message, a link, and a dismiss button that hides the
+      banner on click. Use semantic markup and keep it accessible.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete dismissible announcement banner in React and Tailwind.
+      Render a full-width accent strip above the header with a short message, an
+      inline link, and a close button on the right that hides the banner via
+      local state. Center the content, keep it readable on mobile, give the close
+      button an aria-label, and ensure the link and button both have visible
+      focus rings. Use realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained dismissible announcement banner as a React
+      component styled with Tailwind. Show a top strip with a message, a link,
+      and a close button that removes the banner using state. Make it responsive
+      and readable on small screens. Use a labelled close button, an aria-live
+      region consideration, and ensure both the link and the dismiss control are
+      keyboard accessible with focus states.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React announcement banner using
+      Tailwind. Accept typed props for the message, link label, and href, with a
+      dismissible state stored locally. Render a semantic region with an
+      accessible close button labelled with aria-label, dark-mode classes,
+      responsive text sizing, and focus-visible rings. Handle the edge case of a
+      missing link by hiding it, and ensure dismissing returns focus to a sane
+      place. Ensure AA contrast on the accent background.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek announcement banner: a slim gradient top strip with centered
+      white text, a bright inline link with an arrow, and a subtle close icon on
+      the right that fades on hover. Sits above the header, responsive, dark-mode
+      friendly, dismissible. Tailwind only with a lucide-react close icon.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive dismissible announcement banner that sits above the
+      header with a message, a link, and a close button, semantic and
+      accessible. React + Tailwind.
+---
+
+## What it is
+
+An announcement banner is a slim strip pinned above the header that carries one timely message and usually a single link. A dismiss button lets visitors clear it once they have seen it, after which the rest of the page slides up into place. It is the lightest-weight way to broadcast news without rebuilding the layout.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+import { X } from "lucide-react";
+
+export function AnnouncementBanner() {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
+
+  return (
+    <section
+      aria-label="Site announcement"
+      className="relative bg-indigo-600 px-4 py-2.5 text-center text-sm text-white dark:bg-indigo-500"
+    >
+      <p className="mx-auto max-w-3xl pr-8">
+        New feature just shipped —{" "}
+        <a
+          href="#"
+          className="font-semibold underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-600"
+        >
+          see what&rsquo;s new &rarr;
+        </a>
+      </p>
+      <button
+        type="button"
+        onClick={() => setOpen(false)}
+        aria-label="Dismiss announcement"
+        className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-white/80 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Give the close button a clear `aria-label` like "Dismiss announcement" since the icon alone has no readable name.
+- Keep the message short and ensure the accent background clears WCAG AA against the text color, including the underlined link.
+- Gotcha: reserve room for the close button with padding on the message (`pr-8`) so long text never slides underneath the icon on narrow screens.

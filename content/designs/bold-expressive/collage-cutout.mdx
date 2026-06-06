@@ -1,0 +1,152 @@
+---
+slug: collage-cutout
+title: "Collage / Cut-out"
+pillar: design-styles
+category: bold-expressive
+subcategory: collage-cutout
+tags: [collage, cutout, mixed-media, torn-paper, tape]
+summary: A handmade scrapbook aesthetic of torn paper, rotated scraps, mixed media, and tape holding layered pieces together.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: collage-cutout
+images: { cover: "", gallery: [] }
+whatItIs: A mixed-media style that layers torn and rotated paper scraps, photos, and tape to feel tactile and handmade.
+whereToUse:
+  - Creative agency and zine-style portfolios
+  - Music, arts, and culture event pages
+  - Playful brand storytelling sections
+whenNotToUse:
+  - Formal corporate or enterprise interfaces
+  - Highly structured data and form-heavy flows
+related: [risograph, hand-drawn-sketch, grunge]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a collage-style card: a torn-edge paper scrap on #f7f1e3 rotated a
+      couple degrees, a strip of semi-transparent tape #ffffff99 across one corner,
+      and a typewriter-style title in ink #1f1b16. Keep the title scrap level and
+      readable; add a layered drop shadow.
+  - tool: claude
+    variant: detailed
+    body: |
+      Design a full collage / cut-out hero section.
+      Layout: layered torn-paper scraps at slight rotations, overlapping, with the
+      main headline scrap kept upright and readable on top.
+      Colors: paper #f7f1e3, kraft brown #c8a87a, ink #1f1b16, with pops from photo
+      scraps; tape #ffffff99.
+      Type: mixed — typewriter, handwritten, and cut-out ransom-note letters.
+      Motifs: torn edges (clip-path/mask), washi tape strips over corners, polaroids,
+      ruled paper, doodles, layered drop shadows.
+      CTA: a hand-cut paper button scrap with a slight rotation and a tape accent.
+      Rules: tactile and handmade, but keep the core message level and high-contrast.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a reusable collage card/panel component.
+      Props: title, body, rotation, tapeCorner (tl | tr | bl | br), media (image | ruled | none).
+      Color tokens: paper #f7f1e3, kraft #c8a87a, ink #1f1b16, tape #ffffff99.
+      Surface: torn-edge scrap (clip-path or mask) with a layered drop shadow and a
+      small per-item rotation; a semi-transparent tape strip pinned to the chosen
+      corner.
+      Type: typewriter/handwritten title in ink; keep body text on a level,
+      high-contrast scrap.
+      Provide real alt text when media is an image scrap.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production collage design-token system (React + Tailwind).
+      Color tokens: --paper #f7f1e3, --kraft #c8a87a, --ink #1f1b16, --tape #ffffff99.
+      Type scale: typewriter/mono for headings, hand or serif for body; h1 2.5rem,
+      body 1rem; allow small per-item rotations via a utility.
+      Spacing: 8px base; intentional overlap offsets for layering.
+      Radius: mostly 0 with torn-edge clip-path masks; polaroids get a thick white
+      frame.
+      Elevation: layered drop shadows (stacked, soft) to sell paper depth.
+      Component recipes: torn scrap, tape strip, polaroid frame, ruled-paper panel,
+      cut-out button.
+      Accessibility: descriptive alt text on image scraps, keep key text level and
+      at AA contrast, sensible DOM order despite visual overlap, focus-visible
+      outlines, disable wobble under prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a React + Tailwind buttons and inputs gallery in a collage cut-out style.
+      Buttons: hand-cut paper scraps on #f7f1e3 with torn clip-path edges, slight
+      rotations, layered shadows, and a tape #ffffff99 strip; labels in typewriter
+      mono ink #1f1b16. Include default, hover (lifts and straightens), and disabled
+      states.
+      Inputs: text field and checkbox styled as ruled-paper scraps with kraft
+      #c8a87a borders and a tape corner; focus straightens the scrap and darkens the
+      border. Keep input labels level and readable.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this codebase, restyle the existing pricing section to a collage cut-out
+      aesthetic. Edit the pricing component and reuse our Tailwind tokens (add paper
+      #f7f1e3, kraft #c8a87a, ink #1f1b16, tape #ffffff99 if missing). Render each
+      plan as a torn-paper scrap rotated a couple degrees with a tape strip and
+      layered shadow; mark the featured plan with a "best" sticker scrap. Keep
+      price and CTA text level and readable, and keep the grid responsive — scraps
+      stack vertically on mobile.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Build a login screen in a collage cut-out style.
+      Full screen: paper #f7f1e3 background with scattered torn scraps, polaroids,
+      and washi tape; a central upright scrap holds the form.
+      Form: typewriter title, email and password fields as ruled-paper scraps with
+      kraft #c8a87a borders, and a hand-cut paper "Sign in" primary button with a
+      tape accent.
+      Add social login (Google, GitHub) as small taped sticker scraps. Tactile and
+      handmade, but keep the form scrap level and high-contrast.
+  - tool: generic
+    variant: minimal
+    body: >
+      Use a collage / cut-out look: warm paper #f7f1e3 and kraft #c8a87a neutrals with ink #1f1b16, built from layered torn-edge scraps rotated a few degrees and held by semi-transparent tape #ffffff99. Mix typewriter, handwritten, and ransom-note type, add polaroids and ruled paper with layered drop shadows, and keep the key message scrap level and readable.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix collage with the twist "physics of paper" — tasteful micro-interactions.
+      Keep paper #f7f1e3, kraft #c8a87a, ink #1f1b16, tape #ffffff99, torn edges, and
+      slight rotations, but on hover let a scrap lift, cast a deeper shadow, and gently
+      straighten as if peeled; tape corners stay pinned. On load, scraps drop into
+      place with a soft settle. All motion is subtle and fully disabled under
+      prefers-reduced-motion.
+---
+
+## Origins & feel
+
+Collage draws from Dada, punk zines, and scrapbooking, assembling found fragments into something new. The mood is tactile, spontaneous, and human, you can almost feel the paper and tape. It celebrates imperfection and handmade craft.
+
+## Signature traits
+
+- **Color:** Warm paper neutrals, kraft browns, and pops from photo scraps.
+- **Type:** Mixed, typewriter, handwritten, and cut-out ransom-note letters.
+- **Shape-shadow-texture:** Torn edges, layered drop shadows, tape strips, paper grain.
+- **Motifs:** Rotated scraps, polaroids, ruled paper, washi tape, doodles.
+
+## How to build it
+
+```tsx
+<section className="relative min-h-[60vh] bg-[#f7f1e3] p-12">
+  <div className="relative inline-block -rotate-2 bg-white p-6 shadow-xl">
+    <div className="absolute -left-3 -top-3 h-6 w-20 rotate-12 bg-[#ffffff99] shadow" />
+    <h1 className="font-mono text-4xl text-[#1f1b16]">Field Notes</h1>
+  </div>
+  <img src="/scrap.jpg" alt="Pasted photo scrap" className="absolute right-16 top-24 w-40 rotate-6 border-4 border-white shadow-lg" />
+</section>
+```
+
+## Where it shines & pitfalls
+
+- **Shines** for expressive, story-driven brands wanting a warm handmade voice.
+- **Pitfall:** Random rotation can hurt scannability, so keep core content on a level scrap.
+- **Accessibility:** Rotated and overlapping pieces complicate reading order and focus order. Give image scraps real alt text, keep key text level at AA contrast, set a sensible DOM order, and disable wobble under prefers-reduced-motion.
+
+## Applying it across surfaces
+
+- **Hero:** Layered torn-paper scraps, polaroids, and washi tape overlap at slight angles, with the headline scrap kept upright and high-contrast on top.
+- **Cards:** Each card is a torn-edge scrap with a tape corner, layered drop shadow, and a small rotation, body text kept level.
+- **Buttons & inputs:** Hand-cut paper button scraps with tape strips; inputs become ruled-paper scraps with kraft borders that straighten on focus.
+- **Pricing / Auth:** Plans and forms render as taped scraps with a "best" sticker or hand-cut primary button, while price and field text stay level and readable.

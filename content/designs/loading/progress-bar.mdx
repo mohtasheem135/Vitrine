@@ -1,0 +1,95 @@
+---
+slug: progress-bar
+title: Progress Bar
+pillar: motion-animation
+category: loading
+subcategory: progress-bar
+tags: [progress, determinate, bar, width, accessibility]
+summary: A determinate horizontal bar whose fill width maps to a known completion percentage, transitioned smoothly as it advances.
+difficulty: beginner
+stack: [react, tailwind]
+preview: progress-bar
+images: { cover: "", gallery: [] }
+whatItIs: A track with a colored fill whose width is bound to a numeric percentage, animating between values so users see measurable progress toward completion.
+whereToUse:
+  - File uploads and downloads where bytes transferred is known
+  - Multi-step flows showing how far through the sequence the user is
+  - Long imports or exports reporting server-side completion percent
+whenNotToUse:
+  - When duration is unknown — use an indeterminate bar or spinner
+  - For instantaneous actions where no meaningful percentage exists
+related: [indeterminate-bar, circular-progress, number-counter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a determinate progress bar: a rounded track with an inner fill whose width is
+      `${value}%`, transitioning width over 300ms. Add role=progressbar with aria-valuenow,
+      aria-valuemin=0, aria-valuemax=100.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a React + Tailwind ProgressBar.
+      - Props: value (0–100), label.
+      - Outer track: full width, rounded-full, muted background, overflow-hidden.
+      - Inner fill: accent background, height matches track, style width set to `${clamp(value)}%`.
+      - Animate with transition-[width] duration-300 ease-out so jumps glide.
+      - Accessibility: outer element role=progressbar with aria-valuenow={value}, aria-valuemin=0,
+        aria-valuemax=100, and aria-label from the label prop.
+      - Under prefers-reduced-motion, drop the width transition (snap instantly).
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a determinate progress bar in React + Tailwind. A rounded track contains a
+      fill div whose inline `width` equals the clamped percentage; transition the width for
+      smooth advancement. Wire up role=progressbar with aria-valuenow/min/max and an
+      accessible name. When value reaches 100, optionally announce completion via aria-live.
+      Disable the width transition under prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      Production determinate progress bar. Bind fill width to a clamped 0–100 value,
+      transition width 300ms ease-out (animating width is acceptable here for a single
+      element). Full ARIA: role=progressbar, aria-valuenow/min/max, aria-label. Add a
+      prefers-reduced-motion path that snaps instead of animating, and avoid showing the
+      bar for loads under 200ms.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a ProgressBar (React + Tailwind): rounded-full track, overflow-hidden, with
+      an accent fill whose width is `${value}%` and a width transition. Props: value, label.
+      Add role=progressbar with aria-valuenow/valuemin/valuemax and a reduced-motion variant
+      that snaps.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a determinate progress bar where the fill width equals a percentage value and
+      animates smoothly between updates. Include role=progressbar with aria-valuenow,
+      aria-valuemin, aria-valuemax.
+---
+
+## How it works
+
+A fixed-width track holds an inner fill element. The fill's `width` is set inline to the current percentage (`width: 62%`), and a CSS `transition` on `width` makes each update glide rather than snap, reading as steady forward motion. Because the value is known, this is a *determinate* indicator — semantically a `progressbar` with `aria-valuenow` reflecting the live percentage. Clamp the incoming value to `0–100` so out-of-range data can't overflow the track.
+
+## Build it
+
+```tsx
+function ProgressBar({ value = 0, label = "Loading" }) {
+  const pct = Math.min(100, Math.max(0, value));
+  return (
+    <div role="progressbar" aria-label={label}
+      aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}
+      className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+      <div className="h-full rounded-full bg-indigo-500 transition-[width] duration-300 ease-out"
+        style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `@media (prefers-reduced-motion: reduce)` drop the width transition so the fill snaps to value instantly.
+- Use `role="progressbar"` with `aria-valuenow/valuemin/valuemax` and an accessible name; announce completion with `aria-live` if relevant.
+- Don't flash the bar for sub-200ms work — only mount it once a load is genuinely slow.

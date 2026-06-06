@@ -1,0 +1,143 @@
+---
+slug: japandi
+title: "Japandi"
+pillar: design-styles
+category: minimal-functional
+subcategory: japandi
+tags: [wabi-sabi, nordic, muted, earthy, serene]
+summary: Japandi fuses Japanese wabi-sabi restraint with Scandinavian warmth for a serene earthy minimalism.
+difficulty: intermediate
+stack: [css, tailwind]
+whatItIs: A hybrid minimal aesthetic combining Japanese imperfection and craft with Nordic comfort and light.
+whereToUse:
+  - Premium lifestyle, interiors, and tea or ceramics brands
+  - Meditative wellness and mindfulness products
+  - Slow-design portfolios valuing tactility and calm
+whenNotToUse:
+  - Fast-paced transactional or promotional interfaces
+  - Bright youthful brands needing high saturation and energy
+related: [scandinavian, wabi-sabi, organic-earthy]
+preview: japandi
+images:
+  cover: ""
+  gallery: []
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Sketch a Japandi card in Tailwind. Oatmeal #EFE9DF surface with a clay
+      #C9B8A3 accent and charcoal #2E2B27 text, a refined serif title, generous
+      negative space, and a single thin organic divider. Serene and tactile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a full Japandi hero section in React and Tailwind.
+      - Palette oatmeal #EFE9DF, clay #C9B8A3, charcoal #2E2B27, stone #8A8175
+      - A quiet serif headline paired with a calm low-contrast sans body
+      - Lots of asymmetric whitespace with one off-center focal point
+      - A single hand-drawn-style organic divider, subtle paper or linen grain
+      - A muted ghost CTA with a thin charcoal border, no glossy shadows
+      - Matte, grounded, quietly luxurious
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a reusable Japandi panel component in React and Tailwind.
+      - Props for title, body, accent, and an optional organic divider
+      - Quiet serif display title with a calm sans body
+      - Tokens oatmeal #EFE9DF, clay #C9B8A3, charcoal #2E2B27, stone #8A8175
+      - Flat matte surfaces, a thin clay rule, no glossy or colored shadows
+      - 16 to 20px radius, asymmetric padding, a single off-center emphasis
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production Japandi design-token system in React and Tailwind.
+      Colors oatmeal #EFE9DF, clay #C9B8A3, charcoal #2E2B27, stone #8A8175,
+      border clay at low opacity. Type scale pairs a serif display 28 / 40 / 52px
+      with a calm sans body 16px at 1.7. Spacing on an 8px grid favoring
+      asymmetry, radius 12 / 20px, elevation kept matte with thin rules instead
+      of drop shadows. Recipes for hero, panel, and ghost-CTA. A11y: 4.5:1
+      contrast with charcoal text since clay and stone run low-contrast, visible
+      focus rings, and disable any subtle fade under prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      v0, generate a Japandi buttons and inputs gallery in React and Tailwind.
+      Show a charcoal #2E2B27 ghost button with a thin border, a soft clay
+      #C9B8A3 filled secondary, and a quiet text link, all with 12px radius and
+      calm hover. Show text inputs and a textarea on oatmeal #EFE9DF with thin
+      clay borders, charcoal labels, stone #8A8175 placeholders, and a gentle
+      focus ring. Serene, matte, tactile, no glossy effects.
+  - tool: cursor
+    variant: detailed
+    body: |
+      In this existing codebase, restyle the pricing section into a Japandi look.
+      Keep current tiers and billing logic; change only presentation. Lay plans
+      out with asymmetric whitespace on oatmeal #EFE9DF cards, charcoal #2E2B27
+      headings in a quiet serif, stone #8A8175 feature text, and thin clay
+      #C9B8A3 dividers. Use muted ghost CTAs with charcoal borders and keep the
+      featured tier matte rather than shadowed.
+  - tool: lovable
+    variant: detailed
+    body: |
+      Lovable, build a login screen in the Japandi style. Center a matte card on
+      oatmeal #EFE9DF with generous negative space, a quiet serif welcome title
+      in charcoal #2E2B27, and a calm sans for labels. Email and password inputs
+      with thin clay #C9B8A3 borders, stone #8A8175 placeholders, and a single
+      organic divider. A muted ghost sign-in button with a thin charcoal border,
+      serene and uncluttered.
+  - tool: generic
+    variant: minimal
+    body: >
+      Design a Japandi interface fusing wabi-sabi restraint with Nordic warmth. Oatmeal #EFE9DF and clay #C9B8A3 with charcoal #2E2B27 text, a quiet serif headline, calm sans body, asymmetric whitespace, a thin organic divider, and flat matte surfaces.
+  - tool: claude
+    variant: remix
+    body: |
+      Remix Japandi with a tea-ceremony dusk twist. Keep the serif and sans
+      pairing and asymmetric calm, but warm the base toward dusk with deep clay
+      #5A4A3A panels, oatmeal #EFE9DF text, a muted matcha #7C8B6F accent, and a
+      single ink-brush divider. Tactile, contemplative, still matte and grounded.
+---
+
+## Origins & feel
+Japandi is a contemporary fusion of Japanese wabi-sabi and Scandinavian functionalism that gained popularity in interiors during the 2010s. It marries the Japanese embrace of imperfection and natural craft with Nordic light and comfort. The mood is serene, grounded, and quietly luxurious.
+
+## Signature traits
+- Color: warm earthy neutrals like oatmeal and clay with a deep charcoal anchor.
+- Type: a refined serif for headings paired with a calm, low-contrast sans.
+- Shape / shadow / texture: matte surfaces, subtle paper or linen grain, organic hand-drawn rules.
+- Motifs: asymmetric whitespace, a single off-center focal point, and tactile restraint.
+
+## How to build it
+```tsx
+export function JapandiHero() {
+  return (
+    <section className="bg-[#EFE9DF] text-[#2E2B27]">
+      <div className="mx-auto max-w-4xl px-6 py-28">
+        <div className="md:ml-12 md:max-w-xl">
+          <h1 className="font-serif text-5xl leading-tight">
+            Beauty in the imperfect.
+          </h1>
+          <span className="my-6 block h-px w-24 bg-[#C9B8A3]" />
+          <p className="text-[#8A8175]">
+            Crafted slowly, meant to be lived with.
+          </p>
+          <button className="mt-8 border border-[#2E2B27] px-7 py-3 text-sm tracking-wide">
+            View the collection
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Where it shines & pitfalls
+- Excellent for premium lifestyle and mindful brands valuing calm and craft.
+- Risk: the muted palette can feel flat or lifeless without texture and deliberate asymmetry.
+- Accessibility: clay and stone tones are easily too low-contrast, so pair body and CTA text with charcoal to stay at 4.5:1.
+
+## Applying it across surfaces
+- **Hero:** A quiet serif headline off-center on oatmeal with one organic divider, generous whitespace, and a muted ghost CTA.
+- **Cards:** Matte oatmeal panels with thin clay rules, serif titles, and asymmetric padding rather than colored shadows.
+- **Buttons & inputs:** Charcoal-bordered ghost buttons and softly bordered clay inputs with stone placeholders and gentle focus.
+- **Pricing / Auth:** Lay tiers and auth fields with calm asymmetric spacing, charcoal serif headings, and a single organic divider, kept flat and matte.

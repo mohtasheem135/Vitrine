@@ -1,0 +1,128 @@
+---
+slug: product-hero
+title: Product Hero
+pillar: sections-blocks
+category: heroes
+subcategory: product-hero
+tags: [hero, product, screenshot, saas, badges]
+summary: A centered hero featuring a product screenshot with small floating UI cards and badges arranged around it.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: product-hero
+images:
+  cover: ""
+  gallery: []
+whatItIs: A centered marketing hero that pairs a headline and CTA with a large product screenshot, decorated by small floating UI cards or badges that hint at features. It shows the product in action above the fold.
+whereToUse:
+  - SaaS and dashboard product landing pages
+  - Launch pages that want to show the actual interface
+  - Pages where social proof or feature badges add credibility
+whenNotToUse:
+  - When you have no real or convincing product visual to show
+  - When the message should stay purely text-focused and minimal
+related: [minimal-hero, centered-hero]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a complete, responsive, accessible product hero section in React and Tailwind. Center a headline, subcopy, and CTA, then show a product screenshot below with two or three small floating UI cards or badges around it. Use semantic HTML and realistic placeholder content. Stack on mobile.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete product hero section as one self-contained React + Tailwind component.
+
+      Requirements:
+      - Centered headline, supporting subcopy, and a primary plus secondary CTA.
+      - A large product screenshot (use a placeholder image or a mocked browser frame) centered below the copy.
+      - Two or three small floating UI cards/badges absolutely positioned around the screenshot (e.g. a stat pill, a notification card).
+      - Semantic HTML with a section and h1; decorative floating elements marked aria-hidden.
+      - Fully responsive: floating cards hide or reflow on small screens, screenshot scales, content stacks.
+      - Visible focus states and good contrast. Realistic placeholder copy.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Generate a complete, composed product hero SECTION in React with Tailwind CSS.
+
+      It should center a bold headline, a short paragraph of subcopy, and a primary CTA, then display a product screenshot inside a subtle browser-style frame. Around the screenshot, place two or three small floating cards or badges that suggest features, positioned absolutely on larger screens. Make the whole thing responsive so floating decorations gracefully hide on mobile while the screenshot remains crisp and centered. Use semantic HTML, mark purely decorative pieces as aria-hidden, keep CTAs keyboard accessible, and include realistic placeholder text.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready product hero section as a single TypeScript React component with Tailwind.
+
+      - Typed props for headline, subcopy, CTA labels, and screenshot src/alt, with defaults so it renders standalone.
+      - Structure: section > centered copy block (h1, p, CTAs) > relative wrapper holding the screenshot and absolutely positioned floating badge cards.
+      - Responsive: floating cards are hidden below the md breakpoint, the screenshot uses an aspect ratio and scales, copy stays centered.
+      - Accessibility: meaningful alt text on the screenshot, aria-hidden on decorative floating cards, focus-visible rings on CTAs, reduced-motion safe if any subtle animation is added.
+      - Edge cases: long headlines wrap, missing secondary CTA omitted cleanly, broken image falls back to the frame background.
+      - Realistic placeholder content. Only React and Tailwind.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished SaaS product hero in React + Tailwind. Centered headline, subcopy, and dual CTAs, with a hero product screenshot inside a soft glassy browser frame. Scatter two or three small floating UI cards around it — a stats pill, a notification toast, a rating badge — with gentle shadows and rounded corners. Add full dark-mode support via dark: variants for background, frame, cards, and text. Use a subtle gradient backdrop, keep it responsive, and hide the floating cards on small screens. Realistic placeholder content.
+  - tool: generic
+    variant: minimal
+    body: |
+      Create a responsive, accessible product hero section in React and Tailwind with a centered headline, subcopy, and CTA, plus a product screenshot surrounded by two or three small floating UI cards. Semantic HTML, decorative cards aria-hidden, stacks on mobile, realistic placeholder content.
+---
+
+## What it is
+
+The Product Hero centers a concise headline and CTA above or beside a real product screenshot, then dresses the screenshot with small floating UI cards that tease key features. It communicates value and shows the actual interface at the same time. The floating accents add depth and credibility without cluttering the core message.
+
+## Build it
+
+```tsx
+import { Bell, Star, TrendingUp } from "lucide-react";
+
+export default function ProductHero() {
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-b from-white to-neutral-50 dark:from-neutral-950 dark:to-neutral-900">
+      <div className="mx-auto max-w-5xl px-6 pt-20 pb-28 text-center">
+        <h1 className="text-balance text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl dark:text-white">
+          Your whole pipeline, one clear view.
+        </h1>
+        <p className="mx-auto mt-5 max-w-2xl text-pretty text-lg text-neutral-600 dark:text-neutral-400">
+          Track deals, automate busywork, and ship updates your team actually reads.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a href="#start" className="rounded-full bg-neutral-900 px-6 py-3 text-sm font-semibold text-white hover:bg-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 dark:bg-white dark:text-neutral-900 dark:focus-visible:ring-white dark:focus-visible:ring-offset-neutral-950">
+            Start free trial
+          </a>
+          <a href="#demo" className="rounded-full border border-neutral-300 px-6 py-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800">
+            Watch demo
+          </a>
+        </div>
+
+        <div className="relative mx-auto mt-16 max-w-3xl">
+          <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="flex gap-1.5 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800" aria-hidden="true">
+              <span className="h-3 w-3 rounded-full bg-red-400" />
+              <span className="h-3 w-3 rounded-full bg-yellow-400" />
+              <span className="h-3 w-3 rounded-full bg-green-400" />
+            </div>
+            <img src="/placeholder-dashboard.png" alt="Product dashboard showing the deal pipeline" className="aspect-[16/10] w-full object-cover" />
+          </div>
+
+          <div aria-hidden="true" className="absolute -left-6 top-12 hidden items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm font-medium shadow-lg md:flex dark:border-neutral-800 dark:bg-neutral-900 dark:text-white">
+            <TrendingUp className="h-4 w-4 text-green-500" /> +28% this week
+          </div>
+          <div aria-hidden="true" className="absolute -right-8 top-24 hidden items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm font-medium shadow-lg md:flex dark:border-neutral-800 dark:bg-neutral-900 dark:text-white">
+            <Bell className="h-4 w-4 text-blue-500" /> New deal closed
+          </div>
+          <div aria-hidden="true" className="absolute -bottom-5 left-16 hidden items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm font-medium shadow-lg md:flex dark:border-neutral-800 dark:bg-neutral-900 dark:text-white">
+            <Star className="h-4 w-4 text-amber-500" /> 4.9 average rating
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Mark the floating cards and the browser dots `aria-hidden="true"` since they are decorative; let the screenshot's `alt` carry the real meaning.
+- Hide floating cards below `md` with `hidden md:flex` so they never overlap the screenshot or copy on small screens.
+- Use an `aspect-[16/10]` on the image so the frame keeps its shape before the asset loads and avoids layout shift.
+- Keep the secondary CTA visually lighter than the primary so the hierarchy stays clear.
+- Gotcha: absolutely positioned cards can spill outside the viewport and cause horizontal scroll; set `overflow-hidden` on the section to clip them safely.

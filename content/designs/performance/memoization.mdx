@@ -1,0 +1,163 @@
+---
+slug: memoization
+title: Memoization
+pillar: frontend-architecture
+category: performance
+subcategory: memoization
+tags: [performance, memoization, react, hooks, react-compiler]
+summary: Caching the result of expensive work or skipping re-renders when inputs are unchanged so React does not redo work it already did.
+difficulty: advanced
+stack: [react, typescript]
+preview: memoization
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of React tools React.memo, useMemo, and useCallback that cache a component's render or a computed value and reuse it when the relevant inputs have not changed, avoiding redundant work.
+whereToUse:
+  - A pure child component that re-renders often with the same props
+  - An expensive calculation derived from props or state on every render
+  - A callback passed to a memoized child so its reference stays stable
+whenNotToUse:
+  - Cheap computations where the comparison costs more than recomputing
+  - When the React Compiler already memoizes your components automatically
+related: [avoiding-rerenders, web-vitals, list-virtualization]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain React.memo, useMemo, and useCallback in TypeScript and when each one
+      actually helps.
+  - tool: claude
+    variant: detailed
+    body: |
+      Explain memoization in React 19 plus TypeScript. Cover React.memo for components,
+      useMemo for values, and useCallback for stable function references, with a
+      before and after example. Explain reference equality, when memoization backfires,
+      and how the React Compiler changes the need for manual memo. Stress profiling
+      before adding any of them.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a filtered list in React plus TypeScript where an expensive filter runs
+      on every keystroke. Show the unmemoized version, profile it, then add useMemo for
+      the filtered array and React.memo for the row component with a stable useCallback
+      handler. Explain each reference-equality decision.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a production guide for memoization in React plus TypeScript. Cover the
+      React DevTools Profiler workflow, custom comparison functions for React.memo,
+      pitfalls with unstable object and array props, and how the React Compiler reduces
+      manual memo. Always measure with the Profiler before optimizing.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Review my repo for misused useMemo and useCallback that wrap cheap work or have
+      wrong dependency arrays. Remove the ones that do not help, fix the genuinely
+      expensive ones, and explain whether the React Compiler would make them
+      unnecessary.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show when to use memoization to skip re-renders and recomputation in a component,
+      and when it is wasted effort.
+---
+
+## What it is
+
+Memoization in React means caching the output of work so it can be reused when the
+inputs have not changed. Three tools cover it: `React.memo` skips re-rendering a
+component when its props are referentially equal, `useMemo` caches a computed value
+between renders, and `useCallback` caches a function reference so it stays stable.
+All three trade a small comparison cost for the chance to avoid larger redundant
+work.
+
+## The analogy
+
+Memoization is a chef writing the answer on a sticky note. The first time someone
+asks for the soup of the day, the chef checks the menu and replies; the answer goes
+on a note stuck to the pass. Every later request gets the note instantly — until
+the menu changes, when the note is torn down and rewritten. The sticky note only
+pays off if reading it is cheaper than re-checking the menu. For trivial questions,
+the note is just clutter.
+
+## Why it matters
+
+The guiding principle is **do it once**: compute or render a result a single time
+and reuse it while its inputs hold. But memoization is not free — every cache has a
+comparison and storage cost — so **measure before optimizing** is non-negotiable
+here. The user-facing payoff is smoother interactions and a lower INP, because the
+main thread spends less time re-running work that produces an identical result.
+**The main thread is sacred**: cutting wasted renders frees it for input handling.
+
+## How it works
+
+Before — an expensive filter recomputes on every render, even unrelated ones:
+
+```tsx
+function ProductList({ products, query }: Props) {
+  const visible = products.filter((p) =>
+    p.name.toLowerCase().includes(query.toLowerCase())
+  );
+  return <ul>{visible.map((p) => <Row key={p.id} product={p} />)}</ul>;
+}
+```
+
+After — `useMemo` caches the filter, `useCallback` stabilizes the handler, and the
+row is wrapped in `React.memo`:
+
+```tsx
+const Row = memo(function Row({ product, onPick }: RowProps) {
+  return <li onClick={() => onPick(product.id)}>{product.name}</li>;
+});
+
+function ProductList({ products, query, onPick }: Props) {
+  const visible = useMemo(
+    () =>
+      products.filter((p) =>
+        p.name.toLowerCase().includes(query.toLowerCase())
+      ),
+    [products, query]
+  );
+  const handlePick = useCallback(onPick, [onPick]);
+  return (
+    <ul>
+      {visible.map((p) => (
+        <Row key={p.id} product={p} onPick={handlePick} />
+      ))}
+    </ul>
+  );
+}
+```
+
+A note on React 19: the **React Compiler** auto-memoizes components and values at
+build time. When it is enabled, most manual `useMemo` and `useCallback` calls
+become unnecessary — you write plain code and the compiler inserts the equivalent
+caching. Manual memo remains useful only at edges the compiler cannot prove safe.
+
+## Real-world examples
+
+`React.memo` shines on row components inside large lists, often combined with
+virtualization. `useMemo` is the standard guard around derived data — a sorted or
+grouped array recomputed from props. `useCallback` keeps event handlers stable so
+they do not break a memoized child. The React DevTools **Profiler** is how teams
+confirm a component actually re-rendered too often before reaching for any of these.
+
+## When to reach for it (and when not)
+
+Reach for memoization after the Profiler shows a real, repeated cost — an expensive
+computation or a frequently re-rendering subtree with stable inputs. Do not sprinkle
+it preemptively: wrapping cheap arithmetic in `useMemo` adds dependency-array
+overhead and bugs without measurable benefit. If the React Compiler is on, lean on
+it and reserve manual memo for proven exceptions.
+
+## Pitfalls
+
+- **Unstable dependencies.** Passing a fresh object or array literal as a dependency
+  defeats the cache because reference equality fails every render.
+- **Memoizing cheap work.** The comparison and allocation can cost more than simply
+  recomputing the value.
+- **Wrong dependency arrays.** Missing a dependency yields stale values; over-listing
+  busts the cache. The compiler avoids both, which is part of its appeal.
+- **React.memo with new props every render.** If a parent always passes new inline
+  functions or objects, the memoized child never skips, so stabilize props too.

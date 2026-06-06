@@ -1,0 +1,129 @@
+---
+slug: contact-section
+title: Contact Section
+pillar: sections-blocks
+category: content-sections
+subcategory: contact-section
+tags: [contact, form, map, fields, info, accessible]
+summary: A contact form placed beside a map or info panel with labeled accessible fields.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: contact-section
+images:
+  cover: ""
+  gallery: []
+whatItIs: A composed two-column section that pairs an accessible contact form with a complementary panel holding a map, address, and contact details. It gives visitors one place to reach out while still surfacing direct contact info.
+whereToUse:
+  - On a contact page to collect messages and show location details
+  - On a business or local-services site to combine a form with directions
+  - At the foot of a landing page as a get-in-touch block
+whenNotToUse:
+  - When a single email link or chat widget already covers your support needs
+  - When you cannot handle or route submissions and the form would dead-end
+related: [team-grid, timeline-steps, gallery-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a responsive React + Tailwind contact section. Place a labeled
+      contact form on one side and an info panel with address and a map
+      placeholder on the other, stacking on mobile. Use semantic form markup with
+      associated labels.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a complete contact section in React and Tailwind. Render a
+      <section> with a two-column layout: a labeled form with name, email, and
+      message fields and a submit button on one side, and an info panel with a
+      map placeholder, address, phone, and email on the other. Stack to one
+      column on mobile. Associate every label with its input via htmlFor, mark
+      required fields, and give the submit button a visible focus ring.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-contained contact section as a React component styled
+      with Tailwind. Show a contact form beside an info-and-map panel, stacking
+      on mobile. Explain the layout, use a semantic form with label elements tied
+      to inputs by id, mark required fields with aria semantics, and ensure
+      inputs and the submit button have clear focus states and adequate tap
+      targets.
+  - tool: gemini
+    variant: production
+    body: |
+      Write a production-ready TypeScript React contact section using Tailwind.
+      Render a two-column layout with a typed, controlled form (name, email,
+      message) beside an info panel with address and a map placeholder. Use
+      semantic form and label elements tied by htmlFor and id, required and
+      aria-describedby for helper text, dark-mode classes, focus-visible rings,
+      and responsive stacking. Handle the edge case of an empty required field
+      with an accessible inline error.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished contact section: a clean card form with floating-feel
+      labeled inputs and a bold submit button on the left, and a rounded info
+      panel on the right with a soft map placeholder, address, phone, and email
+      rows with icons. Two columns on desktop, stacked on mobile, dark-mode
+      friendly. Tailwind only with lucide-react icons.
+  - tool: generic
+    variant: minimal
+    body: |
+      Make a responsive contact section with a labeled accessible form beside a
+      map and info panel, stacking on mobile, semantic and accessible. React +
+      Tailwind.
+---
+
+## What it is
+
+A contact section sits a form next to a supporting panel so visitors can either send a message or use the direct details shown beside it. The form carries clearly labeled name, email, and message fields, while the panel holds a map, an address, and contact lines. On mobile the two columns stack so the form stays comfortable to fill.
+
+## Build it
+
+```tsx
+import { MapPin, Phone, Mail } from "lucide-react";
+
+export function ContactSection() {
+  return (
+    <section aria-labelledby="contact-heading" className="bg-white px-4 py-16 dark:bg-neutral-950">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-2">
+        <div>
+          <h2 id="contact-heading" className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+            Get in touch
+          </h2>
+          <form className="mt-6 space-y-5">
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Name</label>
+              <input id="name" name="name" type="text" required className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white" />
+            </div>
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Email</label>
+              <input id="email" name="email" type="email" required className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white" />
+            </div>
+            <div>
+              <label htmlFor="message" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Message</label>
+              <textarea id="message" name="message" rows={4} required className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white" />
+            </div>
+            <button type="submit" className="rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+              Send message
+            </button>
+          </form>
+        </div>
+        <aside className="flex flex-col gap-6 rounded-2xl bg-neutral-50 p-6 dark:bg-neutral-900">
+          <div aria-hidden="true" className="flex h-48 items-center justify-center rounded-xl bg-neutral-200 text-neutral-500 dark:bg-neutral-800">Map</div>
+          <ul className="space-y-3 text-neutral-700 dark:text-neutral-300">
+            <li className="flex items-center gap-3"><MapPin className="h-5 w-5 text-indigo-600" aria-hidden="true" /> 42 Market Street, Portland, OR</li>
+            <li className="flex items-center gap-3"><Phone className="h-5 w-5 text-indigo-600" aria-hidden="true" /> (555) 018-2240</li>
+            <li className="flex items-center gap-3"><Mail className="h-5 w-5 text-indigo-600" aria-hidden="true" /> hello@example.com</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Tie every `<label>` to its field with matching `htmlFor` and `id` so clicking the label focuses the input and screen readers announce it.
+- Mark genuinely required fields with the `required` attribute and consider an `aria-describedby` hint, rather than relying on a placeholder as a label.
+- Gotcha: a placeholder is not a label — if you drop visible labels for a cleaner look, screen reader users lose the field name, so keep the `<label>` even if visually compact.

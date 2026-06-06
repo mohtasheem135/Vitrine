@@ -1,0 +1,77 @@
+---
+slug: grainy-gradient
+title: Grainy Gradient
+pillar: visual-effects
+category: gradients
+subcategory: grainy-gradient
+tags: [gradient, noise, grain, texture, svg]
+summary: A smooth gradient dusted with SVG noise to kill banding and add tactile texture.
+difficulty: intermediate
+stack: [css, svg, tailwind]
+preview: grainy-gradient
+images:
+  cover: ""
+  gallery: []
+whatItIs: A gradient layered with a fractal-noise overlay blended in to mask banding and give a filmic, grainy finish.
+whereToUse:
+  - Premium hero backgrounds that need a tactile feel
+  - Large flat gradients prone to visible banding
+  - Editorial and brand surfaces wanting a filmic texture
+whenNotToUse:
+  - On tiny UI elements where grain reads as visual noise
+  - When every byte counts and the SVG overlay is too costly
+related: [linear-gradient, animated-gradient, noise-texture]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      id: minimal tool: claude label: Quick prompt body: | Give me a grainy gradient. Use a 135deg linear-gradient from #4f46e5 to #ec4899, then overlay an inline SVG feTurbulence noise via mix-blend-mode overlay at low opacity.
+  - tool: claude
+    variant: detailed
+    body: |
+      id: detailed tool: claude label: Hero background body: | Build a hero background that is a grainy gradient. Requirements: - Base linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #ec4899 100%). - Overlay an absolutely positioned layer using an SVG feTurbulence (baseFrequency 0.8) as a data URI. - Blend the grain with mix-blend-mode overlay at opacity around 0.15. - The grain layer is pointer-events none; place white headline copy above both.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      id: detailed tool: chatgpt label: Reusable util body: | Create a reusable React GrainyGradient component. Props: from, to (hex), angle (default 135), grain (opacity, default 0.15). Render the gradient div and an overlay div whose background is an SVG feTurbulence data URI with mix-blend-mode overlay. Set pointer-events none on the grain. Include TypeScript types.
+  - tool: gemini
+    variant: production
+    body: |
+      id: production tool: gemini label: Production body: | Ship a production grainy gradient. - Inline the SVG noise as a base64 data URI so there is no extra network request. - Provide a plain gradient fallback where mix-blend-mode is unsupported via @supports. - The grain is static; if you animate it, respect prefers-reduced-motion. - Grain lowers effective contrast slightly, so re-verify text over it meets WCAG AA 4.5:1.
+  - tool: v0
+    variant: detailed
+    body: |
+      id: detailed tool: v0 label: Showcase body: | Generate a v0 showcase comparing a plain gradient against the same gradient with grain overlay, plus a grain-opacity slider. Show the exact CSS and the feTurbulence SVG markup in copy blocks.
+  - tool: generic
+    variant: minimal
+    body: |
+      id: minimal tool: generic label: One-shot body: | Write CSS for a .panel with a 135deg gradient and a feTurbulence SVG noise overlay at 0.12 opacity blended overlay.
+---
+
+## How it works
+
+A pure gradient interpolates in 8-bit color, so wide subtle blends show stair-step banding. Adding fine random noise dithers those steps so the eye reads a smooth ramp, and it gives the surface a filmic grain. The noise comes from an SVG `<filter>` using `feTurbulence` with a high `baseFrequency`, exported as a data URI and painted on an overlay layer. `mix-blend-mode: overlay` at low opacity ties the grain to the gradient beneath instead of sitting flatly on top.
+
+## Build it
+
+```css
+.grainy {
+  position: relative;
+  background: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
+}
+.grainy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.15;
+  mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+```
+
+## Tips & gotchas
+
+- Inline the noise as a data URI to avoid an extra request and FOUC.
+- Keep grain opacity low (0.08–0.18); too much crushes contrast and reads as dirt.
+- Grain shaves a little contrast, so re-test text over it against WCAG AA.

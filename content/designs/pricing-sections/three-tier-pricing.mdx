@@ -1,0 +1,172 @@
+---
+slug: three-tier-pricing
+title: Three-Tier Pricing
+pillar: sections-blocks
+category: pricing-sections
+subcategory: three-tier-pricing
+tags: [pricing, tiers, cards, saas, conversion]
+summary: A complete three-plan pricing section with a highlighted most-popular middle card.
+difficulty: beginner
+stack: [react, tailwind]
+preview: three-tier-pricing
+images:
+  cover: ""
+  gallery: []
+whatItIs: A full pricing section that lays out Free, Pro, and Team plans as three cards, with the middle Pro card visually elevated and badged as the recommended choice.
+whereToUse:
+  - SaaS and subscription landing pages
+  - Upgrade or plan-selection screens
+  - Marketing pages comparing two to four plans
+whenNotToUse:
+  - Single-plan products where one strong CTA is clearer
+  - More than four tiers where a comparison table reads better
+related: [pricing-toggle, comparison-pricing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a complete three-tier pricing section in React and Tailwind. Three
+      cards labeled Free, Pro, and Team. Highlight the middle Pro card with a ring,
+      a "Most popular" badge, and a filled CTA button while the others use outline
+      buttons. Each card has a price, a short feature list with check icons, and a
+      call to action. Make it responsive so cards stack on mobile, and use semantic
+      HTML with accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a self-contained PricingSection component in React and Tailwind that
+      renders an entire pricing section. Drive it from a `plans` array of objects
+      with name, price, period, blurb, features, popular, and ctaLabel. Render a
+      one-column grid on mobile and three columns on large screens with equal-height
+      cards. The plan flagged popular gets ring styling, a badge, a slightly raised
+      shadow, and a solid button; the rest get bordered buttons. Use a section
+      heading, render each plan as an article with an h3, list features with a
+      check icon and screen-reader-friendly text, and include realistic placeholder
+      copy. Cards must stack cleanly on small screens.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a complete React and Tailwind pricing section component for a SaaS app.
+      It should show three plans (Free, Pro, Team) as cards in a responsive grid
+      that collapses to one column on mobile. The middle Pro plan is the
+      recommended one and must stand out with a colored ring, a "Most popular"
+      badge, and a filled primary button, while the others have outline buttons.
+      Each card needs a plan name, a large price with a per-month suffix, a short
+      description, four to six features with check icons, and a CTA. Use semantic
+      markup with a section, heading, and articles, keep cards equal height, and
+      include accessible labels on the buttons such as "Choose Pro".
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready ThreeTierPricing section in React with
+      TypeScript and Tailwind. Define a Plan interface (name, price, period, blurb,
+      features string array, popular boolean, ctaLabel) and a typed plans constant
+      with three entries. Render a responsive grid (one column on mobile, three on
+      desktop) of equal-height cards using semantic markup: a section with an
+      accessible heading, each plan as an article with an h3, and a feature ul with
+      decorative check icons hidden from assistive tech. Mark the popular plan with
+      aria-current or a visually-hidden label, give every CTA a descriptive
+      accessible name, ensure focus-visible rings and sufficient contrast, and
+      handle the edge case of a plan with no features. Document how to wire the CTA
+      to a checkout flow.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished three-tier pricing section in React and Tailwind with a
+      modern SaaS look. Three cards (Free, Pro, Team) in a responsive grid that
+      stacks on mobile. The middle Pro card is elevated with a gradient or colored
+      ring, a "Most popular" pill badge, a stronger shadow, and a solid CTA; the
+      others are quieter with outline CTAs. Include full dark mode support via
+      dark: variants, smooth hover transitions, rounded-2xl cards, check icons from
+      lucide-react, and realistic placeholder pricing and features. Keep spacing
+      generous and typography clean.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate a responsive, accessible three-tier pricing section as a single
+      React and Tailwind component. Free, Pro, and Team cards in a grid that stacks
+      on mobile, with the middle Pro card highlighted as most popular. Use semantic
+      HTML, check icons for features, and a clear CTA on each card.
+---
+
+## What it is
+
+A three-tier pricing section presents Free, Pro, and Team plans side by side as
+cards, with the middle Pro plan elevated through a ring, a badge, and a filled
+button. The visual hierarchy steers the eye to the recommended choice while the
+two flanking plans stay quieter, and the whole thing collapses to a single
+column on mobile.
+
+## Build it
+
+```tsx
+import { Check } from "lucide-react";
+
+const plans = [
+  { name: "Free", price: "$0", blurb: "For trying things out.", popular: false,
+    cta: "Get started", features: ["1 project", "Community support", "1 GB storage"] },
+  { name: "Pro", price: "$19", blurb: "For growing teams.", popular: true,
+    cta: "Choose Pro", features: ["Unlimited projects", "Priority support", "50 GB storage", "Advanced analytics"] },
+  { name: "Team", price: "$49", blurb: "For larger orgs.", popular: false,
+    cta: "Choose Team", features: ["Everything in Pro", "SSO & roles", "500 GB storage", "Audit logs"] },
+];
+
+export default function ThreeTierPricing() {
+  return (
+    <section aria-labelledby="pricing-heading" className="mx-auto max-w-5xl px-4 py-16">
+      <div className="mb-10 text-center">
+        <h2 id="pricing-heading" className="text-3xl font-bold tracking-tight">Simple, transparent pricing</h2>
+        <p className="mt-2 text-slate-500">Pick a plan that scales with you.</p>
+      </div>
+      <div className="grid items-stretch gap-6 sm:grid-cols-3">
+        {plans.map((p) => (
+          <article
+            key={p.name}
+            className={`flex flex-col rounded-2xl p-6 ${
+              p.popular ? "ring-2 ring-indigo-500 shadow-xl" : "border border-slate-200"
+            }`}
+          >
+            {p.popular && (
+              <span className="mb-3 inline-flex w-fit rounded-full bg-indigo-500 px-3 py-1 text-xs font-semibold text-white">
+                Most popular
+              </span>
+            )}
+            <h3 className="text-lg font-semibold">{p.name}</h3>
+            <p className="mt-1 text-sm text-slate-500">{p.blurb}</p>
+            <p className="mt-4 text-4xl font-bold">
+              {p.price}<span className="text-base font-normal text-slate-400">/mo</span>
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm">
+              {p.features.map((f) => (
+                <li key={f} className="flex items-start gap-2">
+                  <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+            <button
+              className={`mt-8 rounded-lg px-4 py-2.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
+                p.popular
+                  ? "bg-indigo-500 text-white hover:bg-indigo-600"
+                  : "border border-slate-300 hover:bg-slate-50"
+              }`}
+            >
+              {p.cta}
+            </button>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips
+
+- Highlight exactly one plan as popular; two badges cancel each other out.
+- Use `items-stretch` plus `flex-col` with a `flex-1` feature list so prices and
+  buttons align across cards of differing length.
+- Make CTA labels specific ("Choose Pro") so screen-reader users hear the plan.
+- Gotcha: a tall feature list can push the CTA out of view on mobile; cap list
+  length or let cards stack with generous vertical spacing.
+- Decorate check icons with `aria-hidden` so the feature text reads cleanly.

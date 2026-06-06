@@ -1,0 +1,80 @@
+---
+slug: pricing-section
+title: Pricing Section (3-Tier)
+pillar: layout-structure
+category: landing-sections
+subcategory: pricing
+tags: [pricing, tiers, cards, conversion, landing]
+summary: A three-column pricing layout with a highlighted "popular" middle tier, feature lists, and clear CTAs.
+difficulty: beginner
+stack: [react, tailwind]
+preview: pricing-section
+images:
+  cover: ""
+  gallery: []
+whatItIs: A comparison of plans as three cards, with the recommended tier visually elevated (ring, badge, shadow) to steer choice.
+whereToUse:
+  - SaaS and subscription landing pages
+  - Upgrade / plan-selection screens
+  - Anywhere users compare 2–4 options
+whenNotToUse:
+  - Single-plan products (use one strong CTA instead)
+  - More than ~4 tiers (use a comparison table)
+related: [saas-landing-hero, bento-grid, accordion]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a 3-tier pricing section in React + Tailwind. Three cards (Starter,
+      Pro, Team). Highlight the middle "Pro" card with a ring, a "Popular" badge,
+      and a filled CTA; the others get outline CTAs. Each card lists features with
+      check icons.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a PricingSection (React + TypeScript + Tailwind) from a `tiers` array
+      ({ name, price, period, features[], highlighted }). Render a responsive
+      grid (1 col mobile, 3 cols desktop). The highlighted tier gets ring-1
+      ring-indigo-500, a badge, and a solid button; others get bordered buttons.
+      Use check icons for features. Keep equal card heights.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production PricingSection in React + TypeScript with a monthly/
+      annual toggle that updates prices, semantic markup (each plan as an article
+      with an h3), accessible toggle (role=switch), and a "most popular" tier marked
+      with aria. Ensure equal-height cards via grid, and that the CTA labels are
+      descriptive ("Choose Pro"). Document how to wire CTAs to checkout.
+---
+
+## How it works
+
+Three equal cards in a grid; the recommended plan is **elevated** with a ring,
+badge, shadow, and a filled CTA, while the others use quieter outline buttons. The
+visual hierarchy does the persuading — the eye lands on the middle tier first.
+
+```tsx
+const tiers = [
+  { name: "Starter", price: "$0", features: ["1 project", "Community"], popular: false },
+  { name: "Pro", price: "$19", features: ["Unlimited", "Priority support", "Analytics"], popular: true },
+  { name: "Team", price: "$49", features: ["Everything", "SSO", "Roles"], popular: false },
+];
+
+<div className="grid gap-4 sm:grid-cols-3">
+  {tiers.map((t) => (
+    <div key={t.name} className={`rounded-2xl border p-5 ${t.popular ? "ring-1 ring-indigo-500 shadow-xl" : "border-black/10"}`}>
+      {t.popular && <span className="rounded-full bg-indigo-500 px-2 py-0.5 text-[10px] font-semibold text-white">POPULAR</span>}
+      <h3 className="mt-2 font-semibold">{t.name}</h3>
+      <p className="text-3xl font-bold">{t.price}<span className="text-sm font-normal text-slate-400">/mo</span></p>
+      {/* feature list + CTA */}
+    </div>
+  ))}
+</div>
+```
+
+## Tips & accessibility
+
+- Highlight **exactly one** tier — two "popular" badges defeat the purpose.
+- Keep cards **equal height** (grid handles this) so prices align.
+- Make CTA labels specific: "Choose Pro", not just "Select".
+- Add a **monthly/annual** toggle as `role="switch"` for the common discount pattern.

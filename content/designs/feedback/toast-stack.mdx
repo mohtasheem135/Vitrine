@@ -1,0 +1,79 @@
+---
+slug: toast-stack
+title: Toast Notifications
+pillar: components
+category: feedback
+subcategory: toasts
+tags: [toast, notification, snackbar, feedback, framer-motion]
+summary: Transient notifications that slide in from a corner, stack, and auto-dismiss — confirming actions without interrupting.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: toast-stack
+images:
+  cover: ""
+  gallery: []
+whatItIs: Small, temporary messages anchored to a screen corner that animate in, stack vertically, and disappear after a timeout.
+whereToUse:
+  - Confirming actions ("Saved", "Copied")
+  - Background events (new message, upload complete)
+  - Recoverable errors with an undo action
+whenNotToUse:
+  - Critical errors that must block the flow (use a dialog)
+  - Long or essential content users must read
+related: [accordion, command-palette, skeleton-loader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create toast notifications in React + framer-motion: a corner-anchored column
+      where each toast slides in from the right (opacity 0, x 40 -> 0) and stacks.
+      Each has an icon, title, and description.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a toast system (React + TypeScript + Tailwind + framer-motion):
+      - A ToastProvider with a `toast()` function and context.
+      - Toasts render in a fixed bottom-right column; AnimatePresence handles
+        enter (x:40 -> 0, spring) and exit (fade/slide out).
+      - Auto-dismiss after a duration; pause on hover; support variants
+        (success/info/error) with matching icon + accent.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production toast system in React + TypeScript: a headless store
+      (subscribe/emit) so any code can call toast(); a region with
+      role=status / aria-live=polite for screen readers; focus is never stolen;
+      pause-on-hover and pause-on-window-blur timers; max-visible cap with queueing;
+      reduced-motion variant. Document the public API.
+---
+
+## How it works
+
+Toasts live in a fixed, corner-anchored column. New toasts are added to an array
+and rendered with `AnimatePresence`, which animates each one in (slide + fade) and
+out. A timer removes each after its duration; the stagger comes from per-item
+`delay`.
+
+```tsx
+<div className="fixed bottom-4 right-4 flex w-72 flex-col gap-2">
+  <AnimatePresence>
+    {toasts.map((t, i) => (
+      <motion.div key={t.id}
+        initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
+        transition={{ delay: i * 0.06, type: "spring", stiffness: 300, damping: 26 }}
+        className="flex items-start gap-3 rounded-xl border bg-white p-3 shadow-lg">
+        {t.icon}
+        <div><p className="font-medium">{t.title}</p><p className="text-sm text-slate-500">{t.body}</p></div>
+      </motion.div>
+    ))}
+  </AnimatePresence>
+</div>
+```
+
+## Tips & accessibility
+
+- Put the region in an `aria-live="polite"` / `role="status"` container so screen
+  readers announce toasts **without** stealing focus.
+- **Pause auto-dismiss on hover** (and ideally on window blur) so users can read them.
+- Cap the number visible and **queue** the rest; never cover the whole screen.
+- Don't use toasts for **blocking errors** — those belong in a dialog.
