@@ -1,0 +1,80 @@
+---
+slug: smoke-fluid-sim
+title: Smoke / Fluid Simulation
+pillar: 3d-webgl
+category: physics-simulation
+subcategory: fluid-smoke
+tags: [webgl, fluid, smoke, navier-stokes, simulation, shader]
+summary: Curling, billowing smoke that reacts to the cursor — a GPU fluid solver advecting a dye field, the mesmerizing "stir the ink" interaction.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: smoke-fluid-sim
+images:
+  cover: ""
+  gallery: []
+whatItIs: A stable-fluids solver run in fragment shaders over ping-pong textures — velocity is advected, made divergence-free with a pressure solve, and a dye/density field is carried along and displayed, so pointer input swirls realistic smoke.
+whereToUse:
+  - Interactive "stir the ink" hero backdrops
+  - Music / generative / art installations
+  - Cursor-reactive ambient surfaces
+whenNotToUse:
+  - Behind readable content
+  - Low-end mobile (multi-pass per frame is heavy)
+  - When a cheap particle wisp would do
+related: [gpgpu-flow-field, plasma-noise-shader, cursor-repel-particles]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a GPU smoke/fluid effect in react-three-fiber: ping-pong float
+      textures for velocity and dye, fragment-shader passes that advect, add
+      forces from pointer movement, and a simple Jacobi pressure solve to keep it
+      divergence-free. Render the dye field.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a FluidSim (react-three-fiber, Stam's stable fluids):
+      - FBOs: velocity, dye, pressure, divergence (ping-pong).
+      - Passes per frame: advect velocity → add pointer force/dye → compute
+        divergence → Jacobi iterate pressure (~20–40) → subtract gradient →
+        advect dye → display dye with a color ramp.
+      - Pointer delta injects velocity + dye; add dissipation so it fades.
+      - Half-resolution sim, full-res display.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production fluid solver in react-three-fiber + TypeScript.
+      Run the sim at quarter/half resolution, cap pressure iterations, use
+      RGBA16F where supported (fallback otherwise), pause offscreen and under
+      reduced-motion, cap DPR, and dispose all render targets. Expose viscosity,
+      dissipation, and force radius.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a colorful ink-in-water effect: each pointer stroke injects a new hue,
+      strong curl so it swirls, slow dissipation so trails linger, and a dark
+      background with additive blending so the dye glows.
+---
+
+## How it works
+
+This is **Stam's "stable fluids"** on the GPU. State lives in float textures you
+ping-pong between passes. Each frame: **advect** the velocity field along itself,
+**inject** force and dye where the pointer moved, then make the field
+**divergence-free** with a pressure solve (compute divergence, Jacobi-iterate
+pressure, subtract its gradient). Finally advect the **dye** through the corrected
+velocity and display it. Divergence-free is what makes it swirl instead of
+explode.
+
+```glsl
+// advection: sample where this texel came from, one step back
+vec2 vel = texture2D(uVelocity, uv).xy;
+vec2 src = uv - vel * uDt * uTexel;
+gl_FragColor = texture2D(uSource, src);   // run for velocity, then for dye
+```
+
+## Tips
+
+- The **pressure solve** (20–40 Jacobi iterations) is non-negotiable — skip it and the smoke blows up.
+- Simulate at **half/quarter res**, display full res; the eye won't notice.
+- Add **dissipation** to velocity and dye so the scene settles instead of saturating.

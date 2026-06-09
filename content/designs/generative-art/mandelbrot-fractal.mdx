@@ -1,0 +1,84 @@
+---
+slug: mandelbrot-fractal
+title: Mandelbrot Fractal Zoom
+pillar: 3d-webgl
+category: generative-art
+subcategory: fractals
+tags: [glsl, shader, fractal, mandelbrot, generative, zoom]
+summary: The infinite-detail Mandelbrot set rendered per-pixel on the GPU, with a smooth color gradient and an endless zoom into its filigree edge.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: mandelbrot-fractal
+images:
+  cover: ""
+  gallery: []
+whatItIs: A fragment shader that, for each pixel, iterates z = z² + c until it escapes, then colors by a smoothed iteration count — the Mandelbrot set, zoomable to arbitrary depth by mapping screen UVs to a moving, shrinking complex window.
+whereToUse:
+  - Generative / math art and creative coding
+  - Mesmerizing loaders and standby screens
+  - Teaching fractals and complex dynamics
+whenNotToUse:
+  - Behind readable content
+  - When deep zoom needs double precision (WebGL floats run out)
+  - Low-end mobile (per-pixel iteration is heavy)
+related: [voronoi-cells-shader, raymarched-sphere, reaction-diffusion]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a GLSL Mandelbrot fragment shader for a full-screen plane in
+      react-three-fiber: map uv to a complex c, iterate z = z*z + c up to N steps,
+      and color by a smooth (continuous) iteration count. Animate a zoom via
+      uCenter and uScale uniforms.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Mandelbrot shader (react-three-fiber):
+      - Map gl_FragCoord/uv into complex space: c = uCenter + (uv - 0.5) * uScale
+        (correct for aspect).
+      - Iterate z = vec2(z.x*z.x - z.y*z.y, 2*z.x*z.y) + c for up to ~200 steps;
+        break when dot(z,z) > 4.
+      - Smooth coloring: mu = i - log2(log2(dot(z,z))); map through a palette
+        (cos-based) for bands without hard stepping.
+      - Animate uScale shrinking + uCenter drifting toward a known seahorse point.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Mandelbrot in react-three-fiber + TypeScript. Make
+      iteration count adaptive to zoom, use smooth coloring, expose center/scale/
+      palette uniforms, respect reduced-motion (freeze the zoom), render at reduced
+      resolution on mobile, cap DPR, and pause offscreen. Note WebGL float-precision
+      limits on deep zoom (emulated double for more depth).
+  - tool: cursor
+    variant: remix
+    body: |
+      Turn this into an interactive explorer: scroll to zoom toward the cursor,
+      drag to pan, a cosine palette whose phase you can shift, and an iteration
+      slider — all driven by uniforms, no re-render.
+---
+
+## How it works
+
+The Mandelbrot set asks, for each complex point `c`: does `z = z² + c` (starting at
+0) stay bounded? In a shader you map each pixel's UV to a `c`, iterate until `|z|`
+escapes (or you hit a cap), and color by **how many steps** it took. A smoothed
+(continuous) iteration count avoids banding. Zoom is just shrinking the UV→complex
+window around a center, animated via uniforms.
+
+```glsl
+vec2 c = uCenter + (vUv - 0.5) * uScale * vec2(uAspect, 1.0);
+vec2 z = vec2(0.0);
+int i; 
+for (i = 0; i < 200; i++) {
+  z = vec2(z.x*z.x - z.y*z.y, 2.0*z.x*z.y) + c;
+  if (dot(z, z) > 4.0) break;
+}
+float mu = float(i) - log2(log2(dot(z, z)));      // smooth count
+vec3 col = 0.5 + 0.5 * cos(3.0 + mu * 0.15 + vec3(0.0, 0.6, 1.0));
+```
+
+## Tips
+
+- **Smooth coloring** (`mu`) is the difference between ugly bands and silky gradients.
+- WebGL `float` runs out of precision a few hundred× in — that's the zoom ceiling without emulated doubles.
+- Scale **iteration count with zoom**; shallow views don't need 200 steps.

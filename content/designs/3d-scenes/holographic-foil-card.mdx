@@ -1,0 +1,89 @@
+---
+slug: holographic-foil-card
+title: Holographic Foil Card (3D Tilt)
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: 3d-tilt-cards
+tags: [3d, tilt, holographic, foil, iridescent, hover]
+summary: A 3D-tilt card with a rainbow holographic sheen that shifts as you move the cursor — the Pokémon / Apple-Pay-card foil look, all in CSS.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: holographic-foil-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A perspective-tilt card layered with a conic/linear iridescent gradient set to a blend mode, whose background position and glare follow the pointer so the "foil" appears to catch light from different angles.
+whereToUse:
+  - Collectible / membership / loyalty cards
+  - Premium pricing or "pro" tiers
+  - Playful, high-energy product moments
+whenNotToUse:
+  - Touch-only interfaces (no hover)
+  - Accessibility-first, low-stimulation UIs
+  - When the rainbow clashes with brand color
+related: [3d-tilt-card, rgb-shift-hover, layered-parallax-cards]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + Tailwind holographic tilt card: a perspective container, a
+      card that rotates toward the cursor with framer-motion springs, and an
+      iridescent conic-gradient overlay (mix-blend-mode: color-dodge) whose
+      position follows the pointer for a foil sheen.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a HolographicCard (React + TypeScript + framer-motion):
+      - Perspective wrapper; inner card rotateX/rotateY from cursor offset via
+        useSpring, reset on leave.
+      - Two overlay layers: a conic-gradient rainbow at mix-blend-mode color-dodge
+        and a radial white glare; move both via background-position / translate
+        tied to the same pointer offset.
+      - Mask the foil with the card's rounded shape; clamp tilt to ~±14deg.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production HolographicCard in React + TypeScript. rAF-throttle
+      pointer math, clamp rotation and sheen, disable on coarse pointers and
+      reduced-motion, and keep text legible above the foil (contrast guard).
+      Expose palette, intensity, and glare props; keep interactive children clickable.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a holographic membership card: tilts in 3D, the rainbow foil only
+      appears over a chip + logo area (masked), there's a soft moving specular
+      streak, and the whole thing has a subtle grain texture so it feels printed.
+---
+
+## How it works
+
+Start from a standard 3D-tilt card (perspective wrapper, sprung `rotateX/rotateY`
+from the cursor). Then add the foil: an iridescent conic gradient laid over the
+card with a `mix-blend-mode` like `color-dodge`, plus a soft radial glare. Move
+both overlays' position by the same pointer offset that drives the tilt — so the
+rainbow appears to slide across the surface as it catches "light."
+
+```tsx
+<div style={{ perspective: 800 }}>
+  <motion.div style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
+    onMouseMove={/* set rx/ry and a {mx,my} pointer offset */}
+    className="relative h-64 w-80 overflow-hidden rounded-2xl bg-slate-900">
+    {/* foil */}
+    <motion.div style={{ backgroundPosition: foilPos, mixBlendMode: "color-dodge" }}
+      className="absolute inset-0 opacity-60"
+      // background: conic-gradient rainbow, sized larger than the card
+    />
+    {/* glare */}
+    <motion.div style={{ background: `radial-gradient(circle at ${gx}% ${gy}%, #fff8, transparent 40%)` }}
+      className="absolute inset-0" />
+    {/* content on top */}
+  </motion.div>
+</div>
+```
+
+## Tips
+
+- **Blend mode is the trick** — `color-dodge`/`screen` over a dark card makes the
+  rainbow read as reflected light, not a sticker.
+- Tie foil position and glare to the **same** pointer offset as the tilt so it's coherent.
+- Guard text contrast above the foil; disable on touch and reduced-motion.

@@ -3,7 +3,7 @@
 > Auto-derived from `content/taxonomy.json`. Regenerate when the JSON changes:
 > `node scripts/gen-taxonomy-doc.js`.
 
-**12 pillars**, 76 categories, 503 subcategories.
+**12 pillars**, 83 categories, 557 subcategories.
 
 ## Design Styles & Aesthetics  
 `design-styles` — The overall visual language and 'look' of an interface.
@@ -119,29 +119,43 @@
 `visual-effects` — Surface treatments, gradients, glow, shadows, borders, backgrounds, patterns, image effects, and blend modes.
 
 - **Surfaces & Materials** `surfaces`
-  - Frosted Glass `frosted-glass` · Backdrop Blur `backdrop-blur` · Noise / Grain Texture `noise-texture` · Holographic Foil `holographic-foil` · Chrome / Metallic `chrome-surface` · Sheen / Specular Highlight `sheen-highlight` · Gradient Borders `gradient-borders`
+  - Frosted Glass `frosted-glass` · Backdrop Blur `backdrop-blur` · Noise / Grain Texture `noise-texture` · Holographic Foil `holographic-foil` · Chrome / Metallic `chrome-surface` · Sheen / Specular Highlight `sheen-highlight` · Gradient Borders `gradient-borders` · Brushed Metal `brushed-metal` · Iridescent / Pearlescent `iridescent-surface`
 - **Gradients** `gradients`
-  - Linear Gradient `linear-gradient` · Radial Gradient `radial-gradient` · Conic Gradient `conic-gradient` · Mesh `mesh` · Aurora `aurora` · Animated Gradient `animated-gradient` · Grainy Gradient `grainy-gradient` · Duotone Gradient `duotone-gradient`
+  - Linear Gradient `linear-gradient` · Radial Gradient `radial-gradient` · Conic Gradient `conic-gradient` · Mesh `mesh` · Aurora `aurora` · Animated Gradient `animated-gradient` · Grainy Gradient `grainy-gradient` · Duotone Gradient `duotone-gradient` · Hard-Stop Gradient `hard-stop-gradient` · Repeating Gradient `repeating-gradient`
 - **Glow & Light** `glow-light`
-  - Neon Glow `neon-glow` · Text Glow `text-glow` · Pulse Glow `pulse-glow` · Lens Flare `lens-flare` · Light Beams / God Rays `light-beams` · Spotlight Beam `spotlight-beam` · Ambient Glow `ambient-glow`
+  - Neon Glow `neon-glow` · Text Glow `text-glow` · Pulse Glow `pulse-glow` · Lens Flare `lens-flare` · Light Beams / God Rays `light-beams` · Spotlight Beam `spotlight-beam` · Ambient Glow `ambient-glow` · Flicker Neon `flicker-neon` · Radial Light Burst `radial-light-burst`
 - **Shadows & Depth** `shadows-depth`
-  - Soft Shadow `soft-shadow` · Layered Shadow `layered-shadow` · Long Shadow `long-shadow` · Hard Shadow `hard-shadow` · Inner Shadow `inner-shadow` · Colored Shadow `colored-shadow`
+  - Soft Shadow `soft-shadow` · Layered Shadow `layered-shadow` · Long Shadow `long-shadow` · Hard Shadow `hard-shadow` · Inner Shadow `inner-shadow` · Colored Shadow `colored-shadow` · Neumorphic `neumorphic-shadow` · Elevation Layers `elevation-layers`
 - **Borders & Edges** `borders-edges`
-  - Glowing Border `glowing-border` · Beam / Trail Border `beam-border` · Corner Brackets `corner-brackets` · Dashed / Decorative Border `dashed-border`
+  - Glowing Border `glowing-border` · Beam / Trail Border `beam-border` · Corner Brackets `corner-brackets` · Dashed / Decorative Border `dashed-border` · Marching Ants `marching-ants` · Notched / Cut Corners `notched-border`
 - **Animated & Decorative Backgrounds** `backgrounds`
-  - Particles `particles-bg` · Dot / Grid Patterns `dot-grid-patterns` · Spotlight / Cursor-follow `spotlight-cursor-follow` · Animated Blobs `animated-blobs` · Waves `wave-background` · Starfield `starfield` · Floating Orbs `floating-orbs` · Animated Beams `animated-beams` · Grid Lines `grid-lines`
+  - Particles `particles-bg` · Dot / Grid Patterns `dot-grid-patterns` · Spotlight / Cursor-follow `spotlight-cursor-follow` · Animated Blobs `animated-blobs` · Waves `wave-background` · Starfield `starfield` · Floating Orbs `floating-orbs` · Animated Beams `animated-beams` · Grid Lines `grid-lines` · Bokeh `bokeh-background` · Bubbles `bubbles-background`
 - **Patterns & Textures** `patterns-textures`
-  - Dot Pattern `dot-pattern` · Grid Pattern `grid-pattern` · Graph Paper `graph-paper` · Stripes `stripes` · Checkerboard `checkerboard` · Halftone `halftone-pattern` · Topographic `topographic` · Scanlines / CRT `scanlines-crt`
+  - Dot Pattern `dot-pattern` · Grid Pattern `grid-pattern` · Graph Paper `graph-paper` · Stripes `stripes` · Checkerboard `checkerboard` · Halftone `halftone-pattern` · Topographic `topographic` · Scanlines / CRT `scanlines-crt` · Zigzag / Chevron `zigzag-pattern` · Honeycomb `honeycomb-pattern`
 - **Image & Media Treatments** `image-treatments`
-  - Duotone Image `duotone-image` · Grayscale on Hover `grayscale-hover` · Image Mask `image-mask` · Text-clipped Image `text-clip-image` · Clip-path Reveal `clip-reveal` · Glitch Image `glitch-image`
+  - Duotone Image `duotone-image` · Grayscale on Hover `grayscale-hover` · Image Mask `image-mask` · Text-clipped Image `text-clip-image` · Clip-path Reveal `clip-reveal` · Glitch Image `glitch-image` · Vignette `vignette` · Color Overlay `color-overlay`
 - **Blend & Filter Effects** `blend-filter`
-  - Mix Blend Mode `mix-blend` · Invert `invert-effect` · Saturate / Contrast `saturate-contrast`
+  - Mix Blend Mode `mix-blend` · Invert `invert-effect` · Saturate / Contrast `saturate-contrast` · Hue Rotate `hue-rotate` · Sepia / Vintage `sepia-vintage`
 
 ## 3D & WebGL  
 `3d-webgl` — Three-dimensional scenes, shaders, and immersive experiences.
 
 - **3D & Shaders** `3d-scenes`
   - Three.js Scenes `threejs-scenes` · GLSL Shaders `glsl-shaders` · 3D Tilt Cards `3d-tilt-cards` · 3D Product / Model Viewers `3d-product-viewers` · Immersive Scroll `immersive-scroll` · Globe / Maps `globe-maps` · Particle Fields `particle-fields` · Distortion / Displacement `distortion-displacement`
+- **Materials & Lighting** `materials-lighting`
+  - PBR Materials `pbr-materials` · Glass & Transmission `glass-transmission` · Lighting Rigs `lighting-rigs` · Environment & HDRI `environment-hdri` · Toon & Outline `toon-outline`
+- **Post-processing & Effects** `postprocessing-effects`
+  - Bloom & Glow `bloom-glow` · Depth of Field `depth-of-field` · Chromatic & Glitch `chromatic-glitch` · Color Grading / LUT `color-grading` · Pixelate & Halftone `pixelate-halftone`
+- **Physics & Simulation** `physics-simulation`
+  - Cloth & Soft Body `cloth-softbody` · Fluid & Smoke `fluid-smoke` · Rigid Bodies `rigid-bodies` · GPGPU Particles `gpgpu-particles` · Springs & Constraints `springs-constraints`
+- **3D Data Visualization** `data-viz-3d`
+  - 3D Bar / Column `bar-charts-3d` · Scatter & Point Cloud `scatter-point-cloud` · 3D Network Graph `network-graph-3d` · Terrain & Heightmap `terrain-heightmap` · Globe Data Layers `globe-data-layers`
+- **Generative & Creative Coding** `generative-art`
+  - Fractals `fractals` · L-Systems `l-systems` · Reaction-Diffusion `reaction-diffusion` · Cellular Automata `cellular-automata` · Flow Fields `flow-fields` · Audio-Reactive `audio-reactive`
+- **Procedural Geometry** `procedural-geometry`
+  - Parametric Surfaces `parametric-surfaces` · SDF Modeling `sdf-modeling` · Noise Displacement `noise-displacement` · Lathe & Extrude `lathe-extrude` · Voxel Worlds `voxel-worlds`
+- **AR / VR & Spatial** `ar-vr-spatial`
+  - WebXR Sessions `webxr-sessions` · Spatial UI `spatial-ui` · 360 Panorama `panorama-360` · Depth Portals `depth-portal` · Hand Tracking `hand-tracking`
 
 ## Typography  
 `typography` — Type systems, treatments, and expressive text.

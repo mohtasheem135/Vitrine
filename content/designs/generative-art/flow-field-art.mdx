@@ -1,0 +1,85 @@
+---
+slug: flow-field-art
+title: Flow-Field Ink Art
+pillar: 3d-webgl
+category: generative-art
+subcategory: flow-fields
+tags: [canvas, flow-field, perlin, generative, ink, particles]
+summary: Thousands of particles drifting along an invisible noise current, leaving ink trails that build a soft, marbled generative artwork over time.
+difficulty: intermediate
+stack: [react, canvas]
+preview: flow-field-art
+images:
+  cover: ""
+  gallery: []
+whatItIs: A flow field — a grid of angles from Perlin/simplex noise — that steers many particles; instead of clearing each frame, the particles leave fading trails, so their paths accumulate into a layered, painterly image.
+whereToUse:
+  - Generative / marbled art backgrounds
+  - Ambient, ever-evolving hero canvases
+  - Album / poster and creative-coding pieces
+whenNotToUse:
+  - Behind dense, readable content
+  - When you need a deterministic, exact image
+  - Low-end devices at very high particle counts
+related: [gpgpu-flow-field, particle-vortex, reaction-diffusion-sim]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create flow-field art on a canvas in React: derive an angle at each point
+      from Perlin/simplex noise, move many particles along those angles, and draw
+      thin trails (don't fully clear the canvas) so paths accumulate. Fade slowly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a FlowFieldArt (React + canvas):
+      - angle(x, y) = noise(x * scale, y * scale) * TAU (optionally + time for
+        slow evolution).
+      - Many particles; each frame step along its field angle, draw a short line
+        from prev to current with low alpha; wrap/respawn at edges.
+      - Instead of clearRect, paint a translucent background each frame so trails
+        fade gradually. Color by particle or by field angle.
+      - Handle resize/DPR; cleanup.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production FlowFieldArt in React + TypeScript + canvas. Cache
+      the noise field on a coarse grid (don't sample per particle per frame),
+      scale particle count to area, fade with a translucent fill, respect
+      reduced-motion (settle), handle DPR, and pause offscreen. Expose noise
+      scale, particle count, and palette.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a marbled-ink piece: two or three ink colors flowing along the field,
+      the field slowly rotating over time, additive blending so overlaps glow, and
+      the cursor injecting a swirl that disturbs nearby flow.
+---
+
+## How it works
+
+A **flow field** assigns an angle to every point in space, read from Perlin/simplex
+noise (smooth, so neighbors point similar ways). Particles step along the angle at
+their position — and because neighboring angles align, they form flowing rivers.
+The trick that makes it *art*: don't clear the canvas; paint a faint translucent
+fill each frame so the particles' **trails accumulate and slowly fade**, layering
+into a marbled image.
+
+```tsx
+ctx.fillStyle = "rgba(10,12,20,0.04)";          // fade, don't clear
+ctx.fillRect(0, 0, w, h);
+for (const p of particles) {
+  const a = noise(p.x * 0.002, p.y * 0.002) * Math.PI * 2;
+  const nx = p.x + Math.cos(a) * 1.5, ny = p.y + Math.sin(a) * 1.5;
+  ctx.strokeStyle = p.color;
+  ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny); ctx.stroke();
+  p.x = nx; p.y = ny;
+  if (offscreen(p)) respawn(p);
+}
+```
+
+## Tips
+
+- **Don't `clearRect`** — a translucent fill each frame is what makes the trails build up.
+- **Cache the noise** on a coarse grid; sampling per particle per frame is the bottleneck.
+- Low **noise scale** = long sweeping rivers; high scale = tight turbulent curls.

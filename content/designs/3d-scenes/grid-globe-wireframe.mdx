@@ -1,0 +1,80 @@
+---
+slug: grid-globe-wireframe
+title: Wireframe Grid Globe
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: globe-maps
+tags: [webgl, globe, wireframe, latitude, longitude, rotation]
+summary: A rotating globe drawn as glowing latitude/longitude lines — the clean, technical "graticule" sphere for dashboards and data-network heroes.
+difficulty: intermediate
+stack: [react, canvas]
+preview: grid-globe-wireframe
+images:
+  cover: ""
+  gallery: []
+whatItIs: A sphere rendered only as its grid lines — circles of latitude and meridians of longitude — rotated and projected each frame, with front lines brighter than back for depth.
+whereToUse:
+  - Data / network / infra dashboards
+  - Technical and scientific heroes
+  - Minimal globe where dots feel too busy
+whenNotToUse:
+  - When you need landmasses / a real map
+  - Tiny viewports (lines crowd together)
+  - Calm brands where a grid reads as cold
+related: [dotted-globe, globe-arcs, instanced-particles-sphere]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas wireframe globe in React: draw several latitude circles and
+      longitude meridians by sampling points on a unit sphere, rotate them about
+      the Y axis each frame, project orthographically, and fade lines on the back
+      hemisphere.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a WireframeGlobe (React + canvas):
+      - For each latitude (e.g. every 20deg) sample points around the circle; for
+        each longitude meridian sample points pole to pole.
+      - Convert lat/long to a unit-sphere vec3; rotate by an increasing Y angle;
+        project sx = cx + x*R, sy = cy + y*R.
+      - Stroke each line as a polyline; set alpha from average z (front bright,
+        back dim). Add a faint fresnel rim circle.
+      - Handle resize/DPR, rAF cleanup.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production WireframeGlobe in React + TypeScript + canvas.
+      Precompute the base line vertices once, only rotate/project per frame,
+      scale line density to size, respect reduced-motion, handle DPR, and pause
+      offscreen. Expose color, line density, and rotation speed.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a holographic wireframe globe: cyan graticule lines, a soft outer glow
+      ring, a couple of bright "scan" latitude lines that sweep top to bottom, and
+      a subtle flicker so it reads like a hologram.
+---
+
+## How it works
+
+A wireframe globe is just **lines on a sphere**. Sample points around each latitude
+circle and along each longitude meridian, convert their lat/long to a unit-sphere
+vector, rotate everything by a growing Y angle, and project orthographically
+(`cx + x*R`, `cy + y*R`). Fade lines whose average `z` is on the back so the front
+reads forward.
+
+```tsx
+const toVec3 = (lat: number, lon: number) => {
+  const p = (90 - lat) * (Math.PI / 180), th = (lon + a) * (Math.PI / 180);
+  return [Math.sin(p) * Math.cos(th), Math.cos(p), Math.sin(p) * Math.sin(th)];
+};
+// for each latitude line: sample lon 0..360, map → vec3 → project → polyline
+// alpha = 0.15 + frontness * 0.7
+```
+
+## Tips
+
+- **Front-vs-back alpha** is what turns flat circles into a sphere — don't skip it.
+- Precompute the line vertices; per frame only **rotate and project**.
+- A faint **rim circle** (fresnel) tidies the silhouette.

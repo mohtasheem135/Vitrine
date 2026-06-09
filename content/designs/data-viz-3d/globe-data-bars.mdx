@@ -1,0 +1,83 @@
+---
+slug: globe-data-bars
+title: Globe Data Bars
+pillar: 3d-webgl
+category: data-viz-3d
+subcategory: globe-data-layers
+tags: [threejs, webgl, globe, dataviz, bars, geo]
+summary: A rotating globe with bars rising from cities, their height and color encoding a metric — the "global magnitude" map for traffic, sales, or population.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: globe-data-bars
+images:
+  cover: ""
+  gallery: []
+whatItIs: A sphere with extruded bars (or stretched boxes) anchored at lat/long points and pointing along the surface normal, their length and color mapped to a data value — a geographic bar chart wrapped onto a globe.
+whereToUse:
+  - Global metrics (traffic, sales, users) by city
+  - Network / infra and logistics dashboards
+  - We-are-everywhere data heroes
+whenNotToUse:
+  - When precise comparison matters (3D foreshortens)
+  - Dense data better shown as a flat map/chart
+  - Tiny mobile viewports
+related: [dotted-globe, globe-arcs, bar-chart-3d]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber globe with data bars: a sphere, and for each
+      city (lat/long, value) place a thin box anchored on the surface pointing
+      outward along the normal, scaled by value and colored by a ramp. Rotate the
+      group.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a GlobeDataBars (react-three-fiber):
+      - Convert each datum's lat/long to a surface position + normal; place a box
+        (InstancedMesh) at the surface, oriented along the normal, scaled in the
+        normal direction by value.
+      - Color bars by a value ramp; auto-rotate the globe group; add a faint
+        atmosphere/fresnel.
+      - Hover a bar (instanceId) to show its city + value.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production GlobeDataBars in react-three-fiber + TypeScript. Use
+      one InstancedMesh for all bars (matrix orients + scales each along its
+      normal), raycast by instanceId for tooltips, pause rotation offscreen and
+      under reduced-motion, cap DPR, and dispose. Expose data and color ramp.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a live traffic globe: bars pulse in height as values update, a hot
+      color ramp (yellow→red) for magnitude, thin arcs connecting the top cities,
+      and a slow auto-rotate with a dark "night earth" sphere.
+---
+
+## How it works
+
+Each bar is anchored where its city sits and points **outward along the surface
+normal** (which, on a unit sphere, is just the normalized position). Convert
+lat/long to that surface point, orient a box so its length runs along the normal,
+and scale it by the data value. Color by a ramp. Use one `InstancedMesh` so
+hundreds of cities stay a single draw call, and rotate the whole group.
+
+```tsx
+function latLongToVec3(lat: number, lon: number, r = 1) {
+  const phi = (90 - lat) * (Math.PI / 180), theta = (lon + 180) * (Math.PI / 180);
+  return new THREE.Vector3(
+    -r * Math.sin(phi) * Math.cos(theta),
+    r * Math.cos(phi),
+    r * Math.sin(phi) * Math.sin(theta),
+  );
+}
+// per city: pos = surface point; normal = pos.clone().normalize();
+// orient a box to `normal`, scale length by value, translate out by value/2
+```
+
+## Tips
+
+- Orient bars to the **surface normal**, not straight up — otherwise they lean wrong near the poles.
+- **InstancedMesh** + instanceId raycast scales to many cities; never one mesh per bar.
+- Foreshortening lies about height — add **tooltips** and keep a color ramp for magnitude.

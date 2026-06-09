@@ -1,0 +1,82 @@
+---
+slug: environment-reflection
+title: Environment Map Reflection
+pillar: 3d-webgl
+category: materials-lighting
+subcategory: environment-hdri
+tags: [threejs, webgl, environment, hdri, reflection, ibl]
+summary: A chrome object that mirrors the world around it — an HDRI environment map driving image-based lighting and reflections, the single biggest realism lever in WebGL.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: environment-reflection
+images:
+  cover: ""
+  gallery: []
+whatItIs: An HDRI (high-dynamic-range panorama) loaded as the scene's environment so every PBR material samples it for reflections and ambient light (image-based lighting), turning a bare metal sphere into a mirror of a real place.
+whereToUse:
+  - Product / chrome / glass hero objects
+  - Realistic material showcases
+  - Any PBR scene that looks flat or dark
+whenNotToUse:
+  - Stylized / flat / toon art directions
+  - When bandwidth can't afford a big HDRI
+  - Scenes with no reflective materials
+related: [pbr-material-spheres, glass-refraction-material, three-point-lighting]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add an environment map to a react-three-fiber scene with drei's
+      <Environment preset="sunset" /> (or a custom .hdr), then a metallic
+      meshStandardMaterial (metalness 1, low roughness) so the object reflects it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ReflectiveScene (react-three-fiber + drei):
+      - <Environment files="/venice_sunset_1k.hdr" background /> for image-based
+        lighting + a visible backdrop.
+      - A chrome sphere/torus with meshStandardMaterial metalness 1, roughness
+        0.05; roughness controls how blurry the reflection is.
+      - Optional <MeshReflectorMaterial> floor for a mirror ground.
+      - OrbitControls to see the reflection track the camera.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production image-based lighting in react-three-fiber + TypeScript.
+      Use a compressed HDR/EXR sized to need (1k–2k), decouple the lighting
+      environment from the visible background, preload it, cap DPR, and dispose
+      the PMREM target on unmount. Expose preset/file and roughness.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a studio product shot: a neutral HDRI for lighting, a soft gradient
+      background instead of the panorama, a chrome product on a reflective floor
+      with contact shadows, and a slow turntable rotation.
+---
+
+## How it works
+
+An HDRI is a 360° high-dynamic-range photo. Loaded as the scene's `environment`,
+it becomes the light source: every PBR material samples it for **reflections** and
+**ambient color** (image-based lighting). A metal surface with low roughness
+mirrors it sharply; raise roughness and the reflection blurs. This one map does
+more for realism than any number of point lights.
+
+```tsx
+import { Environment, OrbitControls } from "@react-three/drei";
+
+<>
+  <Environment files="/venice_sunset_1k.hdr" background />
+  <mesh>
+    <torusKnotGeometry args={[1, 0.32, 200, 32]} />
+    <meshStandardMaterial metalness={1} roughness={0.05} />
+  </mesh>
+  <OrbitControls />
+</>
+```
+
+## Tips
+
+- **Roughness = reflection blur** — 0 is a perfect mirror, higher is a satin metal.
+- Decouple **lighting env from the visible background** so you can light with one map and show another.
+- HDRIs are heavy; ship a **1k–2k** version and preload it.

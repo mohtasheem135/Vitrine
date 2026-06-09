@@ -1,0 +1,80 @@
+---
+slug: torus-knot
+title: Parametric Torus Knot
+pillar: 3d-webgl
+category: procedural-geometry
+subcategory: parametric-surfaces
+tags: [threejs, webgl, parametric, torus-knot, geometry, procedural]
+summary: A glossy knot looping through itself — the (p,q) torus knot, a one-line parametric curve swept into a tube, the showpiece of built-in procedural geometry.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: torus-knot
+images:
+  cover: ""
+  gallery: []
+whatItIs: A TorusKnotGeometry (or a hand-built TubeGeometry along a (p,q) knot curve) — a surface generated entirely from parametric equations, with no model file, lit and slowly rotating.
+whereToUse:
+  - Abstract / premium hero objects
+  - Showcasing materials and lighting
+  - Math / generative brand centerpieces
+whenNotToUse:
+  - When a literal product shape is needed
+  - Minimal / flat art directions
+  - Very low-end devices at high tube detail
+related: [morphing-blob, supershape-3d, noise-displaced-plane]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber torus knot: a <torusKnotGeometry> with p=2, q=3,
+      a MeshStandardMaterial, ambient + directional light, and a slow rotation.
+      Add an environment map for reflections.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a TorusKnot scene (react-three-fiber + drei):
+      - <torusKnotGeometry args={[1, 0.3, 200, 32, 2, 3]} /> with a metallic
+        meshStandardMaterial; <Environment preset="studio" /> for reflections.
+      - useFrame to rotate it; key light + soft ambient.
+      - Optional: build it manually as a TubeGeometry along a parametric (p,q)
+        knot curve to vary p/q live.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production TorusKnot in react-three-fiber + TypeScript. Memoize
+      geometry, expose p/q/tube/detail as props (rebuild on change only), add an
+      environment map, respect reduced-motion, cap DPR, and dispose geometry on
+      unmount. Keep tubular segments mobile-reasonable.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a chrome torus knot that morphs: animate p and q between integer pairs
+      so the knot re-ties itself, with a mirror-like material reflecting a
+      colorful environment and a faint bloom.
+---
+
+## How it works
+
+A torus knot is a **parametric curve**: for a parameter `t` going around, the
+`(p, q)` winding numbers place a point on the surface of an imaginary torus. Sweep a
+circle along that curve (a tube) and you have a solid surface — no mesh file, just
+math. Three.js ships `TorusKnotGeometry`, but building it as a `TubeGeometry` along
+the curve lets you animate `p`/`q`.
+
+```tsx
+// built-in:
+<mesh>
+  <torusKnotGeometry args={[1, 0.3, 220, 32, 2, 3]} />  {/* radius, tube, tubularSeg, radialSeg, p, q */}
+  <meshStandardMaterial metalness={0.8} roughness={0.2} />
+</mesh>
+
+// or the curve, to vary p/q:
+const pt = (t: number) => { const u = t * Math.PI * 2;
+  return new THREE.Vector3(Math.cos(p*u)*(2+Math.cos(q*u)), Math.sin(p*u)*(2+Math.cos(q*u)), Math.sin(q*u)); };
+```
+
+## Tips
+
+- **Tubular segments** drive smoothness and cost — 200+ for a clean knot, fewer on mobile.
+- Metallic material + an **environment map** is what makes it read as premium.
+- Animating `p`/`q` rebuilds geometry — throttle it and **dispose** the old one.

@@ -1,0 +1,83 @@
+---
+slug: notched-border
+title: Notched / Cut-Corner Border
+pillar: visual-effects
+category: borders-edges
+subcategory: notched-border
+tags: [border, clip-path, notch, bevel, ticket, hud]
+summary: Angled or notched corners cut from a panel — clip-path turns a plain rectangle into a ticket, badge, or sci-fi HUD frame.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: notched-border
+images:
+  cover: ""
+  gallery: []
+whatItIs: A rectangle whose corners are clipped to angled cuts (or notched bites) via clip-path polygon, optionally with a matching border drawn underneath, giving ticket stubs, beveled badges, and HUD panels.
+whereToUse:
+  - Sci-fi / gaming and HUD interfaces
+  - Tickets, coupons, and badges
+  - Bold, technical card styles
+whenNotToUse:
+  - Soft, rounded, friendly brands
+  - When a border must animate width (clip is fixed)
+  - Content that needs to reach the cut corners
+related: [corner-brackets, dashed-border, glowing-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a cut-corner panel in CSS with clip-path: polygon() that bevels two
+      (or all four) corners, and add a glowing accent edge.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a NotchedBorder panel (React + Tailwind):
+      - clip-path: polygon with angled corners (e.g. top-left and bottom-right cut
+        ~16px).
+      - For a visible border, stack the panel on a slightly larger same-clip layer
+        in the border color (the "border" shows through the cut).
+      - HUD variant: cyan edges, dark fill, corner accents.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a NotchedBorder component (React + TypeScript) with a `notch` size
+      and which-corners config, computing the clip-path polygon from props, plus a
+      border-color layer technique. Note that focus rings need custom handling with clip.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a sci-fi HUD stat panel: angled cut corners, thin cyan glowing edges,
+      a corner accent triangle, and monospaced labels on a dark translucent fill.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Restyle this pricing card with notched top-left and bottom-right corners and
+      a 2px gradient edge that follows the clipped shape.
+  - tool: generic
+    variant: minimal
+    body: |
+      A panel with angled, notched corners cut via clip-path, like a ticket or HUD
+      frame.
+---
+
+## How it works
+
+`clip-path: polygon()` lets you cut a rectangle into any straight-edged shape — list
+the corner points but replace a sharp corner with **two points** to bevel it. To
+show a *border* along the cut (clip-path hides normal borders), stack the panel on a
+slightly larger sibling of the same clip in the border color, so the under-layer
+peeks through as an outline.
+
+```tsx
+const cut = "polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px)";
+<div className="relative">
+  <div className="absolute inset-0 bg-cyan-400" style={{ clipPath: cut }} />        {/* border */}
+  <div className="relative m-[2px] bg-slate-900 p-4" style={{ clipPath: cut }} />     {/* fill */}
+</div>
+```
+
+## Tips
+
+- Bevel a corner by replacing its **single point with two** in the polygon.
+- For a visible edge, use the **two-layer** (border-color underneath) trick — clip-path eats real borders.
+- Remember focus rings get clipped too; add a custom **focus indicator**.

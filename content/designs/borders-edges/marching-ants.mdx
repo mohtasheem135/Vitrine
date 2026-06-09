@@ -1,0 +1,82 @@
+---
+slug: marching-ants
+title: Marching Ants Border
+pillar: visual-effects
+category: borders-edges
+subcategory: marching-ants
+tags: [border, dashed, marching-ants, selection, animated]
+summary: A dashed outline whose dashes crawl around the shape — the classic "marching ants" selection border, drawn with an animated SVG stroke-dashoffset.
+difficulty: beginner
+stack: [react, tailwind]
+preview: marching-ants
+images:
+  cover: ""
+  gallery: []
+whatItIs: A dashed border (best as an SVG rect with stroke-dasharray) animated by looping its stroke-dashoffset, so the dashes appear to march continuously around the perimeter — the universal "this is selected / drop here" cue.
+whereToUse:
+  - Selection and active states
+  - Drag-and-drop drop zones
+  - Crop / edit and focus outlines
+whenNotToUse:
+  - Static decorative borders (motion is noise)
+  - Many elements at once (distracting)
+  - Reduced-motion contexts (use a static dash)
+related: [dashed-border, beam-border, glowing-border]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a marching-ants selection border in React using an SVG rect with a
+      dashed stroke and an animated stroke-dashoffset loop so the dashes crawl
+      around the shape.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a MarchingAnts border (React + SVG):
+      - <rect> with rx, fill none, stroke, stroke-dasharray="8 6", vector-effect
+        non-scaling-stroke.
+      - Animate stroke-dashoffset from 0 to -28 (one dash period) infinitely, linear.
+      - Make it wrap any child via an absolutely-positioned SVG overlay.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a MarchingAnts component (React + TypeScript) that overlays an SVG
+      border on its children, sizes via ResizeObserver, exposes color/dash/speed,
+      and stops animating under prefers-reduced-motion (static dashed border).
+  - tool: v0
+    variant: remix
+    body: |
+      Make a drag-and-drop upload zone: dashed marching-ants border that speeds up
+      and turns green when a file is dragged over, with a centered upload icon.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add a marching-ants outline to the selected item in this list: animated
+      dashed indigo border that loops, only on the active row.
+  - tool: generic
+    variant: minimal
+    body: |
+      A dashed selection border whose dashes continuously march around the shape.
+---
+
+## How it works
+
+Marching ants is an **animated dash offset**. Draw the border as an SVG `rect` with
+a `stroke-dasharray` (dash + gap), then loop `stroke-dashoffset` by exactly one
+dash period — the dashes slide around the path forever. SVG is better than a CSS
+dashed border here because you can animate the offset smoothly and keep corners
+crisp.
+
+```tsx
+<svg className="absolute inset-0 h-full w-full">
+  <rect x="1" y="1" width="98%" height="98%" rx="12" fill="none"
+    stroke="#6366f1" strokeWidth="2" strokeDasharray="8 6"
+    className="animate-[vfx-dash_1s_linear_infinite]" />
+</svg>
+```
+
+## Tips
+
+- Offset by **one full dash period** (`dash + gap`) so the loop is seamless.
+- Use **`vector-effect: non-scaling-stroke`** so dashes stay even when the box stretches.
+- Reserve it for **selection / drop** states; everywhere at once is visual noise.

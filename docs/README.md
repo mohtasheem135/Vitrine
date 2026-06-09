@@ -28,6 +28,14 @@ data module `app/(site)/guide/examples.ts` (`BUILDS`), rendered by the page. How
 output, and how to set up `CLAUDE.md` / `AGENTS.md` / `docs/` for your own project. Prompts
 auto-highlight a curated keyword vocabulary and have copy buttons.
 
+There is an **Index** page (`/index`, `app/(site)/index/page.tsx`) — a clean, filterable map
+of the entire library: every pillar → category → subcategory, with per-level counts. It's
+organized as **pillar tabs** (one tab per pillar, colored with the pillar accent) — selecting a
+tab shows just that pillar's category → subcategory → entries tree. A live search filters within
+the active tab and puts a **match-count badge on every tab** so you can see which pillars contain
+hits, and each subcategory expands to reveal its entries (links to the design pages). The tree is
+assembled server-side and rendered by the client component `components/index-explorer.tsx`.
+
 There is also a **Learn / Prompt Craft** area (`/learn`) — an interactive prompt
 **Playground** (compose & mix prompts from the library's patterns), step-by-step **build
 walkthroughs** (take a section from blank page to shipped, prompt by prompt), written
@@ -38,17 +46,19 @@ copy into your AI tool, it does not call an LLM.
 
 ## Current scale
 
-- **12 pillars**, 76 categories, ~503 subcategories. (Run `node scripts/gen-taxonomy-doc.js`
+- **12 pillars**, 83 categories, ~557 subcategories. (Run `node scripts/gen-taxonomy-doc.js`
   to refresh [taxonomy.md](./taxonomy.md) after editing the taxonomy.)
-- **446 design entries.** Seven pillars are built out deepest:
+- **537 design entries.** Seven pillars are built out deepest:
   - **Layout & Structure** — 52 layout techniques across 7 categories (grid systems, flexbox
     patterns, layout primitives à la *Every Layout*, page scaffolds, positioning & stacking,
     responsive patterns, overflow & scroll). Practical CSS/Tailwind write-ups; card visuals are
     wireframe **layout diagrams** (`registry/layout.tsx`).
   - **Design Styles & Aesthetics** — 55 aesthetics, each with ~9 tool/surface-specific prompts.
-  - **Visual Effects & Backgrounds** — 58 effects across 9 categories (surfaces, gradients,
+  - **Visual Effects & Backgrounds** — 76 effects across 9 categories (surfaces, gradients,
     glow, shadows, borders, backgrounds, patterns, image treatments, blend/filter), each
-    with a live preview + 6 prompts.
+    with a live preview + 6 prompts. Each render in `registry/effects.tsx` is pure,
+    deterministic JSX/CSS keyed by slug and powers **both** the card thumbnail and the
+    full preview; self-running ones reuse the `vfx-*` keyframes in `globals.css`.
   - **Motion & Animation** — 59 patterns across 10 categories (micro-interactions, scroll,
     transitions, text, physics/gesture, loading, entrance, attention loops, SVG, 3D), each
     with a self-running animated preview + 6 prompts.
@@ -74,6 +84,23 @@ copy into your AI tool, it does not call an LLM.
     pitfalls, variations) with 5 tool-specific prompts (Claude/ChatGPT/Gemini/v0/Cursor).
     Card/preview visuals are full-page **wireframe diagrams** framed in a browser window
     (`registry/templates.tsx`).
+
+  **3D & WebGL** is now a deep pillar too — **75 entries across 8 categories**
+  (every subcategory now has at least one entry):
+  *3D & Shaders* (the original 35: Three.js scenes, GLSL shaders, tilt cards,
+  product viewers, immersive scroll, globe/maps, particle fields,
+  distortion/displacement), *Materials & Lighting* (PBR, glass/transmission,
+  lighting rigs, toon), *Post-processing & Effects* (bloom, depth of field,
+  chromatic/glitch, pixelate), *Physics & Simulation* (cloth, fluid/smoke, GPGPU
+  particles, rigid bodies), *3D Data Visualization* (bar charts, point clouds,
+  network graphs, heightmaps), *Generative & Creative Coding* (Mandelbrot, Game of
+  Life, L-systems, audio-reactive), *Procedural Geometry* (torus knots, voxels,
+  noise displacement, lathe), and *AR / VR & Spatial* (WebXR, spatial UI, 360
+  panorama, depth portals). Live previews are self-contained CSS-3D / canvas
+  stand-ins (no three.js dependency) — many run the real algorithm (Verlet cloth,
+  curl-noise flow fields, falling-box physics, a live Mandelbrot escape-time zoom,
+  Conway's Game of Life, isometric voxel noise); the prompts teach the real
+  react-three-fiber / GLSL approach.
 
   Remaining pillars have a seed set and are the next to deepen.
 
@@ -107,5 +134,6 @@ npm run start    # serve the production build
    - `registry/thumbs.tsx` (+ `thumbs-more.tsx`) map a design's `slug` → a compact card thumbnail.
    - `registry/styles.tsx` defines `STYLE_SPECS`; one spec per design-style auto-generates **both** its thumbnail and its preview.
 4. `lib/content.ts` reads + validates all of the above with Zod (the only data source the UI touches; bad content fails the build).
-5. `app/` renders browse, pillar, category, and design-detail pages; `/preview/[slug]`
-   renders a demo in an isolated iframe. Day/night theme is class-based (see architecture.md).
+5. `app/` renders browse, **index** (full taxonomy map), pillar, category, and design-detail
+   pages; `/preview/[slug]` renders a demo in an isolated iframe. Day/night theme is class-based
+   (see architecture.md).

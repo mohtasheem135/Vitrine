@@ -1,0 +1,86 @@
+---
+slug: voronoi-cells-shader
+title: Voronoi Cells Shader
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: glsl-shaders
+tags: [glsl, shader, voronoi, cellular, noise, pattern]
+summary: A living mosaic of cells that drift and re-tile — animated Voronoi (cellular noise), the shader behind cracked-earth, stained-glass, and organic-network backgrounds.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: voronoi-cells-shader
+images:
+  cover: ""
+  gallery: []
+whatItIs: A fragment shader that scatters feature points across a grid and, for each pixel, finds the nearest point's distance; coloring by that distance (or the edge between two nearest) yields drifting cellular tiles.
+whereToUse:
+  - Organic / scientific / network backgrounds
+  - Stained-glass and crystalline aesthetics
+  - Texture for cracked, scaled, or cellular surfaces
+whenNotToUse:
+  - Behind body text (busy)
+  - When a simple gradient would do
+  - Heavy mobile scenes (per-pixel neighbor search)
+related: [plasma-noise-shader, constellation-particles, animated-gradient-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a GLSL Voronoi shader for a full-screen plane in react-three-fiber:
+      for each pixel, check the 3x3 neighboring grid cells, find the nearest
+      animated feature point, and color by that minimum distance. Animate the
+      points with time.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a VoronoiCells shader (react-three-fiber):
+      - In the fragment shader, scale uv into grid space; for the current cell and
+        its 8 neighbors, place a feature point at cell + hash(cell) animated by
+        sin(uTime + hash).
+      - Track the minimum distance to any feature point; optionally track the
+        second-nearest to draw crisp edges (F2 - F1).
+      - Color cells by min distance through a palette; thin dark edges between cells.
+      - Uniform uTime advanced in useFrame; uScale for density.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production animated Voronoi shader in react-three-fiber +
+      TypeScript. Keep the neighbor search to 3x3, expose scale/speed/palette
+      uniforms, add edge anti-aliasing with smoothstep, respect reduced-motion,
+      and cap DPR. Note the per-pixel cost and offer a lower-density mobile path.
+  - tool: cursor
+    variant: remix
+    body: |
+      Restyle this Voronoi shader as glowing "data cells": dark background, each
+      cell's center pulses a soft cyan, the F2-F1 edges glow thin white, and the
+      whole field slowly drifts diagonally.
+---
+
+## How it works
+
+Voronoi splits space into cells, one per feature point, where each cell is the
+region closest to its point. In a shader you don't store points — you **derive**
+them: hash each grid cell to a pseudo-random point, animate it with `sin(time)`,
+and for each pixel test the current cell plus its 8 neighbors to find the nearest.
+Color by that distance; the gap between nearest and second-nearest (`F2 - F1`)
+gives clean edges.
+
+```glsl
+float voronoi(vec2 uv, float t) {
+  vec2 g = floor(uv), f = fract(uv);
+  float md = 8.0;
+  for (int y = -1; y <= 1; y++)
+  for (int x = -1; x <= 1; x++) {
+    vec2 cell = vec2(x, y);
+    vec2 p = cell + 0.5 + 0.5 * sin(t + 6.2831 * hash2(g + cell));
+    md = min(md, length(p - f));
+  }
+  return md;
+}
+```
+
+## Tips
+
+- A **3×3 neighbor search is enough** — feature points can only be one cell away.
+- `F2 - F1` (second minus first distance) draws **borders**; raw `F1` draws blobs.
+- It's per-pixel heavy; drop density and DPR on mobile.

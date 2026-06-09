@@ -1,0 +1,78 @@
+---
+slug: sepia-vintage
+title: Sepia / Vintage Filter
+pillar: visual-effects
+category: blend-filter
+subcategory: sepia-vintage
+tags: [filter, sepia, vintage, retro, photo, grade]
+summary: A warm, faded, old-photo look from a stack of CSS filters — sepia, contrast, and brightness combine into an instant vintage grade for any image.
+difficulty: beginner
+stack: [react, tailwind]
+preview: sepia-vintage
+images:
+  cover: ""
+  gallery: []
+whatItIs: A combined CSS filter chain (sepia + saturate + contrast + brightness) that warms and fades an image into a vintage/aged photo, optionally finished with a warm overlay and grain.
+whereToUse:
+  - Retro / nostalgic and editorial imagery
+  - Memory / archive and storytelling sections
+  - Unifying mismatched photos with a warm wash
+whenNotToUse:
+  - When accurate, modern color is needed
+  - Product / e-commerce shots
+  - Cool / clinical / techy brands
+related: [duotone-image, color-overlay, saturate-contrast]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Apply a vintage look to an image with CSS filters: sepia(0.5) saturate(1.2)
+      contrast(0.95) brightness(1.05), plus a faint warm overlay.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Vintage image treatment (React + Tailwind):
+      - filter: sepia(.45) saturate(1.3) contrast(.92) brightness(1.05) on the img.
+      - Add a warm rgba overlay (mix-blend soft-light) and optional grain + slight
+        vignette for an aged print.
+      - Expose strength; a hover that fades back to full color.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Vintage component (React + TypeScript) with a strength prop that
+      scales the filter chain, an optional grain/vignette finish, and a
+      reduced/none mode. Keep filters on the image element for GPU compositing.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a "memories" gallery: photos with a warm faded vintage grade, rounded
+      corners, a subtle paper-grain overlay, and a polaroid caption bar.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Give this hero photo a vintage grade: warm sepia wash, slightly lifted blacks
+      (lower contrast), and a faint vignette, with the headline in cream.
+  - tool: generic
+    variant: minimal
+    body: |
+      A warm, faded vintage / sepia photo treatment built from stacked CSS filters.
+---
+
+## How it works
+
+Vintage is a **filter chain**, not a single filter. `sepia` warms the palette,
+`saturate` controls how strong that warmth is, lowering `contrast` lifts the blacks
+(the faded look), and a touch of `brightness` ages it further. A warm overlay
+(soft-light blend) and a little grain/vignette finish the aged-print feel.
+
+```tsx
+<img src="/photo.jpg"
+  className="h-full w-full object-cover"
+  style={{ filter: "sepia(0.45) saturate(1.3) contrast(0.92) brightness(1.05)" }} />
+```
+
+## Tips
+
+- **Lower contrast** is what reads as "faded/old" — full contrast just looks brown.
+- Tune `saturate` to control how heavy the sepia is without losing all color.
+- Finish with **grain + vignette** for a convincing aged print, not just a tint.

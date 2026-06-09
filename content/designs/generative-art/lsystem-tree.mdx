@@ -1,0 +1,85 @@
+---
+slug: lsystem-tree
+title: L-System Fractal Plant
+pillar: 3d-webgl
+category: generative-art
+subcategory: l-systems
+tags: [canvas, l-system, fractal, generative, turtle, plant]
+summary: A branching fractal plant grown from a tiny rewrite grammar — an L-system string drawn by a turtle, the procedural botany behind generative foliage.
+difficulty: intermediate
+stack: [react, canvas]
+preview: lsystem-tree
+images:
+  cover: ""
+  gallery: []
+whatItIs: A Lindenmayer system — a string repeatedly expanded by replacement rules — interpreted by a turtle that draws lines, turns, and pushes/pops state at brackets, producing self-similar trees, ferns, and plants.
+whereToUse:
+  - Generative botany / nature visuals
+  - Procedural decoration and loaders
+  - Teaching recursion and grammars
+whenNotToUse:
+  - When a static SVG illustration is enough
+  - Deep iteration counts on mobile (string blows up)
+  - Behind content that needs calm
+related: [mandelbrot-fractal, game-of-life, wireframe-terrain]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an L-system plant on a canvas in React: start from an axiom, apply
+      rewrite rules a few generations (e.g. F → FF+[+F-F-F]-[-F+F+F]), then draw
+      with a turtle: F = forward, +/- = turn, [ ] = push/pop position+angle.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an LSystemPlant (React + canvas):
+      - rules map (e.g. {F: "FF+[+F-F-F]-[-F+F+F]"}); expand the axiom N generations.
+      - Turtle interpreter over the string: maintain {x, y, angle}; F draws a line
+        and advances; +/- rotate by a fixed angle; [ pushes state, ] pops.
+      - Center/scale to fit; randomize angle/length slightly for organic variation.
+      - Animate the draw (reveal stroke by stroke) or regrow periodically.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production LSystemPlant in React + TypeScript + canvas. Cap
+      generations to bound string length, precompute the expanded string, draw
+      incrementally across frames for big plants, respect reduced-motion, handle
+      DPR, and pause offscreen. Expose rules, angle, generations, and color.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a swaying fractal tree: an L-system trunk whose branch angles oscillate
+      with a wind sine over time, leaves (small dots) at the branch tips, and a
+      seasonal palette that shifts from green to amber.
+---
+
+## How it works
+
+An **L-system** is a tiny grammar. Start with an axiom string and repeatedly
+replace symbols by rules (e.g. every `F` becomes a bushier sequence). After a few
+generations you have a long string of drawing commands. A **turtle** walks it: `F`
+draws forward, `+`/`-` turn, and `[`/`]` push/pop the turtle's position and angle —
+which is what makes branches branch and return.
+
+```tsx
+let s = "F";
+const rule = "FF+[+F-F-F]-[-F+F+F]";
+for (let g = 0; g < 4; g++) s = s.replace(/F/g, rule);
+
+const st: { x: number; y: number; a: number }[] = [];
+let x = W / 2, y = H, a = -Math.PI / 2;
+for (const ch of s) {
+  if (ch === "F") { const nx = x + Math.cos(a) * len, ny = y + Math.sin(a) * len;
+    ctx.lineTo(nx, ny); x = nx; y = ny; }
+  else if (ch === "+") a += angle;
+  else if (ch === "-") a -= angle;
+  else if (ch === "[") st.push({ x, y, a });
+  else if (ch === "]") { ({ x, y, a } = st.pop()!); ctx.moveTo(x, y); }
+}
+```
+
+## Tips
+
+- **Cap generations** — the string grows exponentially; 4–5 is usually plenty.
+- `[` and `]` (push/pop) are what create **branches**; without them you draw one path.
+- Add small **random jitter** to angle/length so it reads organic, not mechanical.

@@ -1,0 +1,82 @@
+---
+slug: radial-light-burst
+title: Radial Light Burst
+pillar: visual-effects
+category: glow-light
+subcategory: radial-light-burst
+tags: [light, rays, burst, conic, glow, sunburst]
+summary: Rays of light fanning out from a bright core — a conic gradient of alternating light and transparent wedges, slowly rotating like a rotating beacon.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: radial-light-burst
+images:
+  cover: ""
+  gallery: []
+whatItIs: A conic gradient alternating soft light and transparent wedges, masked to fade at the edges and centered on a glowing core, rotated slowly so the rays sweep like a sunburst or lighthouse.
+whereToUse:
+  - Celebration / launch and award moments
+  - Behind a hero logo or CTA as a halo
+  - Spiritual / energy / premium accents
+whenNotToUse:
+  - Behind readable content (busy, distracting)
+  - Calm or minimal layouts
+  - Reduced-motion contexts (freeze rotation)
+related: [light-beams, spotlight-beam, lens-flare]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a radial light burst in CSS: a conic-gradient of alternating
+      translucent-white and transparent wedges, radial-mask fading at the edges,
+      slowly rotating, over a bright central glow.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a LightBurst (React + Tailwind):
+      - conic-gradient(from 0deg, rgba(255,255,255,.18) 0 6deg, transparent 6deg 18deg, …)
+        repeated around for rays.
+      - mask-image: radial-gradient(circle, black 30%, transparent 75%) so rays fade out.
+      - Slowly animate rotation (spin); a bright radial-gradient core underneath.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a LightBurst component (React + TypeScript). Expose ray count,
+      color, and speed; use mask to fade edges; respect prefers-reduced-motion
+      (static rays); keep it as gradients (no heavy filters) for perf.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a golden award burst behind a trophy icon: warm light rays sweeping
+      slowly, a bright center glow, and a few sparkle dots near the rim.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add a subtle rotating light-burst halo behind this hero logo: faint white
+      rays masked to fade out, very slow rotation, on a dark gradient backdrop.
+  - tool: generic
+    variant: minimal
+    body: |
+      Rays of light fanning from a glowing center, slowly rotating like a sunburst.
+---
+
+## How it works
+
+The rays are a **conic gradient** of alternating faint-light and transparent
+wedges. A **radial mask** fades them out toward the edges so they emanate from a
+core rather than filling a hard circle, and a bright radial-gradient sits
+underneath as the source. Rotate the whole thing slowly and the rays sweep.
+
+```tsx
+<div className="absolute inset-0 animate-spin [animation-duration:20s]"
+  style={{
+    background: "conic-gradient(from 0deg, rgba(255,255,255,.16) 0 6deg, transparent 6deg 18deg, rgba(255,255,255,.16) 18deg 24deg, transparent 24deg 36deg)",
+    maskImage: "radial-gradient(circle, #000 28%, transparent 75%)",
+  }}
+/>
+```
+
+## Tips
+
+- A **radial mask** is what makes rays *emanate* instead of fill a disc.
+- Keep ray opacity **low** — light should suggest, not block.
+- Slow the rotation right down (15–25s); fast spin looks like a loading spinner.

@@ -1,0 +1,83 @@
+---
+slug: cursor-repel-particles
+title: Cursor-Repel Particle Field
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: particle-fields
+tags: [particles, canvas, interactive, repel, cursor, physics]
+summary: A field of dots that scatter away from the cursor and spring back to their home positions — a playful, tactile interaction that makes a background feel touchable.
+difficulty: intermediate
+stack: [react, canvas]
+preview: cursor-repel-particles
+images:
+  cover: ""
+  gallery: []
+whatItIs: Particles each remember a home position; a repulsion force pushes any particle near the cursor away, and a spring force pulls every particle back home, so the field parts around the pointer and heals behind it.
+whereToUse:
+  - Interactive hero / playful brand backgrounds
+  - Touch-me moments and empty states
+  - Logos or shapes formed from particles
+whenNotToUse:
+  - Touch-first UIs (no hover to repel)
+  - Behind dense content (the motion pulls focus)
+  - Very large fields on low-end devices
+related: [constellation-particles, particle-wave, starfield-warp]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas particle field in React where each particle has a home
+      position. Each frame, apply a repulsion force from the mouse (stronger when
+      closer) and a spring force back to home, integrate velocity with damping,
+      and draw the dots. Particles part around the cursor and return.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a CursorRepelField (React + canvas):
+      - Particles {x, y, hx, hy, vx, vy} laid out on a grid; hx/hy is home.
+      - Each frame: dx = x - mouse.x; if dist < radius, add force ~ (1 - dist/
+        radius) along the normalized direction. Add spring (hx - x) * k. Apply
+        damping to velocity, then integrate.
+      - Draw dots; optionally color by speed. Track mouse, handle resize/DPR,
+        cleanup rAF + listeners.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production CursorRepelField in React + TypeScript + canvas.
+      Scale particle count to area, tune spring/damping for a snappy-but-stable
+      return, support forming a shape/logo as the home layout, respect reduced-
+      motion, handle DPR, and pause offscreen. Expose radius, force, and color.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a particle field that spells a word: dots rest in the shape of the
+      letters, scatter when the cursor sweeps through, and spring back into the
+      word. Color the disturbed particles a brighter shade until they settle.
+---
+
+## How it works
+
+Every particle stores a **home** position. Two forces act each frame: a spring
+pulling it home (`(home - pos) * k`) and a repulsion from the cursor that grows as
+the particle gets closer (and is zero past a radius). Integrate with damping so it
+settles instead of oscillating forever. The field opens a hole around the pointer
+and closes it once the cursor leaves.
+
+```tsx
+for (const p of ps) {
+  const dx = p.x - mx, dy = p.y - my, dist = Math.hypot(dx, dy) || 1;
+  if (dist < R) {
+    const f = (1 - dist / R) * 6;
+    p.vx += (dx / dist) * f; p.vy += (dy / dist) * f;
+  }
+  p.vx += (p.hx - p.x) * 0.05; p.vy += (p.hy - p.y) * 0.05; // spring home
+  p.vx *= 0.86; p.vy *= 0.86;                               // damping
+  p.x += p.vx; p.y += p.vy;
+}
+```
+
+## Tips
+
+- **Damping is the dial** — too little and dots jitter; too much and they crawl back.
+- The **home layout can be a shape** (sample a logo/word) for a "form & scatter" effect.
+- No hover on touch — provide a calm idle drift fallback.

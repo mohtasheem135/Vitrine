@@ -1571,6 +1571,14 @@
             {
               "slug": "gradient-borders",
               "title": "Gradient Borders"
+            },
+            {
+              "slug": "brushed-metal",
+              "title": "Brushed Metal"
+            },
+            {
+              "slug": "iridescent-surface",
+              "title": "Iridescent / Pearlescent"
             }
           ]
         },
@@ -1609,6 +1617,14 @@
             {
               "slug": "duotone-gradient",
               "title": "Duotone Gradient"
+            },
+            {
+              "slug": "hard-stop-gradient",
+              "title": "Hard-Stop Gradient"
+            },
+            {
+              "slug": "repeating-gradient",
+              "title": "Repeating Gradient"
             }
           ]
         },
@@ -1643,6 +1659,14 @@
             {
               "slug": "ambient-glow",
               "title": "Ambient Glow"
+            },
+            {
+              "slug": "flicker-neon",
+              "title": "Flicker Neon"
+            },
+            {
+              "slug": "radial-light-burst",
+              "title": "Radial Light Burst"
             }
           ]
         },
@@ -1673,6 +1697,14 @@
             {
               "slug": "colored-shadow",
               "title": "Colored Shadow"
+            },
+            {
+              "slug": "neumorphic-shadow",
+              "title": "Neumorphic"
+            },
+            {
+              "slug": "elevation-layers",
+              "title": "Elevation Layers"
             }
           ]
         },
@@ -1695,6 +1727,14 @@
             {
               "slug": "dashed-border",
               "title": "Dashed / Decorative Border"
+            },
+            {
+              "slug": "marching-ants",
+              "title": "Marching Ants"
+            },
+            {
+              "slug": "notched-border",
+              "title": "Notched / Cut Corners"
             }
           ]
         },
@@ -1737,6 +1777,14 @@
             {
               "slug": "grid-lines",
               "title": "Grid Lines"
+            },
+            {
+              "slug": "bokeh-background",
+              "title": "Bokeh"
+            },
+            {
+              "slug": "bubbles-background",
+              "title": "Bubbles"
             }
           ]
         },
@@ -1775,6 +1823,14 @@
             {
               "slug": "scanlines-crt",
               "title": "Scanlines / CRT"
+            },
+            {
+              "slug": "zigzag-pattern",
+              "title": "Zigzag / Chevron"
+            },
+            {
+              "slug": "honeycomb-pattern",
+              "title": "Honeycomb"
             }
           ]
         },
@@ -1805,6 +1861,14 @@
             {
               "slug": "glitch-image",
               "title": "Glitch Image"
+            },
+            {
+              "slug": "vignette",
+              "title": "Vignette"
+            },
+            {
+              "slug": "color-overlay",
+              "title": "Color Overlay"
             }
           ]
         },
@@ -1823,6 +1887,14 @@
             {
               "slug": "saturate-contrast",
               "title": "Saturate / Contrast"
+            },
+            {
+              "slug": "hue-rotate",
+              "title": "Hue Rotate"
+            },
+            {
+              "slug": "sepia-vintage",
+              "title": "Sepia / Vintage"
             }
           ]
         }
@@ -1869,6 +1941,84 @@
               "slug": "distortion-displacement",
               "title": "Distortion / Displacement"
             }
+          ]
+        },
+        {
+          "slug": "materials-lighting",
+          "title": "Materials & Lighting",
+          "subcategories": [
+            { "slug": "pbr-materials", "title": "PBR Materials" },
+            { "slug": "glass-transmission", "title": "Glass & Transmission" },
+            { "slug": "lighting-rigs", "title": "Lighting Rigs" },
+            { "slug": "environment-hdri", "title": "Environment & HDRI" },
+            { "slug": "toon-outline", "title": "Toon & Outline" }
+          ]
+        },
+        {
+          "slug": "postprocessing-effects",
+          "title": "Post-processing & Effects",
+          "subcategories": [
+            { "slug": "bloom-glow", "title": "Bloom & Glow" },
+            { "slug": "depth-of-field", "title": "Depth of Field" },
+            { "slug": "chromatic-glitch", "title": "Chromatic & Glitch" },
+            { "slug": "color-grading", "title": "Color Grading / LUT" },
+            { "slug": "pixelate-halftone", "title": "Pixelate & Halftone" }
+          ]
+        },
+        {
+          "slug": "physics-simulation",
+          "title": "Physics & Simulation",
+          "subcategories": [
+            { "slug": "cloth-softbody", "title": "Cloth & Soft Body" },
+            { "slug": "fluid-smoke", "title": "Fluid & Smoke" },
+            { "slug": "rigid-bodies", "title": "Rigid Bodies" },
+            { "slug": "gpgpu-particles", "title": "GPGPU Particles" },
+            { "slug": "springs-constraints", "title": "Springs & Constraints" }
+          ]
+        },
+        {
+          "slug": "data-viz-3d",
+          "title": "3D Data Visualization",
+          "subcategories": [
+            { "slug": "bar-charts-3d", "title": "3D Bar / Column" },
+            { "slug": "scatter-point-cloud", "title": "Scatter & Point Cloud" },
+            { "slug": "network-graph-3d", "title": "3D Network Graph" },
+            { "slug": "terrain-heightmap", "title": "Terrain & Heightmap" },
+            { "slug": "globe-data-layers", "title": "Globe Data Layers" }
+          ]
+        },
+        {
+          "slug": "generative-art",
+          "title": "Generative & Creative Coding",
+          "subcategories": [
+            { "slug": "fractals", "title": "Fractals" },
+            { "slug": "l-systems", "title": "L-Systems" },
+            { "slug": "reaction-diffusion", "title": "Reaction-Diffusion" },
+            { "slug": "cellular-automata", "title": "Cellular Automata" },
+            { "slug": "flow-fields", "title": "Flow Fields" },
+            { "slug": "audio-reactive", "title": "Audio-Reactive" }
+          ]
+        },
+        {
+          "slug": "procedural-geometry",
+          "title": "Procedural Geometry",
+          "subcategories": [
+            { "slug": "parametric-surfaces", "title": "Parametric Surfaces" },
+            { "slug": "sdf-modeling", "title": "SDF Modeling" },
+            { "slug": "noise-displacement", "title": "Noise Displacement" },
+            { "slug": "lathe-extrude", "title": "Lathe & Extrude" },
+            { "slug": "voxel-worlds", "title": "Voxel Worlds" }
+          ]
+        },
+        {
+          "slug": "ar-vr-spatial",
+          "title": "AR / VR & Spatial",
+          "subcategories": [
+            { "slug": "webxr-sessions", "title": "WebXR Sessions" },
+            { "slug": "spatial-ui", "title": "Spatial UI" },
+            { "slug": "panorama-360", "title": "360 Panorama" },
+            { "slug": "depth-portal", "title": "Depth Portals" },
+            { "slug": "hand-tracking", "title": "Hand Tracking" }
           ]
         }
       ]

@@ -1,0 +1,90 @@
+---
+slug: floating-geometry
+title: Floating Geometry Field
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: threejs-scenes
+tags: [threejs, webgl, 3d, instancing, ambient, hero]
+summary: A cluster of pastel 3D shapes drifting and bobbing in space — the ambient, decorative WebGL backdrop behind a lot of modern SaaS heroes.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: floating-geometry
+images:
+  cover: ""
+  gallery: []
+whatItIs: Several primitive meshes (spheres, toruses, icosahedrons) scattered in 3D space, each gently bobbing on its own sine offset and slowly rotating, with soft lighting and a touch of mouse parallax.
+whereToUse:
+  - SaaS / product hero backgrounds
+  - Landing-page ambient decoration
+  - Empty space that needs life without content
+whenNotToUse:
+  - Behind dense text (it competes for attention)
+  - Performance-critical or low-end mobile
+  - When brand calls for flat, static design
+related: [rotating-3d-cube, constellation-particles, dotted-globe]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber scene with ~8 floating pastel shapes (spheres,
+      toruses, icosahedrons) scattered in 3D. Each bobs on a sine wave with a
+      unique phase and rotates slowly. Soft ambient + point light.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a FloatingGeometry hero (react-three-fiber + drei):
+      - Generate an array of ~10 objects with random position, scale, and
+        geometry type; render each as a <Float speed rotationIntensity> from drei.
+      - meshStandardMaterial in a pastel palette, roughness ~0.5.
+      - ambientLight + a colored pointLight for mood; environment preset "city".
+      - Add slight camera parallax driven by pointer position (lerp the camera).
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production FloatingGeometry backdrop in react-three-fiber +
+      TypeScript. Use InstancedMesh if shapes share geometry, cap DPR at 2,
+      pause when offscreen and under reduced-motion, and dispose on unmount.
+      Keep the draw call count low and expose count, palette, and speed props.
+  - tool: cursor
+    variant: remix
+    body: |
+      Restyle this floating-geometry scene into a "frosted glass" look: give the
+      shapes a MeshPhysicalMaterial with transmission and roughness so they read
+      as translucent jelly, add a faint bloom postprocessing pass, and tint the
+      lighting cool blue.
+---
+
+## How it works
+
+Scatter a handful of primitive meshes through 3D space with random positions and
+scales. drei's `<Float>` helper does the bobbing-and-rotating for you; otherwise
+drive each object's `position.y` with `Math.sin(t + phase)` in `useFrame`. Soft
+lighting plus an environment map makes cheap primitives look premium.
+
+```tsx
+import { Float } from "@react-three/drei";
+
+const ITEMS = Array.from({ length: 8 }, (_, i) => ({
+  pos: [Math.cos(i) * 3, Math.sin(i * 2) * 2, -i * 0.6] as const,
+  geo: i % 3, // 0 sphere, 1 torus, 2 icosahedron
+}));
+
+function Scene() {
+  return ITEMS.map((it, i) => (
+    <Float key={i} speed={1.5} rotationIntensity={1} floatIntensity={1.2}>
+      <mesh position={it.pos}>
+        {it.geo === 0 && <sphereGeometry args={[0.6, 32, 32]} />}
+        {it.geo === 1 && <torusGeometry args={[0.5, 0.2, 16, 64]} />}
+        {it.geo === 2 && <icosahedronGeometry args={[0.7, 0]} />}
+        <meshStandardMaterial color={`hsl(${i * 40} 80% 70%)`} roughness={0.5} />
+      </mesh>
+    </Float>
+  ));
+}
+```
+
+## Tips
+
+- **Vary phase, not just position** — uniform bobbing reads as one rigid object.
+- Keep it **behind** content with low contrast; ambient means ambient.
+- Reuse one geometry across instances (`InstancedMesh`) to keep draw calls down.

@@ -1,0 +1,86 @@
+---
+slug: constellation-particles
+title: Constellation Particle Field
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: particle-fields
+tags: [particles, canvas, network, constellation, interactive, background]
+summary: A drifting field of points that draw lines to nearby neighbors — the "constellation / network" particle background, with optional links to the cursor.
+difficulty: intermediate
+stack: [react, canvas]
+preview: constellation-particles
+images:
+  cover: ""
+  gallery: []
+whatItIs: A set of particles moving at slow constant velocities; each frame the renderer connects any two particles closer than a threshold with a line whose opacity fades with distance, producing a living mesh.
+whereToUse:
+  - Tech / security / network hero backgrounds
+  - Dark dashboards needing ambient life
+  - Loading and standby screens
+whenNotToUse:
+  - Behind dense text (the lines distract)
+  - High particle counts on mobile (O(n²) cost)
+  - When brand wants calm, flat design
+related: [starfield-warp, dotted-globe, floating-geometry]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas particle constellation in React: ~80 points with small
+      random velocities bouncing off edges; each frame connect pairs closer than
+      ~120px with a line whose alpha fades with distance. Also link nearby points
+      to the mouse.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ConstellationField (React + canvas, no libraries):
+      - On mount, size the canvas to its parent and handle resize + DPR.
+      - Spawn N particles {x,y,vx,vy}; integrate position each frame, wrap or
+        bounce at edges.
+      - Double loop to connect pairs within maxDist; lineWidth thin,
+        strokeStyle alpha = 1 - dist/maxDist.
+      - Track mouse and connect particles to it for an interactive feel.
+      - Clean up rAF and listeners on unmount.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ConstellationField in React + TypeScript + canvas.
+      Cap particle count by viewport area, use a spatial grid to avoid the O(n²)
+      pair check on large fields, pause via IntersectionObserver and reduced-
+      motion, and respect DPR. Expose color, density, and link-distance props.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a constellation particle background where particles gently repel away
+      from the cursor, the links are a soft cyan, and a faint radial vignette
+      darkens the edges so the center reads as the focal point.
+---
+
+## How it works
+
+Particles drift at constant velocity and bounce at the edges. Each frame you check
+pairs of particles; any closer than a threshold get a line whose opacity is
+`1 - distance/threshold`, so links fade in as points approach and snap out as they
+separate. Linking particles to the cursor makes it feel alive.
+
+```tsx
+const ps = particles; // {x,y,vx,vy}
+for (const p of ps) { p.x += p.vx; p.y += p.vy;
+  if (p.x < 0 || p.x > w) p.vx *= -1;
+  if (p.y < 0 || p.y > h) p.vy *= -1;
+}
+for (let i = 0; i < ps.length; i++)
+  for (let j = i + 1; j < ps.length; j++) {
+    const d = Math.hypot(ps[i].x - ps[j].x, ps[i].y - ps[j].y);
+    if (d < 120) {
+      ctx.globalAlpha = 1 - d / 120;
+      ctx.beginPath(); ctx.moveTo(ps[i].x, ps[i].y); ctx.lineTo(ps[j].x, ps[j].y); ctx.stroke();
+    }
+  }
+```
+
+## Tips
+
+- The pair check is **O(n²)** — a **spatial grid** lets you go past ~150 points.
+- Scale particle count to **viewport area**, not a fixed number.
+- Pause the loop offscreen and under `prefers-reduced-motion`.

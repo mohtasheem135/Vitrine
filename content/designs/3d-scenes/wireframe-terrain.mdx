@@ -1,0 +1,86 @@
+---
+slug: wireframe-terrain
+title: Wireframe Terrain
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: threejs-scenes
+tags: [threejs, webgl, 3d, wireframe, terrain, mesh]
+summary: An undulating wireframe landscape that rolls toward the camera — the retro-futurist "synthwave grid" plane, a displaced mesh you can see straight through.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: wireframe-terrain
+images:
+  cover: ""
+  gallery: []
+whatItIs: A subdivided plane geometry whose vertex heights are driven by noise (or summed sines); rendered as a wireframe material and scrolled along its length so the hills appear to flow past.
+whereToUse:
+  - Synthwave / retro and music landing pages
+  - Tech hero backdrops that want motion with depth
+  - Loading and standby scenes
+whenNotToUse:
+  - Behind dense, readable content
+  - Calm / corporate brands
+  - Low-end mobile (many vertices = cost)
+related: [floating-geometry, plasma-noise-shader, scroll-zoom-tunnel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber wireframe terrain: a wide planeGeometry with many
+      segments, tilted toward the camera, vertex Y displaced by noise. Render with
+      a wireframe material and scroll the noise offset each frame so hills roll
+      past.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a WireframeTerrain (react-three-fiber):
+      - planeGeometry args [20, 40, 80, 160], rotated -Math.PI/2.4 to lie flat-ish.
+      - In useFrame, walk the position attribute and set z = fbm(x, y + time*speed)
+        * amplitude; mark needsUpdate. Or do it in a vertex shader for speed.
+      - meshBasicMaterial wireframe with a neon color; add fog so the far edge
+        fades to the background.
+      - Camera low and looking down the length of the plane.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production WireframeTerrain in react-three-fiber + TypeScript.
+      Displace vertices in a vertex shader (not on the CPU) for smoothness, add
+      distance fog, cap segment count on mobile, pause offscreen and under
+      reduced-motion, and dispose geometry on unmount. Expose color, amplitude,
+      and speed props.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a synthwave wireframe terrain: magenta grid lines fading into a
+      sunset-gradient fog, a glowing sun disc on the horizon, and the hills
+      scrolling toward the viewer at a steady speed.
+---
+
+## How it works
+
+Take a finely subdivided plane and push each vertex up or down by a noise function
+sampled at its `(x, y)`. Render it as a `wireframe` material so you see the mesh
+itself. Each frame, advance a `time` offset fed into the noise so the peaks scroll
+toward the camera. Distance fog hides the far edge and sells the depth.
+
+```tsx
+useFrame((_, d) => {
+  t.current += d * 0.4;
+  const pos = geom.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    pos.setZ(i, fbm(x * 0.2, y * 0.2 + t.current) * 2);
+  }
+  pos.needsUpdate = true;
+});
+// <mesh rotation={[-Math.PI/2.4,0,0]}>
+//   <planeGeometry args={[20,40,80,160]} />
+//   <meshBasicMaterial wireframe color="#e879f9" />
+```
+
+## Tips
+
+- For more than a few thousand vertices, **displace in a vertex shader** — CPU
+  loops over `position` get expensive fast.
+- Add **fog** matching the background so the horizon dissolves instead of cutting.
+- Lower segment counts on mobile; wireframe overdraw is real.

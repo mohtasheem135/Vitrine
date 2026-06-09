@@ -1,0 +1,85 @@
+---
+slug: instanced-particles-sphere
+title: Instanced Particle Sphere
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: threejs-scenes
+tags: [threejs, webgl, instancing, points, particles, gpu]
+summary: Thousands of points arranged on a sphere and swirled by the GPU — the dense, shimmering "particle planet" that stays smooth because it's one instanced draw call.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: instanced-particles-sphere
+images:
+  cover: ""
+  gallery: []
+whatItIs: A single Points (or InstancedMesh) object whose vertices are distributed evenly on a sphere — typically via the Fibonacci spiral — animated with a vertex-shader swirl so the whole cloud rotates and breathes in one draw call.
+whereToUse:
+  - AI / data / crypto product heroes
+  - Audio-reactive "orb" visualizers
+  - Loaders and brand centerpieces
+whenNotToUse:
+  - Behind dense, readable content
+  - When a handful of DOM dots would do
+  - Strict low-end mobile budgets
+related: [particle-vortex, dotted-globe, morphing-blob]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber particle sphere: distribute ~3000 points on a
+      sphere using the Fibonacci spiral, render as a single <points> with a small
+      round PointsMaterial, and slowly rotate the group. Optionally swirl points
+      in a vertex shader.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an InstancedParticleSphere (react-three-fiber):
+      - Generate N points via Fibonacci sphere into a Float32Array; one
+        BufferGeometry, one <points>.
+      - Custom shaderMaterial: in the vertex shader, rotate each point's longitude
+        by uTime * (0.3 + latitude factor) so it swirls; size attenuation by depth.
+      - Additive blending, soft round sprite for the points; color ramp by radius
+        or noise.
+      - Advance uTime in useFrame; rotate the whole group slowly too.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production InstancedParticleSphere in react-three-fiber +
+      TypeScript. Do all motion in the vertex shader (never per-point CPU loops),
+      scale N by devicePixelRatio/perf, use additive blending with a cheap point
+      sprite, respect reduced-motion, cap DPR, and dispose on unmount. Expose
+      count, color, and swirl-speed.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make this particle sphere audio-reactive: pass an analyser's frequency
+      bands as a uniform and let the points pulse outward along their normals on
+      the beat, with hotter colors on louder bands.
+---
+
+## How it works
+
+Spread points evenly on a sphere with the **Fibonacci spiral** (uniform, no
+clustering at the poles), pack them into one `BufferGeometry`, and draw them as a
+single `<points>`. All motion lives in the **vertex shader** — rotate each point's
+longitude by time, attenuate size by depth — so even tens of thousands of points
+cost one draw call.
+
+```tsx
+const N = 3000;
+const positions = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) {
+  const y = 1 - (i / (N - 1)) * 2;
+  const r = Math.sqrt(1 - y * y);
+  const phi = i * 2.399963229728653; // golden angle
+  positions.set([Math.cos(phi) * r, y, Math.sin(phi) * r], i * 3);
+}
+// <points><bufferGeometry><bufferAttribute attach="attributes-position" .../></bufferGeometry>
+//   <pointsMaterial size={0.02} sizeAttenuation /></points>
+```
+
+## Tips
+
+- **Fibonacci distribution** beats `random()` — no bald poles, no clumps.
+- Animate in the **vertex shader**; a CPU loop over the position buffer won't scale.
+- **Additive blending** + a soft sprite makes the cloud glow where points overlap.

@@ -1,0 +1,85 @@
+---
+slug: voxel-terrain
+title: Voxel Terrain Blocks
+pillar: 3d-webgl
+category: procedural-geometry
+subcategory: voxel-worlds
+tags: [threejs, webgl, voxel, procedural, terrain, instancing]
+summary: A blocky Minecraft-style landscape built from cubes whose heights come from noise — instanced voxels, color-banded by elevation.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: voxel-terrain
+images:
+  cover: ""
+  gallery: []
+whatItIs: A grid of cube instances whose stack height (or top Y) is sampled from a 2D noise function, color-banded into water/sand/grass/rock by elevation, rendered as one InstancedMesh for thousands of blocks.
+whereToUse:
+  - Game / sandbox and playful 3D worlds
+  - Procedural landscape heroes
+  - Map / world generation demos
+whenNotToUse:
+  - When smooth terrain fits better (heightmap mesh)
+  - Realistic / photographic scenes
+  - Mobile at very large grid sizes
+related: [terrain-heightmap-viz, wireframe-terrain, noise-displaced-plane]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a voxel terrain in react-three-fiber: an InstancedMesh of cubes on a
+      grid, each cube's Y height from 2D noise, colored by elevation band
+      (blue/sand/green/gray). OrbitControls and a directional light.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a VoxelTerrain (react-three-fiber):
+      - For an N×N grid, sample h = fbm(x*scale, z*scale); place a unit-cube
+        instance at (x, floor(h*maxH), z) (or stack columns).
+      - One InstancedMesh; set per-instance matrix + color by elevation band.
+      - directionalLight with shadows; <Grid> or fog for depth; OrbitControls.
+      - Regenerate with a new seed on demand.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production VoxelTerrain in react-three-fiber + TypeScript. Use a
+      single InstancedMesh, only render top blocks (skip hidden ones), set matrices
+      in a typed loop, band colors by height, cap grid size on mobile, respect
+      reduced-motion, and dispose. Expose seed, scale, and palette.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a floating voxel island: a circular voxel terrain with grass on top,
+      dirt/stone underneath, a few tree-trunk columns, water blocks in low spots,
+      slowly rotating, on a soft gradient sky.
+---
+
+## How it works
+
+Voxels turn continuous noise into **blocks**. Walk a grid; at each cell sample 2D
+noise (fBm) for a height, and place a cube instance at that elevation (or stack a
+column up to it). Band the color by height — low is water, then sand, grass, rock —
+and render every cube from one `InstancedMesh` so thousands of blocks stay one draw
+call.
+
+```tsx
+const ref = useRef<THREE.InstancedMesh>(null!);
+useLayoutEffect(() => {
+  const m = new THREE.Matrix4();
+  let i = 0;
+  for (let x = 0; x < N; x++)
+    for (let z = 0; z < N; z++) {
+      const h = Math.floor(fbm(x * 0.08, z * 0.08) * maxH);
+      m.makeTranslation(x - N / 2, h, z - N / 2);
+      ref.current.setMatrixAt(i, m);
+      ref.current.setColorAt(i, band(h));
+      i++;
+    }
+  ref.current.instanceMatrix.needsUpdate = true;
+}, []);
+```
+
+## Tips
+
+- **One InstancedMesh** for the whole field — never a mesh per cube.
+- Only instance the **top block** of each column (or use greedy meshing) to cut count.
+- **Elevation color bands** do the heavy lifting; flat-color voxels look dead.

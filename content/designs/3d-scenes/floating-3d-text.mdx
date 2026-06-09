@@ -1,0 +1,81 @@
+---
+slug: floating-3d-text
+title: Extruded 3D Text
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: threejs-scenes
+tags: [threejs, webgl, 3d, text, extrude, typography]
+summary: A headline with real depth — beveled, extruded letters that catch light and rotate gently, the centerpiece word for a bold 3D hero.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: floating-3d-text
+images:
+  cover: ""
+  gallery: []
+whatItIs: Text turned into 3D geometry (TextGeometry from a loaded font, or drei's Text3D) with an extrusion depth and bevel, lit so its front face and sides read separately, then floated/rotated for life.
+whereToUse:
+  - Bold 3D heroes and landing titles
+  - Event / launch / playful brand pages
+  - 404s and splash moments
+whenNotToUse:
+  - Long or body copy (it's heavy + less legible)
+  - Accessibility-critical headings (provide real text too)
+  - Minimal / flat brands
+related: [holographic-foil-card, morphing-blob, floating-geometry]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create extruded 3D text in react-three-fiber using drei's <Text3D> with a
+      bevel and depth, a MeshStandardMaterial, ambient + directional light, and a
+      gentle floating rotation. Center it with <Center>.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Floating3DText scene (react-three-fiber + drei):
+      - <Center><Text3D font="/fonts/Inter_Bold.json" size={1.4} height={0.4}
+        bevelEnabled bevelSize={0.03}>HELLO</Text3D></Center>.
+      - meshStandardMaterial with metalness/roughness that separates front face
+        from bevel; a directional key light + soft ambient.
+      - Wrap in drei <Float> for subtle bob/rotation; add a contact shadow.
+      - Always render real DOM text for SEO/a11y, visually hidden.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production extruded 3D text in react-three-fiber + TypeScript.
+      Preload the font JSON, memoize the geometry, add an environment map for the
+      bevels, provide a real accessible <h1> behind it, respect reduced-motion,
+      cap DPR, and dispose geometry on unmount. Expose text, color, and depth.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a chrome 3D headline: extruded letters with a mirror-like
+      MeshStandardMaterial (metalness 1, low roughness) reflecting a colorful
+      studio environment, slowly rotating, on a dark gradient background.
+---
+
+## How it works
+
+Turn glyphs into geometry: load a typeface JSON and use `TextGeometry` (or drei's
+`<Text3D>`), giving it an extrusion `height` and a small `bevel`. A
+`MeshStandardMaterial` plus a key light makes the front face and the beveled sides
+read as distinct planes — that contrast is what sells the depth. Float it for life.
+
+```tsx
+import { Text3D, Center, Float } from "@react-three/drei";
+
+<Float speed={1.5} rotationIntensity={0.4}>
+  <Center>
+    <Text3D font="/fonts/Inter_Bold.json" size={1.4} height={0.4} bevelEnabled bevelSize={0.03}>
+      HELLO
+      <meshStandardMaterial color="#6366f1" metalness={0.4} roughness={0.3} />
+    </Text3D>
+  </Center>
+</Float>
+```
+
+## Tips
+
+- **Bevel is non-negotiable** — sharp extrusions look flat; a tiny bevel catches light.
+- Keep it to **a word or two**; 3D text is geometry-heavy and harder to read.
+- Render a real, accessible heading behind it for **SEO and screen readers**.

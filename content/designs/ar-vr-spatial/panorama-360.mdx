@@ -1,0 +1,78 @@
+---
+slug: panorama-360
+title: 360° Panorama Viewer
+pillar: 3d-webgl
+category: ar-vr-spatial
+subcategory: panorama-360
+tags: [threejs, webgl, panorama, "360", equirectangular, immersive]
+summary: A photosphere you can look around inside — an equirectangular image mapped to the inside of a sphere, dragged or gyro-panned for a window into a place.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: panorama-360
+images:
+  cover: ""
+  gallery: []
+whatItIs: A large sphere with its normals flipped inward and an equirectangular 360° photo on the inside; the camera sits at the center and looks around via drag or device orientation, so the image wraps the viewer.
+whereToUse:
+  - Real-estate / travel / venue tours
+  - Product or showroom walkthroughs
+  - Immersive editorial and storytelling
+whenNotToUse:
+  - Without a true equirectangular source image
+  - When a flat gallery communicates faster
+  - Tiny screens where the field of view feels cramped
+related: [stereo-vr-view, dotted-globe, portal-window]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a 360 panorama viewer in react-three-fiber: a large sphere with
+      side: THREE.BackSide and an equirectangular texture, the camera at center,
+      and OrbitControls (rotate only) to look around. Disable zoom past limits.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a PanoramaViewer (react-three-fiber + drei):
+      - <mesh><sphereGeometry args={[10, 64, 64]} /><meshBasicMaterial
+        map={equirectTexture} side={THREE.BackSide} /></mesh>; camera at [0,0,0.1].
+      - OrbitControls with enableZoom limited, rotateSpeed negative so drag feels
+        natural; optional auto-rotate.
+      - Support DeviceOrientationControls on mobile for gyro look-around.
+      - Add hotspots (sprites) that navigate to other panoramas.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production PanoramaViewer in react-three-fiber + TypeScript.
+      Stream/compress the equirectangular texture (it's large), support drag + gyro
+      with permission prompts on iOS, add navigable hotspots, respect reduced-
+      motion for auto-rotate, cap DPR, and dispose textures when switching scenes.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a real-estate tour: a 360 room panorama with glowing hotspot dots that,
+      when clicked, crossfade to the next room's panorama, a small floor-plan
+      minimap, and a gyro toggle for phones.
+---
+
+## How it works
+
+A 360 viewer is an **inside-out sphere**. Map an equirectangular photo onto a big
+sphere but render its **back side** (`THREE.BackSide`) so the texture faces inward,
+and put the camera at the center. Now "looking around" is just rotating the camera
+(drag, or device orientation on phones). Because you're inside the textured sphere,
+the image surrounds you seamlessly.
+
+```tsx
+const tex = useTexture("/pano.jpg");
+<mesh>
+  <sphereGeometry args={[10, 64, 64]} />
+  <meshBasicMaterial map={tex} side={THREE.BackSide} />
+</mesh>
+// camera near origin; OrbitControls enableZoom={false} rotateSpeed={-0.4}
+```
+
+## Tips
+
+- Flip to **`BackSide`** (or scale the sphere `-1` on X) so the texture shows from inside.
+- **Negative rotate speed** makes dragging feel like you're turning your head, not the world.
+- Equirectangular images are **huge** — compress/stream them and show a low-res placeholder first.

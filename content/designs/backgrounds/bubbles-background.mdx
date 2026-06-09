@@ -1,0 +1,82 @@
+---
+slug: bubbles-background
+title: Rising Bubbles Background
+pillar: visual-effects
+category: backgrounds
+subcategory: bubbles-background
+tags: [background, bubbles, rising, animated, playful]
+summary: Translucent bubbles of mixed sizes floating upward and fading out — a light, playful ambient background for fun, fresh, or aquatic brands.
+difficulty: beginner
+stack: [react, tailwind]
+preview: bubbles-background
+images:
+  cover: ""
+  gallery: []
+whatItIs: Circular, semi-transparent bubbles with a soft rim highlight that rise from the bottom on a looping vertical animation with staggered timing, sizes, and horizontal offsets.
+whereToUse:
+  - Playful / kids / drink and aquatic brands
+  - Light, cheerful hero backgrounds
+  - Loading and idle states
+whenNotToUse:
+  - Serious / corporate / technical UIs
+  - Behind dense reading content
+  - Reduced-motion contexts (pause the rise)
+related: [floating-orbs, animated-blobs, particles-bg]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a rising-bubbles background in React: translucent circles with a rim
+      highlight that animate from the bottom to the top and fade, with staggered
+      delays, sizes, and horizontal positions.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Bubbles background (React + Tailwind):
+      - Circles with bg rgba white/low alpha, a ring + a small specular highlight.
+      - @keyframes rise: translateY from 20% to -120% with opacity in/out; stagger
+        delay and duration per bubble; deterministic positions.
+      - Gradient water-like base optional.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Bubbles component (React + TypeScript). Deterministic seeding (no
+      hydration mismatch), count scaled to viewport, prefers-reduced-motion pause,
+      and a config for color/size-range/speed.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a soda-can hero background: colorful translucent bubbles rising at
+      varied speeds against a fizzy gradient, with a few larger slow ones in front.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add a subtle rising-bubbles layer behind this aquatic section: pale blue
+      translucent bubbles, slow rise, low density, looping.
+  - tool: generic
+    variant: minimal
+    body: |
+      Translucent bubbles of mixed sizes floating upward and fading on a light
+      background.
+---
+
+## How it works
+
+Each bubble is a **translucent circle** with a thin rim and a tiny specular dot,
+animated on a **rise** keyframe: it translates from below the viewport up past the
+top while fading in and out. Stagger the delay, duration, size, and horizontal
+position across bubbles so they don't move in lockstep, and the field feels alive.
+
+```tsx
+{BUBBLES.map((b, i) => (
+  <span key={i}
+    className="absolute rounded-full bg-white/10 ring-1 ring-white/30 animate-[vfx-rise_linear_infinite]"
+    style={{ left: b.x, bottom: 0, width: b.s, height: b.s, animationDuration: b.dur, animationDelay: b.delay }} />
+))}
+```
+
+## Tips
+
+- **Stagger duration and delay** — identical timing makes a wall of bubbles, not a stream.
+- A small **rim highlight** turns a flat circle into a believable bubble.
+- Bigger, slower bubbles in **front**; small fast ones behind, for depth.

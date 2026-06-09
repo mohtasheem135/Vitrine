@@ -1,0 +1,82 @@
+---
+slug: magnify-lens
+title: Magnify Lens Distortion
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: distortion-displacement
+tags: [distortion, lens, magnify, fisheye, hover, displacement]
+summary: A draggable glass lens that bulges and magnifies whatever's beneath it — the fisheye/loupe distortion for product zoom and playful, tactile surfaces.
+difficulty: intermediate
+stack: [react, canvas, glsl]
+preview: magnify-lens
+images:
+  cover: ""
+  gallery: []
+whatItIs: A circular region around the cursor whose pixels (or UVs) are sampled from a position pulled toward the lens center by a radial falloff, so content inside appears enlarged and bulged like through a magnifying glass.
+whereToUse:
+  - Product / map / image zoom loupes
+  - Playful "glass" interactions and toys
+  - Detail inspection on dense visuals
+whenNotToUse:
+  - Text-critical reading flows
+  - Touch-first UIs (no precise hover)
+  - When a simple click-to-zoom is clearer
+related: [ripple-hover, rgb-shift-hover, parallax-depth-scene]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas magnify lens in React: draw content (image or pattern), then
+      inside a circle around the cursor, redraw that region sampled from positions
+      pulled toward the lens center by a radial falloff so it bulges/magnifies.
+      Add a ring border and soft highlight.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a MagnifyLens (React + canvas):
+      - Render the base scene/image to the canvas (or an offscreen buffer).
+      - Around the pointer, for the lens radius, sample source pixel at center +
+        (offset / zoom) with a smooth falloff toward the edge (fisheye), and paint
+        the magnified disk; clip to the circle.
+      - Draw a glass ring + specular arc on top. Track pointer; idle-orbit the
+        lens when there's no cursor.
+      Shader version: displace UVs toward the lens center inside the radius.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production magnify lens. Prefer a WebGL/shader path: a fragment
+      shader that, inside uRadius of uMouse, remaps uv toward the center by a
+      smooth fisheye curve and samples the texture once. Throttle pointer, clamp
+      zoom, respect reduced-motion, and cap DPR. Expose radius and zoom.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a "water droplet" lens: circular magnification plus a slight chromatic
+      fringe at the rim, a bright specular highlight in the upper-left, and a soft
+      drop shadow so the droplet looks like it sits on the surface.
+---
+
+## How it works
+
+A lens remaps positions inside a circle. For each pixel within the lens radius,
+sample the source from a point pulled **toward the lens center** — divide the offset
+by a zoom factor, with a smooth falloff so the edge eases instead of cutting. In
+canvas you redraw the magnified disk over the base; in a shader you displace the
+texture UVs the same way. A ring and a specular arc make it read as glass.
+
+```glsl
+// shader: inside the lens, magnify uv toward uMouse
+vec2 d = uv - uMouse;
+float r = length(d) / uRadius;
+if (r < 1.0) {
+  float k = mix(1.0 / uZoom, 1.0, smoothstep(0.0, 1.0, r)); // fisheye falloff
+  uv = uMouse + d * k;
+}
+gl_FragColor = texture2D(uTex, uv);
+```
+
+## Tips
+
+- **Smooth the falloff** at the rim (`smoothstep`) — a hard edge looks like a cut-out.
+- Clamp zoom; extreme magnification turns the center to mush.
+- The **shader UV path** is far smoother than redrawing pixels on the CPU.

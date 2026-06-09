@@ -1,0 +1,87 @@
+---
+slug: spring-chain
+title: Spring Chain / Rope
+pillar: 3d-webgl
+category: physics-simulation
+subcategory: springs-constraints
+tags: [canvas, physics, spring, rope, verlet, constraint]
+summary: A dangling chain that swings, whips, and trails the cursor — point masses linked by distance constraints, the Verlet rope that underlies cloth, hair, and tails.
+difficulty: intermediate
+stack: [react, canvas]
+preview: spring-chain
+images:
+  cover: ""
+  gallery: []
+whatItIs: A line of point masses each linked to the next by a fixed-length constraint; Verlet integration plus gravity makes it hang and swing, and pinning the head to the cursor lets it whip and trail like a rope or tail.
+whereToUse:
+  - Cursor-trailing ropes, tails, and chains
+  - Hanging UI elements (pull-cords, garlands)
+  - Playful, tactile physics decoration
+whenNotToUse:
+  - When a scripted swing animation suffices
+  - Touch-first UIs (no cursor to follow)
+  - Reduced-motion contexts
+related: [cloth-flag-simulation, cursor-repel-particles, rigid-body-stack]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Verlet rope on a canvas in React: an array of point masses, each
+      linked to the next with a distance constraint. Integrate with gravity, pin
+      the first point to the cursor, and relax constraints a few times per frame.
+      Draw the chain.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a SpringChain (React + canvas):
+      - Points {x, y, px, py}; links with a rest length between consecutive points.
+      - Each frame: Verlet step (x += (x - px) + gravity*dt²), then relax each link
+        ~8× toward its rest length; pin point[0] to the mouse (or a fixed anchor).
+      - Draw the polyline, maybe a weight at the end. Handle resize/DPR; cleanup.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production SpringChain in React + TypeScript + canvas. Use typed
+      arrays, tune segment count vs. relax iterations for stable stiffness, add
+      light damping, support pin-to-cursor or fixed anchors, respect reduced-
+      motion, handle DPR, and pause offscreen. Expose length, stiffness, gravity.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a cursor pendulum: a chain hanging from the top whose end has a heavy
+      glowing bob; flick the cursor and the chain whips and overshoots with
+      satisfying momentum, settling back under gravity.
+---
+
+## How it works
+
+A rope is point masses linked by **distance constraints**. Verlet integration moves
+each point by its implied velocity (`pos - prev`) plus gravity. Then you **relax**
+the links: for each pair, nudge both points back toward the rest length, repeated
+several times so the chain holds together (more iterations = stiffer). Pin the head
+(point 0) to the cursor and the rest follows, swinging with real momentum.
+
+```tsx
+// integrate
+for (let i = 1; i < pts.length; i++) {
+  const p = pts[i], vx = p.x - p.px, vy = p.y - p.py;
+  p.px = p.x; p.py = p.y;
+  p.x += vx; p.y += vy + gravity;
+}
+pts[0].x = mouse.x; pts[0].y = mouse.y;             // pin head
+// relax links (repeat ~8x)
+for (let k = 0; k < 8; k++)
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+    const diff = (d - rest) / d / 2;
+    if (i) { a.x += dx * diff; a.y += dy * diff; }
+    b.x -= dx * diff; b.y -= dy * diff;
+  }
+```
+
+## Tips
+
+- **Iteration count = stiffness** — few iterations give a stretchy bungee, many a rigid chain.
+- Add light **damping** to `velocity` so it settles instead of oscillating forever.
+- Pin only the head (or both ends for a hanging garland); everything else just follows.

@@ -1,0 +1,83 @@
+---
+slug: morphing-blob
+title: Morphing 3D Blob
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: threejs-scenes
+tags: [threejs, webgl, 3d, blob, noise, organic, distort]
+summary: A glossy sphere that breathes and wobbles like a lava lamp — a noise-distorted mesh with a soft gradient material, the centerpiece "liquid orb" hero object.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: morphing-blob
+images:
+  cover: ""
+  gallery: []
+whatItIs: A high-segment sphere whose vertices are pushed along their normals by animated 3D noise, with a smooth, slightly iridescent material — producing an organic, ever-morphing blob.
+whereToUse:
+  - AI / creative product heroes
+  - Brand "orb" mascots and loaders
+  - Abstract, premium centerpieces
+whenNotToUse:
+  - Utility UIs and dense dashboards
+  - When you need a literal product shape
+  - Tight performance budgets (high poly + noise)
+related: [floating-geometry, fresnel-glow-shader, plasma-noise-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber morphing blob: an icosahedron/sphere with high
+      detail, displace each vertex along its normal by 3D simplex noise animated
+      with time, and give it a smooth gradient MeshStandardMaterial. Slowly rotate.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a MorphingBlob (react-three-fiber):
+      - icosahedronGeometry args [1.4, 12] (or use drei's <MeshDistortMaterial>).
+      - If hand-rolling: in useFrame, offset each vertex along its normal by
+        amplitude * noise3D(vertex * freq + time); recompute normals; needsUpdate.
+      - meshStandardMaterial with metalness ~0.2, roughness ~0.25, and an
+        environment map for soft reflections.
+      - Gently rotate the mesh and pulse the amplitude.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production MorphingBlob in react-three-fiber + TypeScript.
+      Prefer a vertex-shader displacement (curl/simplex noise) over CPU vertex
+      loops; cap detail on mobile, add an environment map, respect reduced-motion
+      (freeze the noise), and dispose on unmount. Expose distort, speed, and color.
+  - tool: cursor
+    variant: remix
+    body: |
+      Turn this blob into an iridescent soap-bubble: use MeshPhysicalMaterial with
+      high transmission, thin-film iridescence, and clearcoat, lit by a colorful
+      environment so the surface shifts hue as it morphs.
+---
+
+## How it works
+
+Start with a high-detail sphere (an `icosahedronGeometry` triangulates more evenly
+than a UV sphere). Push each vertex outward along its own normal by `noise3D(pos *
+freq + time)` so the surface bulges and dimples coherently, then recompute normals
+so lighting stays correct. drei's `<MeshDistortMaterial>` does all of this for you
+in a shader.
+
+```tsx
+import { MeshDistortMaterial } from "@react-three/drei";
+
+function Blob() {
+  return (
+    <mesh>
+      <icosahedronGeometry args={[1.4, 12]} />
+      <MeshDistortMaterial color="#8b5cf6" distort={0.45} speed={2} roughness={0.25} />
+    </mesh>
+  );
+}
+```
+
+## Tips
+
+- **Displace along normals**, not a single axis — that's what keeps it a blob and
+  not a dented ball.
+- Recompute normals (or use the shader material) or the lighting goes flat.
+- High segment counts are heavy; cap detail and **freeze under reduced-motion**.

@@ -1,0 +1,82 @@
+---
+slug: toon-outline-shading
+title: Toon / Cel Shading with Outline
+pillar: 3d-webgl
+category: materials-lighting
+subcategory: toon-outline
+tags: [threejs, webgl, toon, cel-shading, outline, npr]
+summary: Flat banded lighting plus a bold ink outline — the cel-shaded, comic/anime look that turns a 3D model into a drawing.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: toon-outline-shading
+images:
+  cover: ""
+  gallery: []
+whatItIs: Non-photorealistic rendering where diffuse light is quantized into two or three flat bands (via a gradient map) and a silhouette outline is drawn with an inverted-hull or post-process edge pass.
+whereToUse:
+  - Game / anime / comic art directions
+  - Playful mascots and illustrative 3D
+  - Brands wanting a hand-drawn 3D feel
+whenNotToUse:
+  - Realistic product or architectural viz
+  - When subtle material nuance matters
+  - Scenes relying on smooth specular highlights
+related: [three-point-lighting, fresnel-glow-shader, floating-3d-text]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create toon-shaded objects in react-three-fiber using MeshToonMaterial with
+      a 3-step gradient map, plus an outline via drei's <Outline> (or an
+      inverted-hull back-face pass). One directional light for clean bands.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ToonScene (react-three-fiber + drei):
+      - meshToonMaterial with a small gradientMap (NearestFilter) so lighting
+        quantizes into 2–3 flat bands.
+      - Outline: either <Outline> from @react-three/postprocessing, or render a
+        scaled inverted-hull copy with front-face culling in solid black.
+      - A single strong directional light keeps the bands crisp; add rim for pop.
+      - OrbitControls to see the bands shift with the light.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production toon shading in react-three-fiber + TypeScript.
+      Prefer a custom shader for full control of band thresholds and a fresnel-
+      based rim; do outlines via inverted hull (cheap, per-object) with a
+      thickness uniform. Keep gradient maps NearestFilter, cap DPR, and expose
+      band count, outline thickness, and color.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a "manga ink" look: two-tone black-and-white bands, a thick variable
+      outline that's heavier on the shadowed side, and a cross-hatch texture in
+      the darkest band.
+---
+
+## How it works
+
+Two tricks combine. **Cel shading** quantizes diffuse light into flat bands —
+`MeshToonMaterial` does it by sampling a tiny `gradientMap` with `NearestFilter`
+so the smooth `dot(n, l)` snaps to 2–3 steps. **Outlines** come from the
+inverted-hull method: render a slightly scaled copy of the mesh with front faces
+culled and painted solid black, so only its back-facing shell peeks out as a
+silhouette.
+
+```tsx
+// banded lighting
+<meshToonMaterial color="#7c9cff" gradientMap={threeTone} />
+
+// inverted-hull outline (second pass)
+<mesh scale={1.04}>
+  <bufferGeometry {...sameGeometry} />
+  <meshBasicMaterial color="black" side={THREE.BackSide} />
+</mesh>
+```
+
+## Tips
+
+- The gradient map **must be `NearestFilter`** — linear filtering smears the bands back to a ramp.
+- **Inverted hull** is the cheapest outline; postprocess edge detection looks better but costs more.
+- One **hard directional light** reads best; many soft lights blur the band edges.

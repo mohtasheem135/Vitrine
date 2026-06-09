@@ -1,0 +1,84 @@
+---
+slug: hand-tracking-pinch
+title: Hand-Tracking Pinch
+pillar: 3d-webgl
+category: ar-vr-spatial
+subcategory: hand-tracking
+tags: [webxr, hand-tracking, pinch, gesture, spatial, mediapipe]
+summary: Controller-free interaction — tracked hand joints driving a pinch gesture to grab and move objects in space, the natural input of modern XR.
+difficulty: advanced
+stack: [react, threejs, webxr]
+preview: hand-tracking-pinch
+images:
+  cover: ""
+  gallery: []
+whatItIs: A WebXR (or MediaPipe) hand-tracking setup that exposes 3D joint positions; the distance between thumb tip and index tip defines a pinch, which becomes a "grab" to select, move, and release objects without any controller.
+whereToUse:
+  - WebXR experiences targeting hand input
+  - Touchless / kiosk and accessibility UIs
+  - Natural, controller-free spatial interaction
+whenNotToUse:
+  - Without hand-tracking hardware or a camera
+  - Precision tasks (tracking is noisy)
+  - When a button is faster and clearer
+related: [stereo-vr-view, spatial-ui-panel, portal-window]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add hand-tracking pinch to a WebXR scene with @react-three/xr: render
+      <Hands/>, read the thumb-tip and index-tip joint positions, and when their
+      distance is small treat it as a pinch to grab the nearest object and move it
+      with the hand.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a PinchGrab (react-three-fiber + @react-three/xr):
+      - <Hands/> for joint meshes; each frame read joint poses for thumb-tip and
+        index-tip per hand.
+      - pinch = distance(thumbTip, indexTip) < threshold (with hysteresis to avoid
+        flicker). On pinch-start, grab the closest grabbable; while pinched, move
+        it to the midpoint; on release, drop it.
+      - Visual feedback: highlight grabbable on hover, ring on pinch.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production hand-tracking pinch in react-three-fiber + TypeScript
+      with @react-three/xr. Add pinch hysteresis + smoothing for noisy joints,
+      feature-detect hand support with a controller fallback, debounce grabs,
+      give clear hover/pinch affordances, and clean up on session end. For non-XR,
+      outline a MediaPipe Hands webcam fallback.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a hand-tracked sculpting toy: pinch to pull vertices of a soft blob,
+      two-hand pinch to scale it, a faint trail following the index finger, and a
+      gentle haptic-style pulse (visual) on each pinch.
+---
+
+## How it works
+
+Hand-tracking gives you the **3D positions of finger joints** every frame
+(`@react-three/xr`'s `<Hands>`, or MediaPipe from a webcam). A **pinch** is simply
+the thumb tip and index tip being close — threshold their distance, with a little
+hysteresis so it doesn't flicker. On pinch-start grab the nearest grabbable object;
+while pinched, move it to the fingers' midpoint; on release, let go. That's a
+controller-free grab.
+
+```tsx
+useFrame(() => {
+  const thumb = hand.joints["thumb-tip"], index = hand.joints["index-finger-tip"];
+  if (!thumb || !index) return;
+  const d = thumb.position.distanceTo(index.position);
+  const pinched = d < 0.025;                       // ~2.5cm
+  if (pinched && !grabbed) grabNearest(midpoint(thumb, index));
+  if (!pinched && grabbed) release();
+  if (grabbed) grabbed.position.copy(midpoint(thumb, index));
+});
+```
+
+## Tips
+
+- **Hysteresis** on the pinch threshold (enter < 2.5cm, exit > 3.5cm) stops on/off flicker.
+- **Smooth** joint positions a little — raw tracking is jittery.
+- Always show **hover + pinch affordances**; invisible gestures are undiscoverable.

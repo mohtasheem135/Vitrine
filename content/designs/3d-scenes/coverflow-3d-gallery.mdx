@@ -1,0 +1,87 @@
+---
+slug: coverflow-3d-gallery
+title: 3D Coverflow Gallery
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: immersive-scroll
+tags: [3d, carousel, coverflow, perspective, gallery, scroll]
+summary: A row of cards arcing back in 3D space — the center one facing you, neighbors angled away — that rotates as you scroll or drag, the classic Cover Flow carousel.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: coverflow-3d-gallery
+images:
+  cover: ""
+  gallery: []
+whatItIs: Items positioned along an arc with translateX/translateZ and a rotateY that flips sign past the center, inside a perspective container; an active index (driven by scroll, drag, or buttons) shifts which card is front and centered.
+whereToUse:
+  - Media / album / portfolio galleries
+  - Featured product or case-study carousels
+  - Playful, tactile showcases
+whenNotToUse:
+  - Accessibility-first lists (hard to scan)
+  - Many items that need quick comparison
+  - Reduced-motion contexts (offer a flat row)
+related: [scroll-zoom-tunnel, layered-parallax-cards, parallax-depth-scene]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + framer-motion coverflow: a perspective container and a row
+      of cards positioned by their offset from an active index — translateX and
+      translateZ back, rotateY toward the center (sign flips on each side). Change
+      active index on scroll/drag; spring the transforms.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Coverflow (React + TypeScript + framer-motion):
+      - perspective wrapper (~1200px). For each card, offset = index - active.
+      - transform: translateX(offset * spacing) translateZ(-abs(offset) * depth)
+        rotateY(offset * -limited-angle); center card flat and forward.
+      - Dim/scale non-center cards; spring active index; advance via wheel, drag,
+        or arrow keys; clamp at ends.
+      - Keep the active card's content interactive/clickable.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Coverflow in React + TypeScript. Virtualize to render
+      only nearby cards, support keyboard + drag + wheel with clamping, respect
+      reduced-motion (flatten to a scroll-snap row), keep ARIA roles for a
+      listbox/option pattern, and GPU-composite the transforms. Expose spacing,
+      depth, and max-angle.
+  - tool: v0
+    variant: remix
+    body: |
+      Make an album coverflow: square art cards with a reflection beneath each,
+      the center one larger and fully lit, neighbors angled and dimmed, smooth
+      spring when you drag left/right, and a title that crossfades under the
+      active cover.
+---
+
+## How it works
+
+Lay cards in a row inside a `perspective` container and transform each by its
+**offset from the active index**: slide it `translateX`, push it back
+`translateZ(-|offset|)`, and angle it `rotateY(offset * -angle)` so cards left and
+right of center turn toward you. The center card sits flat and forward. Change the
+active index on wheel/drag and spring every card to its new pose.
+
+```tsx
+{items.map((it, i) => {
+  const offset = i - active;
+  return (
+    <motion.div key={it.id} animate={{
+      x: offset * 180,
+      z: -Math.abs(offset) * 240,
+      rotateY: Math.max(-55, Math.min(55, offset * -45)),
+      opacity: Math.abs(offset) > 2 ? 0 : 1,
+    }} transition={{ type: "spring", stiffness: 200, damping: 26 }}
+      style={{ position: "absolute", transformStyle: "preserve-3d" }} />
+  );
+})}
+```
+
+## Tips
+
+- **Clamp the rotateY** (~±55°) so edge cards don't turn into invisible slivers.
+- Spring the active index; instant jumps kill the "flow."
+- Provide **keyboard + a flat reduced-motion fallback**, and keep ARIA listbox roles.

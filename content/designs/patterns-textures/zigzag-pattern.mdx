@@ -1,0 +1,84 @@
+---
+slug: zigzag-pattern
+title: Zigzag / Chevron Pattern
+pillar: visual-effects
+category: patterns-textures
+subcategory: zigzag-pattern
+tags: [pattern, zigzag, chevron, texture, geometric]
+summary: A tileable zigzag (chevron) made from angled gradients — a crisp, retro geometric texture for backgrounds, dividers, and banners.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: zigzag-pattern
+images:
+  cover: ""
+  gallery: []
+whatItIs: A repeating chevron pattern built from two 45°/135° linear-gradients offset against each other (or a conic tile), producing the classic zigzag texture that tiles seamlessly.
+whereToUse:
+  - Retro / mid-century and editorial backgrounds
+  - Banners, dividers, and washi-tape accents
+  - Playful section fills
+whenNotToUse:
+  - Behind body text (busy)
+  - Calm / minimal layouts
+  - When a subtle texture is enough (use faint colors)
+related: [stripes, checkerboard, grid-pattern]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a zigzag/chevron background in pure CSS using paired linear-gradients
+      at 45deg and -45deg with background-size and offset positions so they tile
+      into chevrons.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Zigzag pattern (CSS):
+      - background: linear-gradient(135deg, c 25%, transparent 25%) and
+        linear-gradient(225deg, c 25%, transparent 25%) plus their lower-half
+        counterparts; set background-size: 40px 40px and stagger positions.
+      - Expose color, size; show a 2-color chevron variant.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Zigzag/Chevron background component (React + TypeScript) that
+      computes the four gradient layers from a tile-size and color pair, tiles
+      seamlessly, and stays crisp on high-DPI.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a retro chevron banner: bold orange/cream zigzag, slightly rotated,
+      behind a centered title with a cream card on top.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add a faint chevron texture behind this section: two near-tone greys, 32px
+      tile, very low contrast.
+  - tool: generic
+    variant: minimal
+    body: |
+      A repeating zigzag / chevron geometric pattern background.
+---
+
+## How it works
+
+A chevron is **two diagonal gradients meeting at a point**. Stack a `135deg` and a
+`225deg` linear-gradient (each a hard-stop color over transparent), plus their
+mirrored halves, and set a square `background-size`; offsetting their positions
+makes the diagonals join into seamless zigzags that tile.
+
+```css
+background-color: #fef3c7;
+background-image:
+  linear-gradient(135deg, #f97316 25%, transparent 25%),
+  linear-gradient(225deg, #f97316 25%, transparent 25%),
+  linear-gradient(45deg, #f97316 25%, transparent 25%),
+  linear-gradient(315deg, #f97316 25%, transparent 25%);
+background-position: 20px 0, 20px 0, 0 0, 0 0;
+background-size: 40px 40px;
+```
+
+## Tips
+
+- Keep `background-size` **square** and positions in whole pixels for seamless tiling.
+- Two close tones read as **subtle texture**; high contrast reads as a bold motif.
+- Rotate the whole element (not the gradients) for a tilted banner.

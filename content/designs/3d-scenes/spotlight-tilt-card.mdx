@@ -1,0 +1,81 @@
+---
+slug: spotlight-tilt-card
+title: Spotlight Tilt Card
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: 3d-tilt-cards
+tags: [3d, tilt, spotlight, hover, glow, pointer]
+summary: A 3D-tilt card lit by a soft spotlight that tracks the cursor and a border-glow that follows the same point — the polished, premium hover for feature and pricing cards.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: spotlight-tilt-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A perspective-tilt card with two pointer-driven layers — a radial highlight that acts as a moving spotlight on the surface, and a masked gradient border that glows where the cursor is — so light and tilt share one origin.
+whereToUse:
+  - Feature, pricing, and product cards
+  - Dark-theme dashboards and bento grids
+  - Anywhere a hover should feel "lit"
+whenNotToUse:
+  - Touch-only interfaces (no hover)
+  - Light backgrounds where the glow won't read
+  - Reduced-motion / low-stimulation UIs
+related: [holographic-foil-card, glass-depth-card, 3d-tilt-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + Tailwind spotlight tilt card: a perspective container, a
+      card that tilts toward the cursor with framer-motion springs, a radial
+      highlight that follows the pointer as a spotlight, and a glowing gradient
+      border masked to follow the same point.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a SpotlightTiltCard (React + TypeScript + framer-motion):
+      - Perspective wrapper; card rotateX/rotateY from cursor offset via useSpring,
+        reset on leave.
+      - Track pointer x/y as percentages; a radial-gradient highlight layer at
+        that point (the spotlight); a border-glow using a masked gradient or a
+        ::before ring driven by the same coords.
+      - Clamp tilt to ~±12deg; keep content on a higher translateZ so it stays crisp.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production SpotlightTiltCard in React + TypeScript. rAF-throttle
+      pointer math, clamp rotation and glow, disable on coarse pointers and
+      reduced-motion, and keep text contrast above the spotlight. Make a grid of
+      these share one pointer listener for perf. Expose glow color and max-tilt.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a bento grid of spotlight tilt cards that share a single moving
+      spotlight: as the cursor crosses the grid, whichever card is under it tilts
+      and lights up, its border glows toward the cursor, and the others rest flat.
+---
+
+## How it works
+
+Start from a 3D-tilt card (perspective wrapper, sprung `rotateX/rotateY`). Track the
+pointer as percentages and feed them to **two layers that share that origin**: a
+`radial-gradient` highlight that reads as a spotlight on the surface, and a border
+glow (a masked gradient ring) brightest nearest the cursor. Because tilt and light
+come from the same point, the card feels physically lit.
+
+```tsx
+<motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+  onMouseMove={/* set rotateX/rotateY + {mx,my} percentages */}
+  className="relative rounded-2xl bg-slate-900 ring-1 ring-white/10">
+  {/* spotlight */}
+  <div className="pointer-events-none absolute inset-0 rounded-2xl"
+    style={{ background: `radial-gradient(circle at ${mx}% ${my}%, rgba(99,102,241,0.35), transparent 45%)` }} />
+  {/* content on translateZ(40px) */}
+</motion.div>
+```
+
+## Tips
+
+- **One pointer origin** for tilt + spotlight + border glow — that coherence is the effect.
+- In a grid, share a **single pointer listener** rather than one per card.
+- Keep text on a higher Z and high-contrast so the spotlight never hurts legibility.

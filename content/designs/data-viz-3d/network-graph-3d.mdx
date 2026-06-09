@@ -1,0 +1,80 @@
+---
+slug: network-graph-3d
+title: 3D Force-Directed Network
+pillar: 3d-webgl
+category: data-viz-3d
+subcategory: network-graph-3d
+tags: [threejs, webgl, dataviz, graph, force-directed, network]
+summary: Nodes and edges arranged by a force simulation in 3D space — the orbitable knowledge-graph / social-network view where clusters pull themselves apart.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: network-graph-3d
+images:
+  cover: ""
+  gallery: []
+whatItIs: A graph laid out by a force-directed simulation in three dimensions — nodes repel, linked nodes attract along edge springs — rendered as instanced spheres and lines you can rotate to untangle the structure.
+whereToUse:
+  - Knowledge graphs and dependency maps
+  - Social / network and relationship data
+  - Connected-everything hero visuals
+whenNotToUse:
+  - Very dense graphs (3D becomes a hairball)
+  - When a clear hierarchy/tree fits better
+  - Mobile (layout + render cost is high)
+related: [scatter-point-cloud-viz, constellation-particles, globe-arcs]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a 3D force-directed graph in react-three-fiber: run a force
+      simulation (repulsion between nodes, spring attraction along edges) in 3D,
+      render nodes as instanced spheres and edges as lines, and OrbitControls to
+      rotate. Or use react-force-graph-3d.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Network3D (react-three-fiber):
+      - Use d3-force-3d (or a simple loop) for layout: many-body repulsion, link
+        springs at a rest length, mild centering; step it until it cools.
+      - Nodes: InstancedMesh of spheres, colored by group, sized by degree.
+      - Edges: a LineSegments geometry rebuilt from node positions per frame while
+        the sim is hot, then static once settled.
+      - Hover a node (instanceId) to highlight its neighbors; OrbitControls.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Network3D in react-three-fiber + TypeScript. Run the
+      force layout in a worker, freeze it once cooled (don't simulate forever),
+      use InstancedMesh nodes + a single LineSegments for edges, raycast by
+      instanceId, cap DPR, respect reduced-motion, and dispose. Expose node/edge
+      data and a neighbor-highlight callback.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a dependency graph explorer: clicking a node isolates its subgraph
+      (dim the rest), edges animate a flow direction with a moving dash, node size
+      scales with connection count, and a gentle auto-rotate when idle.
+---
+
+## How it works
+
+A force-directed layout positions nodes by **simulated physics**: every node
+repels every other (so they spread), and each edge acts as a **spring** pulling its
+two nodes to a rest length (so connected things cluster). Run it in 3D
+(`d3-force-3d`) until it cools. Render nodes as one `InstancedMesh` and all edges
+as a single `LineSegments`, rebuilt from node positions while the sim is hot, then
+left static once settled.
+
+```tsx
+// layout (d3-force-3d), stepped until alpha cools:
+sim.force("charge", forceManyBody().strength(-30))
+   .force("link", forceLink(edges).distance(2))
+   .force("center", forceCenter());
+// render: instanced sphere per node (matrix from node.x/y/z) + LineSegments for edges
+```
+
+## Tips
+
+- **Freeze the sim once it cools** — simulating forever burns the GPU for no benefit.
+- One **InstancedMesh** for nodes, one **LineSegments** for edges; never a mesh per element.
+- Run the layout in a **worker** for big graphs so the main thread stays smooth.

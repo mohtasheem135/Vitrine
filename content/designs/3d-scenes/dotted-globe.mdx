@@ -1,0 +1,84 @@
+---
+slug: dotted-globe
+title: Dotted Interactive Globe
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: globe-maps
+tags: [webgl, globe, 3d, points, data-viz, rotation]
+summary: A slowly spinning sphere stippled with dots that trace continents, often with glowing arcs hopping between cities — the "global network" hero every infra and fintech site reaches for.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: dotted-globe
+images:
+  cover: ""
+  gallery: []
+whatItIs: A sphere whose surface is sampled into a point cloud (dots placed where a world map is opaque), auto-rotating, optionally with animated great-circle arcs connecting latitude/longitude pairs.
+whereToUse:
+  - Infra / CDN / payments "global" heroes
+  - Network and connectivity visualizations
+  - Dashboards showing worldwide activity
+whenNotToUse:
+  - When you need an accurate, zoomable map (use a map lib)
+  - Tiny mobile viewports (dots get muddy)
+  - Data with no geographic meaning
+related: [floating-geometry, constellation-particles, rotating-3d-cube]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber dotted globe: place small points on a sphere
+      where a world map texture is opaque (sample the image), auto-rotate the
+      group, and add a faint glowing atmosphere ring behind it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a DottedGlobe (react-three-fiber):
+      - Sample a world map image on a canvas; for a grid of lat/long, place a
+        Points vertex where the pixel is land. Convert lat/long to a sphere
+        position with the standard spherical formula.
+      - Render as <points> with a small round PointsMaterial, auto-rotate the group.
+      - Add a backlit atmosphere via a slightly larger sphere with an additive,
+        fresnel-ish shader or a soft sprite glow.
+      - Optional: animate a few great-circle arcs between city coordinates.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production DottedGlobe in react-three-fiber + TypeScript.
+      Precompute dot positions once (not per frame), use a single BufferGeometry,
+      cap DPR, pause rotation offscreen and under reduced-motion, and expose
+      arc data as props. Keep total points reasonable for mobile GPUs.
+  - tool: cursor
+    variant: remix
+    body: |
+      Restyle this globe to a "night earth" theme: dark navy sphere, cyan dots,
+      and pulsing yellow arcs that travel between a list of city coordinates with
+      a comet-like trailing head.
+---
+
+## How it works
+
+Sample a world-map image: walk a lat/long grid, and wherever the map pixel is
+land, convert that lat/long to a 3D point on a sphere and add it to a
+`BufferGeometry`. Render those as `<points>`, auto-rotate the group, and add a
+soft backlit "atmosphere" sphere behind it. Arcs are great-circle curves between
+two surface points, animated with a moving dash.
+
+```tsx
+function latLongToVec3(lat: number, lon: number, r = 1) {
+  const phi = (90 - lat) * (Math.PI / 180);
+  const theta = (lon + 180) * (Math.PI / 180);
+  return [
+    -r * Math.sin(phi) * Math.cos(theta),
+    r * Math.cos(phi),
+    r * Math.sin(phi) * Math.sin(theta),
+  ] as const;
+}
+// build positions[] by testing each lat/long against a sampled map image,
+// then feed them to a <bufferAttribute attach="attributes-position" />
+```
+
+## Tips
+
+- **Precompute** dot positions once — never rebuild the buffer per frame.
+- A subtle **fresnel atmosphere** sphere behind the globe does most of the magic.
+- Keep the dot count modest on mobile; thousands of points murders low-end GPUs.

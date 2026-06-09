@@ -1,0 +1,84 @@
+---
+slug: pbr-material-spheres
+title: PBR Material Spheres
+pillar: 3d-webgl
+category: materials-lighting
+subcategory: pbr-materials
+tags: [threejs, webgl, pbr, material, metalness, roughness]
+summary: A row of spheres sweeping from matte to mirror — the metalness/roughness grid that shows what physically-based rendering actually does to a surface.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: pbr-material-spheres
+images:
+  cover: ""
+  gallery: []
+whatItIs: Identical spheres rendered with MeshStandardMaterial across a metalness × roughness range, lit by an environment map so the difference between dielectric, rough metal, and polished metal reads at a glance.
+whereToUse:
+  - Material pickers and style guides
+  - Teaching / documenting a PBR workflow
+  - Showrooms that compare finishes
+whenNotToUse:
+  - When one fixed material is all you need
+  - Flat / non-realistic art directions
+  - Scenes with no environment to reflect
+related: [glass-refraction-material, three-point-lighting, orbit-product-viewer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber grid of spheres where columns vary metalness
+      0→1 and rows vary roughness 0→1, all using MeshStandardMaterial under an
+      <Environment> map so reflections show the difference.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a PBRSphereGrid (react-three-fiber + drei):
+      - A 5×5 grid of <mesh><sphereGeometry/> with meshStandardMaterial; metalness
+        = col/4, roughness = row/4.
+      - <Environment preset="warehouse" /> so metals have something to reflect;
+        add a soft key light.
+      - Label the axes (metalness across, roughness down) with <Html> or DOM overlay.
+      - OrbitControls to inspect the reflections.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production PBRSphereGrid in react-three-fiber + TypeScript.
+      Share one geometry across all spheres (instancing or reuse), one
+      environment map, cap DPR, lazy-mount the canvas, and dispose on unmount.
+      Expose the material ranges and a chosen-swatch callback.
+  - tool: cursor
+    variant: remix
+    body: |
+      Turn this into an interactive material picker: clicking a sphere copies its
+      {metalness, roughness, color} and applies it to a hero product mesh beside
+      the grid, with the values shown as editable sliders.
+---
+
+## How it works
+
+PBR boils a surface down to a few physically-meaningful sliders. **Metalness**
+flips a material between dielectric (plastic, has a colored diffuse) and metal
+(reflects the environment, no diffuse). **Roughness** scatters those reflections —
+0 is a mirror, 1 is matte. The catch: metals look black without an **environment
+map** to reflect, so the env map is what makes the grid legible.
+
+```tsx
+import { Environment, OrbitControls } from "@react-three/drei";
+
+{Array.from({ length: 25 }, (_, i) => {
+  const col = i % 5, row = Math.floor(i / 5);
+  return (
+    <mesh key={i} position={[col - 2, 2 - row, 0]}>
+      <sphereGeometry args={[0.45, 48, 48]} />
+      <meshStandardMaterial color="#dfe6ff" metalness={col / 4} roughness={row / 4} />
+    </mesh>
+  );
+})}
+<Environment preset="warehouse" />
+```
+
+## Tips
+
+- **Metals need an environment** — without one they render near-black.
+- Reuse a **single geometry + env map**; 25 sphere geometries is wasteful.
+- Very low roughness (~0) shows compression/artifacts on cheap env maps — keep a floor.

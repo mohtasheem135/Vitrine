@@ -1,0 +1,80 @@
+---
+slug: globe-arcs
+title: Globe with Connection Arcs
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: globe-maps
+tags: [webgl, globe, arcs, great-circle, network, data-viz]
+summary: A rotating globe with glowing arcs that leap between cities and trail like comets — the "real-time global traffic" hero for payments, CDN, and logistics brands.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: globe-arcs
+images:
+  cover: ""
+  gallery: []
+whatItIs: A globe (dotted or textured) over which great-circle arcs connect lat/long pairs; each arc animates a moving dash or a comet head from origin to destination, looping on a schedule.
+whereToUse:
+  - Payments / fintech "we move money worldwide"
+  - CDN, network, and logistics dashboards
+  - Live activity / traffic visualizations
+whenNotToUse:
+  - When arcs carry no real geographic meaning
+  - Dense data better shown as a chart
+  - Tiny viewports (arcs overlap into noise)
+related: [dotted-globe, constellation-particles, fresnel-glow-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber globe with connection arcs: a rotating sphere
+      plus great-circle arcs between lat/long city pairs. Build each arc as a
+      QuadraticBezier lifted off the surface and animate a moving dash or a
+      comet head along it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a GlobeArcs scene (react-three-fiber + drei):
+      - A sphere (dotted points or a texture) auto-rotating in a group.
+      - For each {from, to} city, convert lat/long to vec3 on the sphere; build a
+        QuadraticBezierCurve3 with a control point pushed outward (midpoint * 1.4)
+        for the arc height.
+      - Render the curve as a tube/line; animate dashOffset, or move a small glowing
+        sprite (comet) along curve.getPoint(t) with a fading trail.
+      - Stagger arc start times so the globe feels alive, not synchronized.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production GlobeArcs in react-three-fiber + TypeScript. Drive
+      arcs from a data array, pool/reuse arc geometries, stagger and loop them,
+      add a fresnel atmosphere, pause offscreen and under reduced-motion, and cap
+      DPR. Keep arc + point counts mobile-safe. Expose arc data and color props.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a "night earth" globe where dim arcs constantly travel between a list
+      of hub cities, each arc a comet with a yellow head and fading tail, and a
+      soft cyan atmosphere glow rims the planet.
+---
+
+## How it works
+
+Convert each city's lat/long to a point on the sphere. An arc between two points
+is a quadratic Bézier whose control point is the midpoint pushed **outward** from
+the center — that lifts the curve off the surface into a great-circle-ish hop.
+Animate a comet (`curve.getPoint(t)` with growing `t`) or a moving dash along it,
+and stagger the arcs so the planet feels busy rather than choreographed.
+
+```tsx
+const a = latLongToVec3(from.lat, from.lon, 1);
+const b = latLongToVec3(to.lat, to.lon, 1);
+const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(1.4);
+const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+// useFrame: head.position.copy(curve.getPoint((t % 1)));  // comet
+```
+
+## Tips
+
+- **Push the control point outward** by ~1.3–1.5× radius — too little hugs the
+  surface, too much looks like a balloon.
+- **Stagger** arc timing; synchronized arcs read as fake.
+- Precompute curves once; only the `t` parameter changes per frame.

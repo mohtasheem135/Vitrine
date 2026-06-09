@@ -1,0 +1,83 @@
+---
+slug: flicker-neon
+title: Flickering Neon Sign
+pillar: visual-effects
+category: glow-light
+subcategory: flicker-neon
+tags: [neon, glow, flicker, sign, retro, light]
+summary: A neon sign that stutters and buzzes — irregular opacity flickers on a glowing tube give text or icons that worn, late-night bar-sign character.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: flicker-neon
+images:
+  cover: ""
+  gallery: []
+whatItIs: Neon-style glowing text/shape (layered text-shadows or box-shadows in a saturated hue) animated with an irregular opacity keyframe so it flickers like a failing gas tube.
+whereToUse:
+  - Retro / nightlife / arcade aesthetics
+  - Attention-grabbing hero accents
+  - 404 and easter-egg moments
+whenNotToUse:
+  - Reduced-motion users (flicker can be uncomfortable)
+  - Long-form or critical text
+  - Calm, corporate, or minimal brands
+related: [neon-glow, text-glow, pulse-glow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create flickering neon text in CSS: stacked colored text-shadows for the
+      glow, and an irregular opacity keyframe (e.g. random dips at 45%, 62%) to
+      make it flicker like a neon tube.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a NeonFlicker sign (React + Tailwind):
+      - Bright tube color with layered text-shadow (0 0 5px, 10px, 20px, 40px in
+        the hue) on a dark wall.
+      - @keyframes flicker with uneven opacity dips so it stutters, not pulses.
+      - Optional: one letter flickers on its own delay; faint reflected glow below.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a NeonFlicker component (React + TypeScript). Gate the flicker
+      behind prefers-reduced-motion (steady glow fallback), expose color and
+      flicker intensity, and keep the glow as box/text-shadow (cheap, no filters).
+  - tool: v0
+    variant: remix
+    body: |
+      Make an "OPEN" bar sign: pink neon cursive with a buzzing flicker, a dim
+      reflection on a wet floor below, and a dark brick wall background.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Restyle this heading as cyan neon with a subtle, occasional flicker and a
+      soft glow halo, on a near-black background.
+  - tool: generic
+    variant: minimal
+    body: |
+      Glowing neon text that flickers irregularly like a failing gas tube.
+---
+
+## How it works
+
+Neon is layered **shadows in a saturated hue**; the flicker is an **uneven opacity
+keyframe**. Regular pulsing reads as "breathing" — real neon stutters, so the
+keyframe drops opacity sharply at a few odd percentages and recovers, like a tube
+struggling to ignite. Keep the glow as text/box-shadow (cheap) rather than blur
+filters.
+
+```tsx
+<span
+  className="animate-[vfx-flicker_3.5s_linear_infinite] text-5xl font-bold text-pink-300"
+  style={{ textShadow: "0 0 5px #f9a8d4, 0 0 14px #ec4899, 0 0 32px #db2777" }}
+>
+  OPEN
+</span>
+```
+
+## Tips
+
+- **Irregular** opacity dips sell it — evenly spaced ones look like a pulse, not a flicker.
+- Layer **3–4 shadows** at increasing blur for a believable tube glow.
+- Always offer a **steady** fallback for `prefers-reduced-motion`.

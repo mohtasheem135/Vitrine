@@ -132,6 +132,24 @@ body {
 @keyframes vfx-wave {
   to { transform: translateX(-50%); }
 }
+@keyframes vfx-flicker {
+  0%, 100% { opacity: 1; }
+  43% { opacity: 1; }
+  45% { opacity: 0.25; }
+  47% { opacity: 1; }
+  62% { opacity: 0.4; }
+  64% { opacity: 1; }
+  85% { opacity: 0.7; }
+}
+@keyframes vfx-dash {
+  to { stroke-dashoffset: -32; }
+}
+@keyframes vfx-rise {
+  0% { transform: translateY(20%); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { transform: translateY(-120%); opacity: 0; }
+}
 
 /* ---- Motion & Animation demo loops (self-running) ---- */
 @keyframes mo-press { 0%, 100% { transform: scale(1); } 45% { transform: scale(0.9); } }

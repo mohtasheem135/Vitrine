@@ -1,0 +1,82 @@
+---
+slug: julia-set
+title: Animated Julia Set
+pillar: 3d-webgl
+category: generative-art
+subcategory: fractals
+tags: [glsl, shader, fractal, julia, generative, complex]
+summary: A fractal that morphs as you move — the Julia set, sibling of the Mandelbrot, whose whole shape is set by one complex constant you can animate in real time.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: julia-set
+images:
+  cover: ""
+  gallery: []
+whatItIs: A fragment shader iterating z = z² + c where c is a fixed constant for the whole image (unlike the Mandelbrot's per-pixel c); animating c traces a path through parameter space, so the fractal smoothly morphs between dragons, dust, and spirals.
+whereToUse:
+  - Generative / math art and creative coding
+  - Hypnotic, morphing loaders and backdrops
+  - Cursor-driven interactive fractals
+whenNotToUse:
+  - Behind readable content
+  - When you need a static, exact pattern
+  - Low-end mobile (per-pixel iteration)
+related: [mandelbrot-fractal, reaction-diffusion-sim, voronoi-cells-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a GLSL Julia set fragment shader for react-three-fiber: z starts at the
+      pixel's complex coordinate, iterate z = z² + c with a uniform c, color by a
+      smooth iteration count, and animate c along a small circle over time.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a JuliaSet shader (react-three-fiber):
+      - z = (uv - 0.5) * scale (aspect-correct); c = uC (uniform).
+      - Iterate z = vec2(z.x² - z.y², 2 z.x z.y) + c up to ~200 steps; break when
+        dot(z,z) > 4.
+      - Smooth coloring (mu = i - log2(log2(|z|²))) through a cosine palette.
+      - Animate uC = 0.7885 * vec2(cos(t), sin(t)) for the classic morph; let the
+        pointer set c for interactivity.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Julia set in react-three-fiber + TypeScript. Make
+      iteration count and palette uniforms, drive c from time or pointer, use
+      smooth coloring, render at reduced resolution on mobile, respect reduced-
+      motion (freeze c), cap DPR, and pause offscreen.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make an interactive Julia explorer: the cursor's position sets c so the
+      fractal morphs as you move, scroll zooms, a cosine palette whose phase
+      drifts over time, and a subtle bloom on the bright filaments.
+---
+
+## How it works
+
+The Julia set uses the same iteration as the Mandelbrot, `z = z² + c`, with the
+roles swapped: here **`z` starts at the pixel** and **`c` is a single constant for
+the whole image**. That constant *is* the shape — so animating `c` along a path
+(e.g. a small circle) makes the fractal morph continuously between connected
+dragons, spiraling filaments, and disconnected dust.
+
+```glsl
+vec2 z = (vUv - 0.5) * uScale * vec2(uAspect, 1.0);
+vec2 c = uC;                                   // animate this for the morph
+int i;
+for (i = 0; i < 200; i++) {
+  z = vec2(z.x*z.x - z.y*z.y, 2.0*z.x*z.y) + c;
+  if (dot(z, z) > 4.0) break;
+}
+float mu = float(i) - log2(log2(dot(z, z)));
+vec3 col = 0.5 + 0.5 * cos(2.0 + mu * 0.15 + vec3(0.0, 0.5, 1.0));
+// uC = 0.7885 * vec2(cos(uTime*0.3), sin(uTime*0.3));
+```
+
+## Tips
+
+- **`c` is the entire shape** — small moves morph it dramatically; circle it for an endless loop.
+- **Smooth coloring** kills banding; raw iteration counts look stepped.
+- Driving `c` from the **pointer** turns it into a toy people will play with for minutes.

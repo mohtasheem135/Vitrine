@@ -1,0 +1,83 @@
+---
+slug: particle-wave
+title: Particle Wave Grid
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: particle-fields
+tags: [particles, canvas, wave, grid, sine, depth]
+summary: A grid of dots rippling in a traveling sine wave, seen in perspective — the calm, hypnotic "ocean of points" backdrop, all from one height function.
+difficulty: intermediate
+stack: [react, canvas]
+preview: particle-wave
+images:
+  cover: ""
+  gallery: []
+whatItIs: A regular grid of points whose height (and dot size) is a function of position and time — sin(x + t) + cos(y + t) — projected with a simple perspective so near rows read larger than far ones.
+whereToUse:
+  - Calm tech / audio / data hero backdrops
+  - Loading and ambient standby screens
+  - Sections that want motion without chaos
+whenNotToUse:
+  - Behind readable content (subtle but still moves)
+  - When a flat, static look fits the brand
+  - Huge grids on low-end mobile
+related: [constellation-particles, starfield-warp, wireframe-terrain]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas particle wave in React: a grid of points where each point's
+      vertical offset and radius come from sin(col + t) + cos(row + t). Project
+      with a light perspective so closer rows are bigger. Animate t each frame.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ParticleWave (React + canvas):
+      - A cols x rows grid in model space; for each point height h =
+        Math.sin(col*0.4 + t) + Math.cos(row*0.4 + t).
+      - Project to screen with a basic perspective: scale = focal/(focal + depth);
+        sx = cx + modelX*scale, sy = cy + (modelY - h*amp)*scale.
+      - Dot radius and alpha scale with the same height/scale for depth.
+      - Advance t in requestAnimationFrame; handle resize + DPR; cleanup on unmount.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ParticleWave in React + TypeScript + canvas. Scale
+      the grid resolution to viewport area, precompute static grid coords, only
+      update height each frame, respect reduced-motion (freeze the wave), handle
+      DPR, and pause offscreen. Expose color, amplitude, and speed props.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a particle wave that reacts to the mouse: the cursor adds a circular
+      ripple that radiates outward through the grid, dots near the wave crest glow
+      brighter cyan, and the base wave keeps drifting underneath.
+---
+
+## How it works
+
+Lay out a grid of points. Each point's height is a smooth function of its grid
+position and time — `sin(col + t) + cos(row + t)` gives interlocking traveling
+waves. Subtract that height from the screen-Y and scale dot size by a simple
+perspective factor so the front of the field reads larger than the back. Advance
+`t` each frame and it rolls.
+
+```tsx
+for (let r = 0; r < rows; r++)
+  for (let c = 0; c < cols; c++) {
+    const h = Math.sin(c * 0.4 + t) + Math.cos(r * 0.4 + t);
+    const depth = r / rows;
+    const scale = 1 - depth * 0.6;
+    const x = cx + (c - cols / 2) * spacing * scale;
+    const y = cy + (r - rows / 2) * spacing * scale - h * 12 * scale;
+    ctx.globalAlpha = scale;
+    ctx.beginPath(); ctx.arc(x, y, 1.5 * scale + (h + 2), 0, Math.PI * 2); ctx.fill();
+  }
+```
+
+## Tips
+
+- **One height function** drives position, size, and alpha — keep them coupled and
+  it reads as 3D.
+- Precompute the static grid; only recompute **height** each frame.
+- Freeze under `prefers-reduced-motion`; a still wave grid still looks good.

@@ -1,0 +1,79 @@
+---
+slug: chromatic-aberration-post
+title: Chromatic Aberration (Post)
+pillar: 3d-webgl
+category: postprocessing-effects
+subcategory: chromatic-glitch
+tags: [threejs, webgl, chromatic-aberration, postprocessing, glitch, lens]
+summary: A full-screen lens fringe that splits color toward the edges — the subtle RGB offset that adds realism, or the cranked-up glitch that adds edge.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: chromatic-aberration-post
+images:
+  cover: ""
+  gallery: []
+whatItIs: A post pass that samples the rendered frame three times at slightly offset UVs per color channel, with the offset growing toward the screen edges — emulating how a real lens fails to focus all wavelengths to the same point.
+whereToUse:
+  - Adding lens realism to a 3D render
+  - Glitch / cyberpunk / music aesthetics
+  - Transition and impact (hit) moments
+whenNotToUse:
+  - Over body text / fine UI (color fringes hurt legibility)
+  - When the scene already reads as photographic
+  - Accessibility-first, low-stimulation contexts
+related: [rgb-shift-hover, bloom-glow-pipeline, depth-of-field-tilt-shift]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add chromatic aberration to a react-three-fiber scene with
+      @react-three/postprocessing: <EffectComposer><ChromaticAberration
+      offset/></EffectComposer>, with the offset small for realism. Optionally
+      scale offset toward the edges.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ChromaticScene (react-three-fiber + @react-three/postprocessing):
+      - <ChromaticAberration offset={[0.002, 0.002]} radialModulation
+        modulationOffset={0.3} /> so the fringe grows toward the edges.
+      - Keep it subtle for realism; expose a "glitch" mode that animates a larger
+        offset in bursts.
+      - Pair with a faint vignette/noise for a photographic lens feel.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production chromatic aberration in react-three-fiber +
+      TypeScript. Use radial modulation so the center stays clean, keep the offset
+      tiny by default, gate any animated glitch behind reduced-motion, cap DPR,
+      and dispose the composer. Expose offset and a glitch-burst trigger.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make an impact effect: on a triggered "hit", spike the chromatic offset and
+      add a quick RGB-split shake for ~150ms, then ease back to a tiny baseline
+      fringe. Combine with a short bloom flash.
+---
+
+## How it works
+
+A lens can't focus red, green, and blue to exactly the same spot, so edges fringe
+with color. The post pass recreates this by sampling the frame **three times, one
+per channel, at offset UVs**, recombining them. **Radial modulation** scales the
+offset from zero at center to maximum at the corners — keeping the focal point
+clean while the periphery fringes, exactly like real glass.
+
+```glsl
+// fragment (per-channel offset, stronger toward edges)
+vec2 dir = uv - 0.5;
+float amt = uOffset * dot(dir, dir) * 4.0;   // radial
+float r = texture2D(tDiffuse, uv + dir * amt).r;
+float g = texture2D(tDiffuse, uv).g;
+float b = texture2D(tDiffuse, uv - dir * amt).b;
+gl_FragColor = vec4(r, g, b, 1.0);
+```
+
+## Tips
+
+- **Radial modulation** keeps the center sharp — a uniform offset just looks broken.
+- For realism keep the offset **tiny** (sub-pixel); save big offsets for deliberate glitch.
+- Animate it only in **bursts** (impacts/transitions) and gate behind reduced-motion.

@@ -1,0 +1,87 @@
+---
+slug: animated-gradient-shader
+title: Animated Gradient Shader
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: glsl-shaders
+tags: [glsl, shader, fragment, gradient, webgl, background]
+summary: A full-screen fragment shader that flows endless, organic color gradients across a plane — the silky animated mesh-gradient look, done on the GPU.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: animated-gradient-shader
+images:
+  cover: ""
+  gallery: []
+whatItIs: A plane covering the viewport with a custom fragment shader whose color is a function of UV coordinates and a time uniform, mixing a small palette with sine waves so the gradient drifts forever without repeating obviously.
+whereToUse:
+  - Hero / section backgrounds
+  - Login and splash screens
+  - Anywhere a static mesh gradient feels too flat
+whenNotToUse:
+  - Behind small body text (contrast risk)
+  - When a CSS animated gradient is enough
+  - Strict battery / low-end budgets
+related: [plasma-noise-shader, mesh-gradient, floating-geometry]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a GLSL fragment shader for a full-screen plane that blends 3-4 colors
+      based on UV plus a uTime uniform, using sin() waves so the gradient slowly
+      flows. Wire it up with react-three-fiber and a shaderMaterial.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an AnimatedGradient background (react-three-fiber):
+      - Full-viewport plane via <mesh> with a shaderMaterial.
+      - Uniforms: uTime (advanced in useFrame), uResolution, three vec3 colors.
+      - Fragment: compute a flow value from uv.x, uv.y and sin(uTime + uv.x*3),
+        then mix(colorA, colorB, t) and mix again with colorC for richness.
+      - Keep it smooth with smoothstep; no harsh banding.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production animated-gradient shader plane in react-three-fiber
+      + TypeScript. Use an orthographic full-screen quad, dither to kill banding,
+      respect prefers-reduced-motion (freeze uTime), cap DPR, and expose a
+      palette prop. Pause the render loop when the section is offscreen.
+  - tool: v0
+    variant: remix
+    body: |
+      Create a flowing animated gradient shader background where the colors are a
+      deep-ocean palette (navy, teal, cyan) and a faint grain overlay sits on top.
+      Make the flow direction follow the mouse slowly.
+---
+
+## How it works
+
+Cover the screen with a plane and hand it a fragment shader. The shader runs once
+per pixel: it reads the UV coordinate, perturbs it with `sin()` of a `uTime`
+uniform you advance each frame, and `mix()`es a small palette by that value. Because
+the math is continuous, the gradient flows smoothly — and it's basically free on
+the GPU.
+
+```glsl
+// fragment shader
+uniform float uTime;
+uniform vec3 uA, uB, uC;
+varying vec2 vUv;
+
+void main() {
+  float t = sin(vUv.x * 3.0 + uTime * 0.3) * 0.5 + 0.5;
+  float s = sin(vUv.y * 2.0 - uTime * 0.2) * 0.5 + 0.5;
+  vec3 col = mix(uA, uB, t);
+  col = mix(col, uC, s);
+  gl_FragColor = vec4(col, 1.0);
+}
+```
+
+```tsx
+useFrame((_, d) => (material.uniforms.uTime.value += d));
+```
+
+## Tips
+
+- **Dither / add grain** to defeat 8-bit banding on subtle gradients.
+- Drive everything off one `uTime` — never `Date.now()` per pixel.
+- Freeze `uTime` under `prefers-reduced-motion`; a frozen gradient still looks great.

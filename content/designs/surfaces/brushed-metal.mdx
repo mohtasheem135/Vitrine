@@ -1,0 +1,88 @@
+---
+slug: brushed-metal
+title: Brushed Metal Surface
+pillar: visual-effects
+category: surfaces
+subcategory: brushed-metal
+tags: [surface, metal, texture, gradient, industrial]
+summary: A fine anisotropic grain running across a metallic gradient gives a panel the cool, machined look of brushed aluminum or steel.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: brushed-metal
+images:
+  cover: ""
+  gallery: []
+whatItIs: A metallic base gradient overlaid with very thin, low-contrast directional lines (repeating linear-gradient) so the surface reads as brushed (anisotropic) metal rather than flat chrome.
+whereToUse:
+  - Premium hardware / audio / automotive UIs
+  - Tool and dashboard chrome
+  - Buttons and panels wanting an industrial feel
+whenNotToUse:
+  - Soft, playful, or pastel brands
+  - Tiny elements where the grain reads as noise
+  - High-contrast accessibility themes
+related: [chrome-surface, sheen-highlight, holographic-foil]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a brushed-metal panel in CSS: a silver vertical gradient base plus a
+      repeating-linear-gradient of thin translucent lines for the brushed grain,
+      with a subtle sheen highlight band.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a BrushedMetal surface (React + Tailwind):
+      - Base: linear-gradient top-to-bottom through light/mid/dark greys.
+      - Grain overlay: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px,
+        transparent 1px 3px) for fine anisotropic lines.
+      - A soft diagonal white sheen band; rounded corners; inset ring for edge.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a reusable BrushedMetal component (React + TypeScript). Expose a
+      `direction` (grain angle) and `tone` (steel/aluminum/gold) prop, keep the
+      grain sub-pixel-light to avoid moiré, and ensure sufficient text contrast on top.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a brushed-aluminum media player face with a horizontal grain, a glossy
+      sheen across the top third, engraved-style labels, and a circular brushed
+      knob.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Restyle this card as brushed steel: cool grey metallic gradient, fine
+      vertical brush lines, a crisp 1px highlight on the top edge and shadow on the
+      bottom for a milled-panel look.
+  - tool: generic
+    variant: minimal
+    body: |
+      A brushed metal surface: metallic grey gradient with thin directional grain
+      lines and a soft specular sheen.
+---
+
+## How it works
+
+Two layers sell brushed metal: a **metallic gradient** (light at top, dark at
+bottom mimics a cylinder of light) and a **fine grain** of thin, near-transparent
+lines in one direction (`repeating-linear-gradient`). The directional grain is what
+separates *brushed* (anisotropic) metal from mirror chrome. A soft sheen band adds
+life.
+
+```tsx
+<div
+  className="h-40 w-72 rounded-xl ring-1 ring-black/20"
+  style={{
+    backgroundImage:
+      "repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px)," +
+      "linear-gradient(180deg, #e8edf2, #aab2bd 45%, #7c8794)",
+  }}
+/>
+```
+
+## Tips
+
+- Keep grain lines **sub-pixel faint** — too strong reads as corduroy, not metal.
+- Run the grain **perpendicular** to the light gradient for the classic brushed look.
+- Add a single bright **edge highlight** to imply a machined bevel.

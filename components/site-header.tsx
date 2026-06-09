@@ -14,6 +14,7 @@ export function SiteHeader() {
         </Link>
         <nav className="flex items-center gap-4 text-sm text-foreground/60">
           <Link href="/" className="transition-colors hover:text-foreground">Browse</Link>
+          <Link href="/index" className="transition-colors hover:text-foreground">Index</Link>
           <Link href="/guide" className="transition-colors hover:text-foreground">Guide</Link>
           <Link href="/learn" className="transition-colors hover:text-foreground">Learn</Link>
           <ThemeToggle />
