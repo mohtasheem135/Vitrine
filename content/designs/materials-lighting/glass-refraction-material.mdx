@@ -1,0 +1,84 @@
+---
+slug: glass-refraction-material
+title: Glass / Refraction Material
+pillar: 3d-webgl
+category: materials-lighting
+subcategory: glass-transmission
+tags: [threejs, webgl, glass, refraction, transmission, physical]
+summary: A clear glass object that bends and blurs the scene behind it — MeshPhysicalMaterial with transmission, the look behind every premium "liquid glass" hero.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: glass-refraction-material
+images:
+  cover: ""
+  gallery: []
+whatItIs: A mesh using MeshPhysicalMaterial with transmission (real light transport through the surface), an IOR, thickness, and roughness, so the background refracts, frosts, and picks up chromatic edges.
+whereToUse:
+  - Premium "liquid glass" product heroes
+  - Crystal / jewelry / perfume visuals
+  - Glassy UI orbs and decorative objects
+whenNotToUse:
+  - Behind text you need readable through it
+  - Low-end mobile (transmission is expensive)
+  - When a cheap blur/backdrop would suffice
+related: [pbr-material-spheres, morphing-blob, fresnel-glow-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber glass object using MeshPhysicalMaterial with
+      transmission=1, a bit of roughness for frost, ior≈1.5, and thickness, under
+      an <Environment> so the background refracts through it. Slowly rotate it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a GlassObject (react-three-fiber + drei):
+      - A torus/icosahedron with meshPhysicalMaterial: transmission 1, ior 1.45,
+        thickness 1.5, roughness 0.1, and a little chromaticAberration if using
+        drei's <MeshTransmissionMaterial>.
+      - <Environment> for what it refracts; colorful objects behind it to read the
+        bending; a soft key light for specular.
+      - Rotate gently; add OrbitControls.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production glass material with drei's <MeshTransmissionMaterial>
+      in react-three-fiber + TypeScript. Tune samples/resolution for the transmission
+      buffer (it is costly), cap DPR, drop to a cheaper frosted fallback on mobile,
+      respect reduced-motion, and dispose render targets. Expose ior, thickness,
+      roughness, and chromatic amount.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a "liquid glass" pill button: a rounded 3D capsule of frosted glass
+      that refracts a colorful gradient behind it, with a bright specular streak
+      and a subtle chromatic fringe at the edges.
+---
+
+## How it works
+
+Real glass needs **transmission**, not transparency. `MeshPhysicalMaterial`
+(`transmission: 1`) actually transports light through the surface, refracting the
+scene behind it by the **IOR** (index of refraction, ~1.5 for glass). `thickness`
+deepens the bend, `roughness` frosts it, and drei's `<MeshTransmissionMaterial>`
+adds chromatic aberration. It samples the background into a buffer — which is why
+it's not cheap.
+
+```tsx
+import { MeshTransmissionMaterial, Environment } from "@react-three/drei";
+
+<mesh>
+  <icosahedronGeometry args={[1.2, 4]} />
+  <MeshTransmissionMaterial
+    transmission={1} ior={1.45} thickness={1.5}
+    roughness={0.1} chromaticAberration={0.04} samples={8}
+  />
+</mesh>
+<Environment preset="city" />
+```
+
+## Tips
+
+- **Put colorful objects behind it** — refraction is invisible against a flat wall.
+- The transmission buffer is **expensive**: lower `samples`/`resolution` on mobile.
+- A touch of `roughness` (frost) hides buffer artifacts and reads as real glass.

@@ -1,0 +1,78 @@
+---
+slug: pixelation-shader
+title: Pixelation / Mosaic Shader
+pillar: 3d-webgl
+category: postprocessing-effects
+subcategory: pixelate-halftone
+tags: [threejs, webgl, pixelation, mosaic, retro, postprocessing]
+summary: A post pass that snaps the frame to a coarse grid of blocks — instant retro / 8-bit, or an animated mosaic reveal that resolves into the full image.
+difficulty: beginner
+stack: [react, threejs, glsl]
+preview: pixelation-shader
+images:
+  cover: ""
+  gallery: []
+whatItIs: A fragment effect that quantizes UVs to a grid before sampling — every pixel inside a cell reads the same source texel — turning the render into chunky blocks whose size you can animate.
+whereToUse:
+  - Retro / 8-bit / arcade aesthetics
+  - Mosaic reveal and load-in transitions
+  - Censor / redact and privacy treatments
+whenNotToUse:
+  - When detail and legibility matter
+  - Photographic / premium polish contexts
+  - As a permanent layer over text
+related: [chromatic-aberration-post, rgb-shift-hover, bloom-glow-pipeline]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a pixelation post shader for react-three-fiber: quantize uv to a grid
+      (uv = floor(uv * cells) / cells) before sampling tDiffuse, with a uCells
+      uniform controlling block size. Animate cells to reveal the image.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a PixelationEffect (react-three-fiber):
+      - A post pass (custom Effect or shaderPass) that snaps uv to a grid based on
+        uPixelSize / resolution, then samples the scene texture.
+      - Animate the block size from huge → 1px for a mosaic reveal; expose uCells.
+      - Optional: keep the grid square in screen space by using resolution aspect.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production pixelation effect in react-three-fiber + TypeScript
+      using @react-three/postprocessing's Pixelation (or a custom Effect). Keep
+      blocks square via the resolution uniform, drive size by a single uniform,
+      respect reduced-motion for reveals, cap DPR, and dispose. Expose granularity.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a "deresolution" hover: an image starts crisp and pixelates into chunky
+      blocks on hover, with each block also slightly shifting its hue, then snaps
+      back sharp on leave.
+---
+
+## How it works
+
+Pixelation is **UV quantization**. Before sampling the texture, snap the UV to a
+coarse grid: `floor(uv * cells) / cells`. Every fragment that lands in the same
+cell now reads the same source texel, so the image breaks into uniform blocks. Make
+`cells` a uniform and animate it from low (huge blocks) to the full resolution for
+a mosaic reveal.
+
+```glsl
+uniform sampler2D tDiffuse;
+uniform float uCells;     // blocks across the screen
+varying vec2 vUv;
+
+void main() {
+  vec2 uv = floor(vUv * uCells) / uCells;
+  gl_FragColor = texture2D(tDiffuse, uv);
+}
+```
+
+## Tips
+
+- Use the **resolution aspect** so blocks stay square, not stretched rectangles.
+- Animate `cells` on an **ease** for a satisfying resolve; linear feels mechanical.
+- Sampling at the **cell center** (`(floor+0.5)/cells`) avoids edge bias.

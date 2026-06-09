@@ -1,0 +1,81 @@
+---
+slug: particle-vortex
+title: Particle Vortex / Galaxy
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: particle-fields
+tags: [particles, canvas, vortex, galaxy, spiral, swirl]
+summary: A spiral galaxy of particles swirling around a bright core, inner rings turning faster than outer — the hypnotic vortex backdrop for space and AI themes.
+difficulty: intermediate
+stack: [react, canvas]
+preview: particle-vortex
+images:
+  cover: ""
+  gallery: []
+whatItIs: Particles placed in polar coordinates (radius, angle) whose angle advances faster at smaller radii (differential rotation), often along spiral arms, rendered with color and size fading outward from a glowing center.
+whereToUse:
+  - Space / cosmos / AI product heroes
+  - Loaders and "thinking" states
+  - Audio / music visualizers
+whenNotToUse:
+  - Behind dense, readable content
+  - When constant rotation distracts
+  - Low-end mobile with huge particle counts
+related: [instanced-particles-sphere, starfield-warp, constellation-particles]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas particle vortex in React: particles in polar coords
+      (radius, angle); each frame increase angle by a speed that's larger for
+      smaller radius (differential rotation). Draw from center out, fading color
+      and size with radius. Glow the core.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ParticleVortex (React + canvas):
+      - Particles {r, a, arm}; optionally bias angle by arm index for spiral arms.
+      - Each frame a += speed * (1 / (r + k)) so inner particles rotate faster.
+      - x = cx + cos(a) * r, y = cy + sin(a) * r (squash y for a tilted disk).
+      - Color by radius (hot core → cool rim); additive blending; bright radial
+        gradient at the center.
+      - Handle resize/DPR; rAF cleanup.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ParticleVortex in React + TypeScript + canvas. Scale
+      count to area, precompute per-particle constants, use additive blending,
+      respect reduced-motion (slow/freeze), handle DPR, and pause offscreen.
+      Expose count, arm count, palette, and spin-speed.
+  - tool: cursor
+    variant: remix
+    body: |
+      Turn this vortex into a black hole: particles spiral inward and stretch into
+      thin streaks near the center, a bright accretion-disk gradient rims the
+      core, and a dark circle (event horizon) sits dead center.
+---
+
+## How it works
+
+Work in **polar coordinates**. Each particle has a radius and an angle; the trick
+is **differential rotation** — increase the angle faster for smaller radii, so the
+core whips around while the rim drifts, producing the natural shear of a galaxy.
+Convert to screen with `cos/sin`, squash `y` for a tilted disk, and color from a
+hot core to a cool rim over a glowing center.
+
+```tsx
+for (const p of parts) {
+  p.a += speed * (1 / (p.r + 40));        // inner = faster
+  const x = cx + Math.cos(p.a) * p.r;
+  const y = cy + Math.sin(p.a) * p.r * 0.5; // tilt the disk
+  ctx.globalAlpha = 1 - p.r / maxR;
+  ctx.fillStyle = `hsl(${260 - (p.r / maxR) * 200}, 80%, 65%)`;
+  ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();
+}
+```
+
+## Tips
+
+- **Differential rotation** (faster inner) is the whole illusion — uniform spin looks rigid.
+- **Squash `y`** to tilt the disk; a flat circle reads as a clock, not a galaxy.
+- A bright **radial-gradient core** + additive blending sells the glow.

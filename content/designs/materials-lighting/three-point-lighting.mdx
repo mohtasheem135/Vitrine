@@ -1,0 +1,81 @@
+---
+slug: three-point-lighting
+title: Three-Point Lighting Rig
+pillar: 3d-webgl
+category: materials-lighting
+subcategory: lighting-rigs
+tags: [threejs, webgl, lighting, key-fill-rim, studio, shadows]
+summary: The studio standard — key, fill, and rim lights arranged around a subject so it reads as shaped and grounded, not flat and floating.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: three-point-lighting
+images:
+  cover: ""
+  gallery: []
+whatItIs: Three lights with defined roles — a bright key off to one side, a soft fill opposite it to lift the shadows, and a rim/back light to separate the subject from the background — the photographer's rig, rebuilt in 3D.
+whereToUse:
+  - Product and character hero shots
+  - Any scene that looks flat or muddy
+  - A reusable lighting preset/component
+whenNotToUse:
+  - Scenes lit entirely by an HDRI environment
+  - Stylized flat / toon looks
+  - When performance demands a single light
+related: [pbr-material-spheres, glass-refraction-material, orbit-product-viewer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Set up a three-point lighting rig in react-three-fiber: a bright key
+      directional light front-right, a dimmer fill front-left, and a rim/back
+      light behind the subject. Add a small ambient to avoid pure-black shadows.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ThreePointRig component (react-three-fiber):
+      - keyLight: directionalLight intensity ~1.2 at [4, 5, 4], castShadow.
+      - fillLight: directionalLight intensity ~0.4 at [-5, 2, 3] (no shadow).
+      - rimLight: directionalLight/spotLight intensity ~1 behind at [0, 4, -5].
+      - ambientLight ~0.15 to keep shadow detail. Tune shadow map size and bias.
+      - Drop it around any subject; expose intensities as props.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ThreePointRig in react-three-fiber + TypeScript.
+      Make it a reusable component with typed intensity/position/color props,
+      one shadow-casting light (key) with tuned map size + bias to avoid acne,
+      and a toggle for a softer area-light look. Document the key:fill ratio.
+  - tool: cursor
+    variant: remix
+    body: |
+      Turn this into a "dramatic" rig preset: a tight high-contrast key, almost
+      no fill (deep shadows), and a strong colored rim light, plus a subtle
+      animated flicker on the key for a candlelit mood.
+---
+
+## How it works
+
+Each light has a job. The **key** is your main, brightest light, placed off-axis
+so it carves form with shadow. The **fill** sits opposite, dimmer, lifting those
+shadows so they're not pure black (the key:fill ratio sets the drama). The
+**rim/back** light hits the subject from behind to draw a bright edge that pops it
+off the background. A whisper of ambient keeps shadow detail alive.
+
+```tsx
+function ThreePointRig() {
+  return (
+    <>
+      <ambientLight intensity={0.15} />
+      <directionalLight position={[4, 5, 4]} intensity={1.2} castShadow />   {/* key */}
+      <directionalLight position={[-5, 2, 3]} intensity={0.4} />              {/* fill */}
+      <directionalLight position={[0, 4, -5]} intensity={1.0} color="#bcd" /> {/* rim */}
+    </>
+  );
+}
+```
+
+## Tips
+
+- The **key:fill ratio** is the look — close ratio = soft/commercial, wide = dramatic.
+- Only the **key** usually casts shadows; extra shadow-casters cost a lot and muddy the image.
+- The **rim** matters most against a dark background — that's where separation reads.

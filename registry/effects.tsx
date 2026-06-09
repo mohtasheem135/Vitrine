@@ -288,6 +288,131 @@ export const EFFECT_SPECS: Record<string, Render> = {
       </div>
     </Scene>
   ),
+
+  /* ---- subcategory fill batch ---- */
+  "brushed-metal": () => (
+    <Scene className="bg-slate-900">
+      <div className="h-32 w-56 overflow-hidden rounded-xl ring-1 ring-black/30" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px), linear-gradient(180deg,#e8edf2,#aab2bd 45%,#7c8794)" }}>
+        <div className="h-full w-full" style={{ background: "linear-gradient(120deg, transparent 40%, rgba(255,255,255,.4) 50%, transparent 60%)" }} />
+      </div>
+    </Scene>
+  ),
+  "iridescent-surface": () => (
+    <Scene className="bg-slate-900">
+      <div className="h-32 w-56 animate-[vfx-hue_6s_linear_infinite] rounded-2xl" style={{ backgroundImage: "linear-gradient(115deg,#ffd1f0,#c6f0ff,#d6ffd1,#fff5c6,#e6d1ff,#ffd1f0)" }} />
+    </Scene>
+  ),
+  "hard-stop-gradient": () => (
+    <Scene style={{ background: "linear-gradient(135deg,#6366f1 0 25%,#ec4899 25% 50%,#f59e0b 50% 75%,#22d3ee 75% 100%)" }}><Label>Hard stops</Label></Scene>
+  ),
+  "repeating-gradient": () => (
+    <Scene className="overflow-hidden bg-slate-900">
+      <div className="absolute inset-y-0 left-0 w-[200%] animate-[vfx-wave_3s_linear_infinite]" style={{ background: "repeating-linear-gradient(45deg,#6366f1 0 14px,#4f46e5 14px 28px)" }} />
+    </Scene>
+  ),
+  "flicker-neon": () => (
+    <Scene className="bg-slate-950">
+      <span className="animate-[vfx-flicker_3.5s_linear_infinite] text-5xl font-bold text-pink-300" style={{ textShadow: "0 0 5px #f9a8d4,0 0 14px #ec4899,0 0 32px #db2777" }}>OPEN</span>
+    </Scene>
+  ),
+  "radial-light-burst": () => (
+    <Scene className="bg-slate-950">
+      <div className="absolute inset-0 animate-spin [animation-duration:20s]" style={{ background: "conic-gradient(from 0deg, rgba(255,255,255,.16) 0 6deg, transparent 6deg 18deg, rgba(255,255,255,.16) 18deg 24deg, transparent 24deg 36deg)", maskImage: "radial-gradient(circle,#000 26%,transparent 72%)", WebkitMaskImage: "radial-gradient(circle,#000 26%,transparent 72%)" }} />
+      <div className="h-24 w-24 rounded-full" style={{ background: "radial-gradient(circle,#fde68a,transparent 70%)" }} />
+    </Scene>
+  ),
+  "neumorphic-shadow": () => (
+    <Scene style={{ background: "#e0e5ec" }}>
+      <div className="flex gap-6">
+        <div className="h-24 w-24 rounded-2xl" style={{ background: "#e0e5ec", boxShadow: "-8px -8px 16px #ffffff, 8px 8px 16px #a3b1c6" }} />
+        <div className="h-24 w-24 rounded-2xl" style={{ background: "#e0e5ec", boxShadow: "inset -6px -6px 12px #ffffff, inset 6px 6px 12px #a3b1c6" }} />
+      </div>
+    </Scene>
+  ),
+  "elevation-layers": () => (
+    <Scene className="bg-slate-100">
+      <div className="flex items-end gap-4">
+        {[1, 2, 3, 4].map((l) => (
+          <div key={l} className="grid h-16 w-16 place-items-center rounded-lg bg-white text-xs font-semibold text-slate-500" style={{ boxShadow: `0 ${l * l}px ${l * l * 2}px rgba(15,23,42,${q(0.05 + l * 0.03)}), 0 ${l}px ${l * 2}px rgba(15,23,42,0.06)` }}>e{l}</div>
+        ))}
+      </div>
+    </Scene>
+  ),
+  "marching-ants": () => (
+    <Scene className="bg-slate-950">
+      <div className="relative h-28 w-48">
+        <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full">
+          <rect x="2" y="2" width="188" height="108" rx="12" fill="rgba(99,102,241,.08)" stroke="#818cf8" strokeWidth="2" strokeDasharray="8 6" className="animate-[vfx-dash_1s_linear_infinite]" />
+        </svg>
+        <div className="grid h-full w-full place-items-center text-sm text-indigo-300">selected</div>
+      </div>
+    </Scene>
+  ),
+  "notched-border": () => (
+    <Scene className="bg-slate-950">
+      <div className="relative h-28 w-48">
+        <div className="absolute inset-0 bg-cyan-400" style={{ clipPath: "polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px)" }} />
+        <div className="absolute inset-[2px] grid place-items-center bg-slate-900 text-sm tracking-widest text-cyan-300" style={{ clipPath: "polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px)" }}>HUD</div>
+      </div>
+    </Scene>
+  ),
+  "bokeh-background": () => (
+    <Scene className="bg-slate-950">
+      {Array.from({ length: 14 }).map((_, i) => {
+        const hue = [40, 330, 190, 260][i % 4];
+        return <span key={i} className="absolute rounded-full blur-2xl animate-[vfx-float_12s_ease-in-out_infinite]" style={{ left: `${q(rnd(i, 1) * 100)}%`, top: `${q(rnd(i, 2) * 100)}%`, width: `${q(20 + rnd(i, 3) * 60)}px`, height: `${q(20 + rnd(i, 3) * 60)}px`, background: `hsl(${hue} 80% 65%)`, opacity: q(0.2 + rnd(i, 4) * 0.4), animationDelay: `${q(rnd(i, 5) * 12)}s` }} />;
+      })}
+    </Scene>
+  ),
+  "bubbles-background": () => (
+    <Scene className="overflow-hidden bg-gradient-to-b from-sky-200 to-cyan-100">
+      {Array.from({ length: 16 }).map((_, i) => (
+        <span key={i} className="absolute rounded-full bg-white/30 ring-1 ring-white/50 animate-[vfx-rise_linear_infinite]" style={{ left: `${q(rnd(i, 1) * 100)}%`, bottom: 0, width: `${q(8 + rnd(i, 2) * 28)}px`, height: `${q(8 + rnd(i, 2) * 28)}px`, animationDuration: `${q(5 + rnd(i, 3) * 6)}s`, animationDelay: `${q(rnd(i, 4) * 6)}s` }} />
+      ))}
+    </Scene>
+  ),
+  "zigzag-pattern": () => (
+    <Scene style={{ backgroundColor: "#fef3c7", backgroundImage: "linear-gradient(135deg,#f97316 25%,transparent 25%),linear-gradient(225deg,#f97316 25%,transparent 25%),linear-gradient(45deg,#f97316 25%,transparent 25%),linear-gradient(315deg,#f97316 25%,transparent 25%)", backgroundPosition: "20px 0,20px 0,0 0,0 0", backgroundSize: "40px 40px" }} />
+  ),
+  "honeycomb-pattern": () => (
+    <Scene className="bg-slate-950">
+      <svg className="absolute inset-0 h-full w-full">
+        <defs>
+          <pattern id="vfx-hex" width="56" height="48" patternUnits="userSpaceOnUse" patternTransform="scale(0.7)">
+            <path d="M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z" fill="none" stroke="#22d3ee" strokeOpacity="0.4" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#vfx-hex)" />
+      </svg>
+    </Scene>
+  ),
+  vignette: () => (
+    <Scene>
+      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg,#6366f1,#ec4899,#22d3ee)" }} />
+      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.7) 100%)" }} />
+      <Label>Vignette</Label>
+    </Scene>
+  ),
+  "color-overlay": () => (
+    <Scene>
+      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg,#94a3b8,#475569)" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(79,70,229,.9), transparent 70%)" }} />
+      <span className="absolute bottom-4 left-4 z-10 text-lg font-semibold text-white">Tinted</span>
+    </Scene>
+  ),
+  "hue-rotate": () => (
+    <Scene className="bg-slate-950">
+      <div className="h-32 w-56 animate-[vfx-hue_6s_linear_infinite] rounded-2xl" style={{ background: "linear-gradient(115deg,#6366f1,#ec4899,#22d3ee)" }} />
+    </Scene>
+  ),
+  "sepia-vintage": () => (
+    <Scene>
+      <div className="flex h-full w-full">
+        <div className="flex-1" style={{ background: "linear-gradient(135deg,#3b82f6,#22c55e,#eab308)" }} />
+        <div className="flex-1" style={{ background: "linear-gradient(135deg,#3b82f6,#22c55e,#eab308)", filter: "sepia(0.5) saturate(1.3) contrast(0.92) brightness(1.05)" }} />
+      </div>
+    </Scene>
+  ),
 };
 
 function EffectScene({ slug }: { slug: string }) {

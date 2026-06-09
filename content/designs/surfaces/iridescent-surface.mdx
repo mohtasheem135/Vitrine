@@ -1,0 +1,82 @@
+---
+slug: iridescent-surface
+title: Iridescent / Pearlescent Surface
+pillar: visual-effects
+category: surfaces
+subcategory: iridescent-surface
+tags: [surface, iridescent, pearlescent, gradient, holographic, hue]
+summary: A soft pearl sheen that drifts through the spectrum — a multi-hue conic gradient with a slow hue-rotate gives a surface that oil-slick, soap-bubble shimmer.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: iridescent-surface
+images:
+  cover: ""
+  gallery: []
+whatItIs: A pastel multi-stop gradient (often conic or angled) whose hue slowly rotates, producing the shifting, pearlescent iridescence of nacre, oil slicks, and soap films.
+whereToUse:
+  - Beauty / fashion and premium product UIs
+  - Playful, dreamy hero surfaces
+  - Membership / collectible cards
+whenNotToUse:
+  - Behind dense text (low contrast, busy)
+  - Utility / enterprise tools
+  - When brand color must stay exact
+related: [holographic-foil, chrome-surface, sheen-highlight]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an iridescent surface in CSS: a soft pastel multi-stop gradient
+      (pink, cyan, mint, lavender) animated with a slow hue-rotate so it shimmers
+      like a pearl.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an Iridescent surface (React + Tailwind):
+      - background: conic or 115deg linear gradient through pale pink, cyan, mint,
+        butter, lavender; large background-size.
+      - Animate filter hue-rotate 0→360deg over ~6s, or pan the gradient position.
+      - Add a faint white sheen overlay for the pearlescent highlight.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a reusable Iridescent component (React + TypeScript). Respect
+      prefers-reduced-motion (freeze the hue), keep the palette pastel for
+      legibility, expose speed/intensity, and avoid banding with a subtle grain overlay.
+  - tool: v0
+    variant: remix
+    body: |
+      Make an iridescent membership card: pearlescent shifting gradient, a frosted
+      chip, embossed name, and a soft moving sheen that crosses on hover.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Restyle this button as pearlescent: pastel iridescent fill with a slow hue
+      drift, a glassy top highlight, and white text with a subtle shadow for contrast.
+  - tool: generic
+    variant: minimal
+    body: |
+      An iridescent / pearlescent surface: pastel rainbow gradient with a slow hue
+      shift and a soft white sheen.
+---
+
+## How it works
+
+Iridescence is **a rainbow that moves**. Lay down a soft pastel multi-stop gradient
+and either slowly **rotate its hue** (`filter: hue-rotate`) or pan its position, so
+the colors drift across the surface like light through a soap film. A faint white
+sheen overlay adds the pearl highlight. Keeping the palette pale is what makes it
+read as *pearlescent* rather than a loud rainbow.
+
+```tsx
+<div
+  className="h-40 w-72 rounded-2xl animate-[vfx-hue_6s_linear_infinite]"
+  style={{ backgroundImage: "linear-gradient(115deg,#ffd1f0,#c6f0ff,#d6ffd1,#fff5c6,#e6d1ff,#ffd1f0)" }}
+/>
+```
+
+## Tips
+
+- **Pastel, not saturated** — soft tints read as pearl; vivid ones read as a flag.
+- A thin **white sheen** overlay is the difference between "gradient" and "iridescent".
+- Freeze the hue shift under `prefers-reduced-motion`; a static iridescence still looks great.

@@ -1,0 +1,83 @@
+---
+slug: elevation-layers
+title: Elevation Layer System
+pillar: visual-effects
+category: shadows-depth
+subcategory: elevation-layers
+tags: [shadow, elevation, depth, material, tokens]
+summary: A consistent ladder of shadow tokens — from a flat surface to a floating dialog — so every component reads at the right depth in a coherent z-stack.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: elevation-layers
+images:
+  cover: ""
+  gallery: []
+whatItIs: A scale of elevation levels, each a tuned multi-layer box-shadow (a tight ambient shadow plus a softer directional one), applied consistently so resting cards, raised buttons, popovers, and modals stack believably.
+whereToUse:
+  - Design systems and component libraries
+  - Dashboards with overlapping surfaces
+  - Anywhere depth should feel consistent
+whenNotToUse:
+  - Flat / brutalist aesthetics (no shadows)
+  - Single-surface pages with no layering
+  - When one shadow value already suffices
+related: [soft-shadow, layered-shadow, colored-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an elevation scale in CSS: 5 levels (0–4), each a two-part box-shadow
+      (a tight key shadow + a soft ambient one) that grows with elevation. Show
+      cards at each level.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an Elevation system (React + Tailwind):
+      - Define tokens elevation-1..5; each combines a small tight shadow (key light)
+        and a larger blurred one (ambient), both increasing with level.
+      - Render a row of cards labeled with their level; a popover at a high level.
+      - Keep shadow color a tuned slate/transparent, not pure black.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement an elevation token set (CSS variables) and a TypeScript helper that
+      maps a level to its shadow. Cover light + dark themes (shadows weaker on
+      dark, sometimes replaced by a subtle border), and document usage per component.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a stacked-cards demo showing elevation 1→4: a resting list item, a
+      hovered card lifting a level, a dropdown, and a modal — each with the right
+      shadow.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add an elevation scale to this project as Tailwind shadow utilities
+      (shadow-e1…e5) and apply e2 to cards, e3 to dropdowns, e4 to modals.
+  - tool: generic
+    variant: minimal
+    body: |
+      A consistent ladder of shadow elevations from flat to floating, applied
+      across components.
+---
+
+## How it works
+
+Real elevation uses **two shadows**: a tight, darker **key** shadow (the object's
+contact with the surface) and a larger, softer **ambient** shadow (diffuse light
+around it). A good system defines a handful of levels where both grow together, so
+a resting card, a hovered card, a dropdown, and a modal each sit at a believable,
+consistent height.
+
+```css
+--elevation-1: 0 1px 2px rgba(15,23,42,.08), 0 1px 1px rgba(15,23,42,.04);
+--elevation-3: 0 8px 16px rgba(15,23,42,.12), 0 2px 4px rgba(15,23,42,.08);
+--elevation-5: 0 24px 48px rgba(15,23,42,.18), 0 8px 16px rgba(15,23,42,.10);
+/* cards use e1–e2, dropdowns e3, modals e5 */
+```
+
+## Tips
+
+- **Two-part shadows** (key + ambient) read far more real than one big blur.
+- Tint the shadow toward your **surface/brand**, not pure black.
+- On **dark themes** shadows barely show — lean on a subtle border or lighter surface instead.

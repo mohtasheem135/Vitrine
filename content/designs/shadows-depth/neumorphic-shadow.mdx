@@ -1,0 +1,84 @@
+---
+slug: neumorphic-shadow
+title: Neumorphic Shadow
+pillar: visual-effects
+category: shadows-depth
+subcategory: neumorphic-shadow
+tags: [shadow, neumorphism, soft-ui, extrude, emboss]
+summary: Twin light-and-dark shadows on a same-color surface make an element look extruded from — or pressed into — its background, the soft-UI neumorphic look.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: neumorphic-shadow
+images:
+  cover: ""
+  gallery: []
+whatItIs: A shape filled with the same color as its background, given a light shadow on one corner and a dark shadow on the opposite corner, so it appears softly raised; flipping both to inset makes it appear pressed in.
+whereToUse:
+  - Soft-UI toggles, knobs, and cards
+  - Calm, tactile dashboards
+  - Skeuomorphic / minimal product UIs
+whenNotToUse:
+  - Accessibility-critical UIs (low contrast)
+  - On varied / image backgrounds (needs a flat base)
+  - When clear affordance/contrast matters
+related: [soft-shadow, inner-shadow, layered-shadow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a neumorphic card in CSS: same fill color as the page background, with
+      a light box-shadow on the top-left and a dark one on the bottom-right so it
+      looks extruded. Add an inset (pressed) variant.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Neumorphic surface (React + Tailwind):
+      - Base bg matches the page (e.g. #e0e5ec). box-shadow: -8px -8px 16px #ffffff,
+        8px 8px 16px #a3b1c6 for raised; same values as `inset` for pressed.
+      - Show a raised card and a pressed button; large border-radius.
+      - Keep the light source consistent across all elements.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Neumorphic component (React + TypeScript) with raised/pressed
+      states and a `tone` prop that derives both shadow colors from one base color.
+      Add a note on the contrast/accessibility caveats and a high-contrast fallback.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a neumorphic music player: soft extruded panel, a pressed-in progress
+      groove, and circular raised transport buttons that look pressed on active.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Restyle this toggle as soft-UI neumorphism on a light grey base: raised track,
+      a raised knob, and an inset look when off.
+  - tool: generic
+    variant: minimal
+    body: |
+      A neumorphic surface: same color as its background with paired light/dark
+      shadows so it looks softly extruded or pressed in.
+---
+
+## How it works
+
+Neumorphism fakes a soft extrusion with **two shadows of the same blur** — a light
+one where the (imagined) light hits, a dark one on the opposite corner — on a shape
+that's the **same color as its background**. Because there's no color contrast, only
+the shadows define the form, so it looks molded from the surface. Switch both
+shadows to `inset` and it looks pressed *into* the surface.
+
+```tsx
+// raised
+<div className="h-24 w-40 rounded-2xl bg-[#e0e5ec]"
+  style={{ boxShadow: "-8px -8px 16px #ffffff, 8px 8px 16px #a3b1c6" }} />
+// pressed
+<div className="h-24 w-40 rounded-2xl bg-[#e0e5ec]"
+  style={{ boxShadow: "inset -6px -6px 12px #ffffff, inset 6px 6px 12px #a3b1c6" }} />
+```
+
+## Tips
+
+- The element and page **must share a base color** — neumorphism breaks on image backgrounds.
+- Keep **one light direction** across the whole UI or it looks incoherent.
+- It's inherently **low-contrast** — pair with clear text/icons and offer an accessible mode.

@@ -1,0 +1,82 @@
+---
+slug: ar-plane-overlay
+title: AR Plane Placement
+pillar: 3d-webgl
+category: ar-vr-spatial
+subcategory: webxr-sessions
+tags: [webxr, ar, hit-test, plane, reticle, placement]
+summary: Tap to drop a 3D object onto the real floor — WebXR hit-testing finds a surface, a reticle confirms it, and the model anchors there in your room.
+difficulty: advanced
+stack: [react, threejs, webxr]
+preview: ar-plane-overlay
+images:
+  cover: ""
+  gallery: []
+whatItIs: A WebXR augmented-reality session that runs hit-tests against the real world; a reticle follows the detected floor/surface under the camera's center, and a tap places (anchors) a 3D model there so it sits convincingly in the physical space.
+whereToUse:
+  - View-in-your-room product AR (furniture, decor)
+  - AR previews and try-before-you-buy
+  - Spatial games and education
+whenNotToUse:
+  - Devices without WebXR AR / hit-test support
+  - When a 3D viewer (non-AR) is enough
+  - Poorly lit rooms (tracking degrades)
+related: [stereo-vr-view, hand-tracking-pinch, orbit-product-viewer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a WebXR AR placement scene with @react-three/xr: start an
+      immersive-ar session, request a hit-test source, move a reticle to the
+      hit-test pose each frame, and on select place a model at the reticle.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an ARPlacement (react-three-fiber + @react-three/xr):
+      - <ARButton sessionInit={{ requiredFeatures: ['hit-test'] }} />.
+      - Each frame, query the hit-test source; if it hits, show a ring reticle at
+        the hit pose on the floor.
+      - On select (tap), drop a copy of the model (or an anchor) at the reticle;
+        allow multiple placements.
+      - Add a subtle shadow under placed models for grounding.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production AR placement flow in react-three-fiber + TypeScript
+      with @react-three/xr. Feature-detect immersive-ar + hit-test with a graceful
+      message, use anchors where supported, show clear reticle/placement
+      affordances, keep models lightweight (Draco), add contact shadows, and clean
+      up the hit-test source on session end.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a furniture AR placer: a reticle that turns green when a valid floor is
+      found, tap to place a chair that casts a soft shadow, drag to rotate it after
+      placement, and a trash button to remove it.
+---
+
+## How it works
+
+AR placement is a **hit-test loop**. Start an `immersive-ar` session requesting the
+`hit-test` feature; each frame you query a hit-test source that casts from the
+screen center into the real world and returns a pose where it meets a surface. Park
+a **reticle** at that pose so the user sees where things will land, and on a tap
+(`select`) drop the model — ideally an **anchor** — at the reticle so it stays put
+as they move.
+
+```tsx
+import { ARButton } from "@react-three/xr";
+
+// <ARButton sessionInit={{ requiredFeatures: ["hit-test"] }} />
+useFrame((state) => {
+  const hit = getHitPose(state);                  // from XRHitTestSource
+  if (hit) { reticle.visible = true; reticle.matrix.fromArray(hit); }
+});
+// onSelect: place a model at reticle.matrix (or create an XRAnchor)
+```
+
+## Tips
+
+- Request **`hit-test`** as a required feature and feature-detect `immersive-ar` first.
+- A **reticle** is essential — users need to see the detected surface before tapping.
+- Use **anchors** (where supported) and a **contact shadow** so placed objects don't drift or float.

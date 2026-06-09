@@ -1,0 +1,81 @@
+---
+slug: bloom-glow-pipeline
+title: Bloom / Glow Post-processing
+pillar: 3d-webgl
+category: postprocessing-effects
+subcategory: bloom-glow
+tags: [threejs, webgl, bloom, postprocessing, glow, emissive]
+summary: The dreamy light-bleed where bright areas bloom past their edges — selective bloom on emissive materials, the single biggest "this looks expensive" post effect.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: bloom-glow-pipeline
+images:
+  cover: ""
+  gallery: []
+whatItIs: A post-processing pass that extracts pixels above a brightness threshold, blurs them at multiple scales, and adds them back — so emissive or HDR-bright surfaces glow and bleed light into their surroundings.
+whereToUse:
+  - Neon / sci-fi / night scenes
+  - Glowing UI, portals, and energy effects
+  - Making emissive accents read as light sources
+whenNotToUse:
+  - Bright scenes (everything blooms into mush)
+  - Text-heavy overlays (glow reduces legibility)
+  - Tight mobile GPU budgets
+related: [fresnel-glow-shader, instanced-particles-sphere, chromatic-aberration-post]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add bloom to a react-three-fiber scene with @react-three/postprocessing:
+      wrap the scene in <EffectComposer><Bloom/></EffectComposer>, push some
+      materials' emissiveIntensity above 1 so only they bloom, on a dark
+      background.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a BloomScene (react-three-fiber + @react-three/postprocessing):
+      - <EffectComposer><Bloom luminanceThreshold={1} intensity={1.2}
+        mipmapBlur radius={0.6} /></EffectComposer>.
+      - Make glowing objects emissive with emissiveIntensity > 1 (or HDR colors)
+        so they cross the threshold; keep base scene below it.
+      - Dark background; a couple of neon shapes; gentle motion.
+      - Optional selective bloom via a layer or the SelectiveBloom effect.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production bloom in react-three-fiber + TypeScript. Use mipmap
+      bloom for cheap wide glow, tune luminanceThreshold so only intended objects
+      bloom, cap DPR, consider half-resolution composer on mobile, respect
+      reduced-motion, and dispose the composer. Expose threshold, intensity, radius.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a neon sign scene: emissive tube-letters that bloom strongly, a faint
+      flicker on one letter, a wet floor reflecting the glow, and bloom tuned so
+      only the tubes light up while the dark walls stay crisp.
+---
+
+## How it works
+
+Bloom mimics how bright light bleeds in a camera. A post pass **thresholds** the
+frame to keep only the brightest pixels, **blurs** them across several mip levels,
+and **adds** the result back over the original. The lever is the
+`luminanceThreshold`: only pixels above it bloom, so you make intended objects
+glow by pushing their `emissiveIntensity` (or HDR color) over the line.
+
+```tsx
+import { EffectComposer, Bloom } from "@react-three/postprocessing";
+
+<EffectComposer>
+  <Bloom luminanceThreshold={1} intensity={1.2} radius={0.6} mipmapBlur />
+</EffectComposer>
+
+// a glowing object crosses the threshold:
+<meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={3} />
+```
+
+## Tips
+
+- **Threshold is everything** — too low and the whole scene blooms into haze.
+- Drive glow with **emissiveIntensity / HDR color**, not by making the whole light brighter.
+- `mipmapBlur` gives wide, cheap glow; run the composer at **half-res on mobile**.

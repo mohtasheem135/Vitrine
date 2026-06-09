@@ -1,0 +1,84 @@
+---
+slug: honeycomb-pattern
+title: Honeycomb Pattern
+pillar: visual-effects
+category: patterns-textures
+subcategory: honeycomb-pattern
+tags: [pattern, honeycomb, hexagon, texture, geometric]
+summary: A tiling hexagon (honeycomb) texture from layered conic/linear gradients — a techy, organic geometric background for science, crypto, and infra brands.
+difficulty: advanced
+stack: [react, tailwind]
+preview: honeycomb-pattern
+images:
+  cover: ""
+  gallery: []
+whatItIs: A seamless hexagonal grid rendered with CSS gradients (or a repeating SVG hexagon tile), giving the honeycomb texture associated with networks, molecules, and engineering.
+whereToUse:
+  - Tech / science / crypto and infra backgrounds
+  - Network and "building blocks" visuals
+  - Subtle textured section fills
+whenNotToUse:
+  - Behind dense text (busy)
+  - Soft / organic / pastel brands
+  - When a simple dot/grid pattern suffices
+related: [grid-pattern, dot-pattern, topographic]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a honeycomb (hexagon) background. Easiest: a small inline SVG hexagon
+      tile referenced as a repeating background-image; or layered conic-gradients
+      that tile into hexagons.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Honeycomb pattern:
+      - Define one hexagon as an inline SVG <pattern> (or data-URI) with the right
+        offset row stagger, stroke-only for an outline mesh.
+      - Tile it as background; expose cell size, color, line width.
+      - Optional: a few filled cells that pulse for a "live network" feel.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Honeycomb background component (React + TypeScript) using an SVG
+      <pattern> for crisp tiling at any DPI, with size/color/stroke props and an
+      optional subtle highlight animation that respects reduced motion.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a crypto hero honeycomb: thin cyan hex outlines on near-black, a few
+      cells glowing and fading in sequence, behind a centered headline.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add a faint honeycomb outline texture behind this section: low-contrast slate
+      hexagons, ~40px cells, as an SVG pattern background.
+  - tool: generic
+    variant: minimal
+    body: |
+      A tiling honeycomb / hexagon geometric pattern background.
+---
+
+## How it works
+
+The cleanest honeycomb is an **SVG `<pattern>`**: define a single hexagon tile with
+the correct row stagger and let SVG repeat it crisply at any resolution. (Pure-CSS
+gradient hexagons are possible but fiddly.) Stroke-only cells give a wireframe mesh;
+filling a few cells and pulsing them suggests a live network.
+
+```tsx
+<svg className="absolute inset-0 h-full w-full">
+  <defs>
+    <pattern id="hex" width="56" height="48" patternUnits="userSpaceOnUse" patternTransform="scale(0.6)">
+      <path d="M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z" fill="none" stroke="#22d3ee" strokeOpacity="0.4" />
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#hex)" />
+</svg>
+```
+
+## Tips
+
+- Use an **SVG `<pattern>`** for sharp tiling — gradient hexagons distort on scale.
+- Get the **row stagger** right (offset every other row by half a cell) or it won't tessellate.
+- Stroke-only is **subtle**; fill a handful of cells to imply data/energy.

@@ -1,0 +1,84 @@
+---
+slug: fresnel-glow-shader
+title: Fresnel Rim-Glow Shader
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: glsl-shaders
+tags: [glsl, shader, fresnel, rim-light, glow, sphere]
+summary: An object that lights up only along its silhouette — the fresnel rim glow that makes orbs, planets, and force-fields look like they're backlit by their own energy.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: fresnel-glow-shader
+images:
+  cover: ""
+  gallery: []
+whatItIs: A shader that brightens a surface where it faces away from the camera (the rim) by computing 1 - dot(viewDir, normal), then raising it to a power — the cheap, classic approximation of the fresnel effect.
+whereToUse:
+  - Glowing orbs, planets, and atmospheres
+  - Sci-fi force-fields and hologram edges
+  - Highlighting hovered 3D objects
+whenNotToUse:
+  - When you need physically-accurate materials
+  - Flat / non-3D UI (there's no normal to sample)
+  - Over-bright scenes where the rim won't read
+related: [morphing-blob, dotted-globe, animated-gradient-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a GLSL fresnel rim-glow shader for a sphere in react-three-fiber:
+      pass the world normal and view direction to the fragment shader, compute
+      fresnel = pow(1.0 - dot(viewDir, normal), power), and add it as an emissive
+      glow color on top of a dark base.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a FresnelGlow material (react-three-fiber + shaderMaterial):
+      - Vertex shader: pass vNormal (normalMatrix * normal) and vViewDir
+        (cameraPosition - worldPos).
+      - Fragment: f = pow(1.0 - max(dot(normalize(vViewDir), normalize(vNormal)),
+        0.0), uPower); gl_FragColor = vec4(baseColor + uGlow * f, 1.0).
+      - Uniforms uPower (~3.0), uGlow color; optionally pulse uGlow with time.
+      - Apply to a sphere; render on a dark background so the rim pops.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production fresnel rim-glow shader in react-three-fiber +
+      TypeScript. Make power, color, and intensity uniforms; combine with a base
+      lit material; optionally render a slightly scaled back-face shell for an
+      atmosphere halo. Respect reduced-motion for any pulse and cap DPR.
+  - tool: cursor
+    variant: remix
+    body: |
+      Use this fresnel shader to make a hover highlight: lerp the glow intensity
+      from 0 to 1 when an object is hovered so its silhouette lights up cyan, and
+      add a faint scanline texture inside the rim for a hologram feel.
+---
+
+## How it works
+
+Fresnel = surfaces glow brighter at glancing angles. Approximate it with `1 -
+dot(viewDir, normal)`: where the surface faces you, the dot is ~1 so the term is
+~0 (dark); at the silhouette they're perpendicular, the dot is ~0 so the term is
+~1 (bright). Raise it to a power to tighten the rim, then add it as emissive glow.
+
+```glsl
+// fragment
+varying vec3 vNormal;
+varying vec3 vViewDir;
+uniform float uPower;
+uniform vec3 uGlow;
+
+void main() {
+  float f = pow(1.0 - max(dot(normalize(vViewDir), normalize(vNormal)), 0.0), uPower);
+  vec3 col = vec3(0.02, 0.03, 0.08) + uGlow * f;
+  gl_FragColor = vec4(col, 1.0);
+}
+```
+
+## Tips
+
+- **Power controls rim width** — higher = thinner, sharper halo.
+- Render a slightly **scaled, back-face shell** with the same shader for a soft
+  atmosphere around planets/orbs.
+- It needs a dark backdrop to read; on bright scenes the glow washes out.

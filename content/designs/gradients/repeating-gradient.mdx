@@ -1,0 +1,81 @@
+---
+slug: repeating-gradient
+title: Repeating Gradient
+pillar: visual-effects
+category: gradients
+subcategory: repeating-gradient
+tags: [gradient, repeating, stripes, pattern, barber-pole]
+summary: A gradient that tiles itself — repeating-linear/radial-gradient turns a few stops into endless stripes, rings, or a barber-pole, animatable into motion.
+difficulty: beginner
+stack: [react, tailwind]
+preview: repeating-gradient
+images:
+  cover: ""
+  gallery: []
+whatItIs: CSS repeating-linear-gradient / repeating-radial-gradient that tiles a short stop sequence across the whole element, producing diagonal stripes, concentric rings, or barber-pole patterns — and scrolling them animates motion.
+whereToUse:
+  - Striped and patterned backgrounds
+  - Progress / loading and caution stripes
+  - Concentric-ring and target graphics
+whenNotToUse:
+  - Behind body text (busy)
+  - When a single smooth gradient suffices
+  - Very tight stripe widths (moiré on scaling)
+related: [linear-gradient, stripes, hard-stop-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a repeating diagonal stripe background in CSS with
+      repeating-linear-gradient(45deg, c1 0 12px, c2 12px 24px), and a
+      repeating-radial-gradient ring version.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a RepeatingGradient (React + Tailwind):
+      - Stripes: repeating-linear-gradient(45deg, color 0 Npx, transparent Npx 2Npx).
+      - Rings: repeating-radial-gradient(circle at center, c1 0 10px, c2 10px 20px).
+      - Optional barber-pole: animate background-position to make stripes scroll.
+      - Expose angle, stripe width, colors.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a RepeatingGradient component (React + TypeScript) with stripe/ring
+      modes, configurable width/angle/colors, and an optional scroll animation
+      that respects prefers-reduced-motion.
+  - tool: v0
+    variant: remix
+    body: |
+      Make an animated caution-stripe loading bar: diagonal yellow/black repeating
+      stripes that scroll, rounded ends, and a subtle inner shadow.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add a subtle diagonal repeating-gradient texture (2 very close greys, 6px
+      stripes) behind this section as a faint material pattern.
+  - tool: generic
+    variant: minimal
+    body: |
+      A repeating gradient that tiles into endless diagonal stripes or concentric
+      rings.
+---
+
+## How it works
+
+`repeating-linear-gradient` (and its radial sibling) take a **short stop sequence**
+and tile it forever. Define one stripe — a color from `0` to `Npx`, the next from
+`Npx` to `2Npx` — and CSS repeats it across the element. Animate `background-position`
+and the stripes scroll, giving a barber-pole or caution-tape motion.
+
+```css
+/* diagonal stripes */
+background: repeating-linear-gradient(45deg, #6366f1 0 12px, #4f46e5 12px 24px);
+/* concentric rings */
+background: repeating-radial-gradient(circle at center, #22d3ee 0 10px, #0e7490 10px 20px);
+```
+
+## Tips
+
+- The repeat unit is the **last stop position** — keep widths in `px` for crisp, predictable tiles.
+- Animate **`background-position`** (not size) for smooth scrolling stripes.
+- Watch for **moiré** when the element scales; round stripe widths to whole pixels.

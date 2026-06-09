@@ -1,0 +1,80 @@
+---
+slug: color-grade-lut
+title: Color Grading / LUT
+pillar: 3d-webgl
+category: postprocessing-effects
+subcategory: color-grading
+tags: [threejs, webgl, color-grading, lut, postprocessing, tone]
+summary: A cinematic color wash applied to the whole frame — a lookup table (LUT) remapping every pixel's color, the post step that gives a render its mood in one pass.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: color-grade-lut
+images:
+  cover: ""
+  gallery: []
+whatItIs: A post-processing pass that runs the rendered frame through a 3D lookup table (or tone-mapping + curves) so every input color maps to a graded output — teal-and-orange, bleach, warm film — unifying the palette like a film LUT.
+whereToUse:
+  - Giving a render a consistent cinematic mood
+  - Matching 3D to a brand palette
+  - Day/night and tonal scene variations
+whenNotToUse:
+  - When accurate, true-to-material color matters
+  - Over UI/text that must stay legible
+  - As a substitute for fixing lighting
+related: [bloom-glow-pipeline, depth-of-field-tilt-shift, chromatic-aberration-post]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add color grading to a react-three-fiber scene with
+      @react-three/postprocessing: an <EffectComposer> with a <LUT> effect (a
+      .cube texture) or <HueSaturation>/<BrightnessContrast> to shift the whole
+      frame's palette.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a GradedScene (react-three-fiber + @react-three/postprocessing):
+      - <EffectComposer><LUT lut={cubeTexture} /></EffectComposer> using a loaded
+        .cube/3D-LUT, or stack ToneMapping + HueSaturation + BrightnessContrast
+        for a hand-tuned look.
+      - Aim for teal shadows / warm highlights (the "teal & orange" grade).
+      - Keep grading after bloom/DoF in the chain; expose intensity.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production color grading in react-three-fiber + TypeScript. Prefer
+      a 3D LUT for art-directed looks, place it last in the effect chain, support
+      a neutral/identity LUT toggle, keep tone-mapping consistent (ACES), cap DPR,
+      and dispose. Expose LUT file and blend amount.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a before/after grade slider: the same 3D scene rendered twice, a
+      draggable divider revealing the ungraded render on one side and a warm
+      cinematic LUT on the other.
+---
+
+## How it works
+
+Color grading remaps colors. A **3D LUT** is a cube that, for any input RGB, stores
+the graded output RGB; the shader samples it per pixel — so an entire film look
+(teal shadows, warm skin, lifted blacks) ships as one small texture. Without a LUT
+you approximate it by stacking tone-mapping, hue/saturation, and contrast. Grading
+goes **last** in the post chain, after bloom and depth of field.
+
+```tsx
+import { EffectComposer, LUT, HueSaturation } from "@react-three/postprocessing";
+import { LUTCubeLoader } from "postprocessing";
+
+const lut = useLoader(LUTCubeLoader, "/F-6800-STD.cube");
+<EffectComposer>
+  <HueSaturation saturation={0.1} />
+  <LUT lut={lut} />          {/* last: the final graded look */}
+</EffectComposer>
+```
+
+## Tips
+
+- Put grading **last** in the chain — grade the finished image, not intermediate passes.
+- A **3D LUT** carries a whole look in one texture; keep an identity LUT to A/B against.
+- Grading **can't rescue bad lighting** — fix exposure first, then grade for mood.

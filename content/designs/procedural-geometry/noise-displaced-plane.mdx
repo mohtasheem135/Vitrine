@@ -1,0 +1,81 @@
+---
+slug: noise-displaced-plane
+title: Noise-Displaced Plane
+pillar: 3d-webgl
+category: procedural-geometry
+subcategory: noise-displacement
+tags: [threejs, webgl, displacement, noise, vertex-shader, procedural]
+summary: A flat plane pushed into rolling, drifting hills by noise in the vertex shader — the cheapest way to make a living, organic surface.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: noise-displaced-plane
+images:
+  cover: ""
+  gallery: []
+whatItIs: A subdivided plane whose vertices are displaced along their normal by animated simplex/fBm noise in the vertex shader, with the same noise feeding a color ramp — a procedural surface that costs almost nothing because the GPU does the work.
+whereToUse:
+  - Abstract / data / audio hero surfaces
+  - Flowing fabric, dunes, and waves
+  - Ambient motion behind content
+whenNotToUse:
+  - Behind dense, readable text
+  - When you need exact, authored shapes
+  - Very low-poly planes (displacement needs vertices)
+related: [wireframe-terrain, morphing-blob, water-caustics-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a noise-displaced plane in react-three-fiber: a high-segment plane
+      with a custom vertex shader that offsets each vertex along its normal by
+      simplex noise of (position + uTime). Color by height in the fragment shader.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a NoiseDisplacedPlane (react-three-fiber + shaderMaterial):
+      - planeGeometry with many segments; include a glsl simplex/fbm noise in the
+        vertex shader.
+      - Vertex: float h = fbm(position.xy * scale + uTime * speed); transform
+        position += normal * h * amplitude; pass h to fragment as varying.
+      - Fragment: mix a 2–3 color ramp by h; optional fresnel rim.
+      - Advance uTime in useFrame; tilt the plane toward the camera.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production NoiseDisplacedPlane in react-three-fiber + TypeScript.
+      Do displacement in the vertex shader (never CPU vertex loops), recompute or
+      approximate normals for correct lighting, expose amplitude/scale/speed
+      uniforms, respect reduced-motion (freeze), cap segments on mobile, and dispose.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make an audio-reactive displaced plane: feed an analyser's bass value into
+      the amplitude uniform so the surface swells on the beat, treble into the
+      noise scale, with an iridescent color ramp by height.
+---
+
+## How it works
+
+Subdivide a plane so it has vertices to move, then in the **vertex shader** sample
+noise at each vertex's position (plus `uTime`) and push the vertex along its normal
+by that value. The same height feeds a color ramp in the fragment shader. Because
+it runs on the GPU, a 200×200 plane ripples for free — a CPU loop over that many
+vertices would not keep up.
+
+```glsl
+// vertex
+uniform float uTime, uAmp, uScale;
+varying float vH;
+void main() {
+  vH = fbm(position.xy * uScale + uTime * 0.2);
+  vec3 p = position + normal * vH * uAmp;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}
+// fragment: gl_FragColor = vec4(mix(colA, colB, vH), 1.0);
+```
+
+## Tips
+
+- **Displace in the vertex shader** — the whole point is keeping it off the CPU.
+- Lighting needs **recomputed normals** (analytic or via neighbor sampling) or it looks flat.
+- More **segments = smoother hills**; balance against the mobile vertex budget.

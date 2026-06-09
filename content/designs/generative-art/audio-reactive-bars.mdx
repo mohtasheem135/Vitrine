@@ -1,0 +1,89 @@
+---
+slug: audio-reactive-bars
+title: Audio-Reactive Visualizer
+pillar: 3d-webgl
+category: generative-art
+subcategory: audio-reactive
+tags: [canvas, audio, fft, visualizer, reactive, web-audio]
+summary: A spectrum of bars that dance to the music — the Web Audio AnalyserNode's FFT data driving height, color, and motion in real time.
+difficulty: intermediate
+stack: [react, canvas, web-audio]
+preview: audio-reactive-bars
+images:
+  cover: ""
+  gallery: []
+whatItIs: An AnalyserNode taps an audio source and exposes its frequency spectrum (FFT bins) each frame; those magnitudes drive a row of bars (or a radial ring, or 3D geometry), so the visuals pulse with the sound.
+whereToUse:
+  - Music players and DJ / radio sites
+  - Podcast and audio brand pages
+  - Live event and visualizer screens
+whenNotToUse:
+  - Without audio (needs a real source)
+  - When autoplay is blocked (gate on user gesture)
+  - Reduced-motion / quiet contexts
+related: [particle-vortex, bloom-glow-pipeline, instanced-particles-sphere]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create an audio visualizer in React: create an AudioContext, connect a
+      source to an AnalyserNode, read getByteFrequencyData each frame, and draw a
+      row of bars on a canvas whose heights come from the FFT bins. Start audio on
+      a user click.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an AudioBars visualizer (React + canvas + Web Audio):
+      - AudioContext + AnalyserNode (fftSize 256–512); connect an <audio> element
+        or mic via MediaElementSource.
+      - Each frame: analyser.getByteFrequencyData(arr); map bins to bars, height =
+        value/255 * maxH, color by bin (hue ramp) or by amplitude.
+      - Resume the context on a user gesture (autoplay policy); smooth bars with a
+        small lerp so they don't jitter.
+      - Handle resize/DPR, cleanup nodes on unmount.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production AudioBars visualizer in React + TypeScript. Gate
+      audio start behind a user gesture, lerp bar values for smoothness, support
+      mic or file sources, respect reduced-motion (static fallback), handle DPR,
+      and disconnect/close the AudioContext on unmount. Expose fftSize and palette.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a radial audio visualizer: bars arranged in a circle pointing outward,
+      a pulsing glow ring whose radius follows the bass bins, particle sparks on
+      strong beats, and a smooth color cycle over time.
+---
+
+## How it works
+
+The Web Audio **AnalyserNode** sits in the audio graph and, each frame, hands you
+the current **frequency spectrum** via `getByteFrequencyData` — an array of 0–255
+magnitudes, one per FFT bin (low frequencies first). Map those bins to bar heights
+(and colors), and the visual pulses with the track. Browsers block autoplay, so the
+`AudioContext` must be **resumed on a user gesture**.
+
+```tsx
+const ctx = new AudioContext();
+const analyser = ctx.createAnalyser();
+analyser.fftSize = 256;
+src.connect(analyser); analyser.connect(ctx.destination);
+const bins = new Uint8Array(analyser.frequencyBinCount);
+
+function frame() {
+  analyser.getByteFrequencyData(bins);
+  bins.forEach((v, i) => {
+    const h = (v / 255) * maxH;
+    c.fillStyle = `hsl(${(i / bins.length) * 300}, 80%, 60%)`;
+    c.fillRect(i * bw, H - h, bw - 1, h);
+  });
+  requestAnimationFrame(frame);
+}
+```
+
+## Tips
+
+- **Resume the AudioContext on a click** — autoplay policy suspends it otherwise.
+- **Lerp** bar values toward the new reading so they glide instead of strobing.
+- Low bins (bass) carry the most energy — weight or log-scale them for balance.

@@ -1,0 +1,82 @@
+---
+slug: bokeh-background
+title: Bokeh Background
+pillar: visual-effects
+category: backgrounds
+subcategory: bokeh-background
+tags: [background, bokeh, blur, lights, ambient, depth]
+summary: Soft, out-of-focus light circles drifting at different blurs and opacities — the dreamy bokeh backdrop of blurred fairy lights behind your content.
+difficulty: beginner
+stack: [react, tailwind]
+preview: bokeh-background
+images:
+  cover: ""
+  gallery: []
+whatItIs: Many translucent circles of varied size, color, and blur scattered across a dark field and gently drifting, simulating the out-of-focus highlights (bokeh) of a wide-aperture lens.
+whereToUse:
+  - Festive / warm and celebratory heroes
+  - Calm ambient backdrops behind cards
+  - Login / splash and night-mode scenes
+whenNotToUse:
+  - Behind dense text (contrast risk)
+  - High-energy / technical brands
+  - Performance-critical low-end pages (many blurs)
+related: [floating-orbs, particles-bg, ambient-glow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a bokeh background in React: scatter ~12 translucent blurred circles
+      of varied size and warm color on a dark field, each drifting slowly with a
+      different delay.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Bokeh background (React + Tailwind):
+      - Generate circles with deterministic pseudo-random position/size/color;
+        blur each (blur-xl/2xl), opacity 0.2–0.6, mix warm hues.
+      - Drift them with a slow float animation and staggered delays.
+      - Dark base; a few sharper, smaller dots for depth contrast.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Bokeh component (React + TypeScript). Scale circle count to
+      viewport, use deterministic seeding (no Math.random in render) to avoid
+      hydration mismatch, respect prefers-reduced-motion, and keep blur layers
+      modest for perf.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a holiday bokeh hero: warm gold and red blurred lights drifting upward,
+      a faint vignette, and a centered greeting in white.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add a subtle bokeh layer behind this section: a dozen soft blurred indigo and
+      cyan circles, low opacity, slow drift, on the existing dark background.
+  - tool: generic
+    variant: minimal
+    body: |
+      A bokeh background of soft, out-of-focus blurred light circles drifting on a
+      dark field.
+---
+
+## How it works
+
+Bokeh is just **blurred circles** at different sizes, opacities, and blur amounts —
+the bigger and softer ones read as further from focus, the smaller sharper ones add
+depth. Scatter them on a dark field (so the light pops), drift them slowly with
+staggered delays, and you get the out-of-focus highlight look of a fast lens.
+
+```tsx
+{CIRCLES.map((c, i) => (
+  <span key={i} className="absolute rounded-full blur-2xl animate-[vfx-float_12s_ease-in-out_infinite]"
+    style={{ left: c.x, top: c.y, width: c.s, height: c.s, background: c.color, opacity: c.o, animationDelay: c.d }} />
+))}
+```
+
+## Tips
+
+- **Vary blur and size together** — uniform circles look like dots, not bokeh.
+- Warm hues on a **dark base** read as fairy lights; cool hues read as ambient/tech.
+- Seed positions **deterministically** so server and client render the same (no hydration mismatch).

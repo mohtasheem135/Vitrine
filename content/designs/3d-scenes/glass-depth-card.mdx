@@ -1,0 +1,83 @@
+---
+slug: glass-depth-card
+title: Glass Depth Card (3D Tilt)
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: 3d-tilt-cards
+tags: [3d, tilt, glassmorphism, depth, parallax, hover]
+summary: A frosted-glass tilt card whose content floats on stacked translucent panes at different depths, so the layers parallax through the blur as it rotates.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: glass-depth-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A 3D-tilt card built from several backdrop-blurred panes pushed apart with translateZ inside a preserve-3d parent, so tilting parallaxes the frosted layers and a moving glare reads as light through glass.
+whereToUse:
+  - Premium / fintech and SaaS feature cards
+  - Glassy dashboards and overlays
+  - Hero cards that should feel deep, not flat
+whenNotToUse:
+  - Touch-only interfaces (no hover)
+  - Over busy backgrounds (blur gets muddy)
+  - Low-end devices (stacked blur is costly)
+related: [holographic-foil-card, layered-parallax-cards, 3d-tilt-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React + Tailwind glass tilt card: a perspective container, a
+      preserve-3d card that rotates toward the cursor with framer-motion springs,
+      and 2-3 backdrop-blur panes at increasing translateZ so they parallax. Add
+      a moving glare highlight.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a GlassDepthCard (React + TypeScript + framer-motion):
+      - Perspective wrapper; inner card rotateX/rotateY from cursor offset via
+        useSpring, reset on leave, transformStyle preserve-3d.
+      - Layers: a base frosted pane (bg-white/10 backdrop-blur, ring-1 ring-white/
+        20) at translateZ 0, a content pane at ~40px, an icon/badge at ~80px.
+      - A radial white glare following the pointer at the top layer.
+      - Clamp tilt to ~±14deg; keep text legible (sufficient contrast over blur).
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production GlassDepthCard in React + TypeScript. rAF-throttle
+      pointer math, clamp rotation, disable on coarse pointers and reduced-motion,
+      and guard text contrast over the blur. Mind that stacked backdrop-blur is
+      GPU-heavy — limit panes and test on mobile. Expose depth and blur props.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a glass stat card that tilts: a frosted pane over a soft gradient blob,
+      a big number and label floating forward on a higher layer, a tiny sparkline
+      deeper behind the glass, and a light streak that sweeps as you move the cursor.
+---
+
+## How it works
+
+It's a 3D-tilt card (perspective wrapper, sprung `rotateX/rotateY` from the cursor)
+where the content lives on **separate frosted panes** pushed apart with
+`translateZ` inside a `preserve-3d` parent. Because each pane sits at a different
+depth, tilting parallaxes them through one another, and a pointer-tracked glare
+reads as light glancing off glass.
+
+```tsx
+<div style={{ perspective: 800 }}>
+  <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+    onMouseMove={/* set rotateX/rotateY + glare pos */}
+    className="relative h-64 w-80 rounded-2xl">
+    <div style={{ transform: "translateZ(0px)" }}
+      className="absolute inset-0 rounded-2xl bg-white/10 backdrop-blur-md ring-1 ring-white/20" />
+    <div style={{ transform: "translateZ(40px)" }} className="absolute inset-6 …">{/* content */}</div>
+    <div style={{ transform: "translateZ(80px)" }} className="absolute right-6 top-6 …">{/* badge */}</div>
+  </motion.div>
+</div>
+```
+
+## Tips
+
+- **Stacked `backdrop-blur` is GPU-heavy** — two or three panes max, and test mobile.
+- Keep text on a higher-Z, higher-contrast pane so the blur never eats legibility.
+- Tie the glare to the **same** pointer offset as the tilt; disable on touch / reduced-motion.

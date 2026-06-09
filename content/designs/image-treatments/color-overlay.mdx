@@ -1,0 +1,82 @@
+---
+slug: color-overlay
+title: Color Overlay / Tint
+pillar: visual-effects
+category: image-treatments
+subcategory: color-overlay
+tags: [image, overlay, tint, blend, brand, gradient]
+summary: A brand-colored wash over a photo — a semi-transparent or blended overlay unifies mismatched images and guarantees legible text on top.
+difficulty: beginner
+stack: [react, tailwind]
+preview: color-overlay
+images:
+  cover: ""
+  gallery: []
+whatItIs: A colored layer (solid alpha, gradient, or via mix-blend-mode like multiply/overlay) placed over an image to tint it toward a brand hue, harmonize a gallery, and darken it enough for overlaid copy.
+whereToUse:
+  - Branded hero and card imagery
+  - Unifying a mixed photo gallery
+  - Ensuring text contrast over photos
+whenNotToUse:
+  - When true image colors must show
+  - Product shots needing accurate color
+  - Already on-brand, high-contrast images
+related: [vignette, duotone-image, mix-blend]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a brand color overlay on an image: an inset layer with the brand color at
+      ~40% alpha, or use mix-blend-mode: multiply for a richer tint.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ColorOverlay wrapper (React + Tailwind):
+      - figure with the image; an inset overlay. Options: solid rgba tint, a
+        gradient tint (brand→darker for bottom-anchored text), or mix-blend-mode
+        multiply/overlay/soft-light.
+      - pointer-events none; expose color, opacity, blend mode.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a ColorOverlay component (React + TypeScript) supporting solid,
+      gradient, and blend-mode tints, a contrast-safe default for overlaid text,
+      and pointer-events-none. Note blend modes vary with the underlying image.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a case-study card: photo with an indigo→transparent gradient tint from
+      the bottom, white title and tag pinned over the dark area.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Apply a consistent brand tint to all images in this grid: multiply blend with
+      the brand indigo at low strength so the gallery feels unified.
+  - tool: generic
+    variant: minimal
+    body: |
+      A semi-transparent brand-colored overlay tinting an image and improving text
+      contrast.
+---
+
+## How it works
+
+A color overlay is a layer on top of the image. The simplest is a **semi-transparent
+solid** in your brand hue; a **gradient** tint (opaque at the bottom, clear at the
+top) anchors text in a readable zone; and **`mix-blend-mode`** (multiply, overlay,
+soft-light) tints by interacting with the photo's own tones for a richer result.
+
+```tsx
+<figure className="relative overflow-hidden rounded-xl">
+  <img src="/photo.jpg" className="h-full w-full object-cover" />
+  {/* gradient tint for bottom-anchored text */}
+  <div className="pointer-events-none absolute inset-0"
+    style={{ background: "linear-gradient(to top, rgba(79,70,229,.85), transparent 70%)" }} />
+</figure>
+```
+
+## Tips
+
+- **Gradient tints** beat flat ones when text sits in one area — keep the rest of the photo clear.
+- `mix-blend-mode: multiply` tints **with** the image's tones; flat alpha just dims it.
+- Always `pointer-events: none` on the overlay so links/buttons underneath still work.

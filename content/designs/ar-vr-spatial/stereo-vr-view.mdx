@@ -1,0 +1,85 @@
+---
+slug: stereo-vr-view
+title: WebXR Stereo VR Scene
+pillar: 3d-webgl
+category: ar-vr-spatial
+subcategory: webxr-sessions
+tags: [webxr, vr, stereo, immersive, threejs, headset]
+summary: A scene that enters real VR — a WebXR session rendering a stereo pair to a headset, with controllers and room-scale tracking, from one react-three-fiber app.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber, webxr]
+preview: stereo-vr-view
+images:
+  cover: ""
+  gallery: []
+whatItIs: A react-three-fiber scene wrapped with @react-three/xr so an "Enter VR" button starts a WebXR session; the renderer then draws a stereo view (one eye per display), tracks the headset pose, and exposes controllers/hands.
+whereToUse:
+  - VR product demos and showrooms
+  - Immersive storytelling and training
+  - WebXR experiments and games
+whenNotToUse:
+  - Audiences without XR hardware (offer a flat fallback)
+  - Simple content that doesn't need immersion
+  - When motion comfort can't be guaranteed
+related: [spatial-ui-panel, panorama-360, portal-window]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a WebXR VR scene with react-three-fiber and @react-three/xr: wrap the
+      <Canvas> contents in <XR>, add an <VRButton>, and render some 3D objects and
+      <Controllers/>. Falls back to a normal 3D view when not in VR.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a VRScene (react-three-fiber + @react-three/xr):
+      - <VRButton /> outside the canvas; inside <Canvas><XR><Controllers/><Hands/>
+        ...scene...</XR></Canvas>.
+      - A room-scale floor, a few interactive objects with <Interactive> handlers
+        (onSelect), and teleport or controller-ray interaction.
+      - Keep the same scene usable in flat mode (OrbitControls when not presenting).
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production WebXR scene in react-three-fiber + TypeScript with
+      @react-three/xr. Feature-detect navigator.xr and gate the VR button, keep a
+      flat fallback, design for 72–90fps (simple shaders, instancing), add comfort
+      options (vignette on turn, teleport locomotion), and handle session
+      start/end cleanup. Expose interactable objects.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a VR art gallery: a room with framed pieces on the walls, controller-ray
+      to select a piece and pull up an info panel that floats in front of you, and
+      smooth teleport locomotion between viewing spots.
+---
+
+## How it works
+
+WebXR turns one 3D scene into an immersive one. `@react-three/xr` wraps your
+react-three-fiber `<Canvas>`: a `<VRButton>` requests an XR session, and once
+granted the renderer switches to **stereo** — rendering the scene twice (one eye
+per display) with the headset's tracked pose — and surfaces `<Controllers>` /
+`<Hands>`. The same component tree runs flat on desktop, so you build once.
+
+```tsx
+import { VRButton, XR, Controllers, Interactive } from "@react-three/xr";
+
+<>
+  <VRButton />
+  <Canvas>
+    <XR>
+      <Controllers />
+      <Interactive onSelect={() => spin()}>
+        <mesh><boxGeometry /><meshStandardMaterial color="#6366f1" /></mesh>
+      </Interactive>
+    </XR>
+  </Canvas>
+</>
+```
+
+## Tips
+
+- **Feature-detect `navigator.xr`** and keep a flat fallback — most visitors have no headset.
+- Budget hard for **72–90 fps**; dropped frames in VR cause real discomfort.
+- Offer **comfort options** (teleport locomotion, turn vignette) — they matter more than visuals.

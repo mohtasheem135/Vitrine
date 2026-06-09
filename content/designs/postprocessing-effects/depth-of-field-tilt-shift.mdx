@@ -1,0 +1,80 @@
+---
+slug: depth-of-field-tilt-shift
+title: Depth of Field / Tilt-Shift
+pillar: 3d-webgl
+category: postprocessing-effects
+subcategory: depth-of-field
+tags: [threejs, webgl, depth-of-field, bokeh, postprocessing, focus]
+summary: A focal plane that throws the foreground and background into soft bokeh — the cinematic depth-of-field (and its miniature-faking tilt-shift cousin) as a post pass.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: depth-of-field-tilt-shift
+images:
+  cover: ""
+  gallery: []
+whatItIs: A post-processing effect that reads the depth buffer and blurs pixels by how far their depth is from a chosen focus distance, with a focal range that stays sharp — producing real bokeh, or a tiny-world tilt-shift when the in-focus band is narrow and horizontal.
+whereToUse:
+  - Cinematic hero shots that guide the eye
+  - Miniature-world tilt-shift scenes
+  - Drawing focus to a hero object in a busy scene
+whenNotToUse:
+  - UIs where everything must stay readable
+  - Scenes with no real depth separation
+  - Mobile budgets that can't spare the pass
+related: [bloom-glow-pipeline, orbit-product-viewer, scroll-zoom-tunnel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add depth of field to a react-three-fiber scene with
+      @react-three/postprocessing: <EffectComposer><DepthOfField
+      focusDistance target bokehScale/></EffectComposer> so objects away from the
+      focal plane blur into bokeh.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a DOFScene (react-three-fiber + @react-three/postprocessing):
+      - Several objects spread along Z; <DepthOfField focusDistance={0.02}
+        focalLength={0.05} bokehScale={3} /> in an EffectComposer.
+      - Or set target to a world position to lock focus on a hero mesh; animate
+        focus to rack-focus between objects.
+      - For tilt-shift, keep a narrow horizontal in-focus band and strong blur
+        above/below.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production depth of field in react-three-fiber + TypeScript.
+      Drive focus from a target object (autofocus), keep bokehScale modest for
+      perf, run the composer at reduced resolution on mobile, respect reduced-
+      motion for rack-focus animations, cap DPR, and dispose. Expose focus target
+      and bokeh amount.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a tilt-shift city scene that looks like a toy model: a thin horizontal
+      strip in sharp focus across the middle, heavy bokeh above and below,
+      slightly boosted saturation, and tiny cars moving along a street.
+---
+
+## How it works
+
+Depth of field uses the **depth buffer**. For each pixel the effect compares its
+depth to a chosen focus distance; the further off-focus it is, the larger the
+blur (bokeh) it gets, while a focal range stays crisp. Point the focus at a world
+target for autofocus, or animate it to rack-focus. **Tilt-shift** is the same
+effect with a narrow, horizontal in-focus band — that mismatch of scale tricks the
+eye into reading a real scene as a miniature.
+
+```tsx
+import { EffectComposer, DepthOfField } from "@react-three/postprocessing";
+
+<EffectComposer>
+  <DepthOfField target={[0, 0, 0]} focalLength={0.05} bokehScale={3} />
+</EffectComposer>
+```
+
+## Tips
+
+- **Autofocus on a target** beats a hard-coded distance when the camera moves.
+- **bokehScale** sells it but is the expensive knob — keep it modest, half-res on mobile.
+- Tilt-shift = **narrow horizontal focus band** + boosted saturation; that's the whole recipe.

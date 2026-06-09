@@ -1,0 +1,84 @@
+---
+slug: rigid-body-stack
+title: Rigid-Body Physics Stack
+pillar: 3d-webgl
+category: physics-simulation
+subcategory: rigid-bodies
+tags: [threejs, webgl, physics, rapier, rigid-body, collision]
+summary: Solid objects that fall, collide, and tumble into a pile under a real physics engine — drop-and-stack boxes, the playful tactility of a Rapier-driven scene.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber, rapier]
+preview: rigid-body-stack
+images:
+  cover: ""
+  gallery: []
+whatItIs: A scene wired to a rigid-body physics engine (Rapier via @react-three/rapier) where meshes have colliders and mass; gravity, restitution, and friction make them fall, bounce, and settle into believable stacks.
+whereToUse:
+  - Playful product / 404 / hero scenes
+  - Drop-your-items interactions and toys
+  - Demos showing weight and materiality
+whenNotToUse:
+  - When scripted/baked motion is enough
+  - Mobile budgets (the solver has real cost)
+  - Precise, deterministic layout needs
+related: [exploded-view, confetti-burst, cloth-flag-simulation]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber scene with @react-three/rapier: a <Physics>
+      world with gravity, a fixed floor collider, and several <RigidBody> boxes
+      dropped from above so they fall and stack. Add restitution and friction.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a RigidBodyStack (react-three-fiber + @react-three/rapier):
+      - <Physics gravity={[0,-9.8,0]}> with a <RigidBody type="fixed"> ground +
+        invisible walls.
+      - Spawn ~12 <RigidBody> cubes at staggered heights/positions; CuboidCollider
+        auto from the mesh; set restitution ~0.2, friction ~0.8.
+      - Let them settle; add a click that applies an impulse to scatter them.
+      - OrbitControls to inspect the pile.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production RigidBodyStack in react-three-fiber + TypeScript with
+      @react-three/rapier. Cap the body count, sleep settled bodies, use simple
+      colliders (cuboid/ball) not trimesh, fix the timestep, pause the world
+      offscreen and under reduced-motion, and lazy-load the physics bundle. Expose
+      count and an impulse trigger.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a "drop the logo blocks" hero: lettered cubes fall and stack into a
+      loose pile, the cursor can fling them with an impulse, they auto-reset after
+      a few seconds, and a soft contact shadow grounds the pile.
+---
+
+## How it works
+
+Hand the motion to a **physics engine** (Rapier, via `@react-three/rapier`). Wrap
+the scene in `<Physics>` to get a gravity world, give the floor a **fixed**
+rigid body, and wrap each falling mesh in a `<RigidBody>` with a collider. The
+solver integrates gravity, resolves collisions, and applies friction/restitution
+each step — you just author the bodies and read back their transforms (r3f wires
+that automatically).
+
+```tsx
+import { Physics, RigidBody } from "@react-three/rapier";
+
+<Physics gravity={[0, -9.8, 0]}>
+  <RigidBody type="fixed"><mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[20,20]} /></mesh></RigidBody>
+  {boxes.map((b) => (
+    <RigidBody key={b.id} position={b.pos} restitution={0.2} friction={0.8}>
+      <mesh><boxGeometry /><meshStandardMaterial color={b.color} /></mesh>
+    </RigidBody>
+  ))}
+</Physics>
+```
+
+## Tips
+
+- Use **primitive colliders** (cuboid/ball), never trimesh, for dynamic bodies — trimesh is slow and unstable.
+- **Sleep** settled bodies so the solver isn't grinding on a static pile.
+- Fix the **timestep** for determinism, and lazy-load the physics bundle — it's heavy.

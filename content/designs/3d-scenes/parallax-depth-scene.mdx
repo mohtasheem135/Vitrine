@@ -1,0 +1,82 @@
+---
+slug: parallax-depth-scene
+title: Parallax Depth Scene
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: immersive-scroll
+tags: [parallax, depth, layers, pointer, immersive, 3d]
+summary: A layered scene whose planes slide at different rates as you move the pointer (or scroll), so a flat composition gains real, head-tracked depth.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: parallax-depth-scene
+images:
+  cover: ""
+  gallery: []
+whatItIs: Several stacked layers each assigned a depth; pointer (or scroll/device-tilt) offset translates each layer by an amount proportional to its depth, with nearer layers moving more — the multiplane camera effect.
+whereToUse:
+  - Storytelling and editorial heroes
+  - Game / film promo landing pages
+  - Illustrated scenes that should feel alive
+whenNotToUse:
+  - Utility and content-dense screens
+  - When layers aren't separable artwork
+  - Reduced-motion users (gate or soften it)
+related: [layered-parallax-cards, scroll-zoom-tunnel, floating-geometry]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React parallax depth scene: a few stacked image/SVG layers, each
+      with a depth value. On pointer move, translate each layer by the pointer
+      offset times its depth (nearer = larger). Spring the motion with
+      framer-motion.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ParallaxScene (React + framer-motion):
+      - LAYERS = [{src, depth}] from far (0.1) background to near (1) foreground.
+      - Track normalized pointer offset (-0.5..0.5) from the container center;
+        smooth with useSpring.
+      - Each layer: x = offsetX * depth * range, y = offsetY * depth * range;
+        nearer layers also scale up slightly so they crop the frame.
+      - Optionally fall back to scrollYProgress or deviceorientation as the driver.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ParallaxScene in React + TypeScript. rAF-throttle
+      pointer math, clamp offsets, support pointer / scroll / device-tilt drivers,
+      disable under reduced-motion (render flat), and keep layers GPU-composited
+      with will-change transform. Expose depth-per-layer and range props.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a parallax forest scene: 5 layers (sky, far hills, mid trees, near
+      trees, foreground grass) that drift with the mouse, a slow fog layer
+      crossing the middle, and a subtle vignette so the edges frame the depth.
+---
+
+## How it works
+
+Give each layer a **depth** and move it proportionally to a shared pointer offset:
+near layers (depth ~1) slide a lot, far layers (depth ~0.1) barely budge. That
+differential is exactly what your eye reads as parallax / 3D. Spring the offset so
+it trails the cursor smoothly, and nudge near layers a touch larger so they crop
+the frame like a real foreground.
+
+```tsx
+const mx = useSpring(0, { stiffness: 80, damping: 20 });
+const my = useSpring(0, { stiffness: 80, damping: 20 });
+// onMouseMove: set mx/my to normalized offset (-0.5..0.5)
+{LAYERS.map((l) => (
+  <motion.div key={l.id} style={{
+    x: useTransform(mx, (v) => v * l.depth * 60),
+    y: useTransform(my, (v) => v * l.depth * 60),
+  }} className="absolute inset-0">{l.art}</motion.div>
+))}
+```
+
+## Tips
+
+- **Depth ordering must match motion** — the nearest layer should move the most.
+- A little **scale-up on near layers** makes them feel like a true foreground.
+- Offer scroll or device-tilt as the driver, and **render flat** for reduced-motion.

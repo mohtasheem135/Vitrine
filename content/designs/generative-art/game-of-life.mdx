@@ -1,0 +1,85 @@
+---
+slug: game-of-life
+title: Conway's Game of Life
+pillar: 3d-webgl
+category: generative-art
+subcategory: cellular-automata
+tags: [canvas, cellular-automata, game-of-life, generative, simulation]
+summary: The classic cellular automaton — cells live, die, and breed by four simple rules — evolving gliders and oscillators out of a random soup.
+difficulty: intermediate
+stack: [react, canvas]
+preview: game-of-life
+images:
+  cover: ""
+  gallery: []
+whatItIs: A grid of on/off cells stepped each tick by the Game of Life rules (a live cell with 2–3 live neighbors survives, a dead cell with exactly 3 is born), producing emergent gliders and oscillators from simple local logic.
+whereToUse:
+  - Generative / ambient backgrounds with life
+  - Teaching emergence and cellular automata
+  - Retro / hacker and sci-fi aesthetics
+whenNotToUse:
+  - Behind dense, readable content
+  - When you need a controllable, branded motion
+  - Huge grids each frame on low-end devices
+related: [reaction-diffusion, constellation-particles, mandelbrot-fractal]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create Conway's Game of Life on a canvas in React: a grid of cells seeded
+      randomly, stepped each tick by the standard rules (survive on 2–3 neighbors,
+      born on exactly 3), drawn as filled squares. Wrap edges (toroidal).
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a GameOfLife (React + canvas):
+      - Two Uint8Array buffers (current, next) for a W×H grid; seed current
+        randomly.
+      - Each tick: count 8 neighbors with toroidal wrap; apply B3/S23 rules into
+        next; swap buffers.
+      - Draw live cells as squares scaled to the canvas; throttle to ~12 ticks/sec
+        (decouple sim step from rAF). Reseed when the board stagnates.
+      - Handle resize/DPR; cleanup.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production GameOfLife in React + TypeScript + canvas. Use typed
+      arrays and a single neighbor-count pass, decouple tick rate from the render
+      loop, detect stagnation/oscillation to reseed, respect reduced-motion,
+      handle DPR, and pause offscreen. Expose cell size, tick rate, and rules.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make an interactive Life: click-drag to paint live cells, a play/pause and
+      step button, a speed slider, and a fading trail so dying cells leave a brief
+      ghost before going dark.
+---
+
+## How it works
+
+Every cell looks at its 8 neighbors and applies four rules (compactly **B3/S23**):
+a live cell with 2 or 3 live neighbors survives; a dead cell with exactly 3 is
+born; everything else dies or stays dead. Step the whole grid into a second buffer
+(never edit in place), then swap. Wrapping the edges (toroidal) keeps gliders from
+falling off. Decouple the tick rate from `requestAnimationFrame` so it's readable.
+
+```tsx
+for (let y = 0; y < H; y++)
+  for (let x = 0; x < W; x++) {
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        n += cur[((y + dy + H) % H) * W + ((x + dx + W) % W)];
+      }
+    const a = cur[y * W + x];
+    next[y * W + x] = (a && (n === 2 || n === 3)) || (!a && n === 3) ? 1 : 0;
+  }
+[cur, next] = [next, cur];
+```
+
+## Tips
+
+- **Double-buffer** — reading and writing the same grid corrupts the step.
+- **Decouple tick rate** from rAF (~10–15/sec) or it's a blur.
+- Detect **stagnation** (still-lifes / short oscillators) and reseed to keep it alive.

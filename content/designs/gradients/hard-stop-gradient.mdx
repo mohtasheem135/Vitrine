@@ -1,0 +1,81 @@
+---
+slug: hard-stop-gradient
+title: Hard-Stop Gradient
+pillar: visual-effects
+category: gradients
+subcategory: hard-stop-gradient
+tags: [gradient, hard-stop, bands, color-blocks, retro]
+summary: Color stops placed at the same position create crisp bands instead of a blend — instant retro stripes, flags, and color-block backgrounds from one gradient.
+difficulty: beginner
+stack: [react, tailwind]
+preview: hard-stop-gradient
+images:
+  cover: ""
+  gallery: []
+whatItIs: A linear (or conic) gradient where adjacent color stops share a position, so the transition is a hard edge — producing solid bands, sunbursts, and color blocks with no smooth blend.
+whereToUse:
+  - Retro / bold and editorial backgrounds
+  - Flags, charts, and color-block sections
+  - Sunburst and pie-style conic graphics
+whenNotToUse:
+  - When you want a soft, blended look
+  - Subtle, calm brand backgrounds
+  - Over text without enough contrast
+related: [linear-gradient, conic-gradient, stripes]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a hard-stop gradient in CSS: a linear-gradient where each color stop
+      shares a position with the next (e.g. 0 25%, 25% 50%) so the colors form
+      crisp solid bands.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a HardStop gradient (React + Tailwind):
+      - background: linear-gradient(135deg, c1 0 25%, c2 25% 50%, c3 50% 75%, c4 75% 100%).
+      - Show a 4-band version and a conic "sunburst" version (conic-gradient with
+        paired stops radiating from center).
+      - Keep bands evenly spaced; expose colors + angle.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a HardStopGradient component (React + TypeScript) that takes a
+      colors[] array and computes evenly-spaced paired stops, supports linear and
+      conic modes, and an optional angle. Ensure deterministic stop math.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a retro sunburst background: a conic hard-stop gradient of warm bands
+      radiating from the center, slightly rotated, behind a centered headline.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Restyle this hero background as bold color blocks using a 5-band hard-stop
+      linear gradient at 120deg in a brand palette, with white headline text on top.
+  - tool: generic
+    variant: minimal
+    body: |
+      A hard-stop gradient that forms crisp solid color bands instead of a smooth
+      blend.
+---
+
+## How it works
+
+A gradient blends between stops — unless two stops sit at the **same position**.
+Give each color a start and end that meets the next color's start (`c1 0 25%, c2
+25% 50%`) and the blend collapses to a **hard edge**, turning a gradient into solid
+bands. The same trick on a `conic-gradient` makes pie slices and sunbursts.
+
+```css
+/* bands */
+background: linear-gradient(135deg, #6366f1 0 25%, #ec4899 25% 50%, #f59e0b 50% 75%, #22d3ee 75% 100%);
+/* sunburst */
+background: conic-gradient(#6366f1 0 30deg, #ec4899 30deg 60deg, #f59e0b 60deg 90deg /* … */);
+```
+
+## Tips
+
+- **Paired stops** (`c 25% 50%`) are the whole trick — the second value of one equals the first of the next.
+- Evenly space stops for clean bands; uneven ones read as a mistake.
+- Conic hard stops give **sunbursts and pie charts** for free.

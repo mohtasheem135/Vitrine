@@ -1,0 +1,83 @@
+---
+slug: starfield-warp
+title: Starfield Warp Speed
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: particle-fields
+tags: [particles, canvas, starfield, warp, depth, motion]
+summary: Stars streaming toward the camera and stretching into light-streaks — the "jump to hyperspace" effect, a pure-canvas illusion of flying through 3D space.
+difficulty: intermediate
+stack: [react, canvas]
+preview: starfield-warp
+images:
+  cover: ""
+  gallery: []
+whatItIs: A field of points with a z-depth that decreases each frame; projecting x/y by 1/z makes near stars fly outward fast and streak, far ones crawl, selling depth and speed without any real 3D.
+whereToUse:
+  - Splash / loading and "launching" moments
+  - Game and sci-fi landing pages
+  - Transitions between states/routes
+whenNotToUse:
+  - Sustained backgrounds (motion sickness)
+  - Behind anything you need to read
+  - Reduced-motion contexts (offer a static fallback)
+related: [constellation-particles, dotted-globe, scroll-zoom-tunnel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas warp-speed starfield in React: stars with x,y,z; each frame
+      decrease z, project sx = x/z, sy = y/z to screen, and draw a line from the
+      star's previous projected position to its current one for the streak. Respawn
+      stars that pass the camera.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a StarfieldWarp (React + canvas):
+      - Spawn N stars with random x,y in [-w,w] and z in (0, depth].
+      - Each frame z -= speed; project to screen via center + (x/z, y/z).
+      - Track each star's previous screen point; stroke a line between prev and
+        current for the warp streak; radius/alpha scale with (1 - z/depth).
+      - When z <= 0, respawn the star far away with new x,y.
+      - Handle resize + DPR; cleanup rAF on unmount.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production StarfieldWarp in React + TypeScript + canvas. Make
+      speed a ramped value (ease into warp, ease out), cap star count by area,
+      respect reduced-motion with a static starfield fallback, handle DPR, and
+      pause offscreen. Expose speed, density, and color props.
+  - tool: cursor
+    variant: remix
+    body: |
+      Turn this starfield into a color-shifted hyperspace: streaks fade from white
+      at the center to blue at the edges, add a subtle motion-blur trail by
+      drawing a translucent black rect each frame instead of clearing, and ramp
+      speed up on click.
+---
+
+## How it works
+
+Give each star an `(x, y, z)`. Projecting to screen with `x/z, y/z` is a fake
+perspective divide: small `z` (near) throws the star far from center and makes it
+move fast; large `z` keeps it near center and slow. Decreasing `z` each frame
+flies you forward. Drawing a line from the star's *previous* projected point to its
+current one creates the streak.
+
+```tsx
+for (const s of stars) {
+  const px = cx + (s.x / s.z) * cx, py = cy + (s.y / s.z) * cy;
+  s.z -= speed;
+  const x = cx + (s.x / s.z) * cx, y = cy + (s.y / s.z) * cy;
+  ctx.globalAlpha = 1 - s.z / depth;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+  if (s.z <= 0) { s.x = rand(); s.y = rand(); s.z = depth; }
+}
+```
+
+## Tips
+
+- **Trail trick:** instead of `clearRect`, paint a translucent black rect each
+  frame for motion-blurred streaks.
+- **Ramp speed** in and out — instant max-warp is jarring.
+- Always ship a **static fallback** for `prefers-reduced-motion`.

@@ -1,0 +1,88 @@
+---
+slug: ripple-hover
+title: Water Ripple Distortion
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: distortion-displacement
+tags: [distortion, ripple, water, displacement, canvas, hover]
+summary: A surface that ripples like water under the cursor — concentric wavefronts that displace whatever's beneath them, the classic "touch the pond" interaction.
+difficulty: intermediate
+stack: [react, canvas, glsl]
+preview: ripple-hover
+images:
+  cover: ""
+  gallery: []
+whatItIs: Expanding ring-shaped wavefronts spawned at the pointer; each offsets the pixels (or grid points) it passes over along the radial direction with a decaying sine, so the content warps and settles like disturbed water.
+whereToUse:
+  - Hero images and interactive galleries
+  - Playful "liquid" brand surfaces
+  - Click/tap feedback with physical character
+whenNotToUse:
+  - Behind precise text or controls
+  - Accessibility-first, low-motion UIs
+  - When a simple ripple CSS animation suffices
+related: [rgb-shift-hover, particle-wave, plasma-noise-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas water-ripple effect in React: spawn expanding ring
+      wavefronts where the mouse moves; for a grid of points (or an image's
+      pixels), displace each along the direction from the ripple center by a
+      decaying sine of (distance - ringRadius). Fade ripples over time.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a RippleSurface (React + canvas):
+      - Keep an array of ripples {x, y, r (grows), life}. Spawn one as the pointer
+        moves past a small threshold.
+      - Draw a grid of dots (or sample an image). For each point, for each ripple,
+        compute d = dist to center; if |d - r| < band, push the point radially by
+        amplitude * sin((d - r)) * (life) — sum contributions.
+      - Decay r outward and life toward 0; remove dead ripples. rAF loop, DPR,
+        cleanup.
+      Alternatively do it in a shader: displace UVs by a ripple uniform array.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ripple distortion. Prefer a WebGL/shader version that
+      displaces texture UVs by an array of ripple uniforms (center, radius,
+      strength) for smooth full-image warping; throttle spawns, cap active
+      ripples, respect reduced-motion, and cap DPR. Expose strength, speed, and
+      ripple-count.
+  - tool: cursor
+    variant: remix
+    body: |
+      Turn this into a rain-on-glass effect: ripples spawn randomly across the
+      surface plus wherever the cursor moves, each refracts the blurred background
+      slightly, and a faint specular highlight sits on each wavefront.
+---
+
+## How it works
+
+A ripple is an **expanding ring**: a center, a radius that grows over time, and a
+life that fades. A point feels a ripple only when it's near the current radius
+(`|distance - radius| < band`); there it gets pushed radially by a sine, scaled by
+the ripple's remaining life. Sum every active ripple's push per point. In WebGL you
+do the same thing to texture UVs for smooth, full-image refraction.
+
+```tsx
+for (const p of grid) {
+  let ox = 0, oy = 0;
+  for (const w of ripples) {
+    const dx = p.x - w.x, dy = p.y - w.y, d = Math.hypot(dx, dy) || 1;
+    const edge = d - w.r;
+    if (Math.abs(edge) < 40) {
+      const push = Math.sin(edge * 0.2) * 8 * w.life;
+      ox += (dx / d) * push; oy += (dy / d) * push;
+    }
+  }
+  drawDot(p.x + ox, p.y + oy);
+}
+```
+
+## Tips
+
+- **Decay both** radius (outward) and life (amplitude) so ripples die naturally.
+- **Throttle spawns** to mouse-move distance, or one drag floods hundreds of rings.
+- For images, the **shader UV-displace** path is far smoother than moving pixels on CPU.

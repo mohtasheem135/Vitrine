@@ -1,0 +1,88 @@
+---
+slug: orbit-product-viewer
+title: Orbit Product Viewer
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: 3d-product-viewers
+tags: [threejs, webgl, 3d, gltf, orbit-controls, product]
+summary: A drag-to-rotate 3D model on a clean studio stage — the interactive "spin the product" viewer e-commerce and hardware sites use to replace a photo carousel.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: orbit-product-viewer
+images:
+  cover: ""
+  gallery: []
+whatItIs: A loaded glTF model centered on a lit stage with OrbitControls, a contact shadow, and an environment map for realistic reflections — the user drags to rotate and the model auto-spins when idle.
+whereToUse:
+  - E-commerce PDPs (shoes, gadgets, furniture)
+  - Hardware / device marketing pages
+  - Configurators (swap colors/materials)
+whenNotToUse:
+  - When you only have flat photos, not a model
+  - Bandwidth-sensitive contexts (models are heavy)
+  - Pure content pages with no product
+related: [rotating-3d-cube, holographic-foil-card, floating-geometry]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber product viewer: load a glTF with useGLTF, center
+      it, add OrbitControls (no zoom past limits), an environment map, and a
+      ContactShadows plane. Auto-rotate slowly until the user drags.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an OrbitProductViewer (react-three-fiber + drei):
+      - <Canvas> with Suspense fallback; load model via useGLTF and <Center> it.
+      - <OrbitControls autoRotate autoRotateSpeed={1} enablePan={false}
+        minPolarAngle/maxPolarAngle to keep it upright>.
+      - <Environment preset="studio" /> for reflections + <ContactShadows> below.
+      - Pause autoRotate while the user is actively dragging; resume on idle.
+      - Add a small loading spinner overlay tied to Suspense.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production OrbitProductViewer in react-three-fiber + TypeScript.
+      Use Draco/Meshopt-compressed glTF, preload + Suspense, cap DPR, dispose on
+      unmount, and lazy-mount the Canvas via IntersectionObserver. Expose a
+      material/color configurator and keep OrbitControls within sane limits.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a sneaker product viewer: drag to spin, a row of color swatches under
+      the stage that swap the shoe's material color with a smooth transition, and
+      a soft circular shadow on a light-gray studio floor.
+---
+
+## How it works
+
+Load a glTF model, drop it on a lit stage, and let `OrbitControls` map drag to
+camera orbit. An `<Environment>` map gives the material something to reflect (the
+single biggest "looks real" lever), and `ContactShadows` grounds the object so it
+doesn't float. Auto-rotate while idle invites interaction.
+
+```tsx
+import { OrbitControls, Environment, ContactShadows, useGLTF, Center } from "@react-three/drei";
+
+function Model() {
+  const { scene } = useGLTF("/models/product.glb");
+  return <Center><primitive object={scene} /></Center>;
+}
+
+export function ProductViewer() {
+  return (
+    <Canvas camera={{ position: [0, 0, 4] }}>
+      <Environment preset="studio" />
+      <Model />
+      <ContactShadows position={[0, -1, 0]} opacity={0.5} blur={2} />
+      <OrbitControls autoRotate autoRotateSpeed={1} enablePan={false} enableZoom={false} />
+    </Canvas>
+  );
+}
+```
+
+## Tips
+
+- **Environment map first** — reflections sell realism more than extra lights.
+- **Clamp polar angle** so users can't flip the product upside-down.
+- Compress models (Draco/Meshopt) and **preload**; a 10 MB glb kills the experience.

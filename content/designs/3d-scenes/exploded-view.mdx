@@ -1,0 +1,88 @@
+---
+slug: exploded-view
+title: Exploded Product View
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: 3d-product-viewers
+tags: [threejs, webgl, 3d, exploded, parts, product]
+summary: A device that pulls apart into its component layers on hover or scroll, then reassembles — the "look inside" exploded diagram hardware brands use to flex engineering.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: exploded-view
+images:
+  cover: ""
+  gallery: []
+whatItIs: A model whose named parts each translate outward along an axis by an animated factor; at 0 the product is whole, at 1 the layers float apart, revealing internals with labels.
+whereToUse:
+  - Hardware / gadget marketing ("what's inside")
+  - Technical and engineering explainers
+  - Spec pages that want a wow reveal
+whenNotToUse:
+  - When you only have a single fused model
+  - Simple products with nothing to reveal
+  - Performance-tight or reduced-motion contexts
+related: [orbit-product-viewer, scroll-zoom-tunnel, layered-parallax-cards]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber exploded view: load a model whose parts are
+      separate meshes, and animate each part's position outward along its offset
+      direction by an "explode" factor (0..1) driven by hover or scroll. Lerp it
+      smoothly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an ExplodedView (react-three-fiber + drei):
+      - Parts as an array {mesh, dir:[x,y,z], dist}. Render each <primitive> at
+        basePos + dir * dist * explode.
+      - Drive explode from a hover state or useScroll progress; lerp with
+        useFrame for smoothness (damp toward target).
+      - Add <Html> labels anchored to each part, fading in as explode passes ~0.4.
+      - OrbitControls so users can rotate the disassembled product.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ExplodedView in react-three-fiber + TypeScript.
+      Author part offsets as data, damp the explode factor toward its target,
+      gate labels behind a threshold, provide a reduced-motion static-exploded
+      fallback, compress the model, and lazy-mount the canvas. Expose explode and
+      label-data props.
+  - tool: v0
+    variant: remix
+    body: |
+      Make an exploded smartwatch: on scroll the case, screen, battery, and strap
+      separate vertically with labels, a thin connector line links each label to
+      its part, and it snaps back together when you scroll up.
+---
+
+## How it works
+
+Each part gets a direction it flies in and a distance. A single `explode` value
+from `0` to `1` scales that offset, so the whole product disassembles in sync —
+`position = basePos + dir * dist * explode`. Drive `explode` from hover or scroll
+and damp it toward the target each frame so it eases. Labels fade in once it's open
+enough to read.
+
+```tsx
+const PARTS = [
+  { node: caseRef,  base: [0,0,0],   dir: [0, 1, 0],  dist: 1.2 },
+  { node: screenRef, base: [0,0,0],  dir: [0, 0, 1],  dist: 1.0 },
+  // ...
+];
+useFrame(() => {
+  explode.current = damp(explode.current, target, 4, dt);
+  for (const p of PARTS)
+    p.node.position.set(
+      p.base[0] + p.dir[0] * p.dist * explode.current,
+      p.base[1] + p.dir[1] * p.dist * explode.current,
+      p.base[2] + p.dir[2] * p.dist * explode.current,
+    );
+});
+```
+
+## Tips
+
+- **Author the offsets as data** — one direction + distance per part keeps it tidy.
+- **Damp** the factor; a raw 0→1 jump looks mechanical.
+- Reveal labels only past a threshold so they don't clutter the assembled state.

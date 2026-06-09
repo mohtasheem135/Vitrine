@@ -1,0 +1,79 @@
+---
+slug: reaction-diffusion-sim
+title: Reaction-Diffusion Patterns
+pillar: 3d-webgl
+category: generative-art
+subcategory: reaction-diffusion
+tags: [glsl, shader, reaction-diffusion, gray-scott, generative, pattern]
+summary: The organic spots, stripes, and coral of a Gray-Scott reaction — two chemicals diffusing and reacting on the GPU, growing Turing patterns from a seed.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: reaction-diffusion-sim
+images:
+  cover: ""
+  gallery: []
+whatItIs: A Gray-Scott reaction-diffusion run in fragment shaders over ping-pong textures — two chemicals A and B diffuse at different rates while B converts A, and the feed/kill parameters tune whether it grows spots, stripes, mazes, or coral.
+whereToUse:
+  - Organic / biological generative art
+  - Living textures and backdrops
+  - Creative-coding and science visuals
+whenNotToUse:
+  - Behind readable content
+  - When you need an exact, branded pattern
+  - Low-end mobile (multi-pass per frame)
+related: [game-of-life, plasma-noise-shader, voronoi-cells-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a Gray-Scott reaction-diffusion in react-three-fiber: ping-pong float
+      textures holding chemicals A and B; a fragment shader that diffuses each
+      (Laplacian), applies the reaction (A - A*B² + feed, B + A*B² - kill), and
+      runs several steps per frame. Seed B in the center.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ReactionDiffusion (react-three-fiber):
+      - Two FBOs ping-ponged; each texel stores (A, B). Update shader: lapA, lapB
+        via 3x3 neighbor sample; A' = A + (Da*lapA - A*B*B + feed*(1-A)); B' = B +
+        (Db*lapB + A*B*B - (kill+feed)*B).
+      - Run 8–20 sim steps per displayed frame; seed a B blob; expose feed/kill.
+      - Display B through a color ramp; mouse adds B (paint).
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production Gray-Scott solver in react-three-fiber + TypeScript.
+      Use RGBA16F where available, run at reduced resolution with multiple
+      sub-steps, expose feed/kill/diffusion presets (spots/stripes/coral), let the
+      pointer seed B, respect reduced-motion, cap DPR, and dispose targets.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a "growing coral" piece: tune feed/kill toward the coral regime, seed
+      from the bottom, map B through a warm bioluminescent ramp, and let the
+      pointer paint new growth that spreads organically.
+---
+
+## How it works
+
+Gray-Scott tracks two chemicals per pixel, **A** and **B**. Each step, both
+**diffuse** (a Laplacian — the average of neighbors minus the center) at different
+rates, while the reaction **converts A into B** (`A·B²`). A constant **feed** adds
+A and a **kill** removes B. Tiny changes to feed/kill flip the whole system between
+spots, stripes, mazes, and coral. Run many steps per visible frame on ping-pong
+textures, then color by B.
+
+```glsl
+vec2 c = texture2D(uState, uv).xy;          // (A, B)
+vec2 lap = /* 3x3 Laplacian of A and B */;
+float A = c.x, B = c.y, r = A * B * B;
+float A2 = A + (uDa * lap.x - r + uFeed * (1.0 - A)) * uDt;
+float B2 = B + (uDb * lap.y + r - (uKill + uFeed) * B) * uDt;
+gl_FragColor = vec4(A2, B2, 0.0, 1.0);
+```
+
+## Tips
+
+- **Feed/kill is the whole personality** — preset a few (spots ≈ 0.035/0.065, coral ≈ 0.0545/0.062).
+- Run **many sub-steps per frame**; one step per frame crawls.
+- Seed asymmetrically (a blob or the pointer) — a uniform field never gets going.

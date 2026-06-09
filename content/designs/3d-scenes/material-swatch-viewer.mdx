@@ -1,0 +1,79 @@
+---
+slug: material-swatch-viewer
+title: Material Swatch Configurator
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: 3d-product-viewers
+tags: [threejs, webgl, 3d, configurator, material, product]
+summary: A 3D product with a row of swatches that recolor or re-material it live — the product configurator pattern that turns a viewer into a buying decision.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: material-swatch-viewer
+images:
+  cover: ""
+  gallery: []
+whatItIs: An orbitable model whose target mesh's material updates from a palette of swatches — color, metalness/roughness, or a swapped texture — usually with a smooth transition, so users can preview variants in real time.
+whereToUse:
+  - E-commerce variant selection (color/finish)
+  - Sneaker / car / furniture configurators
+  - Build-your-own product flows
+whenNotToUse:
+  - Products with only one finish
+  - When variants are better as plain photos
+  - Bandwidth-tight contexts (textures are heavy)
+related: [orbit-product-viewer, exploded-view, holographic-foil-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a react-three-fiber product viewer with material swatches: render a
+      model with OrbitControls, keep a selected color in state, and update the
+      target mesh's material.color from a row of swatch buttons. Lerp the color
+      for a smooth change.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a MaterialSwatchViewer (react-three-fiber + drei):
+      - Load model via useGLTF; identify the configurable mesh by name.
+      - State: selected swatch {color, metalness, roughness} (or a texture map).
+      - On select, animate the material toward the new values (lerp color in
+        useFrame, or a quick transition); keep an Environment for reflections.
+      - Render swatches as DOM buttons overlaying the canvas; show active state.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production MaterialSwatchViewer in react-three-fiber +
+      TypeScript. Drive swatches from data, preload textures, dispose old maps on
+      swap, debounce rapid changes, keep OrbitControls within limits, lazy-mount
+      the canvas, and expose the configuration as URL state for sharing.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a sneaker configurator: drag to rotate, separate swatch rows for the
+      upper, sole, and laces, each recoloring just that part with a soft
+      transition, and a price that updates as premium materials are picked.
+---
+
+## How it works
+
+It's an orbit viewer plus **state**: a selected swatch drives the configurable
+mesh's material. For color, lerp `material.color` toward the target each frame so
+the change eases instead of snapping; for finishes, set `metalness`/`roughness`;
+for prints, swap the texture `map`. An environment map keeps reflections honest as
+materials change.
+
+```tsx
+const [swatch, setSwatch] = useState(SWATCHES[0]);
+useFrame(() => meshRef.current.material.color.lerp(new THREE.Color(swatch.color), 0.15));
+// overlay UI:
+{SWATCHES.map((s) => (
+  <button key={s.id} onClick={() => setSwatch(s)} style={{ background: s.color }}
+    className={`h-8 w-8 rounded-full ring-2 ${s.id === swatch.id ? "ring-white" : "ring-transparent"}`} />
+))}
+```
+
+## Tips
+
+- **Lerp** the color/material — an instant swap feels cheap; a 150 ms ease feels premium.
+- **Dispose** old textures when swapping `map` or you leak GPU memory.
+- Put configuration in **URL state** so a chosen build is shareable.

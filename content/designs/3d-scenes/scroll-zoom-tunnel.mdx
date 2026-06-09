@@ -1,0 +1,82 @@
+---
+slug: scroll-zoom-tunnel
+title: Scroll-Driven Zoom Tunnel
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: immersive-scroll
+tags: [scroll, 3d, depth, parallax, immersive, camera]
+summary: Concentric rings of content that rush toward you as you scroll, so the page reads as flying down a tunnel — scroll progress wired straight to camera depth.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: scroll-zoom-tunnel
+images:
+  cover: ""
+  gallery: []
+whatItIs: Layers (rings, cards, or scene objects) placed at increasing Z-depth; the page's scroll progress drives the camera's Z (or a master translateZ), so scrolling pulls the viewer through the layers.
+whereToUse:
+  - Storytelling / product reveal scrollytelling
+  - Award-style immersive landing pages
+  - Step-by-step "journeys" with depth
+whenNotToUse:
+  - Information-dense or utility pages
+  - When users need to scan/skim quickly
+  - Reduced-motion users (provide a flat fallback)
+related: [layered-parallax-cards, starfield-warp, floating-geometry]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a scroll-driven zoom tunnel: a tall scroll container, several layers
+      at increasing translateZ inside a perspective parent, and a scroll-progress
+      value (0..1) that drives a shared translateZ so scrolling flies you through
+      the layers. CSS 3D, no WebGL required.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ScrollZoomTunnel (React + framer-motion):
+      - A tall section as the scroll track; useScroll to get progress 0..1.
+      - A fixed/sticky perspective viewport; place ~5 layers at translateZ
+        -200, -400, -600, ... each a ring or card.
+      - Map progress to a master Z translate so layers approach and pass the
+        camera; fade/scale each layer as it nears.
+      - Snap content into focus at key progress points.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production scroll-zoom tunnel. Prefer react-three-fiber +
+      @react-three/drei ScrollControls so camera Z is driven by scroll offset;
+      lazy-mount the canvas, cap DPR, and provide a reduced-motion fallback that
+      becomes a normal stacked-section page. Keep layers GPU-composited.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a scroll tunnel of glowing neon rings on a black background; as each
+      ring passes the camera it flashes brighter, and a headline fades in at the
+      center when scroll progress crosses each ring.
+---
+
+## How it works
+
+Place layers at increasing depth and wire **scroll progress to depth**. With CSS:
+a `perspective` viewport, layers at `translateZ(-200px)`, `-400px`, … and a master
+`translateZ` driven by `useScroll`'s `0..1` progress so scrolling pulls everything
+toward the camera. With WebGL, drei's `ScrollControls` maps scroll directly to the
+camera's Z. Fade and scale layers as they near the lens.
+
+```tsx
+const { scrollYProgress } = useScroll({ target: ref });
+const z = useTransform(scrollYProgress, [0, 1], [0, 1600]); // px toward camera
+// each layer: translateZ(baseZ) inside a preserve-3d wrapper translated by z
+<motion.div style={{ transformStyle: "preserve-3d", translateZ: z }}>
+  {LAYERS.map((l) => (
+    <div key={l.z} style={{ transform: `translateZ(${l.z}px)` }} className="…" />
+  ))}
+</motion.div>
+```
+
+## Tips
+
+- **Anchor focus points** — content should land readable at specific progress
+  values, not blur past.
+- Keep layer count low; depth is about a few decisive planes, not dozens.
+- Provide a **flat stacked fallback** for reduced-motion and no-JS.

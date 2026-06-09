@@ -1,0 +1,80 @@
+---
+slug: confetti-burst
+title: Confetti Particle Burst
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: particle-fields
+tags: [particles, canvas, confetti, physics, gravity, celebration]
+summary: A burst of tumbling confetti that launches, spins, and falls under gravity — the canvas particle system behind every "success!" and checkout-complete moment.
+difficulty: beginner
+stack: [react, canvas]
+preview: confetti-burst
+images:
+  cover: ""
+  gallery: []
+whatItIs: Short-lived rectangular particles spawned with random velocity from a point; each integrates gravity and drag, spins on its own axis, and fades as it falls — the canonical celebratory particle effect.
+whereToUse:
+  - Success / completion / purchase moments
+  - Onboarding milestones and rewards
+  - Playful CTAs and Easter eggs
+whenNotToUse:
+  - Repeated or ambient use (it loses meaning)
+  - Serious / utility flows
+  - Reduced-motion users (offer a static badge)
+related: [cursor-repel-particles, particle-vortex, starfield-warp]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a canvas confetti burst in React: on trigger, spawn ~120 small rects
+      from a point with random velocity, color, and spin. Each frame apply gravity
+      and drag, rotate them, and fade as life runs out. Remove dead particles.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ConfettiBurst (React + canvas):
+      - fire() pushes N particles {x, y, vx, vy, rot, vr, color, life} with vy
+        upward-ish and vx spread.
+      - Each frame: vy += gravity; vx *= drag; x += vx; y += vy; rot += vr; life
+        -= dt. Draw each as a rotated filled rect; alpha = life.
+      - Filter out dead particles; expose fire() via ref or a button.
+      - Handle resize/DPR and cleanup.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ConfettiBurst in React + TypeScript + canvas. Cap max
+      particles, stop the rAF loop when none are alive (don't idle-spin), respect
+      reduced-motion (skip or show a static burst), handle DPR, and expose
+      origin, colors, and particle-count. Trigger via an imperative handle.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a checkout-success confetti that fires from both bottom corners toward
+      the center, uses a brand palette, includes a few star and circle shapes
+      among the rectangles, and gently slows before fading.
+---
+
+## How it works
+
+Confetti is a tiny **physics system**. On fire, spawn rectangles from a point with
+randomized upward-ish velocity, color, and spin. Each frame add gravity to `vy`,
+apply a little drag, advance position and rotation, and decay `life`. Draw each as
+a rotated rect with alpha tied to life; drop the dead ones.
+
+```tsx
+function fire() {
+  for (let i = 0; i < 120; i++) parts.push({
+    x: cx, y: cy, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 12 - 4,
+    rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4,
+    color: PALETTE[i % PALETTE.length], life: 1,
+  });
+}
+// frame: p.vy += 0.3; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 0.008;
+// ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillRect(-4,-2,8,4);
+```
+
+## Tips
+
+- **Stop the loop** when no particles are alive — don't idle-spin the canvas.
+- A touch of **drag on `vx`** plus rotation makes pieces tumble naturally.
+- Gate behind `prefers-reduced-motion`; offer a static "🎉" or badge instead.

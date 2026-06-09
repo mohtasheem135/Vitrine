@@ -1,0 +1,86 @@
+---
+slug: halftone-dots
+title: Halftone Dot Shader
+pillar: 3d-webgl
+category: postprocessing-effects
+subcategory: pixelate-halftone
+tags: [threejs, webgl, halftone, dots, postprocessing, print]
+summary: The newspaper / comic look — the frame rebuilt from a grid of dots whose size tracks brightness, a post pass that turns any render into print.
+difficulty: intermediate
+stack: [react, threejs, glsl]
+preview: halftone-dots
+images:
+  cover: ""
+  gallery: []
+whatItIs: A post-processing shader that samples the frame's brightness on a rotated grid and draws a dot per cell sized by that brightness — dark areas get big dots, light areas tiny ones — recreating the halftone screening of print.
+whereToUse:
+  - Comic / pop-art / print aesthetics
+  - Retro and editorial treatments
+  - Monochrome or duotone stylization
+whenNotToUse:
+  - When detail and legibility matter
+  - Photographic / premium-polish contexts
+  - Over fine text
+related: [pixelation-shader, color-grade-lut, chromatic-aberration-post]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a halftone post shader for react-three-fiber: sample the scene's
+      luminance on a rotated grid, and for each pixel draw a dot whose radius
+      grows as the local brightness drops. Use smoothstep for clean dot edges.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Halftone effect (react-three-fiber + @react-three/postprocessing or
+      a custom pass):
+      - Rotate uv by ~15°, snap to a grid of cells (uv * frequency).
+      - Sample scene luminance at the cell center; dot radius = f(1 - luma).
+      - dist to cell center vs radius through smoothstep → black dot on white (or
+        duotone). Expose frequency and angle.
+      - Optional: separate rotated grids per channel for a CMYK look.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production halftone effect in react-three-fiber + TypeScript.
+      Keep the grid square in screen space (use resolution), antialias dot edges
+      with smoothstep, support mono/duotone/CMYK modes, expose frequency/angle,
+      cap DPR, and dispose. Note the per-pixel cost at high frequency.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a pop-art portrait filter: a duotone halftone (magenta dots on cream),
+      a slightly larger dot grid, and a comic-style bold outline from an edge-
+      detection pass underneath the dots.
+---
+
+## How it works
+
+Halftone fakes print screening. Lay a **rotated grid** over the frame; for each
+pixel, find its cell center, sample the scene's **brightness** there, and draw a
+dot whose radius grows as brightness falls — so shadows pack big dots and
+highlights shrink to nothing. `smoothstep` on the distance-vs-radius test gives a
+clean, anti-aliased dot. Rotating separate grids per channel yields a CMYK look.
+
+```glsl
+uniform sampler2D tDiffuse;
+uniform float uFreq;     // dots across the screen
+varying vec2 vUv;
+
+void main() {
+  float a = 0.26;                                   // ~15° grid rotation
+  mat2 R = mat2(cos(a), -sin(a), sin(a), cos(a));
+  vec2 g = R * vUv * uFreq;
+  vec2 cell = fract(g) - 0.5;
+  float luma = dot(texture2D(tDiffuse, vUv).rgb, vec3(0.299, 0.587, 0.114));
+  float r = (1.0 - luma) * 0.5;
+  float dot_ = smoothstep(r, r - 0.05, length(cell));
+  gl_FragColor = vec4(vec3(1.0 - dot_), 1.0);       // black dots on white
+}
+```
+
+## Tips
+
+- **Rotate the grid** (~15°) — an axis-aligned dot grid reads as a bug, not a halftone.
+- Keep cells **square in screen space** (factor in resolution aspect).
+- For color, **rotate each channel's grid** to different angles — that's the CMYK trick.

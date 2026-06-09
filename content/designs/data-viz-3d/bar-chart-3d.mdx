@@ -1,0 +1,83 @@
+---
+slug: bar-chart-3d
+title: 3D Bar / Column Chart
+pillar: 3d-webgl
+category: data-viz-3d
+subcategory: bar-charts-3d
+tags: [threejs, webgl, dataviz, bar-chart, instancing, animation]
+summary: Data as a field of extruded columns you can orbit — instanced 3D bars that grow in on load, the dimensional take on a bar chart for dashboards and reveals.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: bar-chart-3d
+images:
+  cover: ""
+  gallery: []
+whatItIs: A grid (or row) of box meshes whose heights encode values, usually drawn with InstancedMesh for performance, color-ramped by value, and animated up from zero on entry — orbitable for a 3D read of the data.
+whereToUse:
+  - Dashboard hero / "wow" data moments
+  - Two-dimensional data (category × time) as a landscape
+  - Presentations and report covers
+whenNotToUse:
+  - When precise value reading matters (3D occludes/foreshortens)
+  - Accessibility-first analytics (use a real chart + table)
+  - Mobile dashboards with tight budgets
+related: [scatter-point-cloud-viz, terrain-heightmap-viz, network-graph-3d]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a 3D bar chart in react-three-fiber: an InstancedMesh of boxes whose
+      heights map to a data array, color-ramped by value, animated growing from
+      zero on load. Add OrbitControls and a ground grid.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a BarChart3D (react-three-fiber + drei):
+      - InstancedMesh of unit boxes; for each datum set a matrix that scales Y by
+        value and positions it on a grid; set instance color from a value ramp.
+      - Animate a global growth factor 0→1 on mount (ease), scaling heights.
+      - <Grid> floor, axis labels via <Html> or <Text>, OrbitControls.
+      - Hover a bar (raycast instanceId) to show its value in a tooltip.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production BarChart3D in react-three-fiber + TypeScript. Use one
+      InstancedMesh, update only instance matrices/colors on data change, raycast
+      by instanceId for hover, keep labels in DOM, respect reduced-motion (no grow
+      anim), cap DPR, and dispose. Always pair with an accessible table fallback.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a 3D revenue landscape: a 7×12 grid of bars (weekday × month), a
+      blue→red value ramp, bars rising in a staggered wave on load, gentle
+      auto-rotate, and a hovered bar lifting slightly with a value tooltip.
+---
+
+## How it works
+
+Map each value to a **box's height**. Because a chart can be hundreds of bars, use
+one `InstancedMesh` and set each instance's matrix (scale Y by the value, translate
+to its grid cell) and per-instance color from a value ramp — one draw call. Animate
+a global `0→1` growth factor on mount so the bars rise in. Raycast by `instanceId`
+for hover tooltips.
+
+```tsx
+const ref = useRef<THREE.InstancedMesh>(null!);
+useLayoutEffect(() => {
+  const m = new THREE.Matrix4();
+  data.forEach((v, i) => {
+    const h = v * grow;
+    m.makeScale(1, h, 1).setPosition(col(i), h / 2, row(i));
+    ref.current.setMatrixAt(i, m);
+    ref.current.setColorAt(i, ramp(v));
+  });
+  ref.current.instanceMatrix.needsUpdate = true;
+}, [grow, data]);
+// <instancedMesh ref={ref} args={[boxGeo, mat, data.length]} />
+```
+
+## Tips
+
+- **InstancedMesh + instanceId raycast** is the scalable pattern — don't make N meshes.
+- 3D **foreshortens values** — add labels/tooltips; never rely on bar height alone.
+- Ship an **accessible table** alongside; a rotating 3D chart isn't screen-reader friendly.

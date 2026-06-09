@@ -1,0 +1,86 @@
+---
+slug: water-caustics-shader
+title: Water Caustics Shader
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: glsl-shaders
+tags: [glsl, shader, caustics, water, noise, light]
+summary: The dancing nets of light you see on a pool floor — animated caustics from layered, folded noise, a fragment shader that makes any surface feel underwater.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: water-caustics-shader
+images:
+  cover: ""
+  gallery: []
+whatItIs: A fragment shader that folds animated noise/sine fields and sharpens the bright ridges (often with a power curve and abs) to mimic refracted light focusing into shifting caustic lines.
+whereToUse:
+  - Underwater / pool / ocean themes
+  - Ambient light overlays on heroes
+  - Spa, travel, and aquatic brands
+whenNotToUse:
+  - Behind readable text (busy, high-contrast)
+  - Non-aquatic contexts where it reads as random
+  - Fill-rate-limited mobile scenes
+related: [plasma-noise-shader, raymarched-sphere, animated-gradient-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a GLSL caustics shader on a full-screen plane in react-three-fiber:
+      layer a few animated noise/sine samples, sharpen the bright ridges with a
+      power curve, and tint the result aqua over a deep blue base. Animate with
+      uTime.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a WaterCaustics shader (react-three-fiber):
+      - Sample 2-3 octaves of noise (or summed sines) at animated, slightly
+        rotated UVs; combine them.
+      - Sharpen veins: c = pow(1.0 - abs(sin(field)), 8.0) (or use a smoothstep
+        band) so thin bright lines emerge.
+      - mix(deepBlue, aqua, c) and add c as additive highlight; advance uTime in
+        useFrame; uScale for density.
+      - Optional: chromatic offset per channel for a refractive shimmer.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production water-caustics shader in react-three-fiber +
+      TypeScript. Keep octaves configurable, sharpen with a tunable power,
+      respect reduced-motion (slow/freeze), dither to avoid banding, cap DPR, and
+      pause offscreen. Expose color, scale, speed, and intensity uniforms.
+  - tool: cursor
+    variant: remix
+    body: |
+      Use this caustics shader as a light overlay: render it additively on top of
+      a photo with low opacity so moving caustic lines play across the image, and
+      tie the brightness to a slow breathing pulse.
+---
+
+## How it works
+
+Caustics are bright lines where refracted light **focuses**. You fake them by
+layering animated noise (or summed, rotated sine fields) and then *sharpening the
+ridges*: a curve like `pow(1 - abs(sin(field)), 8)` keeps only the thin crests,
+which read as the moving net of light. Mix that over a deep base color and add it as
+a highlight.
+
+```glsl
+uniform float uTime;
+varying vec2 vUv;
+
+void main() {
+  vec2 uv = vUv * 6.0;
+  float f = 0.0;
+  f += sin(uv.x + uTime) + sin(uv.y * 1.3 - uTime * 0.8);
+  f += sin((uv.x + uv.y) * 0.7 + uTime * 1.2);
+  float c = pow(1.0 - abs(sin(f)), 8.0);          // sharpen the ridges
+  vec3 col = mix(vec3(0.0, 0.15, 0.3), vec3(0.4, 0.9, 1.0), c) + c * 0.4;
+  gl_FragColor = vec4(col, 1.0);
+}
+```
+
+## Tips
+
+- The **power curve is the dial** — higher exponent = thinner, crisper caustics.
+- Animate two layers at **different speeds/directions** so they interfere and shimmer.
+- Add a faint **per-channel offset** for a refractive, chromatic edge.

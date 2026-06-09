@@ -1,0 +1,87 @@
+---
+slug: raymarched-sphere
+title: Raymarched SDF Sphere
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: glsl-shaders
+tags: [glsl, shader, raymarching, sdf, lighting, fragment]
+summary: A lit, shaded object drawn entirely inside a fragment shader by marching rays through a signed-distance field — no mesh, just math, the gateway to demoscene 3D.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: raymarched-sphere
+images:
+  cover: ""
+  gallery: []
+whatItIs: A full-screen quad whose fragment shader, per pixel, steps a ray forward by the distance to the nearest surface (an SDF) until it hits, then shades the hit with a normal estimated from the field — rendering 3D with zero geometry.
+whereToUse:
+  - Demoscene / generative and creative coding
+  - Blobby, morphing, or infinite-repeat scenes
+  - Effects no mesh can do cheaply (smooth unions)
+whenNotToUse:
+  - Production scenes better served by real meshes
+  - Mobile / fill-rate-limited targets
+  - When you need textured, asset-based models
+related: [morphing-blob, fresnel-glow-shader, water-caustics-shader]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a GLSL raymarching fragment shader on a full-screen plane in
+      react-three-fiber: march a ray from the camera through a sphere SDF
+      (length(p) - r), stop on hit, estimate the normal from the SDF gradient,
+      and apply simple diffuse lighting with a moving light.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a RaymarchedSphere shader (react-three-fiber):
+      - map(p): return length(p) - 1.0 (sphere SDF); later smooth-union a second
+        sphere with smin for a blob.
+      - raymarch(ro, rd): loop ~64 steps, t += map(ro + rd*t), break when map < eps
+        or t > far.
+      - normal via central differences of map(); shade with diffuse + a fresnel
+        rim; animate the light and the second sphere with uTime.
+      - Full-screen quad; pass camera ray from uv.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production raymarched SDF scene in react-three-fiber +
+      TypeScript. Cap march steps, add early-out and a max distance, keep eps
+      relative, render at reduced resolution on mobile, respect reduced-motion,
+      and cap DPR. Expose light, color, and blend (smin k) uniforms. Note the
+      per-pixel cost.
+  - tool: cursor
+    variant: remix
+    body: |
+      Extend this raymarcher to two metaballs that smoothly merge and split with
+      smin(), add soft shadows by marching toward the light, and tint the surface
+      with a fresnel rim so it reads like a glossy mercury blob.
+---
+
+## How it works
+
+Raymarching renders 3D without geometry. For each pixel you shoot a ray and repeat:
+ask the **signed distance field** how far the nearest surface is, step the ray that
+far (safe — nothing's closer), and loop until the distance is ~0 (a hit) or you've
+gone too far (miss). The surface normal comes from the SDF's gradient, and you shade
+the hit like any lit surface.
+
+```glsl
+float map(vec3 p) { return length(p) - 1.0; }        // sphere SDF
+
+float march(vec3 ro, vec3 rd) {
+  float t = 0.0;
+  for (int i = 0; i < 64; i++) {
+    float d = map(ro + rd * t);
+    if (d < 0.001 || t > 20.0) break;
+    t += d;
+  }
+  return t;
+}
+// normal = normalize(vec3(map(p+e.xyy)-map(p-e.xyy), ... )); diffuse = max(dot(n, lightDir), 0.0);
+```
+
+## Tips
+
+- **Step by the distance** — that's the whole trick; smaller steps just waste loops.
+- **smin()** (smooth minimum) unions SDFs into blobs that melt together.
+- It's per-pixel and loop-heavy; **cap steps** and drop resolution on mobile.

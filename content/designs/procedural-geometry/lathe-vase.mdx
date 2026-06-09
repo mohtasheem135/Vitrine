@@ -1,0 +1,81 @@
+---
+slug: lathe-vase
+title: Lathe-Revolved Vase
+pillar: 3d-webgl
+category: procedural-geometry
+subcategory: lathe-extrude
+tags: [threejs, webgl, lathe, revolve, procedural, geometry]
+summary: A 2D profile curve spun around an axis into a 3D vase — LatheGeometry, the digital potter's wheel for bottles, glasses, columns, and lamps.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: lathe-vase
+images:
+  cover: ""
+  gallery: []
+whatItIs: A silhouette of points (the half-profile) revolved 360° around the Y axis by LatheGeometry to generate a rotationally-symmetric solid — vases, glasses, pawns, lamps — from a handful of 2D coordinates.
+whereToUse:
+  - Procedural props (vases, bottles, lamps)
+  - Configurable / parametric product shapes
+  - Teaching surfaces of revolution
+whenNotToUse:
+  - Non-symmetric or organic models
+  - When you already have an authored asset
+  - Hard-surface parts needing precise CAD
+related: [torus-knot, voxel-terrain, orbit-product-viewer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a lathe vase in react-three-fiber: define a 2D profile as an array of
+      Vector2 points, pass them to <latheGeometry> to revolve around Y, add a
+      MeshStandardMaterial and lighting, and slowly rotate it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a LatheVase (react-three-fiber):
+      - points: an array of THREE.Vector2 describing the half-silhouette from base
+        to rim (x = radius at each height y).
+      - <latheGeometry args={[points, 64]} /> for a smooth revolve; double-sided
+        material so the interior shows.
+      - Smooth the profile with a spline (CatmullRom) sampled into points for
+        curvy vases; key light + environment for sheen.
+      - OrbitControls; optional slider to edit a control point live.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production LatheVase in react-three-fiber + TypeScript. Generate
+      the profile from editable control points via a CatmullRom spline, set
+      material.side to DoubleSide, compute smooth normals, expose the profile and
+      segment count, memoize geometry, cap DPR, and dispose on change. 
+  - tool: v0
+    variant: remix
+    body: |
+      Make a pottery configurator: drag control points on a 2D profile on the left
+      and see the revolved 3D vase update live on the right, with a clay material,
+      a turntable rotation, and a few preset silhouettes.
+---
+
+## How it works
+
+`LatheGeometry` is a **surface of revolution**. You give it the half-profile — a
+list of 2D points where `x` is the radius and `y` is the height — and it spins them
+around the Y axis, stitching the rings into a solid. A few points make a faceted
+pot; a spline sampled into many points makes a smooth vase. Use a double-sided
+material so the inside of the opening renders.
+
+```tsx
+const profile = [
+  [0.0, -1.0], [0.6, -0.9], [0.9, -0.2], [0.5, 0.4], [0.7, 0.9], [0.6, 1.0],
+].map(([x, y]) => new THREE.Vector2(x, y));
+
+<mesh>
+  <latheGeometry args={[profile, 64]} />     {/* points, segments around */}
+  <meshStandardMaterial color="#b45309" roughness={0.6} side={THREE.DoubleSide} />
+</mesh>
+```
+
+## Tips
+
+- **`x` is radius, `y` is height** — keep `x ≥ 0` or the surface self-intersects.
+- Use **`DoubleSide`** so the hollow interior (rim/opening) doesn't vanish.
+- Sample a **spline** into the profile for smooth curves; raw points facet the silhouette.

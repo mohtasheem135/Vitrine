@@ -1,0 +1,82 @@
+---
+slug: sdf-metaballs
+title: SDF Metaballs
+pillar: 3d-webgl
+category: procedural-geometry
+subcategory: sdf-modeling
+tags: [glsl, shader, sdf, metaballs, smooth-union, blob]
+summary: Blobs that bulge toward each other and merge like mercury — signed-distance spheres joined by a smooth minimum, the friendliest entry into SDF modeling.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: sdf-metaballs
+images:
+  cover: ""
+  gallery: []
+whatItIs: Several sphere signed-distance fields combined with a smooth-minimum (smin) so their surfaces blend instead of intersecting; raymarched in a fragment shader, the moving spheres stretch toward and fuse with one another like a lava lamp.
+whereToUse:
+  - Liquid / mercury / lava-lamp visuals
+  - Organic, morphing hero objects
+  - Creative-coding and demoscene pieces
+whenNotToUse:
+  - When real meshes serve better
+  - Mobile / fill-rate-limited targets
+  - Hard-surface, precise geometry
+related: [raymarched-sphere, morphing-blob, reaction-diffusion-sim]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create raymarched SDF metaballs in react-three-fiber: a map() that returns
+      the smooth-minimum (smin) of several moving sphere SDFs, a raymarch loop,
+      normals from the gradient, and simple lighting. Animate the sphere centers.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build SDFMetaballs (react-three-fiber, full-screen quad):
+      - sdSphere(p, c, r) = length(p - c) - r; smin(a, b, k) = polynomial smooth
+        min.
+      - map(p) = smin over 4–5 animated spheres (centers orbit via uTime).
+      - raymarch(ro, rd) ~64 steps; normal via central differences; shade with
+        diffuse + fresnel rim; optional reflection.
+      - Uniforms: uTime, blend k. Camera ray from uv.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production SDF metaballs in react-three-fiber + TypeScript. Cap
+      march steps and sphere count, keep the smin blend factor tunable, render at
+      reduced resolution on mobile, respect reduced-motion (freeze centers), cap
+      DPR, and dispose. Expose ball count, blend, and color.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a mercury blob that follows the cursor: one metaball tracks the pointer
+      and merges with a cluster of idle ones, a chrome material reflecting an
+      environment, and a strong fresnel rim so the surface reads liquid-metal.
+---
+
+## How it works
+
+Each ball is a sphere **SDF** — `length(p - center) - radius`. Combine them with a
+**smooth minimum** (`smin`) instead of a plain `min`: where two surfaces get close,
+smin blends them into a neck so they appear to melt together. Raymarch the combined
+field (step by the distance until you hit), get the normal from the field's
+gradient, and shade. Animate the centers and they flow like a lava lamp.
+
+```glsl
+float smin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+float map(vec3 p) {
+  float d = sdSphere(p, c0, 0.6);
+  d = smin(d, sdSphere(p, c1, 0.5), 0.4);
+  d = smin(d, sdSphere(p, c2, 0.55), 0.4);
+  return d;
+}
+```
+
+## Tips
+
+- **smin, not min** — plain `min` gives a hard crease; smin is what makes them merge.
+- The **blend factor `k`** controls how gooey the necks are; too high and everything fuses to mush.
+- It's per-pixel raymarching — **cap steps** and drop resolution on mobile.

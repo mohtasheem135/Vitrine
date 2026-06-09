@@ -1,0 +1,80 @@
+---
+slug: gpgpu-flow-field
+title: GPGPU Flow-Field Particles
+pillar: 3d-webgl
+category: physics-simulation
+subcategory: gpgpu-particles
+tags: [webgl, gpgpu, particles, flow-field, curl-noise, simulation]
+summary: A million particles streaming along an invisible curl-noise current — positions simulated entirely on the GPU, the technique behind those impossibly dense, flowing particle clouds.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: gpgpu-flow-field
+images:
+  cover: ""
+  gallery: []
+whatItIs: Particle positions stored in a float texture and updated each frame by a compute-style fragment shader that samples a curl-noise vector field; a render pass reads the texture as vertex positions, so hundreds of thousands of particles move with zero CPU cost.
+whereToUse:
+  - Dense flowing particle heroes
+  - Generative / data art at scale
+  - AI / energy / cosmic brand visuals
+whenNotToUse:
+  - When a few hundred DOM/CPU particles suffice
+  - Low-end devices lacking float-texture support
+  - Behind content that needs focus
+related: [instanced-particles-sphere, smoke-fluid-sim, particle-vortex]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a GPGPU particle system in react-three-fiber: store positions in a
+      float texture (FBO), update them each frame in a fragment shader by adding a
+      curl-noise velocity, and render points whose positions are read from the
+      texture in the vertex shader.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a GPGPUFlowField (react-three-fiber, GPUComputationRenderer or manual
+      FBO ping-pong):
+      - positionTexture seeded with random positions; sim shader: pos += curlNoise
+        (pos * scale + time) * speed; wrap/respawn out-of-bounds particles.
+      - Render pass: a Points geometry where each vertex reads its position from
+        the texture via a UV attribute; size attenuation, additive blending.
+      - Curl noise (divergence-free) keeps the flow swirly, not lumpy.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production GPGPU flow-field in react-three-fiber + TypeScript.
+      Detect float-texture support with a fallback, size the sim texture to the
+      particle count, use curl noise for divergence-free flow, additive blending,
+      respect reduced-motion, cap DPR, and dispose render targets. Expose count,
+      noise scale, and speed.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make particles flow into a shape: blend the curl-noise velocity with an
+      attraction force toward target positions sampled from a logo/text, so the
+      cloud streams and then assembles into the shape, then disperses.
+---
+
+## How it works
+
+GPGPU = "do the simulation as a texture." Particle **positions live in a float
+texture**, one texel per particle. A fragment shader reads that texture, adds a
+**curl-noise** velocity (divergence-free, so it swirls without collapsing), and
+writes new positions to a second texture (ping-pong). The render pass uses a
+`Points` geometry where each vertex looks up its position from the texture in the
+**vertex shader** — so the CPU never touches a particle.
+
+```glsl
+// simulation fragment — updates one particle's position
+vec3 pos = texture2D(uPositions, vUv).xyz;
+vec3 vel = curlNoise(pos * uScale + uTime * 0.1);
+pos += vel * uSpeed;
+gl_FragColor = vec4(pos, 1.0);
+```
+
+## Tips
+
+- **Curl noise** (not plain noise) keeps the flow divergence-free — that's the swirl.
+- Particle count = **texture area** (e.g. 512×512 = 262k); size it to your budget.
+- Check **float-texture support** and provide a fallback; older mobile GPUs lack it.

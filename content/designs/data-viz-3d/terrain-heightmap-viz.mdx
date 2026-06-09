@@ -1,0 +1,80 @@
+---
+slug: terrain-heightmap-viz
+title: Heightmap Terrain Surface
+pillar: 3d-webgl
+category: data-viz-3d
+subcategory: terrain-heightmap
+tags: [threejs, webgl, dataviz, heightmap, surface, terrain]
+summary: A continuous surface where height and color encode a value over a 2D grid — the 3D surface plot for elevation, density, or any matrix of numbers.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: terrain-heightmap-viz
+images:
+  cover: ""
+  gallery: []
+whatItIs: A plane geometry whose vertex heights are displaced by a 2D data grid (a heightmap), shaded with a value-ramped color and lit so the relief reads — a surface plot for elevation, simulation output, or any matrix.
+whereToUse:
+  - Elevation / terrain and GIS data
+  - Surface plots of a function or matrix
+  - Heatmaps that benefit from real relief
+whenNotToUse:
+  - Sparse or non-gridded data (use scatter)
+  - When a flat heatmap reads values better
+  - Mobile with very high grid resolution
+related: [wireframe-terrain, bar-chart-3d, scatter-point-cloud-viz]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a heightmap surface in react-three-fiber: a planeGeometry whose
+      vertex z is set from a 2D data grid, colored by a value ramp and lit with a
+      directional light so the relief shows. OrbitControls to inspect it.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a HeightmapSurface (react-three-fiber):
+      - planeGeometry with segments matching the data grid; in a useEffect set
+        each vertex's z from data[row][col] (normalized) and recompute normals.
+      - Vertex-color or a shader ramp by height (e.g. blue→green→white).
+      - directional + ambient light; OrbitControls; optional wireframe overlay.
+      - For large grids, displace in a vertex shader from a data texture instead.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production HeightmapSurface in react-three-fiber + TypeScript.
+      For big grids, encode the data as a texture and displace in the vertex
+      shader (no CPU vertex loop); recompute normals in-shader, add a value-ramp
+      colormap, cap segment count on mobile, respect reduced-motion, and dispose.
+      Expose the data, colormap, and height scale.
+  - tool: v0
+    variant: remix
+    body: |
+      Make an elevation explorer: a terrain surface with a topographic colormap,
+      thin contour lines at fixed height intervals, a sun whose angle you can
+      drag to change the shadows, and a subtle vertical exaggeration slider.
+---
+
+## How it works
+
+A heightmap surface is a **displaced plane**. Build a `planeGeometry` whose segment
+count matches your data grid, then set each vertex's `z` from the corresponding
+data cell (normalized) and recompute normals so lighting reads the relief. Color by
+height with a ramp. For large grids, skip the CPU loop: encode the data as a
+texture and displace in the **vertex shader**.
+
+```tsx
+const geo = new THREE.PlaneGeometry(10, 10, cols - 1, rows - 1);
+const pos = geo.attributes.position;
+for (let i = 0; i < pos.count; i++) {
+  const r = Math.floor(i / cols), c = i % cols;
+  pos.setZ(i, norm(data[r][c]) * heightScale);
+}
+geo.computeVertexNormals();
+// <mesh rotation={[-Math.PI/2,0,0]} geometry={geo}><meshStandardMaterial vertexColors /></mesh>
+```
+
+## Tips
+
+- **Recompute normals** after displacing, or the surface lights up flat.
+- A **topographic colormap** (+ optional contour lines) reads values better than a single hue.
+- Big grids belong in a **vertex shader** with a data texture — CPU loops over vertices don't scale.

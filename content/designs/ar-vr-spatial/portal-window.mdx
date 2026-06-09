@@ -1,0 +1,82 @@
+---
+slug: portal-window
+title: 3D Portal Window
+pillar: 3d-webgl
+category: ar-vr-spatial
+subcategory: depth-portal
+tags: [3d, portal, depth, parallax, window, diorama]
+summary: A flat frame that becomes a window into a deep 3D room — head/cursor parallax shifts the interior, selling a diorama of space behind the screen.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: portal-window
+images:
+  cover: ""
+  gallery: []
+whatItIs: A framed opening whose interior is a layered 3D scene (back wall, mid objects, near edge) inside a preserve-3d box; pointer (or device tilt) parallax moves the layers by depth so the frame reads as a window into a room, not a picture.
+whereToUse:
+  - Spatial / diorama hero sections
+  - Product reveals "inside a box"
+  - Playful depth and storytelling moments
+whenNotToUse:
+  - Content-dense or utility UIs
+  - When flat imagery communicates faster
+  - Reduced-motion users (flatten it)
+related: [parallax-depth-scene, spatial-ui-panel, scroll-zoom-tunnel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a 3D portal window in React: a framed box with preserve-3d holding a
+      back wall (translateZ negative) and a few layers at increasing Z. On pointer
+      move, parallax the camera/layers by depth so it looks like a window into a
+      room. Clip to the frame.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a PortalWindow (React + framer-motion):
+      - A rounded frame with overflow-hidden; inside a perspective + preserve-3d
+        box. Layers: back wall at translateZ(-300), mid objects at -150, foreground
+        rim at 0.
+      - On pointer move, translate the inner box opposite to the cursor and tilt
+        slightly so the parallax reveals the room's sides.
+      - Add a soft inner shadow at the frame edge to sell the opening's depth.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production PortalWindow in React + TypeScript. rAF-throttle the
+      parallax, support pointer + device-orientation drivers, clip strictly to the
+      frame, keep layers GPU-composited, flatten under reduced-motion, and expose
+      layer depths. Optionally use real WebGL with a stencil portal for true depth.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a portal into a tiny isometric bedroom: a framed window where moving the
+      cursor lets you peek around the room's walls and furniture at different
+      depths, with warm lighting spilling out of the frame and a soft vignette.
+---
+
+## How it works
+
+A portal fakes depth behind a flat frame. Inside an `overflow-hidden` frame, build a
+`perspective` + `preserve-3d` box with layers at different `translateZ` — a back
+wall pushed far in, mid objects, and the near rim. On pointer move, slide and tilt
+the inner box **opposite** the cursor so you parallax past the layers and even
+glimpse the room's side walls. Clipping to the frame is what turns it from a tilting
+card into a window.
+
+```tsx
+<div className="relative overflow-hidden rounded-2xl" style={{ perspective: 800 }}>
+  <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}>
+    <div style={{ transform: "translateZ(-300px)" }} className="absolute inset-0">{/* back wall */}</div>
+    <div style={{ transform: "translateZ(-150px)" }} className="…">{/* mid */}</div>
+    <div style={{ transform: "translateZ(0px)" }} className="…">{/* near rim */}</div>
+  </motion.div>
+  <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_40px_rgba(0,0,0,.6)]" />
+</div>
+```
+
+## Tips
+
+- **Clip to the frame** (`overflow-hidden`) — unclipped, it's just a tilting card.
+- Move layers **opposite** the cursor; deeper layers move less, near ones more.
+- An **inner shadow** at the frame edge reads as the thickness of the opening.

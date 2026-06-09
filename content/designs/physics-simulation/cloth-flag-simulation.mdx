@@ -1,0 +1,88 @@
+---
+slug: cloth-flag-simulation
+title: Cloth / Flag Simulation
+pillar: 3d-webgl
+category: physics-simulation
+subcategory: cloth-softbody
+tags: [threejs, webgl, cloth, verlet, physics, simulation]
+summary: A waving flag or banner driven by real cloth physics — a grid of points held together by spring constraints, blown by wind and tugged by gravity.
+difficulty: advanced
+stack: [react, threejs, react-three-fiber]
+preview: cloth-flag-simulation
+images:
+  cover: ""
+  gallery: []
+whatItIs: A particle grid where each point is linked to its neighbors by distance constraints; Verlet integration plus wind and gravity forces, with the constraints relaxed over several iterations each frame, produces believable fabric.
+whereToUse:
+  - Flags, banners, capes, and curtains
+  - Interactive "draggable fabric" toys
+  - Hero scenes that want organic motion
+whenNotToUse:
+  - When a baked/sine-wave animation reads fine
+  - Mobile budgets (constraint solving is costly)
+  - Static layouts with no need for physics
+related: [particle-wave, smoke-fluid-sim, gpgpu-flow-field]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a cloth simulation in react-three-fiber: a grid of particles linked
+      by distance constraints, Verlet-integrated with gravity and a wind force.
+      Pin the top row; relax constraints a few iterations per frame; render as a
+      mesh whose vertices follow the particles.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ClothFlag (react-three-fiber):
+      - Particles {pos, prev} in a W×H grid; structural constraints to right and
+        down neighbors with a rest length.
+      - Each frame: Verlet step (pos += (pos - prev) + accel*dt²), add gravity +
+        time-varying wind; then iterate constraints ~5× to keep rest lengths.
+      - Pin the left/top edge. Update a PlaneGeometry's position attribute from
+        the particles; recompute normals.
+      - Optional: drag a particle with the pointer.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ClothFlag in react-three-fiber + TypeScript. Tune
+      grid size vs. constraint iterations for stability, cap substeps, do it on a
+      typed array (not objects) for speed, recompute normals, respect reduced-
+      motion (freeze), cap DPR, and dispose. Expose wind, stiffness, and pinning.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make a draggable cloth banner with a logo texture: pin the top two corners,
+      let the user grab and throw the bottom, add gentle wind so it ripples at
+      rest, and tear a constraint if it's stretched past a threshold.
+---
+
+## How it works
+
+Cloth is a **mass-spring grid**. Each point links to its neighbors with a distance
+constraint (a rest length). **Verlet integration** moves points from their implied
+velocity (`pos - prev`) plus forces (gravity, wind) — no explicit velocity stored.
+The magic is **constraint relaxation**: after integrating, loop several times
+nudging linked points back toward their rest length. More iterations = stiffer,
+more stable fabric. Pin a few points so it hangs.
+
+```tsx
+// integrate
+for (const p of pts) {
+  const vx = p.x - p.px, vy = p.y - p.py;
+  p.px = p.x; p.py = p.y;
+  p.x += vx + wind * dt2; p.y += vy + gravity * dt2;
+}
+// relax constraints (repeat ~5x)
+for (const c of links) {
+  const dx = c.b.x - c.a.x, dy = c.b.y - c.a.y, d = Math.hypot(dx, dy);
+  const k = (d - c.rest) / d / 2;
+  if (!c.a.pin) { c.a.x += dx * k; c.a.y += dy * k; }
+  if (!c.b.pin) { c.b.x -= dx * k; c.b.y -= dy * k; }
+}
+```
+
+## Tips
+
+- **Iteration count = stiffness** — too few and the cloth stretches like rubber.
+- Use **typed arrays**, not particle objects, once the grid gets large.
+- Recompute normals each frame or the lighting looks flat as it waves.

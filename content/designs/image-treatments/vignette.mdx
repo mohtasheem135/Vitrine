@@ -1,0 +1,81 @@
+---
+slug: vignette
+title: Vignette
+pillar: visual-effects
+category: image-treatments
+subcategory: vignette
+tags: [image, vignette, darken, focus, cinematic]
+summary: A soft darkening toward the edges draws the eye to the center — the cinematic vignette, added with one radial-gradient overlay over an image.
+difficulty: beginner
+stack: [react, tailwind]
+preview: vignette
+images:
+  cover: ""
+  gallery: []
+whatItIs: A radial-gradient overlay (transparent center, dark edges) laid over an image or section to focus attention, add mood, and keep overlaid text legible near the edges.
+whereToUse:
+  - Hero images with centered content
+  - Cinematic / moody photography
+  - Improving text contrast over busy photos
+whenNotToUse:
+  - When edge detail matters
+  - Bright, airy, flat aesthetics
+  - Over already-dark images (muddies them)
+related: [color-overlay, duotone-image, image-mask]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a vignette over an image: an absolutely-positioned overlay with
+      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6) 100%).
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Vignette wrapper (React + Tailwind):
+      - Position-relative figure with the image; an inset overlay using
+        radial-gradient(ellipse at center, transparent 50-60%, rgba(0,0,0,alpha)).
+      - Expose strength and shape (circle/ellipse); optional inset box-shadow
+        alternative.
+      - Keep overlaid caption text near the darkened edges for contrast.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a Vignette component (React + TypeScript) with strength and color
+      props (supports a colored vignette), using a pointer-events-none overlay so
+      it never blocks interaction, and a reduced version for already-dark media.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a cinematic hero: a full-bleed photo with a strong elliptical vignette,
+      a centered title, and a subtle film-grain overlay.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add a soft vignette to this hero image so the centered white headline reads
+      clearly — transparent center, ~50% black at the corners.
+  - tool: generic
+    variant: minimal
+    body: |
+      A vignette overlay that darkens an image toward the edges to focus the center.
+---
+
+## How it works
+
+A vignette is one **radial-gradient overlay**: transparent through the middle,
+darkening toward the edges. Laid over an image (with `pointer-events: none` so it
+doesn't block clicks), it pulls focus to the center, adds cinematic mood, and
+darkens busy corners so overlaid text stays readable.
+
+```tsx
+<figure className="relative overflow-hidden rounded-xl">
+  <img src="/hero.jpg" className="h-full w-full object-cover" />
+  <div className="pointer-events-none absolute inset-0"
+    style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6) 100%)" }} />
+</figure>
+```
+
+## Tips
+
+- Keep the transparent zone **wide** (50–60%) so it darkens edges, not the subject.
+- Use `pointer-events: none` so the overlay never **blocks interaction**.
+- A subtle **colored** vignette (deep blue/warm) can set mood without going full black.

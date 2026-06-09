@@ -1,0 +1,80 @@
+---
+slug: spatial-ui-panel
+title: Floating Spatial UI Panel
+pillar: 3d-webgl
+category: ar-vr-spatial
+subcategory: spatial-ui
+tags: [spatial, ui, 3d, glass, panel, visionos]
+summary: A frosted glass control panel floating in 3D space, angled toward the viewer with depth and a soft shadow — the visionOS-style spatial UI surface.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: spatial-ui-panel
+images:
+  cover: ""
+  gallery: []
+whatItIs: A UI card placed on a perspective stage as a translucent, layered pane with depth (content on raised Z), a contact shadow on an implied ground, and gentle parallax — the look of controls hovering in mixed-reality space.
+whereToUse:
+  - Spatial / visionOS-inspired interfaces
+  - 3D product config and dashboards
+  - Futuristic, immersive landing pages
+whenNotToUse:
+  - Dense, text-heavy productivity UI
+  - When a flat panel communicates better
+  - Low-contrast backgrounds (glass gets muddy)
+related: [glass-depth-card, stereo-vr-view, portal-window]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a floating spatial UI panel in React + Tailwind: a frosted
+      (backdrop-blur) glass card on a perspective stage, tilted slightly, with a
+      soft contact shadow below and the controls raised on translateZ. Parallax it
+      gently toward the cursor.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a SpatialPanel (React + TypeScript + framer-motion):
+      - Perspective wrapper; a glass card (bg-white/10, backdrop-blur, ring-1,
+        rounded-3xl) rotated ~ -8° on Y for a spatial angle.
+      - Content (title, toggles, slider) on a higher translateZ; a blurred
+        elliptical contact shadow on the ground plane beneath.
+      - Subtle pointer parallax on rotateX/rotateY; specular sheen following the
+        cursor; soft depth via layered panes.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production SpatialPanel in React + TypeScript. Keep controls
+      fully accessible/clickable at depth, rAF-throttle parallax, disable tilt on
+      coarse pointers and reduced-motion, guard text contrast over the glass, and
+      limit backdrop-blur layers for perf. Expose tilt and blur props.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a visionOS-style music player panel floating in space: frosted glass,
+      album art raised forward, glossy transport buttons, a progress slider, a
+      soft shadow on the floor, and a faint environment reflection across the top.
+---
+
+## How it works
+
+Spatial UI is a normal panel given **depth cues**. Put it on a `perspective` stage,
+angle it a few degrees so it reads as occupying space, and raise the interactive
+content on `translateZ` inside a `preserve-3d` parent so it floats above the glass.
+A blurred elliptical **contact shadow** on an implied ground grounds it, and gentle
+pointer parallax makes it feel anchored in the room rather than pasted on screen.
+
+```tsx
+<div style={{ perspective: 1000 }} className="grid place-items-center">
+  <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+    className="relative rounded-3xl bg-white/10 p-6 ring-1 ring-white/30 backdrop-blur-xl">
+    <div style={{ transform: "translateZ(50px)" }}>{/* controls */}</div>
+  </motion.div>
+  <div className="mt-8 h-6 w-3/4 rounded-[50%] bg-black/30 blur-xl" /> {/* contact shadow */}
+</div>
+```
+
+## Tips
+
+- A **contact shadow** on the ground sells "floating" more than the tilt does.
+- Keep controls on a **higher Z and high contrast** so glass never eats legibility.
+- Stacked `backdrop-blur` is costly — **limit panes** and test on mobile.

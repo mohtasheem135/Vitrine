@@ -1,0 +1,78 @@
+---
+slug: rgb-shift-hover
+title: RGB Shift Distortion (Hover)
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: distortion-displacement
+tags: [distortion, rgb-shift, chromatic-aberration, hover, shader, glitch]
+summary: An image whose red/green/blue channels separate and slide apart on hover — chromatic-aberration "glitch" that reads as energy and interactivity.
+difficulty: intermediate
+stack: [react, css, glsl]
+preview: rgb-shift-hover
+images:
+  cover: ""
+  gallery: []
+whatItIs: The same image drawn three times — one per color channel via blend modes (or sampled three times at offset UVs in a shader) — with the offsets growing on hover and snapping back on leave.
+whereToUse:
+  - Portfolio / gallery thumbnails
+  - Music, fashion, and creative brands
+  - Hover states that want a tech / glitch edge
+whenNotToUse:
+  - Content-heavy or accessibility-first UIs
+  - When color fidelity matters (it literally splits color)
+  - Reduced-motion users (gate it)
+related: [holographic-foil-card, plasma-noise-shader, scroll-zoom-tunnel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React image card with an RGB-shift hover effect using pure CSS:
+      stack the image three times, tint each to one channel with mix-blend-mode
+      screen, and translate the red copy one way and blue the other on hover.
+      Transition the offset smoothly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build an RgbShiftImage two ways and pick one:
+      CSS: three layered copies of the image; apply filters/blend so each shows
+      only R, G, B; on hover translateX the red and blue copies in opposite
+      directions (~6px) with a spring-y transition.
+      Shader (react-three-fiber): a textured plane sampling the texture 3x at
+      uv +/- offset on R and B; animate offset from a hover uniform with lerp.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production RGB-shift hover in React + TypeScript. Prefer the
+      shader version with a single texture and a uHover uniform lerped toward 1
+      on enter / 0 on leave; clamp the max offset, disable under reduced-motion,
+      and ensure the underlying <img> stays accessible. Expose intensity prop.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a gallery grid where each image does an RGB-split on hover AND a slight
+      scale-up, the channels also drift continuously by a tiny amount even at rest
+      (idle shimmer), and the caption slides up from the bottom.
+---
+
+## How it works
+
+Chromatic aberration is just the three color channels drawn at slightly different
+positions. In CSS you stack three copies of the image, isolate each to one channel
+with blend modes, and translate the red and blue copies in opposite directions on
+hover. In a shader you sample the texture three times at offset UVs and recombine —
+cheaper and smoother, driven by a hover uniform you lerp.
+
+```glsl
+// fragment — uHover lerps 0..1 on hover
+float o = 0.01 * uHover;
+float r = texture2D(uTex, vUv + vec2(o, 0.0)).r;
+float g = texture2D(uTex, vUv).g;
+float b = texture2D(uTex, vUv - vec2(o, 0.0)).b;
+gl_FragColor = vec4(r, g, b, 1.0);
+```
+
+## Tips
+
+- **Lerp** the hover value (don't snap) so enter/leave feels elastic.
+- Keep max offset small (**~1–2% of width**); more looks broken, not stylish.
+- Gate the whole effect behind `prefers-reduced-motion`.

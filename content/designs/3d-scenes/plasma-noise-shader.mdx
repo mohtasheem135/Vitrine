@@ -1,0 +1,89 @@
+---
+slug: plasma-noise-shader
+title: Plasma / Noise Shader
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: glsl-shaders
+tags: [glsl, shader, noise, fbm, plasma, webgl]
+summary: A churning, lava-lamp plasma surface driven by layered fractal noise (fBm) in a fragment shader — organic, hypnotic, and infinitely tileable.
+difficulty: advanced
+stack: [react, threejs, glsl]
+preview: plasma-noise-shader
+images:
+  cover: ""
+  gallery: []
+whatItIs: A fragment shader that samples fractal Brownian motion (multiple octaves of value/simplex noise) over animated UV space and maps the result through a color ramp, producing smoky, ever-shifting plasma.
+whereToUse:
+  - Moody hero / album-art backdrops
+  - Audio-reactive visuals and music players
+  - Generative / creative-coding pieces
+whenNotToUse:
+  - Behind readable content (too busy)
+  - When you need deterministic, brand-exact color
+  - Low-end devices (noise is fill-rate heavy)
+related: [animated-gradient-shader, constellation-particles, mesh-gradient]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a GLSL fragment shader that layers 4 octaves of 2D noise (fBm) over
+      animated UVs and maps the value through a 3-stop color ramp to make plasma.
+      Drive it with a uTime uniform via react-three-fiber.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a PlasmaNoise shader plane (react-three-fiber):
+      - Include a 2D simplex/value noise function and an fbm() that sums 4-5
+        octaves with halving amplitude and doubling frequency.
+      - Sample fbm(uv * scale + uTime * speed); warp the coords by a second fbm
+        call (domain warping) for that liquid look.
+      - Map the final value through mix() across a warm 3-color ramp.
+      - Uniforms: uTime, uScale, uSpeed; advance uTime in useFrame.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement production domain-warped fBm plasma in react-three-fiber +
+      TypeScript. Precompute the noise permutation, keep octaves configurable,
+      add dithering, respect reduced-motion, cap DPR, and pause offscreen.
+      Expose palette, scale, speed, and octave-count props.
+  - tool: cursor
+    variant: remix
+    body: |
+      Turn this plasma shader audio-reactive: pass an analyser's bass/treble
+      values in as uniforms and let bass scale the warp amount while treble
+      shifts the color ramp hue.
+---
+
+## How it works
+
+Plasma is **fractal noise mapped to color**. `fbm()` sums several octaves of a
+noise function — each octave higher frequency and lower amplitude — to get
+detail at every scale. Sampling it over `uv + uTime` makes it churn; sampling
+`fbm` of `fbm` (domain warping) gives the liquid, smoky character. Map the final
+0–1 value through a color ramp.
+
+```glsl
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++) {
+    v += a * noise(p);
+    p *= 2.0; a *= 0.5;
+  }
+  return v;
+}
+
+void main() {
+  vec2 uv = vUv * 3.0;
+  vec2 warp = vec2(fbm(uv + uTime * 0.1), fbm(uv - uTime * 0.1));
+  float n = fbm(uv + warp);
+  vec3 col = mix(uA, uB, n);
+  col = mix(col, uC, smoothstep(0.4, 0.8, n));
+  gl_FragColor = vec4(col, 1.0);
+}
+```
+
+## Tips
+
+- **Domain warp** (`fbm(uv + fbm(uv))`) is what separates plasma from flat noise.
+- Fewer octaves on mobile — noise is **fill-rate bound**, so it scales with pixels.
+- A tight color ramp reads as "lava"; a wide one reads as "nebula."

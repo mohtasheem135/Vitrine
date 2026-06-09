@@ -1,0 +1,76 @@
+---
+slug: hue-rotate
+title: Hue Rotate Filter
+pillar: visual-effects
+category: blend-filter
+subcategory: hue-rotate
+tags: [filter, hue-rotate, color, animated, recolor]
+summary: Spin every color around the wheel with one filter — hue-rotate recolors an element wholesale, and animating it gives an endless rainbow cycle.
+difficulty: beginner
+stack: [react, tailwind]
+preview: hue-rotate
+images:
+  cover: ""
+  gallery: []
+whatItIs: The CSS filter hue-rotate(deg) shifts every hue in an element by a fixed angle; a static value recolors art or icons, while animating 0→360deg produces a smooth, looping rainbow cycle.
+whereToUse:
+  - Animated rainbow accents and loaders
+  - Theming a single asset into many colorways
+  - Playful hover recolors
+whenNotToUse:
+  - Brand-exact color requirements
+  - Photographic images (skews skin tones)
+  - Reduced-motion contexts (freeze the cycle)
+related: [saturate-contrast, invert-effect, mix-blend]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate a rainbow cycle on an element with CSS: filter: hue-rotate animated
+      from 0deg to 360deg infinitely, linear.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a HueRotate demo (React + Tailwind):
+      - A colorful gradient/icon with animate hue-rotate 0→360 over ~6s linear.
+      - Also show a static hue-rotate to recolor the same asset into 3 colorways.
+      - Expose duration and a paused state.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a HueCycle wrapper (React + TypeScript) that animates hue-rotate,
+      respects prefers-reduced-motion (static), and warns that hue-rotate on photos
+      shifts all hues (not a true recolor). Expose speed and angle.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a rainbow gradient button whose colors slowly cycle via hue-rotate, with
+      a matching glow that cycles in sync.
+  - tool: cursor
+    variant: detailed
+    body: |
+      Add a slow hue-rotate cycle to this gradient hero background so its colors
+      drift through the spectrum over ~10s.
+  - tool: generic
+    variant: minimal
+    body: |
+      A hue-rotate filter cycling an element's colors around the wheel in a loop.
+---
+
+## How it works
+
+`filter: hue-rotate(deg)` rotates every color's hue by the given angle while keeping
+lightness and saturation. A fixed angle recolors an asset; animating from `0deg` to
+`360deg` walks all the way around the wheel and back to the start, giving a seamless
+rainbow loop. It's GPU-cheap and works on any element, including gradients and SVG.
+
+```tsx
+<div className="h-32 w-56 rounded-2xl animate-[vfx-hue_6s_linear_infinite]"
+  style={{ background: "linear-gradient(115deg,#6366f1,#ec4899,#22d3ee)" }} />
+```
+
+## Tips
+
+- `0→360deg` loops **seamlessly** because the start and end hues match.
+- On **photos** it shifts *all* hues (skin goes weird) — it's a stylize, not a recolor.
+- Pair a synced hue-rotate on the **glow/shadow** so the whole element cycles together.

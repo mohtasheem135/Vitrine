@@ -1,0 +1,103 @@
+---
+slug: rotating-3d-cube
+title: Rotating 3D Cube (Three.js)
+pillar: 3d-webgl
+category: 3d-scenes
+subcategory: threejs-scenes
+tags: [threejs, webgl, 3d, mesh, rotation, lighting]
+summary: A lit, continuously rotating cube rendered in a Three.js scene — the canonical "hello world" of WebGL, dressed up enough to ship in a hero.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: rotating-3d-cube
+images:
+  cover: ""
+  gallery: []
+whatItIs: A single BoxGeometry mesh with a standard material, lit by an ambient + directional light, spun every frame inside a Three.js (or react-three-fiber) render loop.
+whereToUse:
+  - Hero accents and 404 pages
+  - Loading / placeholder objects
+  - Learning the Three.js render loop
+whenNotToUse:
+  - When a CSS 3D transform would do (no WebGL needed)
+  - Low-power devices where a canvas idle-spins the battery
+  - Content that must be crawlable / text-based
+related: [floating-geometry, orbit-product-viewer, 3d-tilt-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a React component with react-three-fiber that renders a single
+      rotating cube. Add ambient + directional light, a MeshStandardMaterial,
+      and rotate the mesh on x and y every frame with useFrame.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a RotatingCube scene (react-three-fiber + drei):
+      - <Canvas camera={{ position: [3,3,3] }}> with a soft background.
+      - A <mesh> using boxGeometry args [1.5,1.5,1.5] and meshStandardMaterial
+        with a metalness/roughness pair that catches light.
+      - ambientLight intensity 0.6 + directionalLight at [5,5,5].
+      - useFrame: ref.rotation.x += delta * 0.4, ref.rotation.y += delta * 0.6.
+      - Optional <OrbitControls enableZoom={false} /> so users can drag.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production RotatingCube in react-three-fiber + TypeScript.
+      Pause useFrame when offscreen (IntersectionObserver) and under
+      prefers-reduced-motion. Cap devicePixelRatio at 2, dispose geometry and
+      material on unmount, and lazy-load the Canvas so WebGL never blocks first
+      paint. Expose color, speed, and size props.
+  - tool: v0
+    variant: remix
+    body: |
+      Make a rotating 3D cube hero in react-three-fiber where each of the six
+      faces is a different gradient color and the cube slowly bobs up and down
+      on a sine wave while it spins. Add a subtle contact shadow underneath.
+---
+
+## How it works
+
+A Three.js scene needs three things: a camera, lights, and a mesh. The mesh is a
+`BoxGeometry` plus a `MeshStandardMaterial` (which reacts to light, unlike
+`MeshBasicMaterial`). A render loop — `useFrame` in react-three-fiber — nudges the
+mesh's rotation every frame, and the renderer redraws.
+
+```tsx
+"use client";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import type { Mesh } from "three";
+
+function Cube() {
+  const ref = useRef<Mesh>(null!);
+  useFrame((_, delta) => {
+    ref.current.rotation.x += delta * 0.4;
+    ref.current.rotation.y += delta * 0.6;
+  });
+  return (
+    <mesh ref={ref}>
+      <boxGeometry args={[1.5, 1.5, 1.5]} />
+      <meshStandardMaterial color="#6366f1" metalness={0.3} roughness={0.4} />
+    </mesh>
+  );
+}
+
+export function RotatingCube() {
+  return (
+    <Canvas camera={{ position: [3, 3, 3] }}>
+      <ambientLight intensity={0.6} />
+      <directionalLight position={[5, 5, 5]} intensity={1} />
+      <Cube />
+    </Canvas>
+  );
+}
+```
+
+## Tips
+
+- Use `delta` (seconds since last frame), not a fixed increment, so the speed is
+  **frame-rate independent**.
+- `MeshStandardMaterial` needs a light source — a black cube usually means you
+  forgot the lights.
+- **Dispose** geometry/material and **pause** the loop offscreen; an idle WebGL
+  canvas still burns GPU.

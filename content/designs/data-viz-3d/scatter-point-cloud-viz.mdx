@@ -1,0 +1,82 @@
+---
+slug: scatter-point-cloud-viz
+title: 3D Scatter / Point Cloud
+pillar: 3d-webgl
+category: data-viz-3d
+subcategory: scatter-point-cloud
+tags: [threejs, webgl, dataviz, scatter, point-cloud, clustering]
+summary: Thousands of data points plotted in x/y/z space and orbitable — the 3D scatter plot for embeddings, clusters, and any data with three meaningful axes.
+difficulty: intermediate
+stack: [react, threejs, react-three-fiber]
+preview: scatter-point-cloud-viz
+images:
+  cover: ""
+  gallery: []
+whatItIs: A single Points object whose vertices are positioned from a dataset's three dimensions and colored by a category or value, rotatable so clusters and structure read from multiple angles.
+whereToUse:
+  - Embedding / cluster visualizations (t-SNE, UMAP)
+  - Scientific and 3-variable datasets
+  - LIDAR / scanned point-cloud display
+whenNotToUse:
+  - 2D data that a flat scatter shows more clearly
+  - When exact positions must be read precisely
+  - Tiny mobile screens (depth crowds points)
+related: [bar-chart-3d, instanced-particles-sphere, network-graph-3d]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a 3D scatter plot in react-three-fiber: a <points> object whose
+      positions come from a dataset's x/y/z (normalized), colored by category.
+      Add OrbitControls, axes, and size attenuation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a ScatterCloud (react-three-fiber):
+      - Normalize the dataset to a unit cube; pack x/y/z into a Float32Array
+        position attribute and a color attribute by category/value.
+      - One <points> with a small round sprite, sizeAttenuation, additive or
+        normal blending.
+      - Draw axis lines/labels; OrbitControls; optional hover via raycast
+        (threshold) to show a point's record.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production ScatterCloud in react-three-fiber + TypeScript for
+      100k+ points: one BufferGeometry, typed attributes, a raycaster with a
+      points threshold for hover, frustum culling, cap DPR, respect reduced-motion
+      for any auto-rotate, and dispose. Expose color-by field and point size.
+  - tool: cursor
+    variant: remix
+    body: |
+      Make an embedding explorer: color points by cluster, fade non-hovered
+      clusters when one is selected from a legend, slowly auto-rotate, and show a
+      tooltip with the nearest point's label on hover.
+---
+
+## How it works
+
+A scatter cloud is one `Points` object. Normalize the dataset's three chosen
+dimensions into a unit cube, write them into a `position` `BufferAttribute`, and
+write a `color` attribute by category or value. Render with a small round sprite
+and `sizeAttenuation` so nearer points read larger. Orbiting is what makes 3D
+worth it — structure that overlaps from one angle separates from another.
+
+```tsx
+const positions = new Float32Array(rows.length * 3);
+const colors = new Float32Array(rows.length * 3);
+rows.forEach((r, i) => {
+  positions.set([norm(r.x), norm(r.y), norm(r.z)], i * 3);
+  colors.set(palette(r.cluster), i * 3);
+});
+// <points><bufferGeometry>
+//   <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+//   <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+// </bufferGeometry><pointsMaterial vertexColors size={0.04} sizeAttenuation /></points>
+```
+
+## Tips
+
+- **Normalize to a unit cube** first, or one wide axis flattens the cloud.
+- Raycasting points needs a **threshold** set, or you'll never hit them.
+- Color **by category** carries far more meaning than a single flat color.

@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(awk -F/ '{print $3}')",
+      "Bash(node -p \"require\\('./package.json'\\).dependencies.next\")",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('content/taxonomy.json','utf8'\\)\\); console.log\\('taxonomy.json valid JSON'\\)\")",
+      "Bash(mkdir -p content/designs/materials-lighting content/designs/postprocessing-effects content/designs/physics-simulation content/designs/data-viz-3d)",
+      "Bash(node -e ' *)",
+      "Bash(node scripts/gen-taxonomy-doc.js)",
+      "Bash(python3 -c ' *)",
+      "Bash(awk '/@keyframes vfx-/{p=1} p{print} /^}/{if\\(p>0\\)c++; if\\(c>8\\)exit}' app/globals.css)",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('content/taxonomy.json','utf8'\\)\\);console.log\\('JSON valid'\\)\")",
+      "Bash(npm run *)",
+      "Bash(echo \"exit=$?\")",
+      "Read(//tmp/**)",
+      "Bash(git check-ignore *)",
+      "Bash(echo \"build exit=$?\")",
+      "Bash(git checkout *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(echo \"commit exit=$?\")",
+      "Bash(git push *)"
+    ]
+  }
+}
