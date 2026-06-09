@@ -28,7 +28,7 @@ data module `app/(site)/guide/examples.ts` (`BUILDS`), rendered by the page. How
 output, and how to set up `CLAUDE.md` / `AGENTS.md` / `docs/` for your own project. Prompts
 auto-highlight a curated keyword vocabulary and have copy buttons.
 
-There is an **Index** page (`/index`, `app/(site)/index/page.tsx`) — a clean, filterable map
+There is an **Index** page (`/map`, `app/(site)/map/page.tsx`) — a clean, filterable map
 of the entire library: every pillar → category → subcategory, with per-level counts. It's
 organized as **pillar tabs** (one tab per pillar, colored with the pillar accent) — selecting a
 tab shows just that pillar's category → subcategory → entries tree. A live search filters within

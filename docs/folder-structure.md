@@ -11,7 +11,7 @@ vitrine/
 │   │   ├── [pillar]/page.tsx      # Pillar page: categories + their designs
 │   │   ├── [pillar]/[category]/page.tsx   # Category page: designs in a category
 │   │   ├── design/[slug]/page.tsx # Design detail page (the centerpiece)
-│   │   ├── index/page.tsx         # Index: full taxonomy map (pillar tabs → category → subcategory → entries), filterable
+│   │   ├── map/page.tsx           # Index page (route /map): full taxonomy map (pillar tabs → category → subcategory → entries), filterable
 │   │   ├── guide/page.tsx         # The Vitrine Guide: library index + end-to-end "build a whole site with AI" tutorial
 │   │   ├── guide/examples.ts      # BUILDS data: 10 full page-by-page website builds rendered by the guide page
 │   │   └── learn/                 # Learn / Prompt Craft (hub, playground, walkthroughs, glossary, rewrites, guides/[slug])
@@ -53,7 +53,7 @@ vitrine/
 │   ├── category-nav.tsx           # "use client" sticky scroll-spy category jump-nav (pillar pages)
 │   ├── guide-toc.tsx              # "use client" sticky scroll-spy table of contents (the /guide page)
 │   ├── browse-explorer.tsx        # "use client" search + pillar filter + card grid
-│   ├── index-explorer.tsx         # "use client" filterable taxonomy tree for the /index page (pillar tabs + expandable subcategories)
+│   ├── index-explorer.tsx         # "use client" filterable taxonomy tree for the /map page (pillar tabs + expandable subcategories)
 │   ├── design-card.tsx            # Card used in all listings
 │   ├── live-preview.tsx           # "use client" iframe wrapper with replay/open controls
 │   ├── prompt-tabs.tsx            # "use client" prompt tabs + copy-to-clipboard

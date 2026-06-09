@@ -16,7 +16,10 @@
       "Bash(git check-ignore *)",
       "Bash(echo \"build exit=$?\")",
       "Bash(git checkout *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(echo \"commit exit=$?\")",
+      "Bash(git push *)"
     ]
   }
 }
