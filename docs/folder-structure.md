@@ -15,9 +15,10 @@ vitrine/
 │   │   ├── guide/page.tsx         # The Vitrine Guide: library index + end-to-end "build a whole site with AI" tutorial
 │   │   ├── guide/examples.ts      # BUILDS data: 10 full page-by-page website builds rendered by the guide page
 │   │   └── learn/                 # Learn / Prompt Craft (hub, playground, walkthroughs, glossary, rewrites, guides/[slug])
-│   └── preview/[slug]/            # Chrome-less route for iframe embedding
-│       ├── page.tsx               # Looks up design.preview, renders it
-│       └── preview-client.tsx     # Client lookup into the registry
+│   ├── preview/[slug]/            # Chrome-less route for iframe embedding
+│   │   ├── page.tsx               # Looks up design.preview, renders it
+│   │   └── preview-client.tsx     # Client lookup into the registry
+│   └── api/[transport]/route.ts   # Remote MCP server (mcp-handler, Streamable HTTP) → /api/mcp
 │
 ├── content/
 │   ├── taxonomy.json              # Pillars → categories → subcategories (navigation tree)
@@ -46,7 +47,9 @@ vitrine/
 │   ├── learn.ts                   # data-access seam for the Learn area (vocab/recipes/rewrites/guides)
 │   ├── schema.ts                  # Zod schemas + TS types (single source of truth)
 │   ├── theme.ts                   # Per-pillar accent colors + label maps (client-safe)
-│   └── utils.ts                   # cn(), slugify()
+│   ├── utils.ts                   # cn(), slugify()
+│   └── generated/                 # Build artifacts (git-ignored, rebuilt by gen-llms.js)
+│       └── vitrine-dataset.json   # Machine dataset consumed by the MCP server
 │
 ├── components/
 │   ├── site-header.tsx            # Header + footer
@@ -65,10 +68,13 @@ vitrine/
 │
 ├── scripts/
 │   ├── gen-taxonomy-doc.js        # regenerates docs/taxonomy.md from taxonomy.json
-│   └── gen-learn-content.js       # (re)generates content/learn/{vocabulary,recipes,rewrites}.json
+│   ├── gen-learn-content.js       # (re)generates content/learn/{vocabulary,recipes,rewrites}.json
+│   └── gen-llms.js                # generates public/llms{,-full}.txt + lib/generated/vitrine-dataset.json (predev/prebuild)
 │
 ├── public/
-│   └── img/<slug>/...             # Optional cover/gallery images per design
+│   ├── img/<slug>/...             # Optional cover/gallery images per design
+│   ├── llms.txt                   # generated: concise llmstxt.org map (git-ignored)
+│   └── llms-full.txt              # generated: full dump of every entry (git-ignored)
 │
 ├── docs/                          # ← you are here (project documentation)
 ├── CLAUDE.md / AGENTS.md          # Agent instructions incl. the doc-sync rule

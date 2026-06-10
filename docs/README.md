@@ -44,6 +44,14 @@ walkthroughs** (take a section from blank page to shipped, prompt by prompt), wr
 [learn-system.md](./learn-system.md). It stays static: the playground builds a prompt you
 copy into your AI tool, it does not call an LLM.
 
+The library is also consumable **by LLMs and AI agents**, not just humans. A build-time
+generator (`scripts/gen-llms.js`) emits `public/llms.txt` (a concise [llmstxt.org](https://llmstxt.org)
+map) + `public/llms-full.txt` (the full text of every entry), and a **remote MCP server**
+(`app/api/[transport]/route.ts`, served at `/api/mcp`) lets any client — Claude Code, Cursor,
+Claude Desktop — search the taxonomy and pull a pattern's full write-up + prompts into any
+project as live context. It's stateless and read-only, hosted inside this same app, and deploys
+free on Vercel. See [mcp-server.md](./mcp-server.md).
+
 ## Current scale
 
 - **12 pillars**, 83 categories, ~557 subcategories. (Run `node scripts/gen-taxonomy-doc.js`
@@ -114,6 +122,7 @@ copy into your AI tool, it does not call an LLM.
 | [taxonomy.md](./taxonomy.md) | The full pillar → category → subcategory tree (auto-generated from `content/taxonomy.json`). |
 | [content-authoring.md](./content-authoring.md) | How to add a new design, design-style, category, or live preview. |
 | [learn-system.md](./learn-system.md) | The Learn / Prompt Craft area — playground, glossary, rewrites, guides, and the `content/learn/` + `lib/learn.ts` seam. |
+| [mcp-server.md](./mcp-server.md) | LLM/agent access — the `llms.txt` + `llms-full.txt` generator and the remote MCP server (`/api/mcp`), plus Vercel deploy + client setup. |
 | [decisions.md](./decisions.md) | Why the key choices were made (npm, content-as-code, MDX loader, thumbnails, theme, prompt depth). |
 
 ## Quick start
