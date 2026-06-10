@@ -160,3 +160,15 @@ theme before paint (no FOUC). The toggle persists the choice to `localStorage`.
 - the taxonomy JSON is malformed.
 
 This is intentional — content errors surface at build, not in production.
+
+## LLM & agent access (`llms.txt` + MCP)
+
+The library is also consumable by LLMs/agents — see [mcp-server.md](./mcp-server.md). A single
+build-time generator (`scripts/gen-llms.js`, run on `predev`/`prebuild`) reads the content and
+emits `public/llms.txt`, `public/llms-full.txt`, and `lib/generated/vitrine-dataset.json`. A
+**stateless, read-only MCP server** (`app/api/[transport]/route.ts`, via `mcp-handler` over
+Streamable HTTP, public path `/api/mcp`) imports that generated JSON **statically** — this is
+deliberate: a serverless function only bundles files Next traces, so a runtime `fs` read of
+`content/` is unreliable on Vercel, whereas a static `import` is guaranteed in the bundle (and the
+JSON doubles as the source for both `.txt` files). The generator does not import `lib/content.ts`
+because that module is `server-only`; it re-walks the MDX with `gray-matter` instead.

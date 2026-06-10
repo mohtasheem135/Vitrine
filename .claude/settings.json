@@ -19,7 +19,15 @@
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(echo \"commit exit=$?\")",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(node scripts/gen-llms.js)",
+      "Bash(node -e \"const d=require\\('./lib/generated/vitrine-dataset.json'\\); console.log\\(JSON.stringify\\(d.counts\\)\\); console.log\\('first design:', d.designs[0].slug, '| prompts:', d.designs[0].prompts.length\\); console.log\\('llms-full bytes:', require\\('fs'\\).statSync\\('public/llms-full.txt'\\).size\\)\")",
+      "Bash(node -e \"console.log\\('mcp-handler', require\\('mcp-handler/package.json'\\).version\\); console.log\\('sdk', require\\('@modelcontextprotocol/sdk/package.json'\\).version\\)\")",
+      "Bash(node -e \"console.log\\(Object.keys\\(require\\('mcp-handler'\\)\\)\\)\")",
+      "Bash(sed -n '1,80p' node_modules/mcp-handler/README.md)",
+      "Bash(node --input-type=module -e \"import\\('mcp-handler'\\).then\\(m=>console.log\\(Object.keys\\(m\\)\\)\\)\")",
+      "Bash(sed -n '1,120p' node_modules/mcp-handler/README.md)",
+      "Bash(git fetch *)"
     ]
   }
 }

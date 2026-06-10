@@ -17,6 +17,29 @@ npm run build    # static build (invalid content fails the build)
 npm run start    # serve the production build
 ```
 
+## Use it from an AI agent (llms.txt + MCP)
+
+Vitrine exposes its whole knowledge base to LLMs/agents:
+
+- **`/llms.txt`** — a concise [llmstxt.org](https://llmstxt.org) map; **`/llms-full.txt`** — the
+  full text of every entry. Both are generated at build (`npm run gen:llms`).
+- **MCP server** at **`/api/mcp`** (remote, stateless, read-only) with tools to search the
+  taxonomy and pull any pattern's full write-up + prompts into your project.
+
+Live at **https://vitrine-three-pearl.vercel.app** (deploys free on Vercel — push the repo, set
+`NEXT_PUBLIC_SITE_URL`). Connect a client:
+
+```bash
+# Claude Code
+claude mcp add --transport http vitrine https://vitrine-three-pearl.vercel.app/api/mcp
+```
+```json
+// Cursor / Claude Desktop
+{ "mcpServers": { "vitrine": { "url": "https://vitrine-three-pearl.vercel.app/api/mcp" } } }
+```
+
+See [`docs/mcp-server.md`](docs/mcp-server.md) for the full tool list, deploy steps, and local testing.
+
 ## Docs
 
 Full documentation lives in [`docs/`](docs/README.md) — architecture, data schema,

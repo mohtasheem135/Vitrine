@@ -100,6 +100,19 @@ model. The same prompt builder can later sit in front of a generation endpoint w
 its UI. Learning content is content-as-code under `content/learn/`, read through the
 `lib/learn.ts` seam and validated by Zod (bad data fails the build). See docs/learn-system.md.
 
+### LLM access: remote MCP server + `llms.txt`, fed by a generated dataset
+To make the library usable *by* AI agents (not just humans), we ship two things: `public/llms.txt`
+(+ a full `llms-full.txt` dump) per the llmstxt.org convention, and a **remote MCP server** hosted
+inside this same Next app (`app/api/[transport]/route.ts`, `mcp-handler` over Streamable HTTP at
+`/api/mcp`). Chose **remote-on-Vercel** over a published `npx` stdio package so any client connects
+by URL with no install; chose **stateless** Streamable HTTP so it needs no Redis and fits the free
+Hobby tier. Both the `.txt` files and the MCP server are fed by **one** build-time generator
+(`scripts/gen-llms.js`) that emits `lib/generated/vitrine-dataset.json`; the MCP route imports that
+JSON **statically** rather than reading `content/` at runtime, because serverless functions only
+bundle traced files (a runtime `fs` walk is unreliable on Vercel) and a static import is guaranteed
+present. The generator is plain Node and re-walks the MDX itself — it can't import `lib/content.ts`,
+which is `server-only` and throws outside Next's bundler. See docs/mcp-server.md.
+
 ### Page Templates: 10 themed categories + full-page wireframe previews
 The pillar shipped as one flat "templates" category with 9 stub entries. Asked to "add all
 possible templates," we restructured it into **10 themed categories / 69 templates** (marketing &

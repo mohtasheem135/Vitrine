@@ -17,6 +17,11 @@
 /.next/
 /out/
 
+# generated LLM/agent artifacts (rebuilt by scripts/gen-llms.js on predev/prebuild)
+/lib/generated/
+/public/llms.txt
+/public/llms-full.txt
+
 # production
 /build
 
