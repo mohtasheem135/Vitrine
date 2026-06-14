@@ -3,7 +3,7 @@
 > Auto-derived from `content/taxonomy.json`. Regenerate when the JSON changes:
 > `node scripts/gen-taxonomy-doc.js`.
 
-**12 pillars**, 83 categories, 557 subcategories.
+**12 pillars**, 87 categories, 714 subcategories.
 
 ## Design Styles & Aesthetics  
 `design-styles` — The overall visual language and 'look' of an interface.
@@ -67,53 +67,61 @@
 `sections-blocks` — Complete, composed, drop-in page sections — the organism tier between atomic components and full page templates. Heroes, feature sections, pricing, social proof, CTAs, rich cards, navbars, footers, FAQs and scroll-driven sections.
 
 - **Heroes** `heroes`
-  - Split Hero `split-hero` · Centered Hero `centered-hero` · Hero with Screenshot `screenshot-hero` · Video / Background Hero `video-bg-hero` · Gradient Mesh Hero `gradient-mesh-hero` · Search Hero `search-hero` · App Store Hero `app-store-hero` · Signup Hero `signup-hero` · Minimal Hero `minimal-hero` · Product Hero `product-hero`
+  - Split Hero `split-hero` · Centered Hero `centered-hero` · Hero with Screenshot `screenshot-hero` · Video / Background Hero `video-bg-hero` · Gradient Mesh Hero `gradient-mesh-hero` · Search Hero `search-hero` · App Store Hero `app-store-hero` · Signup Hero `signup-hero` · Minimal Hero `minimal-hero` · Product Hero `product-hero` · Hero with Stats `stats-hero`
 - **Feature Sections** `feature-sections`
-  - Feature Grid `feature-grid` · Alternating Feature Rows `alternating-feature-rows` · Bento Features `bento-features` · Icon Feature List `icon-feature-list` · Feature with Screenshot `feature-with-screenshot` · Tabbed Features `tabbed-features` · Feature Comparison Table `feature-comparison-table` · Feature Carousel `feature-carousel` · How It Works `how-it-works` · Feature Split List `feature-split-list`
+  - Feature Grid `feature-grid` · Alternating Feature Rows `alternating-feature-rows` · Bento Features `bento-features` · Icon Feature List `icon-feature-list` · Feature with Screenshot `feature-with-screenshot` · Tabbed Features `tabbed-features` · Feature Comparison Table `feature-comparison-table` · Feature Carousel `feature-carousel` · How It Works `how-it-works` · Feature Split List `feature-split-list` · Feature Accordion `feature-accordion`
 - **Pricing Sections** `pricing-sections`
-  - Three-Tier Pricing `three-tier-pricing` · Pricing with Toggle `pricing-toggle` · Single-Plan Pricing `single-plan-pricing` · Comparison Pricing `comparison-pricing` · Pricing with FAQ `pricing-with-faq` · Usage-Based Pricing `usage-based-pricing` · Donation Tiers `donation-tiers`
+  - Three-Tier Pricing `three-tier-pricing` · Pricing with Toggle `pricing-toggle` · Single-Plan Pricing `single-plan-pricing` · Comparison Pricing `comparison-pricing` · Pricing with FAQ `pricing-with-faq` · Usage-Based Pricing `usage-based-pricing` · Donation Tiers `donation-tiers` · Free vs Pro Pricing `free-vs-pro`
 - **Social Proof** `social-proof`
-  - Logo Cloud `logo-cloud` · Stats Band `stats-band` · Testimonial Wall `testimonial-wall` · Single Testimonial `single-testimonial` · Rating Block `rating-block` · Case Study Cards `case-study-cards` · Press Bar `press-bar` · Video Testimonial `video-testimonial` · Trust Badges `trust-badges` · Customer Logos Grid `customer-logos-grid`
+  - Logo Cloud `logo-cloud` · Stats Band `stats-band` · Testimonial Wall `testimonial-wall` · Single Testimonial `single-testimonial` · Rating Block `rating-block` · Case Study Cards `case-study-cards` · Press Bar `press-bar` · Video Testimonial `video-testimonial` · Trust Badges `trust-badges` · Customer Logos Grid `customer-logos-grid` · Review Carousel `review-carousel`
 - **CTA Sections** `cta-sections`
-  - CTA Band `cta-band` · Newsletter Signup `newsletter-signup` · Waitlist CTA `waitlist-cta` · Gradient CTA Card `gradient-cta` · Contact CTA `contact-cta` · App Download CTA `app-download-cta` · Demo Request CTA `demo-request-cta` · Sticky CTA Bar `sticky-cta-bar`
+  - CTA Band `cta-band` · Newsletter Signup `newsletter-signup` · Waitlist CTA `waitlist-cta` · Gradient CTA Card `gradient-cta` · Contact CTA `contact-cta` · App Download CTA `app-download-cta` · Demo Request CTA `demo-request-cta` · Sticky CTA Bar `sticky-cta-bar` · Split CTA `split-cta`
 - **Content Cards** `content-cards`
-  - Product Card `product-card` · Profile Card `profile-card` · Blog / Article Card `blog-card` · Stat Card `stat-card` · Media Card `media-card` · Hover-Reveal Card `hover-reveal-card` · Glass Card `glass-card` · Pricing Card `pricing-card` · Testimonial Card `testimonial-card` · Event Card `event-card` · Notification Card `notification-card`
+  - Product Card `product-card` · Profile Card `profile-card` · Blog / Article Card `blog-card` · Stat Card `stat-card` · Media Card `media-card` · Hover-Reveal Card `hover-reveal-card` · Glass Card `glass-card` · Pricing Card `pricing-card` · Testimonial Card `testimonial-card` · Event Card `event-card` · Notification Card `notification-card` · Horizontal Card `horizontal-card`
 - **Animated Cards** `animated-cards`
-  - Scroll Fade Cards `scroll-fade-cards` · Stagger Reveal Cards `stagger-reveal-cards` · Zoom Reveal Cards `zoom-reveal-cards` · Slide Reveal Cards `slide-reveal-cards` · 3D Tilt Card `tilt-card` · Flip Card `flip-card` · Glow Border Card `glow-border-card` · Expanding Card `expanding-card`
+  - Scroll Fade Cards `scroll-fade-cards` · Stagger Reveal Cards `stagger-reveal-cards` · Zoom Reveal Cards `zoom-reveal-cards` · Slide Reveal Cards `slide-reveal-cards` · 3D Tilt Card `tilt-card` · Flip Card `flip-card` · Glow Border Card `glow-border-card` · Expanding Card `expanding-card` · Spotlight Card `spotlight-hover-card`
 - **Navbars & Headers** `navbars-headers`
-  - Navbar `navbar` · Sticky Header `sticky-header` · Mega Menu `mega-menu` · Transparent-on-Hero Header `transparent-header` · Mobile Drawer Nav `mobile-drawer-nav` · Search Header `search-header` · Bottom Tab Bar `bottom-tab-bar`
+  - Navbar `navbar` · Sticky Header `sticky-header` · Mega Menu `mega-menu` · Transparent-on-Hero Header `transparent-header` · Mobile Drawer Nav `mobile-drawer-nav` · Search Header `search-header` · Bottom Tab Bar `bottom-tab-bar` · Centered-Logo Header `centered-logo-header`
 - **Footers** `footers`
-  - Multi-Column Footer `multi-column-footer` · Minimal Footer `minimal-footer` · Newsletter Footer `newsletter-footer` · Mega Footer `mega-footer` · App Footer `app-footer` · Social Footer `social-footer`
+  - Multi-Column Footer `multi-column-footer` · Minimal Footer `minimal-footer` · Newsletter Footer `newsletter-footer` · Mega Footer `mega-footer` · App Footer `app-footer` · Social Footer `social-footer` · CTA Footer `cta-footer`
 - **FAQ Sections** `faq-sections`
-  - Accordion FAQ `accordion-faq` · Two-Column FAQ `two-column-faq` · Searchable FAQ `searchable-faq` · Categorized FAQ `categorized-faq`
+  - Accordion FAQ `accordion-faq` · Two-Column FAQ `two-column-faq` · Searchable FAQ `searchable-faq` · Categorized FAQ `categorized-faq` · FAQ with Support CTA `faq-with-cta`
 - **Content Sections** `content-sections`
-  - Team Grid `team-grid` · Timeline / Steps `timeline-steps` · Blog Listing `blog-listing` · Gallery Grid `gallery-grid` · Contact Section `contact-section` · Announcement Banner `announcement-banner` · Metrics Section `metrics-section` · Integrations Grid `integrations-grid` · Team Spotlight `team-spotlight` · Logos Marquee `logos-marquee`
+  - Team Grid `team-grid` · Timeline / Steps `timeline-steps` · Blog Listing `blog-listing` · Gallery Grid `gallery-grid` · Contact Section `contact-section` · Announcement Banner `announcement-banner` · Metrics Section `metrics-section` · Integrations Grid `integrations-grid` · Team Spotlight `team-spotlight` · Logos Marquee `logos-marquee` · Pull-Quote Section `quote-section`
 - **Scroll Sections** `scroll-sections`
-  - Sticky Scroll Narrative `sticky-scroll-narrative` · Horizontal Scroll Gallery `horizontal-scroll-gallery` · Scroll-Snap Sections `scroll-snap-sections` · Parallax Section `parallax-section` · Sticky Image + Text `sticky-image-text` · Reveal on Scroll `reveal-on-scroll`
+  - Sticky Scroll Narrative `sticky-scroll-narrative` · Horizontal Scroll Gallery `horizontal-scroll-gallery` · Scroll-Snap Sections `scroll-snap-sections` · Parallax Section `parallax-section` · Sticky Image + Text `sticky-image-text` · Reveal on Scroll `reveal-on-scroll` · Stacking Cards on Scroll `stacking-cards-scroll`
 
 ## Motion & Animation  
 `motion-animation` — Movement, transitions, gestures, loaders, and the feel of an interface in time.
 
 - **Micro-interactions** `micro-interactions`
-  - Hover (Magnetic) `hover` · Button Press `button-press` · Ripple `ripple` · Like / Heart Burst `like-heart-burst` · Toggle Switch `toggle-switch` · Checkbox Check `checkbox-check` · Animated Hamburger `animated-hamburger`
+  - Hover (Magnetic) `hover` · Button Press `button-press` · Ripple `ripple` · Like / Heart Burst `like-heart-burst` · Toggle Switch `toggle-switch` · Checkbox Check `checkbox-check` · Animated Hamburger `animated-hamburger` · Star Rating Fill `star-rating-fill` · Copy to Clipboard `copy-confirm` · Play / Pause Morph `play-pause-morph` · Floating Label `input-label-float` · Segmented Control `segmented-slide` · Notification Badge Pop `badge-count-pop` · Theme Toggle `theme-toggle` · Tooltip Pop `tooltip-pop` · Radio Select `radio-select`
 - **Scroll Animations** `scroll`
-  - Scroll Reveal `scroll-reveal` · Parallax `parallax-scroll` · Scrollytelling `scrollytelling` · Horizontal Scroll `horizontal-scroll` · Sticky Stack `sticky-stack`
+  - Scroll Reveal `scroll-reveal` · Parallax `parallax-scroll` · Scrollytelling `scrollytelling` · Horizontal Scroll `horizontal-scroll` · Sticky Stack `sticky-stack` · Scroll Progress Bar `scroll-progress-bar` · Scroll-Snap Dots `scroll-snap-dots` · Image Clip Reveal `image-clip-reveal` · Pin & Scale `scroll-scale-pin` · Scroll Rotate `scroll-rotate` · Color Shift on Scroll `color-shift-scroll`
 - **Transitions** `transitions`
-  - Page Transition `page-transition` · Shared Element `shared-element` · Stagger Children `stagger-children` · Accordion Expand `accordion-expand` · Modal Enter / Exit `modal-enter`
+  - Page Transition `page-transition` · Shared Element `shared-element` · Stagger Children `stagger-children` · Accordion Expand `accordion-expand` · Modal Enter / Exit `modal-enter` · Tab Underline Slide `tab-underline-slide` · Crossfade Swap `crossfade-swap` · Drawer Slide `drawer-slide` · Toast In / Out `toast-in-out` · Expand / Collapse Height `height-expand` · Shared Axis `shared-axis` · Fade Through `fade-through` · Container Transform `container-transform`
 - **Text Animation** `text-motion`
-  - Split / Char Reveal `split-char-reveal` · Number Counters `number-counters` · Marquee `marquee` · Typewriter `typewriter` · Word Stagger `word-stagger` · Kinetic Typography `kinetic-typography` · Text Scramble `text-scramble` · Wavy Text `wavy-text` · Rotating Words `rotating-words`
+  - Split / Char Reveal `split-char-reveal` · Number Counters `number-counters` · Marquee `marquee` · Typewriter `typewriter` · Word Stagger `word-stagger` · Kinetic Typography `kinetic-typography` · Text Scramble `text-scramble` · Wavy Text `wavy-text` · Rotating Words `rotating-words` · Gradient Text Sweep `gradient-text-sweep` · Text Shimmer `text-shimmer` · Letter Fade-Up `letter-fade-up` · Glitch Text `glitch-text` · Split-Flap Board `char-flip-board` · Highlight Sweep `highlight-sweep` · Underline Grow `underline-grow`
 - **Physics & Gesture** `physics-gesture`
-  - Spring `spring-motion` · Drag / Throw `drag-throw` · Elastic `elastic` · Swipe Card `swipe-card` · Pull to Refresh `pull-to-refresh` · Jelly / Wobble `jelly-wobble`
+  - Spring `spring-motion` · Drag / Throw `drag-throw` · Elastic `elastic` · Swipe Card `swipe-card` · Pull to Refresh `pull-to-refresh` · Jelly / Wobble `jelly-wobble` · Pendulum Swing `pendulum-swing` · Gravity Drop `gravity-drop` · Inertia Decay `inertia-decay` · Rubber-Band Overscroll `rubber-band` · Squash & Stretch `squash-stretch` · Magnetic Snap `magnetic-snap`
 - **Loading & Progress** `loading`
-  - Shimmer / Skeleton `shimmer-skeleton` · Spinner `spinner` · Dots Loader `dots-loader` · Progress Bar `progress-bar` · Circular Progress `circular-progress` · Indeterminate Bar `indeterminate-bar` · Success Checkmark `success-checkmark`
+  - Shimmer / Skeleton `shimmer-skeleton` · Spinner `spinner` · Dots Loader `dots-loader` · Progress Bar `progress-bar` · Circular Progress `circular-progress` · Indeterminate Bar `indeterminate-bar` · Success Checkmark `success-checkmark` · Equalizer Bars `equalizer-bars` · Orbit Spinner `orbit-spinner` · Typing Indicator `typing-indicator` · Percentage Ring `percentage-ring` · Loading to Success `load-to-success` · Step Progress `step-progress` · Wave Loader `wave-loader`
 - **Entrance Animations** `entrance`
-  - Fade In `fade-in` · Slide In `slide-in` · Scale In `scale-in` · Blur In `blur-in` · Flip In `flip-in` · Bounce In `bounce-in`
+  - Fade In `fade-in` · Slide In `slide-in` · Scale In `scale-in` · Blur In `blur-in` · Flip In `flip-in` · Bounce In `bounce-in` · Rotate In `rotate-in` · Swing In `swing-in` · Roll In `roll-in` · Expand In (Clip) `expand-clip-in` · Zoom Blur In `zoom-blur-in` · Curtain Reveal `curtain-reveal`
 - **Attention & Loops** `attention-loops`
-  - Pulse `pulse-loop` · Bounce `bounce-loop` · Shake `shake` · Wiggle `wiggle` · Float `float-loop` · Heartbeat `heartbeat`
+  - Pulse `pulse-loop` · Bounce `bounce-loop` · Shake `shake` · Wiggle `wiggle` · Float `float-loop` · Heartbeat `heartbeat` · Glow Pulse `glow-pulse` · Radar Ping `radar-ping` · Sheen Sweep `sheen-sweep` · Breathing Scale `breathing-scale` · Tada `tada` · Jello `jello` · Color Cycle `color-cycle`
 - **SVG Animation** `svg-animation`
-  - Draw Path `draw-path` · Morph Shape `morph-shape` · Animated Line Icon `animated-line-icon` · Checkmark Draw `checkmark-draw` · Blob Morph `blob-morph`
+  - Draw Path `draw-path` · Morph Shape `morph-shape` · Animated Line Icon `animated-line-icon` · Checkmark Draw `checkmark-draw` · Blob Morph `blob-morph` · Signature Draw `signature-draw` · Dot Along Path `dot-along-path` · Stroke Width Pulse `stroke-width-pulse` · Gradient Stroke `gradient-stroke` · Squiggle Underline `squiggle-underline`
 - **3D Motion** `3d-motion`
-  - Card Flip `card-flip` · Cube Rotate `cube-rotate` · Coin Flip `coin-flip`
+  - Card Flip `card-flip` · Cube Rotate `cube-rotate` · Coin Flip `coin-flip` · Tilt Sway `tilt-sway` · Prism Rotate `prism-rotate` · Book Flip `book-flip` · Perspective Carousel `perspective-carousel` · Dice Roll `dice-roll` · Wave Grid `wave-grid` · Particle Swarm `particle-swarm` · Morphing Blob `morph-blob`
+- **Motion Foundations** `motion-foundations`
+  - Easing & Curves `easing-curves` · Stagger & Orchestration `stagger-orchestration` · Spring vs Tween `spring-vs-tween` · Duration Scale `duration-scale` · Anticipation & Follow-Through `anticipation-followthrough` · Choreography & Sequencing `choreography-sequencing` · Transform-Only Performance `transform-only-performance` · Reduced Motion `reduced-motion` · Easing Cheat-Sheet `easing-cheatsheet` · Arc Motion `arc-motion` · Timing & Spacing `timing-spacing` · The 12 Principles `twelve-principles`
+- **WebGL Motion (Three.js)** `webgl-motion`
+  - Instanced Cube Wave `instanced-cube-wave` · Torus Knot Spin `torus-knot-spin` · Wobble Sphere `wobble-sphere` · Points Logo Morph `points-logo-morph` · Mesh Explode `mesh-explode` · Ribbon Trail `ribbon-trail` · Orbiting Rings `orbiting-rings` · DNA Helix `dna-helix` · Floating Islands `floating-islands` · Magnetic Points `magnetic-points` · Liquid Metal Blob `liquid-metal-blob` · 3D Confetti `confetti-3d` · Portal Tunnel `portal-tunnel` · 3D Card Fan `card-fan-3d` · 3D Globe Arcs `globe-arcs-3d` · Ripple Plane `ripple-plane` · 3D Kinetic Type `kinetic-type-3d` · Boids Flocking `boids-flock` · Spiral Galaxy `spiral-galaxy` · Morphing Platonic Solids `morphing-platonic` · Shader Wave Plane `shader-waves-plane` · Scroll Dolly Scene `scroll-dolly-scene` · Lattice Pulse `lattice-pulse` · 3D Trailing Cursor `trailing-cursor-3d`
+- **Motion Graphics (Remotion)** `motion-graphics`
+  - Animated Title Card `animated-title-card` · Lower Third `lower-third` · Kinetic Captions `kinetic-captions` · Stat Counter Reel `stat-counter-reel` · Logo Reveal `logo-reveal` · Bar Chart Race `bar-chart-race` · Line Chart Draw `line-chart-draw` · Scene Transitions `scene-transitions` · Typewriter Video `typewriter-video` · Audiogram `audiogram` · Feature Reel `feature-reel` · Countdown Timer `countdown-timer` · Quote Reveal `quote-reveal` · Ken Burns Pan `image-ken-burns` · Progress Story `progress-story` · Confetti Celebration `confetti-celebration` · Before / After Wipe `before-after-wipe` · Text Mask Reveal `text-mask-reveal` · Intro Bumper `intro-bumper` · Pie Chart Grow `pie-chart-grow`
+- **Explainer & Math (Manim)** `explainer-math`
+  - Function Plot Draw `function-plot-draw` · Tangent Sweep `tangent-sweep` · Riemann to Integral `riemann-to-integral` · Vector Field `vector-field` · Matrix Transform Grid `matrix-transform-grid` · Unit Circle to Sine `unit-circle-sine` · Pythagoras Proof `pythagoras-proof` · Number Line Ops `number-line-ops` · Equation Morph `equation-morph` · Graph Traversal `graph-traversal` · Sorting Bars `sorting-bars` · Fourier Epicycles `fourier-epicycles` · Venn Sets `venn-sets` · Probability Tree `probability-tree` · Compass Construction `compass-construction` · Polar Rose `polar-rose` · Limit Zoom `limit-zoom` · Parametric Trace `parametric-trace` · Derivative Area Bars `derivative-area-bars` · Circle Area Unroll `circle-area-unroll`
 
 ## Visual Effects & Backgrounds  
 `visual-effects` — Surface treatments, gradients, glow, shadows, borders, backgrounds, patterns, image effects, and blend modes.

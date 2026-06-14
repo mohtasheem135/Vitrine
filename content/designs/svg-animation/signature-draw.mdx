@@ -1,0 +1,115 @@
+---
+slug: signature-draw
+title: Signature Draw
+pillar: motion-animation
+category: svg-animation
+subcategory: signature-draw
+tags: [signature, draw, stroke-dashoffset, path, handwriting]
+summary: A cursive signature path that draws itself on screen by animating stroke-dashoffset from the path length down to zero.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: signature-draw
+images: { cover: "", gallery: [] }
+whatItIs: A self-drawing signature where one continuous path is dashed with a single dash equal to its own length, then its stroke-dashoffset animates from that length to 0 so the ink appears to flow from the pen tip.
+whereToUse:
+  - Confirmation and checkout success states where a signed feel adds delight
+  - Hero or about sections that want a personal, handwritten signoff
+  - Certificates, receipts, or onboarding moments that reward completion
+whenNotToUse:
+  - Long paths where a slow draw makes users wait for critical content
+  - When the signature must be legible immediately for accessibility or trust
+related: [draw-path, checkmark-draw, gradient-stroke]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a self-drawing signature SVG: one <path>, set stroke-dasharray and
+      stroke-dashoffset both to the path's getTotalLength(), then animate dashoffset to 0
+      over ~2s ease-out. Use stroke-linecap round so the line tip looks like ink.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a SignatureDraw component (React + Tailwind). One continuous cursive <path>,
+      fill none, stroke 2, linecap/linejoin round. On mount read pathRef.getTotalLength()
+      (call it L), set strokeDasharray and strokeDashoffset to L, then transition
+      strokeDashoffset to 0 over 2.2s cubic-bezier(.6,0,.4,1). Wrap the svg with
+      role="img" and a <title>Signature</title>; if purely decorative use aria-hidden
+      instead. Under prefers-reduced-motion render the path fully drawn (dashoffset 0, no
+      transition). For performance animate only stroke-dashoffset (a paint-cheap property)
+      and avoid re-measuring on every render.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a handwriting signature that draws itself. Use a single SVG path with
+      stroke-dasharray and stroke-dashoffset set to the measured path length, then animate
+      dashoffset to 0 over ~2s with an ease-out curve so it decelerates like a real
+      stroke. Add role="img" plus a <title>, fall back to a fully drawn path under
+      prefers-reduced-motion, and explain why animating stroke-dashoffset stays on the
+      paint stage rather than triggering layout.
+  - tool: gemini
+    variant: production
+    body: |
+      Production SignatureDraw in React + TypeScript + Tailwind. Props: duration, color,
+      strokeWidth. Measure getTotalLength() once in a layout effect, set dasharray and
+      dashoffset to that length, then drive dashoffset to 0 via CSS transition. Use
+      role="img" with a <title> for screen readers (or aria-hidden when decorative), and
+      a prefers-reduced-motion branch that renders the completed signature with no
+      animation. Keep it GPU-friendly by animating only stroke-dashoffset; set
+      will-change: stroke-dashoffset during the draw and clear it on complete.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a checkout success card with a signature that writes itself in indigo ink,
+      ~2s, ease-out, rounded line caps. Single cursive SVG path drawn via
+      stroke-dashoffset. Tailwind only, with a reduced-motion variant that shows the
+      signature already complete.
+  - tool: generic
+    variant: minimal
+    body: |
+      A cursive signature that appears to write itself, the line flowing from start to
+      finish over about two seconds, then holding still once complete.
+---
+
+## How it works
+
+A self-drawing signature relies on one trick: a path can carry a dash pattern, and `stroke-dasharray` set to the path's total length makes a single dash that exactly covers it. Pair that with `stroke-dashoffset` equal to the same length and the dash is pushed entirely off the visible run, so the path starts invisible. Animating the offset back to `0` slides the dash into view from the start, and the ink appears to flow out of the pen.
+
+The only number you need is the path length, read once with `getTotalLength()`. Use `stroke-linecap: round` so the leading edge looks like a real nib, and an ease-out curve so the stroke decelerates into its final flourish the way a hand lifts off the page.
+
+```tsx
+import { useEffect, useRef, useState } from "react";
+
+export function SignatureDraw() {
+  const ref = useRef<SVGPathElement>(null);
+  const [len, setLen] = useState(0);
+  useEffect(() => {
+    if (ref.current) setLen(ref.current.getTotalLength());
+  }, []);
+  return (
+    <svg viewBox="0 0 240 80" role="img" className="w-60 text-indigo-500">
+      <title>Signature</title>
+      <path
+        ref={ref}
+        d="M8 56 C 24 12, 44 12, 40 44 C 38 64, 60 16, 74 44 C 84 64, 96 20, 110 48 C 124 76, 150 8, 176 40 C 196 64, 214 30, 232 36"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{
+          strokeDasharray: len,
+          strokeDashoffset: len,
+          transition: "stroke-dashoffset 2.2s cubic-bezier(.6,0,.4,1)",
+        }}
+        className="motion-safe:[stroke-dashoffset:0]"
+      />
+    </svg>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` skip the transition and render the path with `stroke-dashoffset: 0` so the signature is shown complete and instantly.
+- **Accessibility:** give the `<svg>` `role="img"` and a `<title>`, or mark it `aria-hidden` if the signature is purely ornamental — never let meaning depend on the draw.
+- **Performance:** measure `getTotalLength()` once and animate only `stroke-dashoffset`; it stays on the paint stage, so avoid re-measuring or animating width/length per frame.

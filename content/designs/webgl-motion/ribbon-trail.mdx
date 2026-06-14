@@ -1,0 +1,124 @@
+---
+slug: ribbon-trail
+title: Ribbon Trail
+pillar: motion-animation
+category: webgl-motion
+subcategory: ribbon-trail
+tags: [three, r3f, trail, line, ribbon, glow]
+summary: A glowing ribbon that trails behind a moving point through 3D space, leaving a flowing streak.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: ribbon-trail
+images: { cover: "", gallery: [] }
+whatItIs: A moving point whose recent positions are kept in a ring buffer and drawn as a continuous line or thin ribbon, so a glowing streak follows the head along its path and fades over its length.
+whereToUse:
+  - Hero accents with a moving light streak
+  - Cursor or pointer trails in 3D scenes
+  - Data and signal visualisations that trace a path
+whenNotToUse:
+  - Static layouts where a moving streak distracts
+  - Low-end devices where a long high-resolution trail strains the GPU
+related: [trailing-cursor-3d, portal-tunnel, particle-swarm]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Ribbon Trail: keep a fixed-length Float32Array of recent head
+      positions. Each frame move the head along a path, shift positions into the buffer, draw a
+      <line> from it, and set position.needsUpdate.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a RibbonTrail with @react-three/fiber. Allocate one Float32Array(LEN*3) for the trail
+      points (useMemo) and wrap it in a bufferGeometry position attribute on a <line> (or use drei's
+      <Trail>/MeshLine for a thick ribbon). In useFrame, compute the head position from a parametric
+      path of clock time (e.g. a lissajous of sin/cos), then shift every point one slot down the
+      buffer and write the new head at index 0; set attributes.position.needsUpdate. Use an additive
+      LineBasicMaterial (or vertex colours fading along the length) for the glow. Reuse the array —
+      no allocations in the loop. Under prefers-reduced-motion render a static curved streak and set
+      frameloop="demand". Dispose geometry/material on unmount, keep LEN scaled to devicePixelRatio,
+      and mark the decorative canvas aria-hidden. See BufferGeometry:
+      https://threejs.org/docs/index.html#api/en/core/BufferGeometry
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a glowing ribbon trail in react-three-fiber. Keep a fixed-length ring buffer of the
+      head's recent positions and draw it as a line whose vertices update each frame. Explain why a
+      preallocated buffer that you shift (rather than push/pop arrays) avoids per-frame allocation
+      and GC, and how additive blending plus a fade along the length gives the glowing streak.
+      Mention drei's Trail/MeshLine as a thick-ribbon alternative. Include the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production RibbonTrail in react-three-fiber + TypeScript. Props: length, color, speed. Use one
+      preallocated Float32Array as a ring buffer; advance the head along a parametric path and shift
+      the buffer in useFrame with zero allocations. Additive material with a fade along the length.
+      Respect prefers-reduced-motion (static streak, frameloop="demand"). Scale length to
+      devicePixelRatio, dispose GPU resources on unmount, and mark the canvas wrapper aria-hidden
+      since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A dark hero accent: a single glowing ribbon of light flowing along a looping curve through 3D
+      space, trailing a soft fade behind the bright head, cyan-violet gradient. react-three-fiber
+      with a trail buffer or drei Trail. Include a reduced-motion fallback that draws one static
+      curved streak.
+  - tool: generic
+    variant: minimal
+    body: |
+      A glowing ribbon of light that follows a moving point through 3D space, trailing a fading
+      streak behind it as it travels.
+---
+
+## How it works
+
+A trail is just the head's **history** drawn as a line. You preallocate a `Float32Array` of `LEN × 3` points and wrap it in a `bufferGeometry` on a `<line>`. The head moves along a parametric path of `clock.elapsedTime` — a Lissajous of sines and cosines reads as a flowing loop. Each frame you shift every point one slot down the buffer and write the new head position at the front, then flag `needsUpdate`; shifting a preallocated array (rather than `push`/`shift` on a JS array) means zero allocation and no garbage collection hitches. Additive blending and a colour fade along the length give the glowing streak. For a thick ribbon instead of a thin line, drei's `Trail` or a MeshLine does the heavy lifting.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+function Trail({ len = 120 }) {
+  const ref = useRef<THREE.Line>(null);
+  const pts = useMemo(() => new Float32Array(len * 3), [len]);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    for (let i = len - 1; i > 0; i--) {
+      pts[i * 3] = pts[(i - 1) * 3];
+      pts[i * 3 + 1] = pts[(i - 1) * 3 + 1];
+      pts[i * 3 + 2] = pts[(i - 1) * 3 + 2];
+    }
+    pts[0] = Math.sin(t * 1.3) * 2.5;
+    pts[1] = Math.sin(t * 1.7) * 2;
+    pts[2] = Math.cos(t * 1.1) * 2.5;
+    ref.current!.geometry.attributes.position.needsUpdate = true;
+  });
+
+  return (
+    <line ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[pts, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial color="#a78bfa" transparent blending={THREE.AdditiveBlending} />
+    </line>
+  );
+}
+
+export default function RibbonTrail() {
+  return (
+    <Canvas camera={{ position: [0, 0, 7], fov: 55 }} aria-hidden>
+      <Trail />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` draw one static curved streak and set `frameloop="demand"` so nothing flows.
+- **Performance:** reuse one preallocated buffer and shift it in place — never `push`/`shift` JS arrays per frame; scale `len` to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; a plain `<line>` ignores `linewidth` on most platforms, so use drei's `Trail`/MeshLine if you need a genuinely thick ribbon.

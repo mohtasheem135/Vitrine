@@ -1,0 +1,102 @@
+---
+slug: underline-grow
+title: Underline Grow
+pillar: motion-animation
+category: text-motion
+subcategory: underline-grow
+tags: [underline, scalex, hover, link, reveal]
+summary: An underline that grows from the left under text using a scaleX origin-left transform, often on hover.
+difficulty: beginner
+stack: [css, tailwind]
+preview: underline-grow
+images: { cover: "", gallery: [] }
+whatItIs: A link accent where a thin bar beneath the text scales from zero to full width with its origin on the left, animating in on hover or focus and reading as a drawn underline.
+whereToUse:
+  - Navigation links and inline text links on hover and focus
+  - Tabs and menu items signaling the active or hovered choice
+  - Footer or breadcrumb links that want a subtle interactive touch
+whenNotToUse:
+  - Buttons that already read as clearly clickable
+  - Dense link lists where every hover animating becomes busy
+related: [highlight-sweep, gradient-text-sweep, letter-fade-up]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a growing underline to a link: an absolutely positioned bar at the
+      bottom with scaleX 0 and origin-left that transitions to scaleX 1 on
+      hover and focus.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an UnderlineGrow link (React + Tailwind). The anchor is relative;
+      an after-style bar is absolutely positioned at the bottom (h-0.5,
+      inset-x-0), origin-left, scale-x-0, transitioning transform to scale-x-1
+      over ~0.25s ease-out on group-hover and group-focus-visible so it grows
+      from the left. It is plain text, so screen readers read the link normally;
+      if you ever split the label into per-letter spans, put the full text in
+      aria-label on the wrapper and mark the spans aria-hidden. Trigger on
+      focus-visible too for keyboard users. Under prefers-reduced-motion show
+      the underline statically (full width or none) with no transition. Use
+      transform-gpu/will-change: transform.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a link with an underline that grows from the left on hover. Use a
+      bottom bar (pseudo-element) with transform-origin: left, scaleX 0 -> 1 on
+      transition, and also trigger it on focus-visible for keyboard access.
+      Explain why animating scaleX is cheaper than animating width. Respect
+      prefers-reduced-motion by showing a static underline and disabling the
+      transition. Keep it as real text; if split into spans, aria-label the
+      wrapper with the full label and aria-hidden the spans. Mention
+      will-change/transform-gpu.
+  - tool: gemini
+    variant: production
+    body: |
+      Production UnderlineGrow in React + TypeScript + Tailwind. Props: color,
+      thickness, duration. Render a bottom bar with transform-origin: left,
+      scaleX 0 -> 1 driven by group-hover and group-focus-visible. Under
+      prefers-reduced-motion render a static underline with no transition.
+      Single text node reads normally; document that a per-letter-span variant
+      must carry aria-label on the wrapper with the full label and aria-hidden
+      spans. Add transform-gpu/will-change: transform and ensure the underline
+      color meets contrast.
+  - tool: v0
+    variant: detailed
+    body: |
+      Nav links where a thin underline grows from the left on hover and on
+      keyboard focus. Tailwind, a bottom bar with origin-left scale-x-0 ->
+      scale-x-100. Include a reduced-motion variant that shows a static
+      underline.
+  - tool: generic
+    variant: minimal
+    body: |
+      A thin underline beneath a link that grows out from the left edge to full
+      width on hover, scaling rather than resizing.
+---
+
+## How it works
+
+An underline grow is a thin bar pinned to the bottom of the text that scales horizontally. The bar starts at `scaleX: 0` with `transform-origin: left`, so it collapses to the left edge; on hover or focus it transitions to `scaleX: 1` and appears to draw outward from the left. Animating `scaleX` instead of `width` keeps the motion on the compositor — no layout or paint per frame. Wiring the trigger to `group-focus-visible` as well as `group-hover` means keyboard users get the same affordance.
+
+The link is a single text node, so it reads normally for assistive tech. You only need the `aria-label` / `aria-hidden` split-text pattern if you break the label into per-letter spans for a fancier reveal.
+
+```tsx
+export function UnderlineGrow({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} className="group relative inline-block font-medium">
+      {children}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-current transition-transform duration-300 ease-out transform-gpu group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
+      />
+    </a>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce` (via `motion-reduce:`), drop the transition and show a static underline so the hover state still reads.
+- **Accessibility:** it is one real text node, so the link reads normally; if you split the label into per-letter spans, put the full text in `aria-label` on the wrapper and mark each span `aria-hidden`. Trigger on `focus-visible` too so keyboard users see the same cue.
+- **Performance:** animate `scaleX` with `transform-gpu`/`will-change: transform`, never `width` — scaling stays on the compositor and avoids per-frame layout.

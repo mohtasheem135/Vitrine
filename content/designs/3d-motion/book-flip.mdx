@@ -1,0 +1,126 @@
+---
+slug: book-flip
+title: Book Flip
+pillar: motion-animation
+category: 3d-motion
+subcategory: book-flip
+tags: [3d, book, page, hinge, react-three-fiber]
+summary: A page mesh hinged on its left edge that swings on rotationY about an offset pivot, turning like a page in a book.
+difficulty: intermediate
+stack: [react, three, react-three-fiber, drei]
+preview: book-flip
+images: { cover: "", gallery: [] }
+whatItIs: A plane parented to a group whose pivot sits at the book's spine, so animating the group's rotationY in useFrame swings the page around its left edge rather than its center, mimicking a real page turn.
+whereToUse:
+  - Onboarding or storytelling sections that turn pages between steps
+  - Portfolio and catalogue layouts that frame content as a book spread
+  - Hero accents where a slow page turn signals reading or documentation
+whenNotToUse:
+  - When users need to scan content quickly rather than wait for a turn
+  - On dense forms or tables where a hinged surface adds nothing but delay
+related: [card-flip, flip-in, perspective-carousel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a react-three-fiber page that turns on its left edge: put a
+      planeGeometry offset +x inside a group, then animate the group's rotation.y
+      in useFrame so the page pivots about the spine. Decorative canvas.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a BookFlip component with react-three-fiber. The pivot trick: wrap the
+      page in a <group> whose origin sits at the left edge (the spine), then
+      offset the planeGeometry mesh by half its width on +x so its left edge lands
+      on the group origin. Animate the GROUP's rotation.y (not the mesh's) — that
+      makes it swing around the spine like a page. In useFrame, drive rotation.y
+      with an eased oscillation between 0 and -Math.PI (0 to ~180deg), e.g.
+      target = -Math.PI * (0.5 - 0.5*Math.cos(t*0.8)) and lerp toward it. Camera
+      fov 35 at [0,0,5]; add ambientLight + directionalLight so the page catches
+      light as it lifts. Set the page material side={THREE.DoubleSide} so the back
+      of the page is visible mid-turn. Respect prefers-reduced-motion by holding
+      the page half-open (or frameloop="demand"). The canvas is decorative — wrap
+      it aria-hidden. Keep one mesh, dispose geometry on unmount.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a page-turn in react-three-fiber. The key is the pivot: a plane
+      rotated on its own center spins like a card, so instead parent the plane to
+      a group, offset the plane by half its width so its left edge sits at the
+      group origin, and animate the group's rotation.y. Ease it from 0 to -PI on a
+      cosine so the page sweeps open and closed. Use DoubleSide material so the
+      back shows during the turn, light it with ambient + directional, and explain
+      why offsetting the mesh inside the group is what moves the hinge to the
+      spine. Add a prefers-reduced-motion half-open pose.
+  - tool: gemini
+    variant: production
+    body: |
+      Production BookFlip in React + TypeScript + react-three-fiber (+ drei). Props:
+      speed, pageWidth, pageHeight. Build a <group> at the spine with a child
+      planeGeometry mesh offset by pageWidth/2 on +x; useFrame eases the group's
+      rotation.y between 0 and -Math.PI via a cosine and THREE.MathUtils.lerp. Use
+      a DoubleSide meshStandardMaterial, ambientLight + directionalLight, and
+      optional drei OrbitControls to inspect. Switch frameloop to "demand" and rest
+      half-open under prefers-reduced-motion. Dispose geometry/material on unmount,
+      keep to a single page mesh, and set the canvas wrapper aria-hidden with a
+      text alternative since the WebGL surface is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a react-three-fiber book page that turns on its left edge. Plane
+      offset +x inside a group pinned at the spine, useFrame easing the group's
+      rotation.y from 0 to -180deg on a cosine. DoubleSide material, ambient +
+      directional light, camera fov 35, aria-hidden canvas, and a reduced-motion
+      fallback holding the page half-open.
+  - tool: generic
+    variant: minimal
+    body: |
+      A flat page hinged at its left edge that swings open and closed around the
+      spine, like turning a page in a book, easing back and forth.
+---
+
+## How it works
+
+The whole illusion is in the pivot. A plane rotated on `rotation.y` spins around its own center like a flipping card; to make it turn like a page you have to move the hinge to the left edge. You do that by parenting the page to a `group` positioned at the spine, then offsetting the plane mesh by half its width on `+x` so its left edge lands exactly on the group's origin. Now animating the **group's** `rotation.y` swings the page around the spine.
+
+In `useFrame`, an eased cosine drives `rotation.y` between `0` and `-π` (a full 180° turn) and back, while a `DoubleSide` material keeps the reverse of the page visible during the sweep. A directional light makes the page brighten as it lifts toward the camera.
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import { DoubleSide } from "three";
+import type { Group } from "three";
+
+function Page() {
+  const hinge = useRef<Group>(null!);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    const target = -Math.PI * (0.5 - 0.5 * Math.cos(t * 0.8));
+    hinge.current.rotation.y += (target - hinge.current.rotation.y) * 0.1;
+  });
+  return (
+    <group ref={hinge} position={[-1, 0, 0]}>
+      <mesh position={[1, 0, 0]}>
+        <planeGeometry args={[2, 2.6]} />
+        <meshStandardMaterial color="#f1f5f9" side={DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
+export function BookFlip() {
+  return (
+    <Canvas camera={{ fov: 35, position: [0, 0, 5] }} aria-hidden>
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[2, 3, 4]} intensity={1} />
+      <Page />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, hold the page half-open at a fixed angle (or set `frameloop="demand"`) instead of turning it.
+- **Accessibility & performance:** the canvas is decorative, so wrap it `aria-hidden` and keep the readable content in the DOM; one mesh is enough, and dispose its geometry on unmount.
+- **Backface gotcha:** without `side={DoubleSide}` the page vanishes as it passes edge-on and shows nothing on its reverse — double-sided material is what keeps the back visible mid-turn.

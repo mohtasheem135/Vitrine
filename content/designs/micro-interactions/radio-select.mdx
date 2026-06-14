@@ -1,0 +1,96 @@
+---
+slug: radio-select
+title: Radio Select
+pillar: motion-animation
+category: micro-interactions
+subcategory: radio-select
+tags: [radio, select, spring, dot, ring]
+summary: A radio whose inner dot scales in with a spring into the selected ring.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: radio-select
+images: { cover: "", gallery: [] }
+whatItIs: A radio control where selecting an option springs its inner dot up from zero scale into the center of the ring, giving the choice a tactile confirmation.
+whereToUse:
+  - Single-choice question groups in forms and surveys
+  - Plan or option pickers where exactly one selection is allowed
+  - Settings rows offering a small set of mutually exclusive values
+whenNotToUse:
+  - When multiple selections are allowed (use checkboxes instead)
+  - For very large option lists better served by a select or combobox
+related: [checkbox-check, segmented-slide, toggle-switch]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + framer-motion radio group where the selected option's inner dot springs in (scale 0 to 1) inside its ring. Use AnimatePresence so the dot animates in and out as selection changes.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a RadioGroup (React + Tailwind + framer-motion). Each option is a button with a circular ring; when selected it contains a motion.span dot that animates scale 0 to 1 with a spring (stiffness 500 damping 28). Mark the row role radiogroup and each option role radio with aria-checked; support arrow-key navigation and space/enter to select. Bind a visible label per option. Under prefers-reduced-motion, swap the spring for a 100ms tween. Animate transform only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a RadioGroup in TypeScript with options, value, onChange. The selected option renders a motion.span dot animating scale 0 to 1 via a spring (stiffness 500 damping 28) inside AnimatePresence. Semantics: role radiogroup, role radio children, aria-checked, arrow-key navigation. Respect prefers-reduced-motion with a short tween instead of the spring.
+  - tool: gemini
+    variant: production
+    body: |
+      Production RadioGroup in React + TypeScript + Tailwind + framer-motion. Props: options, value, onChange. Selected dot springs scale 0 to 1 (stiffness 500 damping 28). Accessibility: role radiogroup/radio, aria-checked, full keyboard arrow navigation, visible labels, focus ring. Honor prefers-reduced-motion with a 100ms tween and animate transform only.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a radio group of three options where the selected radio's inner dot springs in with a bouncy scale. Show a plan picker on a light card.
+  - tool: generic
+    variant: minimal
+    body: |
+      A set of radio buttons where the chosen one's inner dot springs into the center of its ring when you pick it.
+---
+
+## How it works
+
+Each option is a button drawn as an outlined ring. Only the selected option renders the inner dot, wrapped in `AnimatePresence` so it animates both in and out as the choice moves between options. On selection the dot enters from `scale: 0` to `scale: 1` with a medium spring, popping into the ring's center; deselecting it animates back down. Because only `transform` (scale) animates and the dot is the only thing that changes, the motion is cheap and crisp. The group is marked up as a real `role="radiogroup"` with `aria-checked` radios and arrow-key navigation, so the spring is pure polish on a sound control.
+
+## Build it
+
+```tsx
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+
+export function RadioGroup({ options = ["Free", "Pro", "Team"] }) {
+  const [value, setValue] = useState(options[0]);
+  return (
+    <div role="radiogroup" className="flex flex-col gap-2">
+      {options.map((opt) => (
+        <button
+          key={opt}
+          role="radio"
+          aria-checked={value === opt}
+          onClick={() => setValue(opt)}
+          className="flex items-center gap-2 text-sm"
+        >
+          <span className="grid h-5 w-5 place-items-center rounded-full border-2 border-slate-400">
+            <AnimatePresence>
+              {value === opt && (
+                <motion.span
+                  className="h-2.5 w-2.5 rounded-full bg-emerald-500"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 28 }}
+                />
+              )}
+            </AnimatePresence>
+          </span>
+          {opt}
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, replace the spring with a ~100ms tween so the dot appears without a bounce.
+- Use `role="radiogroup"` with `aria-checked` radios, visible labels, and arrow-key navigation so the group is fully keyboard-operable.
+- Animate `transform` (scale) only on the dot; avoid animating width/height or border, which would force layout on every selection.

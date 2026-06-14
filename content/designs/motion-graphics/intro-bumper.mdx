@@ -1,0 +1,113 @@
+---
+slug: intro-bumper
+title: Intro Bumper
+pillar: motion-animation
+category: motion-graphics
+subcategory: intro-bumper
+tags: [remotion, bumper, intro, logo, branding]
+summary: A short branded intro bumper combining a logo and title with sequenced beats, all timed off the frame.
+difficulty: intermediate
+stack: [react, remotion]
+preview: intro-bumper
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion bumper that sequences a logo pop, a title slide, and a quick exit into a few seconds of branded open, using Sequence and frame-driven animation for a reusable channel intro.
+whereToUse:
+  - Reusable channel and series intros or outros
+  - Branded openers for ads and product videos
+  - Stingers between segments
+whenNotToUse:
+  - One-off clips that do not need a branded frame
+  - Spots where any intro delays the message too long
+related: [logo-reveal, animated-title-card, scene-transitions]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion intro bumper. Use <Sequence from> to time a logo spring-in, then a title
+      slide, then a fade-out. Each beat animates from useCurrentFrame()+spring/interpolate.
+      Wrap in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <IntroBumper> at fps 30, durationInFrames 90. Compose beats with
+      <Sequence from={n} durationInFrames={m}> (frame restarts at 0 inside each). Beat 1:
+      logo pops via spring({frame, fps, config:{damping:12}}) on scale. Beat 2 (<Sequence
+      from={20}>): title slides up, translateY = interpolate(spring(...),[0,1],[30,0]). Final
+      fade: an outer interpolate(frame,[75,90],[1,0],{extrapolateLeft:'clamp',extrapolateRight:'clamp'})
+      on the whole bumper's opacity. Keep everything a pure function of frame (no Date/random)
+      so it is deterministic. <AbsoluteFill>; export with `npx remotion render IntroBumper out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion intro bumper. At fps 30 over durationInFrames 90, sequence beats with
+      <Sequence from={n}> (frame restarts at 0 per sequence): a logo spring-pop, then a title
+      slide-up via spring + interpolate, then an outer opacity fade on the last frames. Note you
+      could instead overlap beats with <TransitionSeries>. Stress that all timing is a pure
+      function of frame — reproducible, no Date/random — use <AbsoluteFill>, and explain
+      rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion IntroBumper (TypeScript). Props: logo, title, accent, music. fps 30,
+      durationInFrames 90. Sequence a logo spring-pop, a title slide via spring + interpolate,
+      and a final fade with a clamped interpolate; optionally add an <Audio> sting. Keep
+      deterministic — only frame, no Date/random — for reproducible exports. <AbsoluteFill>;
+      render with `npx remotion render`. Provide the brand/title as accessible text/caption.
+  - tool: v0
+    variant: detailed
+    body: |
+      A 3-second channel bumper: a logo pops in with a spring on a dark stage, a tagline slides
+      up beneath it, an accent line sweeps across, then the whole thing fades out. Subtle music
+      sting. Remotion, fps 30, durationInFrames 90, sequenced with <Sequence> + useCurrentFrame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A short branded open where a logo pops in, a title slides up, then it all fades out —
+      every beat timed off the current frame so the bumper renders the same every time.
+---
+
+## How it works
+
+An intro bumper chains a few quick beats into a branded open. You time them with `<Sequence from={n}>`, which delays a child until frame `n` and restarts `useCurrentFrame()` at 0 inside it — so each beat animates against its own local clock. A logo pops in with a `spring` on scale, a title slides up a beat later from its own sequence, and an outer `interpolate(frame, [75, 90], [1, 0])` fades the whole bumper out at the end.
+
+Every beat reads only from `frame`, so the bumper is deterministic and reusable — drop it at the head of any composition and it plays identically each render. For overlapping beats you would reach for `<TransitionSeries>` instead.
+
+```tsx
+import { AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+export const IntroBumper: React.FC<{ title: string }> = ({ title }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const fade = interpolate(frame, [75, 90], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ background: "#06060c", alignItems: "center", justifyContent: "center", opacity: fade }}>
+      <Sequence>
+        <Logo />
+      </Sequence>
+      <Sequence from={20}>
+        <Title title={title} />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
+
+const Logo: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame, fps, config: { damping: 12 } });
+  return <div style={{ position: "absolute", top: "38%", fontSize: 80, transform: `scale(${s})` }}>◆</div>;
+};
+
+const Title: React.FC<{ title: string }> = ({ title }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame, fps, config: { damping: 16 } });
+  return <h1 style={{ position: "absolute", top: "56%", color: "#fff", transform: `translateY(${interpolate(s, [0, 1], [30, 0])}px)`, opacity: s }}>{title}</h1>;
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** each beat animates off its local `useCurrentFrame()` (restarted by `<Sequence from>`) with no `Date`/random, so the bumper renders identically every pass.
+- **Performance:** keep the bumper short and clamp the closing fade `interpolate` so opacity pins at 0 instead of going negative on trailing frames.
+- **Accessibility:** present the brand and title as real text/captions rather than image-only, and keep the open brief so it does not become a motion-heavy barrier before the content.

@@ -1,0 +1,101 @@
+---
+slug: logo-reveal
+title: Logo Reveal
+pillar: motion-animation
+category: motion-graphics
+subcategory: logo-reveal
+tags: [remotion, logo, reveal, svg, stroke]
+summary: A logo that draws and assembles itself over frames, an SVG path stroking on then filling, timed by the playhead.
+difficulty: intermediate
+stack: [react, remotion]
+preview: logo-reveal
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion reveal where an SVG logo strokes itself on via an animated dash offset, then fills and settles, with every stage mapped from useCurrentFrame for a deterministic brand moment.
+whereToUse:
+  - Brand stings at the start or end of a video
+  - Loading or splash sequences rendered to video
+  - Sponsor and partner callouts
+whenNotToUse:
+  - Live web splash screens better done in CSS or SVG SMIL
+  - Logos with no clean vector path to stroke
+related: [intro-bumper, animated-title-card, text-mask-reveal]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion logo reveal. Give an SVG path a strokeDasharray = length and animate
+      strokeDashoffset from length to 0 with interpolate(frame,[0,40],...). Then fade the fill
+      in. Center in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <LogoReveal> at fps 30, durationInFrames 90. Measure the SVG path
+      length (LEN). Draw on: strokeDasharray=LEN, strokeDashoffset=
+      interpolate(frame,[0,40],[LEN,0],{extrapolateLeft:'clamp',extrapolateRight:'clamp'}).
+      Fill fade: fillOpacity = interpolate(frame,[40,60],[0,1],{...clamp}). Settle pop:
+      const pop = spring({frame: frame-40, fps}); scale = interpolate(pop,[0,1],[0.96,1]).
+      Keep everything a pure function of frame (no Date/random) so the draw is deterministic.
+      Center in <AbsoluteFill>; export with `npx remotion render LogoReveal out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion SVG logo reveal. At fps 30 over durationInFrames 90, animate
+      strokeDashoffset from the path length to 0 with interpolate(frame,[0,40],...) clamped
+      both ends so the outline draws on, then fade fillOpacity from 0 to 1 over frames 40-60,
+      and add a settle pop via spring(frame-40, fps). Stress that frame is the sole input so
+      the stroke draws identically each render, use <AbsoluteFill> for centering, and explain
+      exporting to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion LogoReveal (TypeScript). Read the path length via a ref or a known
+      constant. fps 30, durationInFrames 90. Draw strokeDashoffset LEN to 0 (clamped
+      interpolate), then fillOpacity 0 to 1, then a spring(frame-40, fps) settle scale. Keep
+      deterministic — only frame, no Date/random — for reproducible exports. Center in
+      <AbsoluteFill>; render with `npx remotion render`. Add an aria-label / accessible name
+      for the brand in the surrounding page when embedded.
+  - tool: v0
+    variant: detailed
+    body: |
+      A premium logo sting: a monoline mark draws itself stroke-by-stroke, then the fill
+      fades in and the whole logo gives a tiny spring settle. Dark background, subtle glow.
+      Remotion, fps 30, durationInFrames 90, animated from useCurrentFrame + interpolate + spring.
+  - tool: generic
+    variant: minimal
+    body: |
+      An SVG logo that draws its outline on as a stroke, then fills in and settles — the dash
+      offset and fill opacity computed from the current frame so the reveal is reproducible.
+---
+
+## How it works
+
+A draw-on logo reveal uses the SVG dash trick: set `strokeDasharray` to the path's total length so the whole outline is one dash, then animate `strokeDashoffset` from that length down to 0 with `interpolate(frame, [0, 40], [LEN, 0])`. As the offset shrinks, the stroke appears to draw itself. Once the outline is complete, you fade `fillOpacity` in over the next frames and add a small `spring`-driven settle so the mark "lands."
+
+Every stage is keyed off `frame`, so the three phases — draw, fill, settle — chain deterministically and render the same every time. Clamp the `interpolate` ranges so phases hold cleanly at their boundaries.
+
+```tsx
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+const LEN = 520; // path length
+
+export const LogoReveal: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const offset = interpolate(frame, [0, 40], [LEN, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const fill = interpolate(frame, [40, 60], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const pop = spring({ frame: frame - 40, fps, config: { damping: 14 } });
+  return (
+    <AbsoluteFill style={{ background: "#0a0a0f", alignItems: "center", justifyContent: "center" }}>
+      <svg width="320" height="320" viewBox="0 0 200 200" style={{ transform: `scale(${interpolate(pop, [0, 1], [0.96, 1])})` }}>
+        <path d="M40 150 L100 40 L160 150 Z" fill="#6ee7ff" fillOpacity={fill} stroke="#6ee7ff" strokeWidth={6} strokeDasharray={LEN} strokeDashoffset={offset} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** chain the draw, fill, and settle phases off `frame` ranges only — no timers or `Date` — so the outline strokes on identically each render.
+- **Performance:** clamp every `interpolate` so `strokeDashoffset` never overshoots past 0 or back past LEN, which would re-hide or flicker parts of the stroke on out-of-range frames.
+- **Accessibility:** a logo reveal carries brand meaning, so give the embedding page an `aria-label` for the mark and provide a static logo fallback for reduced-motion contexts.

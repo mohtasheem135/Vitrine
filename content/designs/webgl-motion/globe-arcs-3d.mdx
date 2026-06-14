@@ -1,0 +1,140 @@
+---
+slug: globe-arcs-3d
+title: Globe Arcs
+pillar: motion-animation
+category: webgl-motion
+subcategory: globe-arcs-3d
+tags: [three, r3f, globe, arcs, great-circle, network]
+summary: A rotating globe with animated great-circle arcs hopping between points, a connections map in 3D.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: globe-arcs-3d
+images: { cover: "", gallery: [] }
+whatItIs: A sphere globe with arc lines drawn along quadratic bezier curves lifted off the surface between pairs of lat/long points, each arc animated by drawing a growing fraction of its length so connections sweep across the spinning globe.
+whereToUse:
+  - Network, logistics, and global-reach brand moments
+  - Dashboards visualising connections between locations
+  - Hero scenes for travel, telecom, and infrastructure products
+whenNotToUse:
+  - When precise cartography matters more than the effect
+  - Low-end devices where many curve tessellations drop frames
+related: [orbiting-rings, dna-helix, particle-swarm]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Globe Arcs: a sphere plus arc lines between lat/long points
+      (QuadraticBezierCurve3 lifted off the surface). Animate each arc's drawn fraction and rotate
+      the globe in useFrame.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a GlobeArcs with @react-three/fiber. Render a base sphereGeometry with a
+      meshStandardMaterial (dark, slightly emissive). Convert lat/long pairs to vectors on the sphere
+      (standard spherical-to-cartesian), build each arc as a THREE.QuadraticBezierCurve3 whose
+      midpoint is the average direction pushed outward (radius * 1.3) so the arc lifts off the
+      surface, and getPoints(64) into a line geometry. Animate by setting each line's
+      geometry.setDrawRange(0, count) growing over time so arcs draw on, then reset. Put everything in
+      a <group> and rotate it in useFrame with delta. Light with ambient + directional. Under
+      prefers-reduced-motion render fully drawn arcs with no rotation and frameloop="demand". Dispose
+      geometry/material on unmount, scale arc count and segments to devicePixelRatio, and mark the
+      decorative canvas aria-hidden. See QuadraticBezierCurve3:
+      https://threejs.org/docs/index.html#api/en/extras/curves/QuadraticBezierCurve3
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a rotating globe with animated great-circle arcs in react-three-fiber. Place a
+      sphere, convert lat/long to surface points, and draw arcs as quadratic bezier curves lifted off
+      the surface, animating each by growing its draw range over time. Explain the spherical-to-
+      cartesian conversion, why lifting the midpoint outward makes the arc hop above the surface, and
+      why setDrawRange animates the draw-on cheaply. Include lights and the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production GlobeArcs in react-three-fiber + TypeScript. Props: points (lat/long pairs), radius,
+      speed. Precompute arc geometries from bezier curves once; animate draw range in useFrame and
+      rotate the globe group with delta, no per-frame allocations. Light with ambient + directional.
+      Respect prefers-reduced-motion (fully drawn arcs, no rotation, frameloop="demand"). Scale arc
+      count and curve segments to devicePixelRatio, dispose GPU resources on unmount, and mark the
+      canvas wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A network hero: a dark rotating globe with glowing arcs hopping between cities across its
+      surface, draw-on animation, cyan arcs on a deep-blue sphere. react-three-fiber with bezier arc
+      lines. Include a reduced-motion fallback that shows all arcs drawn and the globe still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A slowly rotating globe with glowing arcs that hop between points on its surface, drawing
+      themselves on like a connections map.
+---
+
+## How it works
+
+A globe-arcs scene combines a sphere with curves that hop between surface points. You convert each lat/long pair to a 3D vector with the standard spherical-to-cartesian formula, then build an arc as a `QuadraticBezierCurve3` whose control point is the midpoint of the two endpoints pushed **outward** past the radius — that lift is what makes the arc bow above the surface instead of cutting through it. Sampling the curve with `getPoints` feeds a line geometry, and animating each line's `setDrawRange` grows the arc on over time, like it is being drawn. Everything sits in a `group` that you rotate in `useFrame` with `delta`, so the connections sweep around as the globe turns.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+function ll(lat: number, lon: number, r = 2) {
+  const p = (90 - lat) * (Math.PI / 180), t = (lon + 180) * (Math.PI / 180);
+  return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t));
+}
+
+function Globe() {
+  const group = useRef<THREE.Group>(null);
+  const lines = useRef<THREE.Line[]>([]);
+  const arcs = useMemo(() => {
+    const pairs: [number, number, number, number][] = [[40, -74, 51, 0], [35, 139, -33, 151], [51, 0, 1, 103]];
+    return pairs.map(([a, b, c, d]) => {
+      const s = ll(a, b), e = ll(c, d);
+      const mid = s.clone().add(e).multiplyScalar(0.5).setLength(2.6);
+      return new THREE.QuadraticBezierCurve3(s, mid, e).getPoints(64);
+    });
+  }, []);
+
+  useFrame(({ clock }) => {
+    group.current!.rotation.y = clock.elapsedTime * 0.2;
+    const n = Math.floor(((clock.elapsedTime * 30) % 70));
+    lines.current.forEach((l) => l.geometry.setDrawRange(0, n));
+  });
+
+  return (
+    <group ref={group}>
+      <mesh>
+        <sphereGeometry args={[2, 48, 48]} />
+        <meshStandardMaterial color="#1e293b" emissive="#0f172a" />
+      </mesh>
+      {arcs.map((pts, i) => (
+        <line key={i} ref={(l) => (lines.current[i] = l!)}>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[new Float32Array(pts.flatMap((p) => [p.x, p.y, p.z])), 3]} />
+          </bufferGeometry>
+          <lineBasicMaterial color="#22d3ee" />
+        </line>
+      ))}
+    </group>
+  );
+}
+
+export default function GlobeArcs() {
+  return (
+    <Canvas camera={{ position: [0, 0, 6], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[5, 3, 5]} />
+      <Globe />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` render fully drawn arcs with no rotation and set `frameloop="demand"`.
+- **Performance:** build arc geometries once and animate only the draw range; scale arc count and curve segments to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; push the bezier control point outward past the radius or the arc sinks through the globe.

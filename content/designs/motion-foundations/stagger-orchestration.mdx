@@ -1,0 +1,99 @@
+---
+slug: stagger-orchestration
+title: Stagger & Orchestration
+pillar: motion-animation
+category: motion-foundations
+subcategory: stagger-orchestration
+tags: [stagger, orchestration, children, delay, foundations]
+summary: Staggering children so a group animates in sequence using a parent that offsets each child's start by a fixed delay.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: stagger-orchestration
+images: { cover: "", gallery: [] }
+whatItIs: A pattern where a parent container drives its children with staggerChildren and delayChildren, so a list, grid, or group reveals one item after another instead of all at once, giving the entrance rhythm and readability.
+whereToUse:
+  - Lists, menus, and grids that should reveal item by item
+  - Hero sections where a few elements arrive in a designed order
+  - Toolbars and card decks where sequence guides the eye
+whenNotToUse:
+  - Very long lists, where cumulative delay makes the last item feel slow
+  - Critical content that must be readable on first paint
+related: [choreography-sequencing, easing-curves, stagger-children]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Stagger these children in: put staggerChildren on a parent motion
+      container so each item starts ~0.06s after the previous one.
+  - tool: claude
+    variant: detailed
+    body: |
+      Convert this list into a staggered reveal with Framer Motion. Wrap the
+      items in a parent motion.ul with variants hidden/show; the show transition
+      sets staggerChildren: 0.06 and delayChildren: 0.1. Each child animates from
+      opacity 0, y: 12 to opacity 1, y: 0 with an ease-out tween (~0.35s,
+      cubic-bezier(0, 0, 0.2, 1)). Keep children transform/opacity only for
+      compositor-only motion. Under prefers-reduced-motion (useReducedMotion),
+      set stagger and y to 0 so items just fade together.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a staggered group reveal where a parent container offsets each
+      child. Use Framer Motion staggerChildren (~0.06s) and delayChildren
+      (~0.1s) on the parent's show variant so you never hand-compute per-item
+      delays. Children animate y: 12 to 0 and opacity 0 to 1 with an ease-out
+      tween. Explain why driving stagger from the parent scales as items are
+      added. Animate transform/opacity only and respect prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      Production StaggerGroup in React + TypeScript + Framer Motion. Props:
+      stagger (default 0.06), delayChildren (default 0.1), distance (default
+      12). Parent variants drive the timing; children animate transform/opacity
+      with ease-out cubic-bezier(0, 0, 0.2, 1) over ~0.35s. Use whileInView with
+      viewport once: true so it fires on scroll. Under useReducedMotion set
+      stagger and distance to 0. Keep everything compositor-only and memoize
+      child variants.
+  - tool: v0
+    variant: detailed
+    body: |
+      A card grid that reveals card by card. Framer Motion parent with
+      staggerChildren ~0.06 and delayChildren ~0.1; each card animates y: 16 to
+      0, opacity 0 to 1 with ease-out over ~0.35s. Tailwind layout. Include a
+      motion-reduce fallback that fades all cards in together with no stagger.
+  - tool: generic
+    variant: minimal
+    body: |
+      Reveal these items one after another by giving the parent a small delay
+      between each child instead of animating them all at the same time.
+---
+
+## How it works
+
+Orchestration is the idea that a parent owns the *timing* of its children. Instead of giving each item its own hand-tuned delay, you let one container offset them automatically. In Framer Motion this is `staggerChildren`: a value on the parent's transition that says "start each child this many seconds after the one before it." A companion, `delayChildren`, holds the whole group back before the first child begins, which is useful when a container itself needs to settle first.
+
+The win is that the timing lives in one place. When you add a tenth card to a list, you do not recalculate nine delays — the parent simply staggers the new child too. This keeps the animation declarative: children only describe their `hidden` and `show` states, and the parent decides the rhythm. It also means you can retune the feel of an entire section by changing a single `staggerChildren` value.
+
+Stagger reads well because the human eye follows sequence. A group that pops in all at once gives you nothing to track; the same group revealed at ~60ms intervals creates a clear left-to-right or top-to-bottom flow that guides attention. The trade-off is cumulative time: with twenty items at 60ms each, the last item lands more than a second in, so for long lists you either shorten the stagger, cap how many items animate, or only stagger what is visible.
+
+```tsx
+const parent = {
+  show: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } },
+};
+const item = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { ease: [0, 0, 0.2, 1], duration: 0.35 } },
+};
+
+<motion.ul variants={parent} initial="hidden" animate="show">
+  {items.map((it) => (
+    <motion.li key={it.id} variants={item}>{it.label}</motion.li>
+  ))}
+</motion.ul>
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** with `useReducedMotion`, set `staggerChildren` and the child `y` to `0` so the group fades in together with no travel.
+- **Accessibility:** stagger is decorative ordering — keep DOM order meaningful and do not delay content a user is waiting to read or act on.
+- **Performance:** animate children on `transform`/`opacity` only and watch cumulative delay; long staggered lists make the final item feel sluggish even though each item is fast.

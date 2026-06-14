@@ -1,0 +1,116 @@
+---
+slug: tab-underline-slide
+title: Tab Underline Slide
+pillar: motion-animation
+category: transitions
+subcategory: tab-underline-slide
+tags: [tabs, underline, indicator, layoutid, slide]
+summary: An underline indicator slides horizontally to sit under the active tab using a shared Framer layoutId.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: tab-underline-slide
+images: { cover: "", gallery: [] }
+whatItIs: A tab strip where a single underline element animates its position and width from the old tab to the newly selected one, because the indicator is shared across tabs via a Framer Motion layoutId.
+whereToUse:
+  - Top-level tab navigation and segmented controls
+  - Settings or profile sections split across a few panes
+  - Filter bars where one option is active at a time
+whenNotToUse:
+  - When tabs wrap to multiple rows and the slide would jump vertically
+  - Single-tab or two-state toggles where a simple swap reads clearer
+related: [crossfade-swap, fade-through, shared-element]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a tab strip in React + Framer Motion where a single underline slides under
+      the active tab. Render the underline only inside the active tab and give it
+      layoutId="tab-underline" so Framer animates it between tabs.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Tabs component (React + Tailwind + Framer Motion). Render the tabs with
+      role="tablist", each button role="tab" with aria-selected and aria-controls, and
+      the panel role="tabpanel". Inside the active tab render a motion.span with
+      layoutId="tab-underline" so the underline slides between tabs. Drive selection with
+      arrow-key handling and roving tabindex, and move focus to match aria-selected. Wrap
+      the motion in a prefers-reduced-motion check (snap the underline instead of sliding)
+      and ensure switching tabs cleans up no timers. Keep the indicator transition spring
+      but quick.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an accessible tab bar with a sliding underline. Use Framer Motion layoutId on
+      a single underline that lives in the active tab so it animates position and width
+      between tabs. Wire role="tablist"/role="tab"/aria-selected plus arrow-key navigation
+      and focus management. Respect prefers-reduced-motion by disabling the layout
+      animation. Explain why layoutId is preferable to manually measuring tab offsets.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Tabs in React + TypeScript + Tailwind + Framer Motion. Props: tabs, value,
+      onChange. Underline is a motion.span with shared layoutId; transition is a tuned
+      spring. Implement full ARIA (tablist/tab/tabpanel, aria-selected, aria-controls),
+      roving tabindex, arrow/Home/End keys, and focus moving to the selected tab. Gate the
+      layout animation behind prefers-reduced-motion and ensure no event listeners leak on
+      unmount. Underline color should meet contrast against the rail.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean tab navigation with a single underline that slides under the active
+      tab. Four tabs, active text emphasized, an accent-colored underline that animates
+      between them via Framer layoutId. Tailwind styling, with a reduced-motion variant
+      that snaps the underline.
+  - tool: generic
+    variant: minimal
+    body: |
+      A row of tabs where one underline bar slides sideways and resizes to sit beneath
+      whichever tab you click, instead of fading in and out per tab.
+---
+
+## How it works
+
+The trick is one underline shared across every tab. Each tab button conditionally renders a `motion.span` only when it is the active tab, and every one of those spans carries the same `layoutId="tab-underline"`. Because Framer Motion treats elements with a matching `layoutId` as the same element across renders, when the active tab changes the underline appears to travel — Framer measures the old and new positions and animates the transform (and width) between them.
+
+This means you never measure tab offsets by hand or track pixel positions in state. You just move which tab owns the indicator, and the layout animation does the geometry. A spring transition gives it a natural settle without overshooting into the neighboring tabs.
+
+```tsx
+"use client";
+import { motion } from "framer-motion";
+import { useState } from "react";
+
+const TABS = ["Overview", "Activity", "Settings"];
+
+export function TabUnderlineSlide() {
+  const [active, setActive] = useState(0);
+  return (
+    <div role="tablist" aria-label="Sections" className="flex gap-1 border-b border-white/10">
+      {TABS.map((label, i) => (
+        <button
+          key={label}
+          role="tab"
+          aria-selected={active === i}
+          tabIndex={active === i ? 0 : -1}
+          onClick={() => setActive(i)}
+          className="relative px-4 py-2 text-sm text-white/70 aria-selected:text-white"
+        >
+          {label}
+          {active === i && (
+            <motion.span
+              layoutId="tab-underline"
+              className="absolute inset-x-0 -bottom-px h-0.5 bg-indigo-400"
+              transition={{ type: "spring", stiffness: 500, damping: 35 }}
+            />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` pass `transition={{ duration: 0 }}` (or skip the layout animation) so the underline snaps to the active tab rather than gliding.
+- **Accessibility:** the slide is decoration — drive real state with `role="tab"`/`aria-selected` and move focus to the selected tab; never rely on the underline position to convey selection.
+- **Performance:** layout animations animate `transform`, which is cheap, but keep the underline a thin standalone element so Framer is not measuring large subtrees each switch.

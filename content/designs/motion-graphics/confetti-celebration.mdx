@@ -1,0 +1,104 @@
+---
+slug: confetti-celebration
+title: Confetti Celebration
+pillar: motion-animation
+category: motion-graphics
+subcategory: confetti-celebration
+tags: [remotion, confetti, celebration, particles, burst]
+summary: A celebratory confetti burst clip where each seeded particle falls and spins as a deterministic function of frame.
+difficulty: advanced
+stack: [react, remotion]
+preview: confetti-celebration
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion confetti burst where a fixed set of seeded particles launch, fall, and rotate by interpolating their position from frame, using a seeded random helper so the celebration is reproducible.
+whereToUse:
+  - Success, win, and milestone moments in videos
+  - Sign-up complete and launch celebration clips
+  - Reward and achievement stings
+whenNotToUse:
+  - Calm or serious content where confetti feels off-brand
+  - Live UI confetti better handled by a runtime library
+related: [stat-counter-reel, intro-bumper, animated-title-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion confetti burst. Generate N particles with random() (seeded), each with a
+      start x, hue, and delay. Per frame interpolate y downward and rotate by frame. Layout in
+      <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <Confetti> at fps 30. Use Remotion's random(seed) helper (NOT
+      Math.random) to make a fixed array of N particles, each with x0, hue, delay, drift. Per
+      frame per particle: y = interpolate(frame - delay,[0,90],[-40, 1080],
+      {extrapolateLeft:'clamp'}); x = x0 + Math.sin((frame+seed)/12)*drift; rotation = (frame*6
+      + seed) deg; opacity fades near the end via interpolate. Because random is seeded, the
+      burst is fully deterministic — a pure function of frame, no Date/Math.random.
+      <AbsoluteFill>; export with `npx remotion render Confetti out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion confetti burst. At fps 30, seed every particle with Remotion's
+      random(seed) (never Math.random, which breaks determinism). For each, interpolate its
+      fall from frame (clamped) for y, add a sine drift on x, rotate by frame, and fade out near
+      the end. Stress that the seeded helper keeps the whole burst a pure function of frame —
+      reproducible across renders — use <AbsoluteFill>, and explain rendering to mp4 with the
+      Remotion CLI. Mention @remotion/shapes for varied confetti pieces.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion Confetti (TypeScript). Props: count, colors, gravity, seedBase. fps 30.
+      Build particles with random(seedBase + i); per frame interpolate fall (clamped), sine
+      drift, frame-based rotation, end fade. Keep deterministic — seeded random + frame only, no
+      Date/Math.random — for reproducible exports. <AbsoluteFill>; render with `npx remotion
+      render`. Keep the burst brief and provide a reduced-motion-friendly static fallback note.
+  - tool: v0
+    variant: detailed
+    body: |
+      A joyful confetti burst over a "You did it!" headline: colorful rectangles and circles
+      launch upward then rain down, spinning and drifting, fading as they fall offscreen.
+      Remotion, fps 30, particles from a seeded random + useCurrentFrame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A burst of colorful confetti that launches, falls, spins, and fades — each piece seeded so
+      its path is computed from the current frame and the celebration renders the same every time.
+---
+
+## How it works
+
+Confetti looks random but in Remotion it must be reproducible, so you seed it. Remotion's `random(seed)` helper returns a stable pseudo-random value for a given seed, so you build a fixed array of particles — each with a starting x, hue, delay, and drift — using `random(i)` rather than `Math.random()`. Then, per frame, each particle's `y` is an `interpolate(frame - delay, …)` falling down, its `x` adds a sine drift, and its rotation is just `frame * 6 + seed` degrees. Opacity fades near the end.
+
+Because the seeds are fixed and everything else reads from `frame`, the entire burst is a pure function of frame — it renders identically every pass, which is exactly what a deterministic video render requires.
+
+```tsx
+import { AbsoluteFill, interpolate, random, useCurrentFrame } from "remotion";
+
+const N = 60;
+
+export const Confetti: React.FC = () => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#0b0b14", overflow: "hidden" }}>
+      {new Array(N).fill(0).map((_, i) => {
+        const x0 = random(`x-${i}`) * 100;
+        const hue = Math.floor(random(`h-${i}`) * 360);
+        const delay = random(`d-${i}`) * 10;
+        const y = interpolate(frame - delay, [0, 90], [-5, 110], { extrapolateLeft: "clamp" });
+        const drift = Math.sin((frame + i) / 12) * 4;
+        const opacity = interpolate(frame, [70, 90], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        return (
+          <div key={i} style={{ position: "absolute", left: `${x0 + drift}%`, top: `${y}%`, width: 10, height: 16, background: `hsl(${hue} 90% 60%)`, transform: `rotate(${frame * 6 + i}deg)`, opacity }} />
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** use Remotion's `random(seed)` for every particle, never `Math.random()` or `Date` — only a seeded helper keeps the burst a pure function of frame and reproducible across renders.
+- **Performance:** cap particle count and clamp the fall/fade `interpolate`s; dozens of absolutely-positioned divs are fine, but hundreds recomputed every frame will slow the render.
+- **Accessibility:** confetti is intense motion, so keep the burst short, avoid full-screen flashing, and provide a calmer static "success" frame for reduced-motion contexts.

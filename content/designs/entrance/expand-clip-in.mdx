@@ -1,0 +1,116 @@
+---
+slug: expand-clip-in
+title: Expand In (Clip)
+pillar: motion-animation
+category: entrance
+subcategory: expand-clip-in
+tags: [clip-path, circle, iris, reveal, framer-motion]
+summary: Content irises open as a clip-path circle grows from the center, revealing the element from a point outward without moving it.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: expand-clip-in
+images: { cover: "", gallery: [] }
+whatItIs: A reveal where a clip-path circle animates its radius from zero to a value that covers the box, so the content opens like a camera iris from the center out.
+whereToUse:
+  - Hero images or media that should bloom open from a focal point
+  - Modal or spotlight reveals expanding from a trigger location
+  - Feature cards that should appear without any positional slide
+whenNotToUse:
+  - For text-heavy blocks, where a partially clipped reveal looks broken mid-open
+  - On very large surfaces where the growing circle feels slow and laborious
+related: [curtain-reveal, zoom-blur-in, scale-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Framer Motion clip-path iris-in: initial { clipPath: "circle(0% at 50%
+      50%)" }, animate { clipPath: "circle(75% at 50% 50%)" }, duration 0.6
+      easeOut. React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an ExpandClipIn component with framer-motion and Tailwind. motion.div
+      with initial clipPath "circle(0% at 50% 50%)" and opacity 0, animate to
+      clipPath "circle(75% at 50% 50%)" and opacity 1 so the content irises open
+      from the center. Tween 0.6s ease [0.16,1,0.3,1], className transform-gpu
+      with willChange clip-path. Fire once with whileInView and viewport
+      { once: true, amount: 0.3 }. Call useReducedMotion and, when set, skip the
+      clip and fade opacity only. Note that clip-path is paint-bound not
+      transform, so keep the clipped node small-to-medium. Keep ARIA and alt on
+      the content so the reveal stays decorative, and reserve the box to avoid
+      layout shift.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + framer-motion ExpandClipIn. Animate a motion.div clipPath
+      from "circle(0% at 50% 50%)" to "circle(75% at 50% 50%)" with opacity 0 to
+      1 over 600ms easeOut, willChange clip-path, transform-gpu, so the content
+      opens like an iris from the center. Trigger once via whileInView once:true.
+      Honor prefers-reduced-motion with useReducedMotion and fade only.  Keep
+      ARIA label and alt text on the content, reserve the box to prevent shift,
+      and explain why clip-path repaints rather than composites so it should stay
+      modest in size.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ExpandClipIn for a React/Tailwind system. Typed props for the
+      origin point and final radius. framer-motion initial clipPath "circle(0% at
+      50% 50%)" + opacity 0, animate to "circle(75% at 50% 50%)" + opacity 1,
+      ease [0.16,1,0.3,1] 0.6s, willChange clip-path, transform-gpu. Fire once
+      with whileInView viewport once:true. Use useReducedMotion to fade only and
+      respect prefers-reduced-motion. Keep ARIA on the content and reserve the
+      box to prevent CLS; document that clip-path is paint-bound.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate an ExpandClipIn component. motion.div clipPath circle 0% to 75%
+      at center + opacity 0 to 1, 0.6s easeOut, willChange clip-path,
+      transform-gpu, whileInView once. Tailwind, reduced-motion safe via
+      useReducedMotion. Demo with a hero image blooming open from its center.
+  - tool: generic
+    variant: minimal
+    body: |
+      Reveal content by animating a clip-path circle from radius 0 to a size
+      that covers the box, growing from the center out, ~0.6s easeOut. Trigger
+      once; under reduced motion, fade only.
+---
+
+## How it works
+
+An expand-clip-in reveals content through a growing window rather than by moving it. A `clip-path: circle()` starts at radius `0%` centered on the box, hiding everything, then animates out to a radius large enough to cover the whole element — around `75%` reaches the corners on a square. The content stays perfectly still; only the visible region grows, like a camera iris opening. Pairing the clip with a quick opacity fade softens the hard edge of the circle at the start. Because the box never moves, there's no layout shift, and `whileInView` with `once: true` plays the iris a single time as it scrolls in.
+
+## Build it
+
+```tsx framer-motion
+import { motion, useReducedMotion } from "framer-motion";
+
+export function ExpandClipIn({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className="transform-gpu"
+      style={{ willChange: "clip-path" }}
+      initial={
+        reduce
+          ? { opacity: 0 }
+          : { opacity: 0, clipPath: "circle(0% at 50% 50%)" }
+      }
+      whileInView={
+        reduce
+          ? { opacity: 1 }
+          : { opacity: 1, clipPath: "circle(75% at 50% 50%)" }
+      }
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, skip the clip-path entirely and fade opacity only — an iris that grows over content can be disorienting and there's no transform fallback needed.
+- Keep `alt` and `aria-label` on the revealed content; the clip is a decorative mask, so assistive tech should read the element regardless of how it appeared.
+- `clip-path` is paint-bound, not a composited transform, so set `will-change: clip-path`, keep the clipped node modest in size, and reserve the box so the reveal never shifts layout.

@@ -1,0 +1,129 @@
+---
+slug: scroll-dolly-scene
+title: Scroll Dolly Scene
+pillar: motion-animation
+category: webgl-motion
+subcategory: scroll-dolly-scene
+tags: [three, r3f, scroll, camera, dolly, parallax]
+summary: The camera dollies and parallax-rotates as the page scrolls, a scroll-driven 3D walkthrough.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: scroll-dolly-scene
+images: { cover: "", gallery: [] }
+whatItIs: A scene whose camera position and rotation are interpolated from a normalised scroll progress value rather than time, so scrolling the page dollies the camera through the 3D scene and parallaxes its layers.
+whereToUse:
+  - Scrollytelling and product walkthrough pages
+  - Long landing pages revealing a 3D scene by section
+  - Editorial layouts pairing copy with camera moves
+whenNotToUse:
+  - Short pages with little scroll range to drive the move
+  - Users with motion sensitivity unless a reduced-motion path holds the camera
+related: [portal-tunnel, ribbon-trail, tilt-sway]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Scroll Dolly Scene: track scroll progress (0..1). In useFrame lerp the
+      camera position/rotation between keyframes by that progress so scrolling dollies the camera.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a ScrollDollyScene with @react-three/fiber. Maintain a scroll progress 0..1 from
+      window scrollY / scrollable height (or use drei's <ScrollControls> + useScroll which is built
+      for this). Define a few camera keyframes (position + lookAt target). In useFrame, read progress
+      and DAMP the camera toward the interpolated keyframe with THREE.MathUtils.damp (or lerp) — drive
+      from scroll progress, NOT clock time — then camera.lookAt(target). Add a few meshes at different
+      depths so the dolly produces parallax. Light with ambient + directional. Under
+      prefers-reduced-motion ignore scroll and hold a fixed framing, and frameloop can stay demand and
+      tick on scroll. Dispose geometry/material on unmount, scale scene detail to devicePixelRatio, and
+      mark the decorative canvas aria-hidden. See drei ScrollControls:
+      https://github.com/pmndrs/drei#scrollcontrols
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a scroll-driven camera dolly in react-three-fiber. Map page scroll progress (0..1) to
+      camera position and lookAt across a few keyframes, damping toward the target in useFrame, and
+      place meshes at varied depths for parallax. Explain why driving the camera from scroll progress
+      (not clock time) is the core idea, why damping avoids jitter from raw scroll values, and how
+      drei ScrollControls/useScroll simplifies it. Include lights and the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ScrollDollyScene in react-three-fiber + TypeScript. Use drei ScrollControls/useScroll
+      for normalised progress; interpolate camera position and lookAt across keyframes and damp toward
+      them in useFrame (driven by scroll, not time), no per-frame allocations. Parallax meshes at
+      depth. Respect prefers-reduced-motion (hold a fixed framing). Scale scene detail to
+      devicePixelRatio, dispose GPU resources on unmount, and mark the canvas wrapper aria-hidden since
+      it is decorative; keep the page's real content scrollable in the DOM.
+  - tool: v0
+    variant: detailed
+    body: |
+      A scrollytelling hero: a 3D scene where the camera glides forward and pans as you scroll the
+      page, foreground and background shapes parallaxing at different rates, soft gradient lighting.
+      react-three-fiber driven by scroll progress (drei ScrollControls). Include a reduced-motion
+      fallback that holds a single fixed framing.
+  - tool: generic
+    variant: minimal
+    body: |
+      A 3D scene where scrolling the page glides the camera forward and pans it, with layers
+      parallaxing at different depths.
+---
+
+## How it works
+
+A scroll dolly drives the camera from **scroll position** instead of time. You compute a normalised progress between `0` and `1` from `scrollY` over the scrollable height (or let drei's `ScrollControls` and `useScroll` hand it to you), then define a few camera keyframes — each a position plus a `lookAt` target. In `useFrame` you read the progress, interpolate between the surrounding keyframes, and damp the camera toward that result with `MathUtils.damp` so raw scroll jitter does not show, then call `camera.lookAt(target)`. Meshes placed at different depths parallax naturally as the camera moves. The whole effect is a function of scroll, so it scrubs forward and backward exactly with the page.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef, useEffect } from "react";
+import * as THREE from "three";
+
+const KEYS = [
+  { pos: new THREE.Vector3(0, 0, 8), look: new THREE.Vector3(0, 0, 0) },
+  { pos: new THREE.Vector3(3, 1, 3), look: new THREE.Vector3(0, 0, -2) },
+];
+
+function Rig() {
+  const progress = useRef(0);
+  const target = useRef(new THREE.Vector3());
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.body.scrollHeight - window.innerHeight;
+      progress.current = max > 0 ? window.scrollY / max : 0;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useFrame(({ camera }, delta) => {
+    const p = progress.current;
+    const pos = KEYS[0].pos.clone().lerp(KEYS[1].pos, p);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, pos.x, 4, delta);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, pos.y, 4, delta);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, pos.z, 4, delta);
+    target.current.lerpVectors(KEYS[0].look, KEYS[1].look, p);
+    camera.lookAt(target.current);
+  });
+  return null;
+}
+
+export default function ScrollDollyScene() {
+  return (
+    <Canvas camera={{ position: [0, 0, 8], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[4, 5, 5]} />
+      <mesh position={[0, 0, 0]}><icosahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#38bdf8" flatShading /></mesh>
+      <mesh position={[-3, 1, -4]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color="#f472b6" /></mesh>
+      <Rig />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` ignore scroll and hold a single fixed framing so the camera never dollies.
+- **Performance:** drive the camera from scroll progress and damp toward keyframes with no per-frame allocations; scale scene detail to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden` and keep the page's real content in scrollable DOM; drive the camera from scroll progress, never from `clock` time, or it drifts independent of the page.

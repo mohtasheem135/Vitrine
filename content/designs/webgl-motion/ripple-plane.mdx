@@ -1,0 +1,119 @@
+---
+slug: ripple-plane
+title: Ripple Plane
+pillar: motion-animation
+category: webgl-motion
+subcategory: ripple-plane
+tags: [three, r3f, plane, ripple, vertices, waves]
+summary: A plane whose vertices ripple outward in concentric waves from a drop point, like water disturbed by a stone.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: ripple-plane
+images: { cover: "", gallery: [] }
+whatItIs: A subdivided plane whose vertex heights follow a damped sine of the distance from a centre minus time, so rings of displacement travel outward from a drop point like ripples spreading on water.
+whereToUse:
+  - Water, audio, and signal visualisers
+  - Hero backdrops with calm concentric motion
+  - Interactive surfaces that ripple on pointer or click
+whenNotToUse:
+  - Behind dense text where moving vertices hurt readability
+  - Low-end devices where a high-density plane drops frames
+related: [wave-grid, instanced-cube-wave, shader-waves-plane]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Ripple Plane: a subdivided planeGeometry. In useFrame set each
+      vertex's z to Math.sin(distanceFromCenter * k - time) damped by distance, then set
+      position.needsUpdate and computeVertexNormals.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a RipplePlane with @react-three/fiber. Build a planeGeometry(10, 10, 96, 96) once
+      (useMemo), rotated -Math.PI/2 to lie flat, and keep its position BufferAttribute. In useFrame
+      read clock.elapsedTime; for each vertex compute d = Math.hypot(x, y) (distance from the drop
+      centre) and set z = Math.sin(d * 2.5 - t * 3) * Math.exp(-d * 0.4) * amplitude — the exp term
+      damps the ripple with distance. Set position.needsUpdate = true and computeVertexNormals() for
+      correct lighting. Light with ambient + directional. Mutate the existing typed array — never
+      rebuild geometry. Under prefers-reduced-motion render a single static frame and frameloop=
+      "demand". Dispose geometry/material on unmount, scale segment count to devicePixelRatio, and
+      mark the decorative canvas aria-hidden. See BufferGeometry:
+      https://threejs.org/docs/index.html#api/en/core/BufferGeometry
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a rippling water plane in react-three-fiber. Subdivide a plane and, each frame, set
+      each vertex's height to a damped sine of its distance from the centre minus clock time, so
+      concentric rings travel outward. Explain why you mutate the existing position BufferAttribute
+      and flag needsUpdate rather than recreating geometry, why an exponential damping term makes the
+      ripple fade with distance, and when to recompute normals. Include lights and the full
+      component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production RipplePlane in react-three-fiber + TypeScript. Props: size, segments, amplitude,
+      speed. Allocate geometry once; mutate the typed position attribute in useFrame with no
+      per-frame allocations; recompute normals as needed. Light with ambient + directional. Respect
+      prefers-reduced-motion (single static frame, frameloop="demand"). Scale segments to
+      devicePixelRatio, dispose GPU resources on unmount, and mark the canvas wrapper aria-hidden
+      since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A calm hero surface: a dark wireframe-glow plane with concentric ripples spreading outward from
+      the centre like a stone dropped in water, cyan glow on black. react-three-fiber with per-vertex
+      displacement. Include a reduced-motion fallback that renders one still rippled frame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A flat surface that ripples in concentric rings spreading outward from a centre point, like
+      water disturbed by a dropped stone.
+---
+
+## How it works
+
+A ripple plane is a subdivided surface whose vertex heights spread outward from a drop point. You build a `PlaneGeometry` with many segments once, lay it flat, and keep its position `BufferAttribute`. Each frame, `useFrame` reads `clock.elapsedTime` and, for every vertex, computes its distance `d` from the centre and sets the height to `sin(d * k - t) * exp(-d * falloff) * amplitude`. The `sin(d - t)` term sends rings travelling outward, and the `exp(-d)` term damps them so the ripple fades with distance, just like real water. You mutate the existing typed array and flag `needsUpdate` — never rebuild geometry — and recompute normals so the lighting tracks the moving surface.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo } from "react";
+import * as THREE from "three";
+
+function Plane() {
+  const geo = useMemo(() => new THREE.PlaneGeometry(10, 10, 96, 96), []);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      const d = Math.hypot(x, y);
+      pos.setZ(i, Math.sin(d * 2.5 - t * 3) * Math.exp(-d * 0.4) * 0.6);
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+  });
+  return (
+    <mesh geometry={geo} rotation={[-Math.PI / 2, 0, 0]}>
+      <meshStandardMaterial color="#22d3ee" wireframe />
+    </mesh>
+  );
+}
+
+export default function RipplePlane() {
+  return (
+    <Canvas camera={{ position: [0, 6, 8], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[5, 8, 5]} />
+      <Plane />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` render a single static rippled frame and set `frameloop="demand"`.
+- **Performance:** allocate geometry once and mutate its typed array in place — never recreate it per frame; scale segment count to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; skip `computeVertexNormals` and a solid (non-wireframe) surface will light incorrectly as it moves.

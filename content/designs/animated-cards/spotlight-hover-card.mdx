@@ -1,0 +1,120 @@
+---
+slug: spotlight-hover-card
+title: Spotlight Card
+pillar: sections-blocks
+category: animated-cards
+subcategory: spotlight-hover-card
+tags: [card, hover, spotlight, glow, pointer, interactive]
+summary: A dark card with a radial glow that tracks the cursor, lighting up the surface and border where the pointer hovers.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: spotlight-hover-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: An interactive card whose background carries a soft radial highlight positioned at the pointer. As the cursor moves, the glow follows, giving a premium "lit-from-within" feel popular in dark developer-tool marketing.
+whereToUse:
+  - Dark-themed feature grids and pricing cards
+  - Developer-tool and AI product landing pages
+  - Any card you want to feel tactile and high-end on hover
+whenNotToUse:
+  - Light themes where the glow has nowhere to read
+  - Touch-only contexts (there's no pointer to follow — provide a static fallback)
+related: [glow-border-card, tilt-card, glass-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a spotlight card in React + Tailwind: a dark card that shows a soft radial
+      glow following the mouse. Track pointer position with onMouseMove, store x/y in CSS
+      variables, and use them in a radial-gradient overlay. Provide a static fallback when
+      the pointer isn't over the card.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained Spotlight Card as a React + Tailwind component:
+      - A dark, rounded card with an icon, title, and two lines of body text.
+      - An absolutely-positioned overlay using radial-gradient at var(--x) var(--y);
+        update those CSS variables from an onMouseMove handler reading offsetX/offsetY.
+      - The glow fades in on hover (opacity transition) and out on leave.
+      - Use pointer-events-none on the overlay so it never blocks clicks.
+      - Respect prefers-reduced-motion (no glow movement) and keep all content readable
+        with AA contrast. No external dependencies.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in one sentence why a pointer-following glow feels premium. Then build a
+      single React + Tailwind component: a dark card with an icon, title, and body, plus a
+      radial spotlight overlay that follows the cursor via CSS variables set in an
+      onMouseMove handler. Make the overlay pointer-events-none, fade it on enter/leave,
+      and provide a sensible static state for keyboard/touch users.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready SpotlightCard in React with TypeScript and Tailwind.
+      Use a ref + requestAnimationFrame-throttled pointer handler to write --x/--y CSS
+      variables (registered via @property for smooth interpolation). Render a radial-
+      gradient overlay (pointer-events-none) that fades on hover. Accept children for the
+      card body. Handle edge cases: touch devices (disable tracking), reduced motion
+      (static centered glow), and ensure the content layer stays above the overlay with
+      AA contrast.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek, dark Spotlight Card. Near-black surface with a faint ring; an indigo
+      radial glow follows the cursor and subtly brightens a gradient border. Inside: a
+      rounded icon tile, a bold title, and muted body copy. Smooth glow fade on hover,
+      pointer-events-none overlay, Tailwind only. Make it look at home on a developer-tool
+      landing page.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one React + Tailwind spotlight card: a dark card with an icon, title, and
+      body, plus a cursor-following radial glow driven by CSS variables set on mouse move.
+      Overlay is pointer-events-none and fades on hover; include a static fallback.
+---
+
+## What it is
+
+A Spotlight Card carries a soft radial highlight that tracks the cursor. As the pointer moves across the surface, the glow follows, making the card feel lit from within. It's a small, GPU-cheap interaction that reads as premium — which is why dark developer-tool and AI sites lean on it for feature and pricing grids.
+
+## Build it
+
+```tsx
+import { useRef } from "react";
+
+export default function SpotlightCard() {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <div
+      ref={ref}
+      onMouseMove={(e) => {
+        const el = ref.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--x", `${e.clientX - r.left}px`);
+        el.style.setProperty("--y", `${e.clientY - r.top}px`);
+      }}
+      className="group relative w-72 overflow-hidden rounded-2xl bg-white/[0.04] p-6 ring-1 ring-white/10"
+    >
+      {/* Spotlight overlay */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: "radial-gradient(200px 200px at var(--x) var(--y), rgba(99,102,241,0.35), transparent 60%)" }}
+      />
+      <div className="relative">
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-500/30 text-indigo-300">★</div>
+        <h3 className="mt-4 font-semibold text-white">Lit from within</h3>
+        <p className="mt-2 text-sm text-slate-400">Move your cursor across the card — the highlight follows the pointer.</p>
+      </div>
+    </div>
+  );
+}
+```
+
+## Notes
+
+- Keep the overlay `pointer-events-none` so the glow never intercepts clicks on card content.
+- For a glowing *border*, layer a second radial-gradient on a `padding` mask or an inset ring.
+- Touch devices have no pointer — fall back to a static centered glow and skip the handler.

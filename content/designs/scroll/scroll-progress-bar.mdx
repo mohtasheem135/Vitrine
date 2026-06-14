@@ -1,0 +1,108 @@
+---
+slug: scroll-progress-bar
+title: Scroll Progress Bar
+pillar: motion-animation
+category: scroll
+subcategory: scroll-progress-bar
+tags: [scroll, progress, indicator, useScroll, framer-motion]
+summary: A fixed top bar whose width tracks how far the reader has scrolled through the page, from zero to one hundred percent.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: scroll-progress-bar
+images: { cover: "", gallery: [] }
+whatItIs: A thin bar pinned to the top of the viewport whose scaleX is driven by overall scroll progress, filling left to right as the page is read and emptying as the reader scrolls back up.
+whereToUse:
+  - Long-form articles and documentation where reading position matters
+  - Marketing pages and case studies that reward scrolling to the end
+  - Onboarding or changelog pages where completion gives a sense of progress
+whenNotToUse:
+  - Short pages that fit within a viewport or two, where a bar is noise
+  - Apps with their own internal scroll containers rather than page scroll
+related: [scroll-snap-dots, color-shift-scroll, scrollytelling]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a fixed top scroll progress bar in React using Framer Motion's useScroll
+      scrollYProgress and a useSpring smoothing, bound to a motion.div with
+      style transformOrigin left and scaleX. Make it h-1 and brand-colored.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a ScrollProgressBar component (React + Tailwind + Framer Motion). Use
+      useScroll() to read scrollYProgress (0 to 1), smooth it with useSpring
+      (stiffness ~120, damping ~30), and feed it to a fixed top motion.div via
+      style={{ scaleX, transformOrigin: "left" }} so only transform animates — no
+      layout. Add role="progressbar" with aria-valuemin/max/now updated from the
+      latest value via useMotionValueEvent. Under prefers-reduced-motion, skip the
+      spring and bind scaleX directly to scrollYProgress (still position-accurate,
+      just not eased). useScroll cleans up its own listeners on unmount.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a page reading-progress indicator: a 4px bar fixed to the top of the
+      viewport that fills as the user scrolls. Use Framer Motion useScroll for
+      scrollYProgress and animate scaleX with transformOrigin left so it stays on the
+      GPU. Expose it as a progressbar to assistive tech with aria-valuenow, respect
+      prefers-reduced-motion by dropping the spring smoothing, and explain why scaleX
+      beats animating width.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ScrollProgressBar in React + TypeScript + Tailwind + Framer Motion.
+      useScroll() -> scrollYProgress, useSpring for smoothing, bound to a fixed
+      inset-x-0 top-0 z-50 motion.div via scaleX + transformOrigin left. Sync an
+      aria-valuenow integer with useMotionValueEvent (avoid re-rendering every frame).
+      Props: color, height, smooth. Gate the spring behind a reduced-motion check and
+      bind scaleX straight to progress when reduced. Framer Motion's useScroll attaches
+      and removes its own scroll listener; no manual rAF needed.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek reading progress bar fixed at the very top of the page that fills
+      with a gradient as you scroll an article. Thin (3-4px), high z-index, brand
+      gradient. Use Framer Motion useScroll + scaleX. Include a reduced-motion variant
+      that still tracks position without spring bounce.
+  - tool: generic
+    variant: minimal
+    body: |
+      A slim bar pinned to the top of the screen that fills from left to right in step
+      with how far down the page the reader has scrolled, emptying as they scroll back.
+---
+
+## How it works
+
+Framer Motion's `useScroll()` returns a `scrollYProgress` motion value that runs from `0` at the top of the page to `1` at the bottom. Bind it to a fixed bar's `scaleX` with `transformOrigin: "left"` and the bar fills as the reader descends — and because `scaleX` is a transform, the browser never reflows. Passing the raw value through `useSpring` adds a touch of inertia so the bar glides rather than snapping frame to frame.
+
+For assistive tech, expose the bar as a `progressbar` and update `aria-valuenow` from the motion value with `useMotionValueEvent`, which fires on change instead of on every render, keeping React out of the per-frame loop.
+
+```tsx
+"use client";
+import { motion, useScroll, useSpring, useMotionValueEvent } from "framer-motion";
+import { useState } from "react";
+
+export function ScrollProgressBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const [pct, setPct] = useState(0);
+  useMotionValueEvent(scrollYProgress, "change", (v) => setPct(Math.round(v * 100)));
+
+  return (
+    <motion.div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+      aria-label="Page scroll progress"
+      style={{ scaleX, transformOrigin: "left" }}
+      className="fixed inset-x-0 top-0 z-50 h-1 bg-gradient-to-r from-sky-400 to-indigo-500"
+    />
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, bind `scaleX` directly to `scrollYProgress` instead of the spring — position stays accurate, you just drop the bounce.
+- **Accessibility:** give the bar `role="progressbar"` and a live `aria-valuenow`; update it via `useMotionValueEvent`, not on every render, so screen readers and React both stay calm.
+- **Performance:** animate `scaleX` with `transformOrigin: left`, never `width` — `useScroll` registers a single passive listener and tears it down on unmount, so there is no rAF loop to manage.

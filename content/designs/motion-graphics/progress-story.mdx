@@ -1,0 +1,109 @@
+---
+slug: progress-story
+title: Progress Story
+pillar: motion-animation
+category: motion-graphics
+subcategory: progress-story
+tags: [remotion, progress, steps, journey, timeline]
+summary: An animated step narrative that advances node by node along a path, each step lighting up as the frame passes its mark.
+difficulty: intermediate
+stack: [react, remotion]
+preview: progress-story
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion progress story where a connector line draws between steps and each node activates in turn, with the fill and node states all mapped from useCurrentFrame for a deterministic journey.
+whereToUse:
+  - Onboarding, roadmap, and how-it-works videos
+  - Process and pipeline explainers
+  - Milestone and journey recaps
+whenNotToUse:
+  - Interactive steppers driven by user progress
+  - Flows too long to read comfortably as video
+related: [feature-reel, countdown-timer, line-chart-draw]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion progress story. interpolate(frame,...) drives a connector line's width
+      across steps; each node activates when frame passes its threshold via a spring. Layout in
+      <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <ProgressStory> at fps 30, durationInFrames 150. Steps array; each step
+      gets a threshold frame. Connector fill: width =
+      interpolate(frame,[0,150],[0,100],{extrapolateLeft:'clamp',extrapolateRight:'clamp'})%.
+      Per node: const active = frame >= step.at; const pop = spring({frame: frame - step.at,
+      fps}); scale = interpolate(pop,[0,1],[0.7,1]) and color shifts when active. Fade each
+      step's label in with its own offset spring. Keep everything a pure function of frame
+      (no Date/random) so the journey is deterministic. <AbsoluteFill>; export with
+      `npx remotion render ProgressStory out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion progress story. At fps 30 over durationInFrames 150, animate a connector
+      line's fill with interpolate(frame -> 0..100%) clamped both ends, and activate each node
+      when frame crosses its threshold, popping it with spring(frame - threshold, fps) and
+      shifting its color. Stagger each label with an offset spring. Stress that node states and
+      the fill are pure functions of frame — reproducible, no Date/random — use <AbsoluteFill>,
+      and explain rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion ProgressStory (TypeScript). Props: steps: {label, at}[], accent. fps
+      30, durationInFrames 150. Connector fill via clamped interpolate; per-node spring pop and
+      active color keyed on frame >= at; offset-spring labels. Keep deterministic — only frame,
+      no Date/random — for reproducible exports. <AbsoluteFill>; render with `npx remotion
+      render`. Ensure step states are conveyed by more than color and mirrored in captions.
+  - tool: v0
+    variant: detailed
+    body: |
+      A horizontal "how it works" journey: a glowing connector line fills left to right, four
+      numbered nodes light up and pop in sequence, each with a label fading in beneath. Dark
+      background, neon accent. Remotion, fps 30, durationInFrames 150, driven by useCurrentFrame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A row of steps where a connecting line fills and each node lights up in turn as the story
+      advances — the fill and node states computed from the current frame so it renders the same each time.
+---
+
+## How it works
+
+A progress story is a line of nodes joined by a connector. The connector's fill is one `interpolate(frame, …)` from 0% to 100% width, drawing the path across the steps. Each node carries a threshold frame, `step.at`; when `frame` crosses it the node becomes active — its color shifts and a `spring({frame: frame - step.at, fps})` pops it in. Labels stagger in on their own offset springs.
+
+Because activation is a simple `frame >= step.at` test and every animation reads only from `frame`, the journey advances deterministically and renders identically every pass.
+
+```tsx
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+const steps = [{ label: "Sign up", at: 0 }, { label: "Build", at: 40 }, { label: "Ship", at: 80 }, { label: "Grow", at: 120 }];
+
+export const ProgressStory: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const fill = interpolate(frame, [0, 150], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ background: "#0b0f14", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ position: "relative", display: "flex", gap: 80 }}>
+        <div style={{ position: "absolute", top: 18, left: 0, height: 4, width: `${fill}%`, background: "#22d3ee" }} />
+        {steps.map((s) => {
+          const active = frame >= s.at;
+          const pop = spring({ frame: frame - s.at, fps, config: { damping: 12 } });
+          return (
+            <div key={s.label} style={{ textAlign: "center", zIndex: 1 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 99, background: active ? "#22d3ee" : "#1f2937", transform: `scale(${active ? interpolate(pop, [0, 1], [0.7, 1]) : 0.7})` }} />
+              <div style={{ color: active ? "#fff" : "#64748b", marginTop: 8 }}>{s.label}</div>
+            </div>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** node activation is `frame >= step.at` and the connector fill is `interpolate(frame, …)` — no timers or `Date` — so the story advances identically every render.
+- **Performance:** clamp the connector `interpolate` and gate node pops on `active` so off-window springs are not computed once a step is already complete.
+- **Accessibility:** do not signal "done" by color alone — add a checkmark or number, keep each step readable, and mirror the sequence in captions for screen readers.

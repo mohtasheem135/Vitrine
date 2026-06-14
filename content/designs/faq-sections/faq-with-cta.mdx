@@ -1,0 +1,130 @@
+---
+slug: faq-with-cta
+title: FAQ with Support CTA
+pillar: sections-blocks
+category: faq-sections
+subcategory: faq-with-cta
+tags: [faq, accordion, support, cta, two-column]
+summary: An accordion FAQ paired with a side card that offers a way out — "still have questions?" — for anything the list doesn't cover.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: faq-with-cta
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-column FAQ section — an expandable question list on the wider side and a compact support card on the other inviting visitors to contact the team. It deflects common questions while catching the long tail.
+whereToUse:
+  - Pricing and product pages that field repeat questions
+  - Support and help landing pages
+  - Anywhere you want to reduce tickets but still offer an escape hatch
+whenNotToUse:
+  - When you have no real support channel to link to
+  - Very short FAQ lists where a side card overwhelms the content
+related: [accordion-faq, two-column-faq, contact-cta]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an FAQ-with-CTA section in React + Tailwind: a wider left column with an
+      accordion of questions (button + aria-expanded, one or many open) and a narrower
+      right card ("Still have questions?") with a short line and a contact button. Stack
+      on mobile. Accessible disclosure markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained FAQ with Support CTA as a React + Tailwind component:
+      - A two-column responsive grid: left (~2fr) holds the accordion; right (~1fr) holds
+        a sticky support card.
+      - Accordion items use real <button> headers with aria-expanded/aria-controls and
+        animated panels; allow multiple open. Default the first item open.
+      - The support card has an icon, a heading ("Still have questions?"), a line of copy,
+        and a primary "Contact us" button.
+      - Stack to one column under md; the card moves below the list. Focus rings, AA
+        contrast, no external dependencies.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in one sentence why pairing an FAQ with a contact card lowers support load.
+      Then build a single React + Tailwind component: a left accordion of questions
+      (accessible disclosure, smooth expand) and a right "Still have questions?" support
+      card with a contact button. Make it responsive (card drops below on mobile) and use
+      semantic, keyboard-operable markup.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready FAQWithCTA in React with TypeScript and Tailwind. Typed
+      props: items ({ q, a }[]) and support ({ title, body, label, href }). Render an
+      accessible accordion (button + aria-expanded + region) allowing multiple open, beside
+      a sticky support card. Handle edge cases: one item, very long answers, and a missing
+      support prop (hide the card, widen the list). Respect prefers-reduced-motion and
+      ensure AA contrast + focus-visible rings.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a clean, dark-mode-friendly FAQ with a support CTA. Left: a stack of rounded
+      question rows with a plus/minus toggle and muted answer text. Right: a soft-tinted
+      card with a small icon, a bold "Still have questions?" heading, a short line, and a
+      solid accent "Contact us" button. Responsive stacking, tasteful spacing, Tailwind
+      only with dark: variants.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind FAQ section: a left accordion
+      (button/aria-expanded, multiple open) and a right "Still have questions?" card with a
+      contact button. Stacks on mobile, placeholder Q&A.
+---
+
+## What it is
+
+FAQ with Support CTA answers the common questions inline and hands off the rest. The accordion deflects the predictable asks; the side card — "still have questions?" — gives everyone else a clear next step instead of a dead end. It lowers support volume without leaving the long tail stranded.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+
+const FAQS = [
+  { q: "Can I change plans later?", a: "Yes — upgrade or downgrade anytime; we prorate the difference." },
+  { q: "Do you offer refunds?", a: "We refund within 14 days, no questions asked." },
+  { q: "Is there a free tier?", a: "Yes, the free plan covers up to three projects forever." },
+];
+
+export default function FAQWithCTA() {
+  const [open, setOpen] = useState<number[]>([0]);
+  const toggle = (i: number) => setOpen((o) => (o.includes(i) ? o.filter((n) => n !== i) : [...o, i]));
+  return (
+    <section className="mx-auto grid max-w-5xl gap-8 px-6 py-20 md:grid-cols-[2fr_1fr] md:items-start">
+      <div className="divide-y divide-slate-200 dark:divide-white/10">
+        {FAQS.map((f, i) => {
+          const isOpen = open.includes(i);
+          return (
+            <div key={f.q}>
+              <button onClick={() => toggle(i)} aria-expanded={isOpen} aria-controls={`a-${i}`}
+                className="flex w-full items-center justify-between gap-4 py-4 text-left font-medium text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 dark:text-white">
+                {f.q}<span aria-hidden>{isOpen ? "−" : "+"}</span>
+              </button>
+              <div id={`a-${i}`} role="region" className={`grid overflow-hidden text-sm text-slate-600 transition-all dark:text-slate-300 ${isOpen ? "grid-rows-[1fr] pb-4 opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                <p className="min-h-0">{f.a}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <aside className="rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200 md:sticky md:top-6 dark:bg-white/5 dark:ring-white/10">
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-600 text-white" aria-hidden>?</div>
+        <h3 className="mt-4 font-semibold text-slate-900 dark:text-white">Still have questions?</h3>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Our team replies within a few hours on weekdays.</p>
+        <a href="#" className="mt-4 inline-block rounded-lg bg-indigo-600 px-4 py-2.5 font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+          Contact us
+        </a>
+      </aside>
+    </section>
+  );
+}
+```
+
+## Notes
+
+- Allowing multiple panels open suits scanning; switch to single-open if answers are long.
+- Make the support card `sticky` so the escape hatch stays visible as the list scrolls.
+- The `grid-rows-[0fr]→[1fr]` animation expands to content height without measuring in JS.

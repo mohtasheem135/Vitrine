@@ -1,0 +1,132 @@
+---
+slug: dice-roll
+title: Dice Roll
+pillar: motion-animation
+category: 3d-motion
+subcategory: dice-roll
+tags: [3d, dice, roll, tumble, react-three-fiber]
+summary: A cube that tumbles across multiple axes and eases to a settle, landing on a chosen face like a rolled die.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: dice-roll
+images: { cover: "", gallery: [] }
+whatItIs: A boxGeometry cube whose rotationX and rotationY spin fast during a roll phase then ease toward a target orientation in useFrame, so it tumbles and settles on a face like a physical die coming to rest.
+whereToUse:
+  - Randomizer and game UIs that pick a value with a satisfying roll
+  - Reward or gacha reveals where a tumble builds anticipation
+  - Playful empty states or buttons that re-roll a suggestion
+whenNotToUse:
+  - When the result must appear instantly with no waiting for a settle
+  - On utilitarian forms where a tumbling cube reads as gimmicky
+related: [cube-rotate, coin-flip, prism-rotate]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber die: a boxGeometry that spins fast on rotation.x
+      and rotation.y, then eases toward a target face orientation in useFrame so it
+      settles. One light, decorative canvas.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a DiceRoll component in react-three-fiber. Render <Canvas>
+      (camera fov 40, position [0,0,5]) with a cube mesh: boxGeometry args
+      [1.4,1.4,1.4] and a meshStandardMaterial (flatShading optional for crisp
+      edges). Keep a "rolling" state and a target Euler. During a roll, in useFrame
+      add a large delta-scaled spin to rotation.x and rotation.y (e.g.
+      delta * 8 then decaying); when the roll timer elapses, lerp rotation toward
+      the target orientation for that face via THREE.MathUtils.lerp with a small
+      factor so it eases to a stop (overshoot-free). Pick the target per face from a
+      lookup of Euler angles (front/back/left/right/top/bottom). Light with
+      ambientLight + directionalLight at [4,5,5] so edges catch light. Respect
+      prefers-reduced-motion: skip the tumble and snap (or cross-fade) to the result
+      face. The canvas is decorative — wrap it aria-hidden and announce the rolled
+      value via an aria-live DOM node, since the 3D number is not readable by AT.
+      For performance keep one mesh, scale all motion by delta, and dispose geometry
+      on unmount.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a tumbling die in react-three-fiber. Use a boxGeometry cube and a
+      useFrame loop with two phases: a roll phase that adds a big delta-scaled spin
+      to rotation.x/.y, then a settle phase that lerps the rotation toward a target
+      Euler for the chosen face so it eases to rest without overshoot. Map each face
+      (1-6) to a resting orientation. Add ambient + directional light so the edges
+      read. Explain why you lerp the final orientation rather than snapping (it
+      sells the deceleration), and add a prefers-reduced-motion branch that just
+      shows the result.
+  - tool: gemini
+    variant: production
+    body: |
+      Production DiceRoll in React + TypeScript + react-three-fiber. Props:
+      onResult, size. A <Canvas camera={{ fov: 40, position: [0,0,5] }}> holds one
+      boxGeometry cube with a meshStandardMaterial. State machine: idle -> rolling
+      -> settling. useFrame spins rotation.x/.y by delta*speed while rolling, then
+      THREE.MathUtils.lerp toward a per-face target Euler while settling; fire
+      onResult when settled. ambientLight + directionalLight for edge definition.
+      Under prefers-reduced-motion, skip the tumble and present the face directly.
+      Dispose geometry/material on unmount, keep to one mesh, scale all motion by
+      delta, wrap the canvas aria-hidden, and announce the value through an
+      aria-live region since the rolled number is not accessible in WebGL.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a react-three-fiber die that tumbles and settles. boxGeometry cube,
+      camera fov 40, useFrame spinning rotation.x/.y fast then lerping to a target
+      face Euler so it eases to a stop. Ambient + directional light, aria-hidden
+      canvas with an aria-live result label, and a reduced-motion fallback that
+      shows the face without rolling.
+  - tool: generic
+    variant: minimal
+    body: |
+      A cube that spins quickly on several axes, slows down, and eases to rest
+      showing one face, like a die being rolled and settling.
+---
+
+## How it works
+
+A dice roll runs in two phases inside one `useFrame` loop. While **rolling**, the cube gets a large, `delta`-scaled spin added to `rotation.x` and `rotation.y` so it tumbles across multiple axes; everything is multiplied by `delta` to stay frame-rate independent. When the roll timer elapses, the loop switches to **settling**: instead of snapping, it lerps the cube's rotation toward a target `Euler` for the chosen face, so the deceleration eases out naturally and the cube comes to rest square to the camera. Each face maps to a known resting orientation, so picking a result just means selecting which target Euler to ease toward.
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import { MathUtils } from "three";
+import type { Mesh } from "three";
+
+function Die({ rolling, target }: { rolling: boolean; target: [number, number, number] }) {
+  const mesh = useRef<Mesh>(null!);
+  useFrame((_, delta) => {
+    const r = mesh.current.rotation;
+    if (rolling) {
+      r.x += delta * 8;
+      r.y += delta * 6;
+    } else {
+      r.x = MathUtils.lerp(r.x, target[0], 0.12);
+      r.y = MathUtils.lerp(r.y, target[1], 0.12);
+      r.z = MathUtils.lerp(r.z, target[2], 0.12);
+    }
+  });
+  return (
+    <mesh ref={mesh}>
+      <boxGeometry args={[1.4, 1.4, 1.4]} />
+      <meshStandardMaterial color="#f8fafc" flatShading />
+    </mesh>
+  );
+}
+
+export function DiceRoll() {
+  return (
+    <Canvas camera={{ fov: 40, position: [0, 0, 5] }} aria-hidden>
+      <ambientLight intensity={0.6} />
+      <directionalLight position={[4, 5, 5]} intensity={1.1} />
+      <Die rolling={false} target={[0, 0, 0]} />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, skip the tumble entirely and present the result face directly (snap or cross-fade) rather than spinning.
+- **Accessibility & performance:** the canvas is decorative, so wrap it `aria-hidden` and announce the rolled value through an `aria-live` DOM node; keep one mesh, scale every motion by `delta`, and dispose geometry on unmount.
+- **Settle gotcha:** lerping the final rotation (rather than snapping) is what sells the deceleration, but lerp on each axis toward a known per-face Euler — feeding a random target each frame leaves the die jittering instead of resting.

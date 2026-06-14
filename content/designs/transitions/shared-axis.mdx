@@ -1,0 +1,114 @@
+---
+slug: shared-axis
+title: Shared Axis
+pillar: motion-animation
+category: transitions
+subcategory: shared-axis
+tags: [material, shared-axis, slide, fade, animatepresence]
+summary: A Material shared-axis X transition where the outgoing view slides left and fades as the incoming enters from the right.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: shared-axis
+images: { cover: "", gallery: [] }
+whatItIs: A directional swap on the X axis where the leaving view translates a short distance and fades out while the entering view fades in from the opposite side, implying forward or backward navigation.
+whereToUse:
+  - Stepper and wizard flows moving between steps
+  - Paged onboarding and carousels with a clear direction
+  - Tabbed views where order carries meaning
+whenNotToUse:
+  - When the two views are unrelated and direction would mislead
+  - For toggles or status swaps where a crossfade is calmer
+related: [fade-through, crossfade-swap, page-transition]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Material shared-axis X transition in React + Framer Motion. With
+      AnimatePresence mode="wait", the outgoing view exits x:-30 opacity:0 and the incoming
+      enters from x:30 opacity:0 to x:0 opacity:1. Key by step.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a SharedAxis component (React + Tailwind + Framer Motion) implementing Material
+      shared-axis X. Track a direction (forward/back). Use AnimatePresence with a custom
+      prop feeding direction into variants so forward exits left / enters from right and back
+      reverses. Each view: small x translate (~30px) plus opacity, ~300ms with a standard
+      Material easing. Add role="group" and an aria-live region announcing the current step,
+      and move focus to the new view's heading on change. Gate the translate behind
+      prefers-reduced-motion (fade only) and ensure AnimatePresence unmounts the old view so
+      nothing leaks. Pair with the View Transitions API note where supported.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a Material shared-axis (X) transition in React + Framer Motion for a stepper.
+      Outgoing slides left and fades; incoming enters from the right and fades in, using
+      AnimatePresence mode="wait" and a direction-aware variant. Respect
+      prefers-reduced-motion with a plain fade, announce step changes via aria-live, and move
+      focus to the new step heading. Explain how the direction flips the x sign for back
+      navigation.
+  - tool: gemini
+    variant: production
+    body: |
+      Production SharedAxis (Material shared-axis X) in React + TypeScript + Tailwind +
+      Framer Motion. Props: index, direction, children. AnimatePresence mode="wait" with
+      direction-driven variants (x ~30px + opacity, Material standard easing ~300ms).
+      role="group", aria-live="polite" step announcements, focus moved to the new view, and
+      a prefers-reduced-motion fade fallback. Ensure exiting views unmount cleanly with no
+      lingering timers. Keep the container overflow-hidden so the slide does not cause
+      horizontal scroll.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a 3-step wizard using a Material shared-axis X transition: the current step
+      slides left and fades out while the next slides in from the right. Tailwind, Framer
+      Motion AnimatePresence with direction awareness, and a reduced-motion variant that
+      fades.
+  - tool: generic
+    variant: minimal
+    body: |
+      Moving forward, the current screen slides left and fades while the next screen enters
+      from the right; moving back, the directions reverse, so navigation feels spatial.
+---
+
+## How it works
+
+Material's shared-axis X transition couples a short slide with a fade so a swap reads as forward or backward travel along a horizontal axis. Going forward, the outgoing view translates left (`x: -30`) and fades to `0`, while the incoming view starts at `x: 30` and fades in to `x: 0`. Going back, you flip the sign of every `x`. The translate is deliberately small — it suggests direction without a full off-screen slide.
+
+In Framer Motion you drive this with `AnimatePresence` and a `custom` direction prop fed into variants, so the same component animates both ways. Using `mode="wait"` keeps the steps from overlapping, which suits sequential flows. Where it is supported, the browser's View Transitions API can express the same idea with `::view-transition` pseudo-elements, but the Framer approach works everywhere today.
+
+```tsx
+"use client";
+import { AnimatePresence, motion } from "framer-motion";
+
+const variants = {
+  enter: (dir: number) => ({ x: dir * 30, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit: (dir: number) => ({ x: dir * -30, opacity: 0 }),
+};
+
+export function SharedAxis({ step, dir, children }: { step: number; dir: number; children: React.ReactNode }) {
+  return (
+    <div className="relative overflow-hidden" role="group" aria-live="polite">
+      <AnimatePresence mode="wait" custom={dir}>
+        <motion.div
+          key={step}
+          custom={dir}
+          variants={variants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` zero out the `x` translate and keep only the opacity fade so the swap has no directional movement.
+- **Accessibility:** announce step changes via an `aria-live` region and move focus to the new view's heading; the slide alone does not convey progress to assistive tech.
+- **Performance:** animate `transform` and `opacity` only, and keep the container `overflow-hidden` so the brief slide does not create horizontal scrollbars.

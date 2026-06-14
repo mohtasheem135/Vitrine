@@ -1,0 +1,88 @@
+---
+slug: star-rating-fill
+title: Star Rating Fill
+pillar: motion-animation
+category: micro-interactions
+subcategory: star-rating-fill
+tags: [rating, stars, hover, fill, gold]
+summary: A row of stars that fill with gold left-to-right as you hover or select a rating.
+difficulty: beginner
+stack: [react, tailwind]
+preview: star-rating-fill
+images: { cover: "", gallery: [] }
+whatItIs: A rating control where stars up to the hovered or selected index switch from outline to a solid gold fill, sweeping across the row as the pointer moves.
+whereToUse:
+  - Product and review forms where a user picks a 1-to-5 score
+  - Read-only rating displays that animate their fill on mount
+  - Feedback widgets that want an immediate, playful response to hover
+whenNotToUse:
+  - When a precise fractional value (like 3.7) must be entered numerically
+  - Dense tables where many tiny star rows would add visual noise
+related: [checkbox-check, like-heart-burst, button-press]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind 5-star rating where hovering a star fills it and all stars before it in gold, and clicking locks the value. Track hover and value in state.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a StarRating (React + Tailwind). Render 5 star buttons; track `value` and `hover` in state. A star is filled gold (text-amber-400) when its index < (hover || value), else gray outline. Add a 150ms color transition. Use radiogroup semantics: role radiogroup on the row, each star a role radio with aria-checked and aria-label like "3 stars". Support arrow-key and space/enter selection, and clear hover on mouse leave. Honor prefers-reduced-motion by removing the color transition.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a reusable StarRating component in TypeScript with value and onChange props. Five buttons, each filling amber when index is below the active count (hover overrides value). Use a Tailwind transition-colors duration-150. Mark up as role radiogroup with role radio children, aria-checked, aria-label per star, and arrow-key navigation. Under prefers-reduced-motion, swap the fill in instantly.
+  - tool: gemini
+    variant: production
+    body: |
+      Production StarRating in React + TypeScript + Tailwind. Props: value, onChange, max. Drive fill from Math.max of hover and value; animate fill with transition-colors duration-150 ease-out. Accessibility: role radiogroup, role radio, aria-checked, aria-label, full keyboard support (arrows + space). Reset hover on blur and mouseleave. Gate the transition behind prefers-reduced-motion so the fill is instant for those users.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a 5-star rating that fills gold left-to-right on hover with a smooth color sweep, and locks on click. Show it inside a small review card.
+  - tool: generic
+    variant: minimal
+    body: |
+      A row of five stars that turn gold one after another from the left as you hover, and stay filled when you click.
+---
+
+## How it works
+
+The control keeps two numbers in state: the committed `value` and a transient `hover`. Each star compares its own index against whichever of those is active (hover wins while the pointer is over the row), and renders a solid gold glyph if it falls within range or a muted outline otherwise. A short `transition-colors` makes each star fade between outline and fill, so as the pointer sweeps right the gold appears to flow across the row. Clicking commits the hovered index into `value`; leaving the row clears `hover` and reveals the committed score.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+
+export function StarRating({ max = 5 }: { max?: number }) {
+  const [value, setValue] = useState(0);
+  const [hover, setHover] = useState(0);
+  const active = hover || value;
+  return (
+    <div role="radiogroup" className="inline-flex" onMouseLeave={() => setHover(0)}>
+      {Array.from({ length: max }, (_, i) => (
+        <button
+          key={i}
+          role="radio"
+          aria-checked={value === i + 1}
+          aria-label={`${i + 1} star${i ? "s" : ""}`}
+          onMouseEnter={() => setHover(i + 1)}
+          onClick={() => setValue(i + 1)}
+          className={`px-0.5 text-2xl transition-colors duration-150 ${
+            i < active ? "text-amber-400" : "text-slate-300"
+          }`}
+        >
+          ★
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, drop the `transition-colors` so the fill snaps instantly rather than sweeping.
+- Color alone is not an accessible value, so expose the score via `role="radiogroup"`, `aria-checked`, and per-star `aria-label`, and support arrow-key selection.
+- Animating only `color` keeps this paint-cheap; avoid swapping whole SVGs per star, which can thrash on rapid hover.

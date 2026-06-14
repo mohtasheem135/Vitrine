@@ -1,0 +1,104 @@
+---
+slug: circle-area-unroll
+title: Circle Area Unroll
+pillar: motion-animation
+category: explainer-math
+subcategory: circle-area-unroll
+tags: [manim, geometry, circle, area, proof]
+summary: A circle's concentric rings unroll into a triangle to show that its area equals pi r squared.
+difficulty: advanced
+stack: [python, manim]
+preview: circle-area-unroll
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that slices a disc into thin concentric rings and unrolls them into stacked horizontal strips forming a triangle, whose area pi r squared equals the circle's.
+whereToUse:
+  - Proving the area of a circle without calculus
+  - Showing area-preservation by rearrangement
+  - Geometry explainers on pi and circular area
+whenNotToUse:
+  - When the integral derivation is the intended method
+  - Very short clips with no room for the full unroll
+related: [pythagoras-proof, compass-construction, riemann-to-integral]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that slices a circle into rings and unrolls them into a
+      triangle to show area = pi r^2. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class CircleAreaUnroll(Scene)`. Draw a `Circle` filled with
+      several concentric `Annulus` rings of increasing radius (a `VGroup`); `Create` them. Animate each
+      ring straightening into a horizontal strip and stacking — the shortest (inner) ring at the top, the
+      longest (outer, length 2 pi r) at the base — so the stack forms a right triangle of base 2 pi r and
+      height r. Use `Transform` or coordinated `.animate` moves over run_time ~4. Overlay a `Triangle`
+      outline and `MathTex(r"A = \tfrac12 (2\pi r)(r) = \pi r^2")` with `Write`. Note Manim renders video
+      (not interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` proving circle area by unrolling. Fill a `Circle` with concentric
+      `Annulus` rings, then animate each ring unrolling into a horizontal strip and stacking into a
+      triangle (base 2 pi r, height r). Use `Transform`/`.animate` over a few seconds, overlay the
+      triangle outline, and `Write` the `MathTex` for `A = pi r^2`. Pace with `self.wait()`. Render with
+      `manim -pql scene.py CircleAreaUnroll`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 circle-area proof. Build concentric `Annulus` rings, unroll each into a
+      strip whose length is its circumference, and stack them into a right triangle of base 2 pi r and
+      height r over run_time ~4. Overlay the triangle and a `MathTex` derivation of `pi r^2`. Color the
+      rings on a gradient so individual strips stay legible, pace with self.wait(), and render previews
+      with `manim -pql`, finals with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A geometry proof-without-words clip: a colorful ringed disc whose rings peel off and stack into a
+      triangle, captioned area = pi r squared. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a circle's concentric rings unrolling into stacked strips that form a triangle, proving
+      area = pi r^2. Built in Manim, rendered to video.
+---
+
+## How it works
+
+This classical proof slices a disc into thin concentric rings. Each ring, if you cut and straighten it, becomes a strip whose length is its circumference `2πρ` and whose thickness is the slice width. Stack those strips with the shortest (inner ring) at the top and the longest (the outer ring, length `2πr`) at the base, and they form a right triangle of base `2πr` and height `r`. Its area `½ · 2πr · r = πr²` equals the circle's, since nothing was added or removed.
+
+In Manim each ring is an `Annulus`, and the unroll is choreographed by transforming or animating each ring into its horizontal strip and stacking them. Overlaying the triangle outline and the `MathTex` derivation closes the argument. Manim renders the rearrangement to video.
+
+```python
+from manim import *
+
+class CircleAreaUnroll(Scene):
+    def construct(self):
+        r, n = 2.0, 8
+        rings = VGroup(*[
+            Annulus(inner_radius=i * r / n, outer_radius=(i + 1) * r / n,
+                    color=interpolate_color(BLUE, GREEN, i / n), fill_opacity=0.8)
+            for i in range(n)
+        ]).shift(LEFT * 3)
+        self.play(Create(rings))
+        self.wait(0.5)
+
+        strips = VGroup()
+        for i, ring in enumerate(rings):
+            width = TAU * (i + 0.5) * r / n
+            strip = Rectangle(width=width, height=r / n,
+                              fill_color=ring.get_color(), fill_opacity=0.8, stroke_width=0)
+            strips.add(strip)
+        strips.arrange(DOWN, buff=0, aligned_edge=LEFT).shift(RIGHT * 2)
+
+        self.play(Transform(rings, strips), run_time=4)
+        formula = MathTex(r"A = \tfrac12 (2\pi r)(r) = \pi r^2").to_edge(DOWN)
+        self.play(Write(formula))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** give the unroll a generous `run_time=4` so each ring's transition into a strip is followable, and `self.wait()` before the formula.
+- **Quality flags:** more rings make a cleaner triangle but a heavier render — preview the ring count at `manim -pql`, finalize at `-pqh`.
+- **Clarity:** color the rings on a gradient so each strip stays identifiable after unrolling, and label the triangle's base `2πr` and height `r` so the area formula is self-justifying.

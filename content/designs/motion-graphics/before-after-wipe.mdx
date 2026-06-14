@@ -1,0 +1,97 @@
+---
+slug: before-after-wipe
+title: Before / After Wipe
+pillar: motion-animation
+category: motion-graphics
+subcategory: before-after-wipe
+tags: [remotion, before-after, wipe, clip-path, reveal]
+summary: An animated split wipe revealing an after image over a before, the divider position driven by the frame.
+difficulty: intermediate
+stack: [react, remotion]
+preview: before-after-wipe
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion before/after reveal where a clip-path or width interpolated from frame sweeps the after image across the before, with a divider handle tracking the wipe deterministically.
+whereToUse:
+  - Edit, retouch, and renovation reveals
+  - Product upgrade and redesign comparisons
+  - Any clear visual transformation in video
+whenNotToUse:
+  - Comparisons better shown as an interactive slider
+  - Images that differ too subtly for a wipe to read
+related: [image-ken-burns, text-mask-reveal, scene-transitions]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion before/after wipe. Stack two <Img>; clip the top (after) with
+      clip-path inset whose right edge = interpolate(frame,[0,end],[100,0])%. Add a divider line
+      at the wipe x. Layout in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <BeforeAfter> at fps 30, durationInFrames 90. Stack before and after
+      <Img> in an <AbsoluteFill>. const x = interpolate(frame,[10,80],[0,100],
+      {extrapolateLeft:'clamp',extrapolateRight:'clamp'}). Reveal the after image via
+      clipPath: `inset(0 ${100 - x}% 0 0)`. Draw a vertical divider line and handle at left:
+      `${x}%`. Optionally ease x with a spring for a softer sweep. Keep everything a pure
+      function of frame (no Date/random) so the wipe is deterministic. <AbsoluteFill>; export
+      with `npx remotion render BeforeAfter out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion before/after wipe. At fps 30 over durationInFrames 90, stack two images
+      and animate the after image's clip-path inset from frame so its visible width sweeps from
+      0 to 100% (interpolate clamped both ends). Track a divider line and handle at the same x.
+      Optionally feed x through a spring for a softer motion. Stress that the wipe is a pure
+      function of frame — reproducible, no Date/random — use <AbsoluteFill>, and explain
+      rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion BeforeAfter (TypeScript). Props: before, after, direction. fps 30,
+      durationInFrames 90. Animate the after layer's clip-path inset from a clamped
+      interpolate(frame -> 0..100%), with a tracking divider/handle. Keep deterministic — only
+      frame, no Date/random — for reproducible exports. <AbsoluteFill>; render with `npx
+      remotion render`. Label which side is before vs after in an accessible caption.
+  - tool: v0
+    variant: detailed
+    body: |
+      A dramatic before/after reveal of a photo edit: the retouched version wipes across the
+      original left-to-right, a glowing vertical handle follows the seam, "Before" and "After"
+      labels pinned to each side. Remotion, fps 30, durationInFrames 90, wipe from useCurrentFrame.
+  - tool: generic
+    variant: minimal
+    body: |
+      An after image sweeping across a before image with a divider following the seam — the wipe
+      position computed from the current frame so the reveal renders the same every time.
+---
+
+## How it works
+
+A before/after wipe stacks two images and reveals the "after" by animating its `clip-path`. You interpolate a value `x` from `frame` (0 to 100), then clip the after layer with `inset(0 {100 - x}% 0 0)` so its visible width grows left to right. A vertical divider and handle are positioned at `left: {x}%` so they ride the seam. Feeding `x` through a `spring` instead of a raw `interpolate` gives the sweep a softer ease.
+
+Both the clip and the handle read from the same `frame`-derived `x`, so the wipe is deterministic and renders identically every pass.
+
+```tsx
+import { AbsoluteFill, Img, interpolate, useCurrentFrame } from "remotion";
+
+export const BeforeAfter: React.FC<{ before: string; after: string }> = ({ before, after }) => {
+  const frame = useCurrentFrame();
+  const x = interpolate(frame, [10, 80], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Img src={before} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      <AbsoluteFill style={{ clipPath: `inset(0 ${100 - x}% 0 0)` }}>
+        <Img src={after} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      </AbsoluteFill>
+      <div style={{ position: "absolute", top: 0, bottom: 0, left: `${x}%`, width: 3, background: "#fff", boxShadow: "0 0 12px #6ee7ff" }} />
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** the clip width and divider both come from one `interpolate(frame, …)` value — no timers or `Date` — so the wipe renders identically on every pass.
+- **Performance:** animating `clip-path` and `left` is compositor-friendly; clamp the `interpolate` so the after image lands fully revealed and the handle stops at the edge instead of overshooting.
+- **Accessibility:** label which side is before and which is after in a caption, since the wipe alone does not convey that, and keep the sweep slow enough to read for motion-sensitive viewers.

@@ -1,0 +1,100 @@
+---
+slug: stat-counter-reel
+title: Stat Counter Reel
+pillar: motion-animation
+category: motion-graphics
+subcategory: stat-counter-reel
+tags: [remotion, counter, number, spring, stats]
+summary: A big number that counts up from zero with a spring ease, the headline stat animated as a pure function of frame.
+difficulty: beginner
+stack: [react, remotion]
+preview: stat-counter-reel
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion stat reel where a value tweens from 0 to its target with a spring, rounding each frame for a rolling-counter look, all derived from useCurrentFrame for deterministic export.
+whereToUse:
+  - Marketing reels highlighting metrics and milestones
+  - Dashboard recap videos and year-in-review clips
+  - Pitch decks rendered as video
+whenNotToUse:
+  - Live UI counters that update from real data in real time
+  - Cases where the exact number must not appear to fluctuate
+related: [number-counter, bar-chart-race, pie-chart-grow]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion stat counter. Use useCurrentFrame() + spring({frame, fps}) to ease a
+      value from 0 to a target, Math.round it for display, and fade in. Center it in
+      <AbsoluteFill> with a big number and label.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <StatCounter> at fps 30, durationInFrames 90. Props: value, label,
+      prefix, suffix. const progress = spring({frame, fps, config:{damping:20, stiffness:80}});
+      const display = Math.round(interpolate(progress,[0,1],[0,value])). Render
+      prefix + display.toLocaleString() + suffix. Pop the whole block in with a second spring
+      on scale (interpolate to [0.9,1]) and opacity. Keep it a pure function of frame
+      (no Date/random) so the count is deterministic. Center in <AbsoluteFill>; export with
+      `npx remotion render StatCounter out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion count-up stat. At fps 30 over durationInFrames 90, derive
+      spring(frame, fps) and map it with interpolate from 0 to the target value, clamped on
+      both ends, then Math.round per frame so the digits roll up and settle. Fade and scale
+      the block in with a second spring. Emphasize that the displayed number is a pure
+      function of frame — reproducible every render, no Date/random — use <AbsoluteFill> for
+      centering, and show rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion StatCounter (TypeScript). Props: value, label, prefix, suffix,
+      decimals. fps 30, durationInFrames 90. spring({frame, fps, config:{damping:20}}) feeds a
+      clamped interpolate to the target; format with toLocaleString and fixed decimals. Keep
+      deterministic — only frame, no Date/random — for reproducible exports. Center in
+      <AbsoluteFill>; render via `npx remotion render`. Note the final value should also appear
+      as static text/caption for accessibility.
+  - tool: v0
+    variant: detailed
+    body: |
+      A punchy stat reel slide: a huge number rolls up from 0 to 1.2M with a spring ease, a
+      "+" suffix, a small caption beneath, all on a gradient card. Remotion, fps 30,
+      durationInFrames 90, animated from useCurrentFrame + spring + interpolate.
+  - tool: generic
+    variant: minimal
+    body: |
+      A large number that counts up from zero to its target with a springy ease and settles —
+      the value rounded from a spring driven by the current frame, so it renders the same each time.
+---
+
+## How it works
+
+A stat reel animates a single number. You derive a `spring({frame, fps})` that rises from 0 to 1, map it through `interpolate` to your target value, and `Math.round` it each frame so the digits visibly roll up and settle with the spring's ease-out. A second spring pops the card's scale and opacity in for a bit of life.
+
+Because the displayed value is computed fresh from `frame` every render, the count-up is fully deterministic — no `setInterval`, no `Date`. That is the difference between a Remotion stat reel (renders to a clean mp4) and a live DOM counter.
+
+```tsx
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+export const StatCounter: React.FC<{ value: number; label: string; suffix?: string }> = ({ value, label, suffix = "" }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const progress = spring({ frame, fps, config: { damping: 20, stiffness: 80 } });
+  const display = Math.round(interpolate(progress, [0, 1], [0, value], { extrapolateRight: "clamp" }));
+  const scale = interpolate(progress, [0, 1], [0.9, 1]);
+  return (
+    <AbsoluteFill style={{ background: "#0e1116", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ textAlign: "center", transform: `scale(${scale})`, opacity: progress }}>
+        <div style={{ color: "#fff", fontSize: 120, fontWeight: 800 }}>{display.toLocaleString()}{suffix}</div>
+        <div style={{ color: "#94a3b8", fontSize: 28 }}>{label}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** compute the number from `spring(frame)` each render — never a timer or `Date` — so the count-up is identical on every pass.
+- **Performance:** add `extrapolateRight:'clamp'` to the value `interpolate` so the number locks exactly on target and never ticks past it on later frames.
+- **Accessibility:** the rolling number is decorative motion, so present the final figure as plain text in a caption or transcript for screen readers and reduced-motion re-edits.

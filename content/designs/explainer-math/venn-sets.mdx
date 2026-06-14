@@ -1,0 +1,102 @@
+---
+slug: venn-sets
+title: Venn Sets
+pillar: motion-animation
+category: explainer-math
+subcategory: venn-sets
+tags: [manim, sets, venn, intersection, union]
+summary: Two overlapping circles animate to highlight union, intersection, and difference of sets.
+difficulty: beginner
+stack: [python, manim]
+preview: venn-sets
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that draws two labelled circles and shades the relevant regions in turn to illustrate set union, intersection, and difference as colored areas.
+whereToUse:
+  - Teaching set operations visually
+  - Probability and logic explainers
+  - Showing inclusion-exclusion intuition
+whenNotToUse:
+  - More than three sets, where Venn diagrams get unreadable
+  - When element-level membership matters more than regions
+related: [probability-tree, graph-traversal, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene with two overlapping labeled circles that shade the
+      intersection, then the union. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class VennSets(Scene)`. Create two `Circle`s A and B that
+      overlap, with `MathTex("A")` and `MathTex("B")` labels; `Create` them. For the intersection, build
+      the lens region with `Intersection(circA, circB)` and `FadeIn` it filled, with a
+      `MathTex(r"A \cap B")` caption. Replace it with `Union(circA, circB)` for `MathTex(r"A \cup B")`,
+      and `Difference(circA, circB)` for `MathTex("A \\setminus B")`, transforming the shaded region and
+      caption each time. Use `Transform` between regions so the highlight slides. Note Manim renders
+      video (not interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` for set operations. Draw two overlapping labelled `Circle`s, then
+      shade regions using `Intersection`, `Union`, and `Difference` of the circle mobjects, captioning
+      each with `MathTex` (`A \cap B`, `A \cup B`, `A \setminus B`). `Transform` the shaded region and
+      caption between operations. Pace with `self.wait()`. Render with `manim -pql scene.py VennSets`;
+      output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 Venn-diagram scene that cycles through union, intersection, and difference.
+      Build two labelled `Circle`s and derive each shaded region with the boolean ops
+      `Intersection`/`Union`/`Difference`, transforming both the fill and a `MathTex` caption per step.
+      Use a clear fill color with partial opacity so the underlying circles stay visible, pace with
+      self.wait(), and render previews with `manim -pql`, finals with `-pqh`. Output is fixed-timeline
+      video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A set-theory clip: two overlapping circles labeled A and B on dark, with the lens, then the full
+      union, then a crescent difference shading in turn, captioned. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate two overlapping circles shading union, intersection, and difference in turn with labels.
+      Built in Manim, rendered to video.
+---
+
+## How it works
+
+Set operations map cleanly onto the regions of a two-circle Venn diagram, and Manim provides boolean shape ops to extract exactly those regions. After drawing two overlapping `Circle`s, `Intersection(A, B)` gives the lens, `Union(A, B)` gives the combined blob, and `Difference(A, B)` gives the crescent. Filling each region and pairing it with a `MathTex` caption (`A ∩ B`, `A ∪ B`, `A \ B`) makes the operation concrete.
+
+`Transform` between successive regions and their captions so the highlight appears to slide from one meaning to the next, keeping the two outline circles fixed as a stable reference. Manim renders the staged sequence to video, so each operation gets its own beat.
+
+```python
+from manim import *
+
+class VennSets(Scene):
+    def construct(self):
+        a = Circle(radius=1.6, color=BLUE).shift(LEFT * 0.8)
+        b = Circle(radius=1.6, color=GREEN).shift(RIGHT * 0.8)
+        la = MathTex("A").next_to(a, LEFT)
+        lb = MathTex("B").next_to(b, RIGHT)
+        self.play(Create(a), Create(b), Write(la), Write(lb))
+
+        inter = Intersection(a, b, color=YELLOW, fill_opacity=0.6)
+        cap = MathTex(r"A \cap B").to_edge(DOWN)
+        self.play(FadeIn(inter), Write(cap))
+        self.wait(1)
+
+        uni = Union(a, b, color=YELLOW, fill_opacity=0.4)
+        self.play(Transform(inter, uni), Transform(cap, MathTex(r"A \cup B").to_edge(DOWN)))
+        self.wait(1)
+
+        diff = Difference(a, b, color=YELLOW, fill_opacity=0.6)
+        self.play(Transform(inter, diff), Transform(cap, MathTex(r"A \setminus B").to_edge(DOWN)))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** hold each shaded region for a full `self.wait(1)` so the caption and the colored area register together before moving on.
+- **Quality flags:** boolean ops can produce fiddly outlines; preview at `manim -pql` to confirm the regions look right before rendering `-pqh`.
+- **Clarity:** use a partial fill opacity so the underlying labelled circles stay visible, and always pair the shading with the `MathTex` operation name.

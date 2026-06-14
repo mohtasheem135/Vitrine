@@ -1,0 +1,99 @@
+---
+slug: spring-vs-tween
+title: Spring vs Tween
+pillar: motion-animation
+category: motion-foundations
+subcategory: spring-vs-tween
+tags: [spring, tween, physics, stiffness, foundations]
+summary: The difference between physics springs defined by stiffness and damping and duration tweens defined by time and easing, and when each one fits.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: spring-vs-tween
+images: { cover: "", gallery: [] }
+whatItIs: Two ways to drive an animation — a tween plays over a fixed duration along an easing curve, while a spring simulates physical motion from stiffness, damping, and mass and ends when it settles rather than at a set time.
+whereToUse:
+  - Springs for interactive, gesture-driven, or interruptible motion like drags and toggles
+  - Tweens for precise, repeatable transitions where exact duration matters
+  - Springs when motion should feel tactile and responsive to velocity
+whenNotToUse:
+  - Springs where you need exact, predictable timing to coordinate with other elements
+  - Tweens for motion that must react to a fling or carry handoff velocity
+related: [easing-curves, duration-scale, spring-motion]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Switch this toggle from a duration tween to a spring so it feels tactile.
+      Use a Framer Motion spring with stiffness ~400, damping ~30.
+  - tool: claude
+    variant: detailed
+    body: |
+      Choose spring vs tween for each transition in this component by intent.
+      Use a spring (type: "spring", stiffness: 400, damping: 30, mass: 1) for
+      interactive/interruptible motion like a toggle thumb or a draggable card,
+      so it can absorb velocity. Use a tween (duration: 0.25, ease:
+      cubic-bezier(0, 0, 0.2, 1)) for precise reveals that must coordinate with
+      siblings. Animate transform/opacity only. Under prefers-reduced-motion
+      (useReducedMotion) drop both to a near-instant crossfade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain and apply spring vs tween here. A tween runs for a fixed duration
+      along an easing curve; a spring simulates physics from stiffness, damping,
+      and mass and stops when it settles. Use springs for interactive or
+      interruptible motion (stiffness ~400, damping ~30) and tweens for
+      precisely timed reveals (~250ms, ease-out). Note that overshoot comes from
+      low damping. Keep it on transform/opacity and respect
+      prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      In this React + Framer Motion component, define two motion presets: a
+      tween (duration: 0.25, ease: [0, 0, 0.2, 1]) for coordinated reveals and a
+      spring (stiffness: 400, damping: 30, mass: 1) for interactive elements
+      like the toggle thumb and draggable cards. Document when each is used.
+      Animate transform/opacity for compositor-only motion and, under
+      useReducedMotion, replace both with an instant or short fade. Provide
+      TypeScript types for the presets.
+  - tool: v0
+    variant: detailed
+    body: |
+      Build a settings toggle whose thumb slides on a Framer Motion spring
+      (stiffness 400, damping 30) so it feels springy and absorbs taps, plus a
+      panel that reveals on a 250ms ease-out tween so its timing is exact.
+      Tailwind styling, transform-only motion, and a motion-reduce fallback that
+      removes the bounce.
+  - tool: generic
+    variant: minimal
+    body: |
+      Drive this interactive control with a physics spring so it settles
+      naturally, instead of a fixed-duration timed animation.
+---
+
+## How it works
+
+A **tween** is time-first. You declare a duration and an easing curve, and the value interpolates from start to end over exactly that span. Tweens are deterministic and repeatable — a 250ms ease-out always takes 250ms — which makes them ideal when several elements must coordinate, or when a reveal needs to line up with something else on screen. The cost is that a tween knows nothing about velocity; if a user flings a card and you hand the rest to a tween, the motion stops dead and restarts on a curve, breaking the sense of continuity.
+
+A **spring** is physics-first. Instead of a duration you give it `stiffness` (how strongly it pulls toward the target), `damping` (how quickly it loses energy), and `mass` (how much it resists acceleration). The animation runs the simulation each frame and ends when the spring settles — so its duration is *emergent*, not authored. Low damping relative to stiffness produces overshoot and bounce; high damping settles flat with no wobble. Because a spring is driven by force and velocity, it can absorb a gesture's momentum and stay interruptible, which is why drags, toggles, and anything tactile feel right on a spring.
+
+The decision is really about *control vs. feel*. Reach for a tween when you need exact, predictable timing — staggered list reveals, coordinated multi-element sequences, anything you would storyboard. Reach for a spring when the motion should respond to the user — pointer-driven, gesture-driven, or frequently interrupted UI. A useful default spring for snappy UI is roughly `stiffness: 400, damping: 30, mass: 1`; raise damping if it feels too bouncy, raise stiffness if it feels sluggish.
+
+```tsx
+// Tween: time-first, exact and repeatable
+const reveal = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { type: "tween", duration: 0.25, ease: [0, 0, 0.2, 1] } },
+};
+
+// Spring: physics-first, interruptible and tactile
+const toggle = {
+  off: { x: 0 },
+  on: { x: 22, transition: { type: "spring", stiffness: 400, damping: 30, mass: 1 } },
+};
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `useReducedMotion`, drop both springs and tweens to a near-instant crossfade — overshoot and travel are exactly what reduced-motion users want gone.
+- **Accessibility:** a bouncy spring is delightful in moderation but distracting if every element overshoots; reserve visible bounce for a few signature interactions.
+- **Performance:** springs run a per-frame simulation, so keep them on `transform`/`opacity` (compositor-only) and avoid springing layout properties, which would force a reflow every frame.

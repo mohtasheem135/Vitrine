@@ -1,0 +1,105 @@
+---
+slug: fourier-epicycles
+title: Fourier Epicycles
+pillar: motion-animation
+category: explainer-math
+subcategory: fourier-epicycles
+tags: [manim, fourier, epicycles, valuetracker, signal]
+summary: A chain of rotating circles on circles traces out a target shape, visualising a Fourier series.
+difficulty: advanced
+stack: [python, manim]
+preview: fourier-epicycles
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that stacks rotating vectors of decreasing radius end to end so the tip of the chain draws a curve, the geometric picture of summing Fourier components.
+whereToUse:
+  - Teaching Fourier series as sums of rotations
+  - Signal-processing and complex-analysis explainers
+  - Showing how frequencies combine into a shape
+whenNotToUse:
+  - When the FFT math, not the geometry, is the lesson
+  - Audiences without rotation/complex-number background
+related: [unit-circle-sine, parametric-trace, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene with a chain of rotating circles (epicycles) whose tip traces a
+      curve, driven by a ValueTracker. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class FourierEpicycles(Scene)`. Define a list of Fourier
+      coefficients (frequency, radius, phase). Make a `ValueTracker(0)` for time `t`. Use
+      `always_redraw` to build the chain: starting at the origin, for each component add a vector of
+      its radius rotated by `freq * t * TAU + phase`, drawing a faint `Circle` and an `Arrow` for each,
+      with the running tip position carried forward. Append the tip to a `TracedPath` so the traced
+      curve persists. Animate `self.play(t.animate.set_value(1), run_time=8, rate_func=linear)`. Note
+      Manim renders video (not interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` showing Fourier epicycles. Hold coefficients (frequency, amplitude,
+      phase), drive a `ValueTracker` for time, and in `always_redraw` chain rotating vectors tip-to-tip,
+      drawing a `Circle` and `Line`/`Arrow` per component. Attach the chain's tip to a `TracedPath` so
+      the output curve accumulates. Animate the tracker linearly over a long run_time. Render with
+      `manim -pql scene.py FourierEpicycles`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 epicycle scene parameterised by a coefficient list. Use a time
+      `ValueTracker`, build the rotating-vector chain in `always_redraw`, and pipe the tip into a
+      `TracedPath` to draw the target curve. Sort components by amplitude, keep circle strokes faint so
+      the tracing arrow stands out, animate linearly over run_time ~8, and use self.wait() at the end.
+      Render previews with `manim -pql`, finals with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A mesmerizing math clip: a chain of faint rotating circles with arrows, decreasing in size,
+      whose tip draws a glowing looping curve over a dark background. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate circles rotating on circles, tip to tip, tracing a shape as a Fourier series sum. Built
+      in Manim, rendered to video.
+---
+
+## How it works
+
+A Fourier series writes a periodic signal as a sum of rotating vectors — each a fixed radius spinning at an integer frequency. Stack those vectors tip to tip and the end of the chain traces the target curve. In Manim a single time `ValueTracker` drives everything: inside `always_redraw`, you start at the origin and, for each coefficient, add a vector rotated by `freq * t * TAU + phase`, drawing a faint `Circle` and an `Arrow` for the component and carrying the running tip forward.
+
+The output is captured by attaching the chain's tip to a `TracedPath`, which accumulates the drawn curve frame by frame. As the tracker animates from `0` to `1`, one full period plays and the shape emerges. Manim renders the whole hypnotic sequence to video.
+
+```python
+from manim import *
+
+class FourierEpicycles(Scene):
+    def construct(self):
+        # (frequency, radius, phase) — a few terms approximating a curve
+        coeffs = [(1, 2.0, 0), (3, 0.7, PI / 2), (5, 0.4, 0), (7, 0.25, PI)]
+        t = ValueTracker(0)
+
+        def chain():
+            group = VGroup()
+            tip = ORIGIN
+            for freq, r, ph in coeffs:
+                ang = freq * t.get_value() * TAU + ph
+                nxt = tip + r * np.array([np.cos(ang), np.sin(ang), 0])
+                group.add(Circle(radius=r, stroke_opacity=0.3, stroke_width=1).move_to(tip))
+                group.add(Arrow(tip, nxt, buff=0, color=YELLOW, stroke_width=2))
+                tip = nxt
+            return group
+
+        epicycles = always_redraw(chain)
+        tip_dot = always_redraw(lambda: Dot(chain()[-1].get_end(), radius=0.04))
+        path = TracedPath(lambda: chain()[-1].get_end(), stroke_color=BLUE)
+
+        self.add(epicycles, tip_dot, path)
+        self.play(t.animate.set_value(1), run_time=8, rate_func=linear)
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** a long `run_time=8` at a `linear` rate lets the curve trace cleanly; rushing it leaves a sparse, broken path.
+- **Quality flags:** rebuilding the whole chain every frame is expensive — iterate at `manim -pql` and render the final, smoother pass at `-pqh`.
+- **Clarity:** keep the construction circles faint and low-stroke so the bright tracing arrow and the accumulated `TracedPath` are the focus rather than visual clutter.

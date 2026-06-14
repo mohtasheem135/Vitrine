@@ -1490,6 +1490,195 @@ const SECTION_SPECS: Record<string, () => ReactNode> = {
       </Shell>
     );
   },
+
+  /* ---------------- Added blocks (depth · round 2) ---------------- */
+  "stats-hero": () => {
+    const t = LIGHT;
+    return (
+      <Shell t={t} center>
+        <Stack gap="0.6em" className="items-center">
+          <Eyebrow>Trusted by teams</Eyebrow>
+          <H size="2em" className="max-w-[13em]">Numbers that speak for themselves</H>
+          <Ln w="16em" c={t.line} />
+          <div className="flex" style={{ gap: "0.5em", margin: "0.2em 0 0.4em" }}><Btn t={t}>Start free</Btn><Btn t={t} solid={false}>Talk to sales</Btn></div>
+        </Stack>
+        <div className="grid w-full text-center" style={{ gridTemplateColumns: "1fr 1fr 1fr", gap: "1em", marginTop: "1em" }}>
+          {[["20k+", "Teams"], ["120M", "Requests / day"], ["4.9★", "G2 rating"]].map(([a, b], i) => (
+            <Stack key={i} gap="0.25em" className="items-center"><H size="1.5em" className="text-indigo-600">{a}</H><span className={t.sub} style={{ fontSize: "0.52em" }}>{b}</span></Stack>
+          ))}
+        </div>
+      </Shell>
+    );
+  },
+  "feature-accordion": () => {
+    const t = LIGHT;
+    return (
+      <Shell t={t} className="justify-center">
+        <div className="grid items-center" style={{ gridTemplateColumns: "1fr 1fr", gap: "1.4em" }}>
+          <Stack gap="0.5em">
+            <Eyebrow>How it works</Eyebrow>
+            <Stack gap="0.5em" className="mt-[0.2em]"><FaqRow t={t} open /><FaqRow t={t} /><FaqRow t={t} /></Stack>
+          </Stack>
+          <Img className="h-[9em] w-full" />
+        </div>
+      </Shell>
+    );
+  },
+  "free-vs-pro": () => {
+    const t = LIGHT;
+    return (
+      <Shell t={t} className="justify-center">
+        <Stack gap="0.2em" className="items-center text-center"><Eyebrow>Pricing</Eyebrow><H>Start free, upgrade when ready</H></Stack>
+        <div className="flex items-stretch" style={{ gap: "1em", marginTop: "1.1em" }}>
+          <div className={cx("flex flex-1 flex-col rounded-[0.7em]", t.card)} style={{ padding: "1em", gap: "0.55em" }}>
+            <Ln w="2.6em" h="0.55em" c={t.line} /><div className="flex items-end" style={{ gap: "0.2em" }}><H size="1.5em">$0</H><span className={t.sub} style={{ fontSize: "0.55em", marginBottom: "0.2em" }}>/mo</span></div><Bullets t={t} n={3} /><div className="mt-auto"><Btn t={t} solid={false}>Get started</Btn></div>
+          </div>
+          <div className="flex flex-1 flex-col rounded-[0.7em] bg-indigo-600 text-white" style={{ padding: "1em", gap: "0.55em", boxShadow: "0 1.2em 2.5em -1em rgba(79,70,229,.5)" }}>
+            <Ln w="2.6em" h="0.55em" c="bg-white/40" /><div className="flex items-end" style={{ gap: "0.2em" }}><H size="1.5em" className="text-white">$24</H><span className="text-white/70" style={{ fontSize: "0.55em", marginBottom: "0.2em" }}>/mo</span></div>
+            <Stack gap="0.4em">{[5, 6, 7].map((w, i) => <div key={i} className="flex items-center" style={{ gap: "0.45em" }}><div className="grid place-items-center rounded-full bg-white/20" style={{ width: "1.1em", height: "1.1em", fontSize: "0.7em" }}>✓</div><Ln w={`${w}em`} c="bg-white/30" /></div>)}</Stack>
+            <div className="mt-auto"><span className="inline-flex rounded-[0.55em] bg-white font-bold text-indigo-600" style={{ fontSize: "0.62em", padding: "0.55em 1em" }}>Upgrade to Pro</span></div>
+          </div>
+        </div>
+      </Shell>
+    );
+  },
+  "review-carousel": () => {
+    const t = LIGHT;
+    return (
+      <Shell t={t} center>
+        <div className="flex items-center" style={{ gap: "0.8em" }}>
+          <div className={cx("grid place-items-center rounded-full ring-1", t.ring)} style={{ width: "2em", height: "2em" }}><span className={t.sub} style={{ fontSize: "0.9em" }}>‹</span></div>
+          <div className="w-[18em]"><QuoteCard t={t} rows={3} /></div>
+          <div className="grid place-items-center rounded-full bg-indigo-600 text-white" style={{ width: "2em", height: "2em" }}><span style={{ fontSize: "0.9em" }}>›</span></div>
+        </div>
+        <div className="flex items-center" style={{ gap: "0.4em", marginTop: "0.9em" }}>{[true, false, false, false].map((a, i) => <div key={i} className={cx("rounded-full", a ? "bg-indigo-600" : t.line)} style={{ width: a ? "1.1em" : "0.5em", height: "0.5em" }} />)}</div>
+      </Shell>
+    );
+  },
+  "split-cta": () => (
+    <div className="absolute inset-0 flex items-center overflow-hidden bg-gradient-to-br from-slate-900 to-indigo-950 text-white" style={{ padding: "1.7em" }}>
+      <div className="grid w-full items-center" style={{ gridTemplateColumns: "1.3fr 1fr", gap: "1.4em" }}>
+        <Stack gap="0.55em">
+          <H size="1.7em" className="max-w-[11em] text-white">Bring your team on board today</H>
+          <Ln w="13em" c="bg-white/25" />
+        </Stack>
+        <Stack gap="0.5em" className="items-stretch">
+          <div className="flex items-center rounded-[0.55em] bg-white/10 ring-1 ring-white/20" style={{ padding: "0.6em 0.8em" }}><Ln w="7em" c="bg-white/30" /></div>
+          <span className="rounded-[0.55em] bg-indigo-500 text-center font-bold text-white" style={{ fontSize: "0.65em", padding: "0.7em 1em" }}>Request access</span>
+        </Stack>
+      </div>
+    </div>
+  ),
+  "horizontal-card": () => {
+    const t = LIGHT;
+    return (
+      <Shell t={t} center>
+        <div className={cx("flex w-[18em] overflow-hidden rounded-[0.7em]", t.card)}>
+          <Img className="h-auto w-[6em] shrink-0 rounded-none" from="from-sky-300" to="to-indigo-400" />
+          <Stack gap="0.4em" className="flex-1 p-[0.9em]">
+            <span className="font-semibold uppercase tracking-wider text-indigo-500" style={{ fontSize: "0.5em" }}>Guide</span>
+            <Ln w="100%" h="0.6em" c={t.lineHi} /><Ln w="65%" h="0.6em" c={t.lineHi} />
+            <Stack gap="0.3em" className="mt-[0.2em]"><Ln w="100%" c={t.line} /><Ln w="80%" c={t.line} /></Stack>
+            <div className="mt-auto flex items-center" style={{ gap: "0.4em" }}><Av s="1.3em" c={t.soft} /><Ln w="3.6em" h="0.4em" c={t.line} /></div>
+          </Stack>
+        </div>
+      </Shell>
+    );
+  },
+  "spotlight-hover-card": () => {
+    const t = DARK;
+    return (
+      <Shell t={t} center>
+        <div className="relative w-[12em] overflow-hidden rounded-[0.8em] bg-white/[0.04] ring-1 ring-white/10" style={{ padding: "1.1em" }}>
+          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(8em 8em at var(--x,30%) var(--y,30%), rgba(99,102,241,.45), transparent 60%)", animation: "sec-spot 5s ease-in-out infinite" }} />
+          <div className="relative">
+            <div className="rounded-[0.4em] bg-indigo-500/30" style={{ width: "2.2em", height: "2.2em" }} />
+            <div style={{ marginTop: "0.6em" }}><Ln w="6em" h="0.6em" c="bg-white/45" /></div>
+            <Stack gap="0.35em" className="mt-[0.4em]"><Ln w="100%" c={t.line} /><Ln w="85%" c={t.line} /><Ln w="60%" c={t.line} /></Stack>
+          </div>
+        </div>
+      </Shell>
+    );
+  },
+  "centered-logo-header": () => {
+    const t = LIGHT;
+    return (
+      <Shell t={t} className="justify-start">
+        <div className={cx("flex items-center justify-between rounded-[0.6em] px-[1em] ring-1", t.card)} style={{ height: "2.6em" }}>
+          <div className="flex items-center" style={{ gap: "0.7em" }}>{[3, 3].map((w, i) => <Ln key={i} w={`${w}em`} h="0.4em" c={t.line} />)}</div>
+          <div className="flex items-center" style={{ gap: "0.5em" }}><div className="rounded-[0.3em] bg-indigo-500" style={{ width: "1.3em", height: "1.3em" }} /><Ln w="3em" c={t.lineHi} /></div>
+          <div className="flex items-center" style={{ gap: "0.7em" }}><Ln w="3em" h="0.4em" c={t.line} /><Btn t={t}>Sign up</Btn></div>
+        </div>
+        <div className="mt-[1.2em] grid flex-1 place-items-center"><Stack gap="0.5em" className="items-center"><H size="1.6em" className="max-w-[12em] text-center">A header that centers the brand</H><Ln w="14em" c={t.line} /></Stack></div>
+      </Shell>
+    );
+  },
+  "cta-footer": () => {
+    const t = DARK;
+    return (
+      <Shell t={t} className="justify-center" pad="0">
+        <div className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white" style={{ padding: "1.6em 1.7em" }}>
+          <div className="flex items-center justify-between">
+            <Stack gap="0.4em"><H size="1.5em" className="text-white">Start building today</H><Ln w="11em" c="bg-white/30" /></Stack>
+            <span className="shrink-0 rounded-[0.6em] bg-white font-bold text-indigo-600" style={{ fontSize: "0.65em", padding: "0.65em 1.1em" }}>Get started</span>
+          </div>
+        </div>
+        <div style={{ padding: "1.3em 1.7em" }}>
+          <div className="grid" style={{ gridTemplateColumns: "1.4fr 1fr 1fr 1fr", gap: "1em" }}>
+            <Stack gap="0.5em"><div className="flex items-center" style={{ gap: "0.5em" }}><div className="rounded-[0.3em] bg-indigo-500" style={{ width: "1.3em", height: "1.3em" }} /><Ln w="3.2em" c="bg-white/30" /></div><Ln w="8em" c={t.line} /></Stack>
+            <FooterCols t={t} n={3} />
+          </div>
+        </div>
+      </Shell>
+    );
+  },
+  "quote-section": () => {
+    const t = LIGHT;
+    return (
+      <Shell t={t} center>
+        <div className="text-indigo-500" style={{ fontSize: "3em", lineHeight: 0.6, marginBottom: "0.1em" }}>&ldquo;</div>
+        <H size="1.5em" className="max-w-[18em]">Great design is invisible — it just makes the right thing feel effortless.</H>
+        <div className="flex items-center" style={{ gap: "0.5em", marginTop: "0.9em" }}><Av s="1.9em" c={t.soft} /><Stack gap="0.25em" className="text-left"><Ln w="5em" c={t.lineHi} /><Ln w="3.6em" h="0.4em" c={t.line} /></Stack></div>
+      </Shell>
+    );
+  },
+  "faq-with-cta": () => {
+    const t = LIGHT;
+    return (
+      <Shell t={t} className="justify-center">
+        <div className="grid items-start" style={{ gridTemplateColumns: "1.5fr 1fr", gap: "1.2em" }}>
+          <Stack gap="0.5em"><H size="1.4em">Frequently asked</H><Stack gap="0.5em" className="mt-[0.2em]"><FaqRow t={t} open /><FaqRow t={t} /><FaqRow t={t} /></Stack></Stack>
+          <div className={cx("flex flex-col rounded-[0.7em]", t.card)} style={{ padding: "1em", gap: "0.5em" }}>
+            <Ic />
+            <Ln w="6em" h="0.6em" c={t.lineHi} />
+            <Stack gap="0.3em"><Ln w="100%" c={t.line} /><Ln w="80%" c={t.line} /></Stack>
+            <div style={{ marginTop: "0.3em" }}><Btn t={t}>Contact us</Btn></div>
+          </div>
+        </div>
+      </Shell>
+    );
+  },
+  "stacking-cards-scroll": () => {
+    const t = LIGHT;
+    const tones = ["from-indigo-500 to-violet-600", "from-sky-500 to-indigo-600", "from-fuchsia-500 to-purple-600"];
+    return (
+      <Shell t={t} center>
+        <div className="relative" style={{ width: "13em", height: "9em" }}>
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className={cx("absolute left-1/2 w-[12em] rounded-[0.8em] bg-gradient-to-br text-white", tones[i])}
+              style={{ top: `${i * 1.4}em`, height: "5.4em", padding: "0.9em", transform: `translateX(-50%) scale(${1 - i * 0.05})`, zIndex: i, boxShadow: "0 1.2em 2.4em -1em rgba(0,0,0,.45)", animation: "sec-grow 4s ease-in-out infinite", animationDelay: `${i * 0.3}s`, transformOrigin: "top" }}
+            >
+              <Ln w="3em" h="0.45em" c="bg-white/40" />
+              <div style={{ marginTop: "0.45em" }}><Ln w="7em" h="0.6em" c="bg-white/60" /></div>
+              <Stack gap="0.3em" className="mt-[0.4em]"><Ln w="100%" c="bg-white/25" /><Ln w="70%" c="bg-white/25" /></Stack>
+            </div>
+          ))}
+        </div>
+      </Shell>
+    );
+  },
 };
 
 const SECTION_SLUGS = Object.keys(SECTION_SPECS);

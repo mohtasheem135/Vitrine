@@ -1,0 +1,97 @@
+---
+slug: jello
+title: Jello
+pillar: motion-animation
+category: attention-loops
+subcategory: jello
+tags: [jello, skew, wobble, elastic, emphasis]
+summary: A wobbly skew animation that makes an element jiggle like jelly, decaying through alternating shears back to rest.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: jello
+images: { cover: "", gallery: [] }
+whatItIs: An emphasis animation built from alternating skewX/skewY shears that start large and decay, giving an element a gelatinous wobble that draws a playful kind of attention.
+whereToUse:
+  - Playful confirmations, likes, and reactions
+  - Error nudges that should feel soft rather than harsh
+  - Mascots, stickers, and toy-like UI elements
+whenNotToUse:
+  - Professional or dense data interfaces
+  - Long text, where shearing distorts legibility
+related: [jelly-wobble, wiggle, elastic]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a jello wobble: alternate skewX/skewY between large and small angles that decay
+      to zero over ~0.9s, transform-origin center, firing once on a trigger.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Jello component (React + Tailwind). Keyframe of decaying shears: 0/100% none;
+      ~22% skew(-12deg,-12deg); ~33% skew(8deg,8deg); ~44% skew(-4deg,-4deg);
+      ~55% skew(2deg,2deg); ~66% skew(-1deg,-1deg). Run ~0.9s ease once per trigger,
+      transform-gpu. Under prefers-reduced-motion, skip the wobble.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a jelly-like jiggle for a button using alternating skewX and skewY angles
+      that shrink each step until the element settles. Explain why skew (not scale) gives
+      the gelatinous feel and how the decaying angles imitate damping.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Jello in React + TypeScript + Tailwind. Trigger via `play` prop; single
+      decaying-skew keyframe; transform-gpu and transform-origin center. Clean up on
+      animationend to allow replay, and provide a prefers-reduced-motion fallback that
+      does nothing or a tiny scale.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a like button that wobbles like jelly when tapped — alternating skews that
+      settle down. Tailwind only, fires once, reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      An element that shears back and forth like jelly, with the wobble shrinking each
+      time until it stops.
+---
+
+## How it works
+
+Jello differs from a scale-based wobble by animating **skew** instead of size. Alternating `skewX`/`skewY` shears push the element one way, then a smaller amount the other way, decaying toward zero — the angle sequence mimics a damped spring, which is what gives jelly its squishy settle. Because it distorts shape rather than scale, it reads as soft and playful. Like tada, it's a one-shot emphasis, not a continuous loop.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+
+export function Jello({ children }: { children: React.ReactNode }) {
+  const [play, setPlay] = useState(true);
+  return (
+    <span
+      onAnimationEnd={() => setPlay(false)}
+      className={`inline-block transform-gpu ${play ? "motion-safe:animate-[mo-jello_.9s_ease]" : ""}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+/* globals.css
+@keyframes mo-jello {
+  0%, 100% { transform: skewX(0) skewY(0); }
+  22% { transform: skewX(-12deg) skewY(-12deg); }
+  33% { transform: skewX(8deg) skewY(8deg); }
+  44% { transform: skewX(-4deg) skewY(-4deg); }
+  55% { transform: skewX(2deg) skewY(2deg); }
+  66% { transform: skewX(-1deg) skewY(-1deg); }
+}
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** skip the shear under `prefers-reduced-motion`; skew is disorienting for motion-sensitive users.
+- **Accessibility:** decorative only — back any state change (liked, error) with text or `aria-live`.
+- **Performance:** animate `transform` (skew) with `transform-gpu`; keep angles small after the first shear so it settles cleanly.

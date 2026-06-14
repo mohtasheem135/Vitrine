@@ -1,0 +1,109 @@
+---
+slug: transform-only-performance
+title: Transform-Only Performance
+pillar: motion-animation
+category: motion-foundations
+subcategory: transform-only-performance
+tags: [performance, transform, opacity, compositor, foundations]
+summary: Why you animate transform and opacity instead of width, height, top, or left, and how to check motion for jank.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: transform-only-performance
+images: { cover: "", gallery: [] }
+whatItIs: A performance principle where animations are expressed with transform and opacity so the browser can run them on the compositor thread, skipping the expensive layout and paint work that animating geometric properties forces every frame.
+whereToUse:
+  - Any animation that should hold 60fps, especially on lower-end devices
+  - Moving, scaling, or fading elements that would otherwise change layout
+  - Refactoring janky transitions that animate top/left/width/height
+whenNotToUse:
+  - One-off static layout changes that never animate
+  - Rare cases where a true layout change is unavoidable and not on a hot path
+related: [duration-scale, easing-curves, reduced-motion]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Refactor this animation to use transform: translate/scale and opacity
+      instead of top/left/width/height so it runs on the compositor.
+  - tool: claude
+    variant: detailed
+    body: |
+      Audit this component for layout-thrashing animations. Replace any animated
+      width/height/top/left/margin with transform (translate, scale) and opacity
+      so motion stays compositor-only. For a slide, use translateX/Y; for a size
+      change, scale a wrapper and counter-scale or use a layout technique rather
+      than animating width. Add will-change: transform sparingly on
+      actively-animating elements and remove it after. Keep durations from the
+      product scale and respect prefers-reduced-motion. Note how to verify in
+      DevTools (Performance panel, no purple layout bars).
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain why animating transform and opacity is cheap (compositor-only)
+      while width/height/top/left force layout and paint every frame, then
+      refactor this UI accordingly. Convert position animations to translate and
+      size animations to scale. Mention will-change usage and how to confirm
+      there are no layout/paint spikes in the browser Performance profiler. Keep
+      it respecting prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      Production refactor: make every animation in this component compositor-only
+      by using transform and opacity exclusively. Replace top/left with
+      translate3d, width/height with scale (plus a counter-scaled child or a
+      FLIP technique where layout truly changes). Apply will-change: transform
+      only while animating and clear it on completion. Keep durations on the
+      shared scale, animate via cubic-bezier easing tokens, and gate with
+      prefers-reduced-motion: reduce. Document how to verify in DevTools that
+      no layout/paint occurs during the animation.
+  - tool: v0
+    variant: detailed
+    body: |
+      Build this card hover/slide using Tailwind transforms only — translate-x,
+      scale, and opacity — never animating width, height, or position offsets.
+      Keep it smooth at 60fps with transform-gpu, ~200ms ease-out, and a
+      motion-reduce variant that disables the movement.
+  - tool: generic
+    variant: minimal
+    body: |
+      Rewrite this animation to move and resize with transform and fade with
+      opacity, instead of changing top/left or width/height.
+---
+
+## How it works
+
+To draw a frame, the browser runs a pipeline: **layout** (compute the size and position of every box), **paint** (fill in pixels for each box), then **composite** (assemble the painted layers onto the screen). Animating a geometric property — `width`, `height`, `top`, `left`, `margin` — changes the box model, so the browser must redo layout, and because layout can cascade to siblings and children, it then has to repaint too. Doing that 60 times a second is how animations start dropping frames and feel janky, especially on weaker hardware.
+
+`transform` and `opacity` are special: they can be handled entirely in the **composite** step. A `translate` or `scale` just moves and resizes an already-painted layer, and `opacity` just blends it — neither touches layout or paint. The browser can hand these to the compositor thread, which keeps running smoothly even if the main thread is busy. That is why "animate transform and opacity" is the single most reliable performance rule in UI motion: it confines the work to the cheapest stage of the pipeline.
+
+The practical translations are mechanical. A slide is `translateX/translateY`, not `left`/`top`. A grow or shrink is `scale`, not `width`/`height` (and when layout truly must change, a FLIP technique animates a transform while the real layout snaps). A fade is `opacity`. `will-change: transform` can hint the browser to promote a layer ahead of time, but use it sparingly and remove it when the animation ends — leaving it on everything wastes memory. To verify, open the browser's Performance profiler, record the interaction, and confirm there are no layout or paint spikes during the animation — only compositing.
+
+| Avoid (forces layout/paint) | Use instead (compositor-only) |
+| --- | --- |
+| `left`, `top` | `transform: translate()` |
+| `width`, `height` | `transform: scale()` |
+| `margin`, `padding` | `transform: translate()` |
+| `visibility` flips for fades | `opacity` |
+
+```css
+/* Janky: animates layout properties every frame */
+.bad { transition: left 200ms, width 200ms; }
+.bad:hover { left: 20px; width: 320px; }
+
+/* Smooth: compositor-only */
+.good {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1), opacity 200ms;
+  will-change: transform;
+}
+.good:hover { transform: translateX(20px) scale(1.05); }
+
+@media (prefers-reduced-motion: reduce) {
+  .good { transition: none; }
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** compositor-only motion is still motion — wrap it in `prefers-reduced-motion: reduce` and disable the transition for users who opt out.
+- **Accessibility:** scaling text via `transform` can blur it mid-animation; for typography prefer fading or translating over scaling the glyphs.
+- **Performance:** add `will-change: transform` only to elements actively animating and clear it afterward; promoting too many layers costs memory and can itself cause jank.

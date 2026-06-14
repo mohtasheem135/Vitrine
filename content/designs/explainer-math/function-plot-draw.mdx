@@ -1,0 +1,98 @@
+---
+slug: function-plot-draw
+title: Function Plot Draw
+pillar: motion-animation
+category: explainer-math
+subcategory: function-plot-draw
+tags: [manim, axes, plot, graph, calculus]
+summary: A pair of axes appears and a function curve is drawn left-to-right with Create over its interval.
+difficulty: beginner
+stack: [python, manim]
+preview: function-plot-draw
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that builds an Axes coordinate system and animates a function graph being drawn stroke-by-stroke across its domain, the foundational gesture of every math explainer video.
+whereToUse:
+  - Introducing a function before discussing its behaviour
+  - Lecture-style videos where the graph should appear as you narrate
+  - Establishing axes and scale before layering tangents or areas
+whenNotToUse:
+  - Interactive plots a viewer can drag — Manim renders fixed video
+  - Quick static figures where a plotting library is faster
+related: [tangent-sweep, riemann-to-integral, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that creates an Axes, plots y = x^2 over [-3, 3], and
+      animates the curve with Create. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class FunctionPlot(Scene)` with a `construct(self)`
+      method. Build `axes = Axes(x_range=[-3, 3, 1], y_range=[0, 9, 3], axis_config={"include_tip": True})`
+      and `self.play(Create(axes))`. Add axis labels via `axes.get_axis_labels("x", "y")` and
+      `Write` them. Plot the curve with `graph = axes.plot(lambda x: x**2, color=BLUE)` and a label
+      `MathTex("y = x^2")` placed with `axes.get_graph_label`. Animate `self.play(Create(graph), run_time=2)`
+      so the curve draws across the interval, then `Write` the label and `self.wait(1)`. Note Manim
+      renders to MP4/PNG (not interactive) and that `-pql` previews fast at low quality while `-pqh`
+      gives final quality. Use clear `run_time` and `self.wait()` pacing.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a Manim v0.18 `Scene` that teaches plotting. In `construct`, fade/Create an `Axes`
+      with sensible `x_range`/`y_range`, attach `get_axis_labels`, then build a graph via
+      `axes.plot(lambda x: x**2)` and animate it with `Create(graph, run_time=2)` so it sweeps the
+      domain left to right. Add a `MathTex` label with `axes.get_graph_label`. Pace with `self.wait()`,
+      and render via `manim -pql scene.py FunctionPlot`. Remember output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a reusable Manim v0.18 scene that plots an arbitrary `f`. Parameterise the lambda and
+      ranges, build `Axes` + `get_axis_labels`, and draw the curve with `Create(axes.plot(f), run_time=2)`.
+      Add a `MathTex` graph label, keep stroke width and color readable on a dark background, and pace
+      with `run_time`/`self.wait()`. Render previews with `manim -pql` and finals with `manim -pqh`.
+      Output is rendered video/PNG, so design for a fixed timeline rather than interaction.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean math-explainer clip: dark background, axes draw in, then a smooth blue parabola is
+      drawn left-to-right with a y = x^2 label. Built in Manim (Python), rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate axes appearing then a function curve being drawn across its interval, with a labelled
+      equation. Built in Manim and rendered to video.
+---
+
+## How it works
+
+Every Manim math explainer starts the same way: instantiate an `Axes` object with explicit `x_range` and `y_range`, then `Create` it so the grid and ticks draw themselves. A function becomes a `VMobject` via `axes.plot(lambda x: ...)`, which samples the lambda across the axes' domain and stitches the points into a smooth path. Animating that path with `Create` traces it from one end to the other — the curve literally draws itself over the interval.
+
+Because the graph is anchored to the axes' coordinate system, a `MathTex` label placed with `axes.get_graph_label` sticks to the curve in screen space. Manim renders the whole timeline to an MP4 (or PNG frames), so pacing is controlled by `run_time` and `self.wait()` rather than user interaction.
+
+```python
+from manim import *
+
+class FunctionPlot(Scene):
+    def construct(self):
+        axes = Axes(
+            x_range=[-3, 3, 1],
+            y_range=[0, 9, 3],
+            axis_config={"include_tip": True},
+        )
+        labels = axes.get_axis_labels("x", "y")
+        graph = axes.plot(lambda x: x**2, color=BLUE)
+        graph_label = axes.get_graph_label(graph, MathTex("y = x^2"))
+
+        self.play(Create(axes), Write(labels))
+        self.wait(0.5)
+        self.play(Create(graph), run_time=2)
+        self.play(Write(graph_label))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** give the curve a generous `run_time=2` so the draw reads as deliberate, and `self.wait()` after labels so viewers can absorb each step.
+- **Quality flags:** iterate with `manim -pql file.py FunctionPlot` for fast low-res previews, then switch to `-pqh` (or `-pqk` for 4K) only for the final render.
+- **Clarity:** choose a curve color with strong contrast against the dark default background and always label the axes and the function so the graph is self-explanatory.

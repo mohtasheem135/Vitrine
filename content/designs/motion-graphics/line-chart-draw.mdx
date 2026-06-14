@@ -1,0 +1,105 @@
+---
+slug: line-chart-draw
+title: Line Chart Draw
+pillar: motion-animation
+category: motion-graphics
+subcategory: line-chart-draw
+tags: [remotion, chart, line, svg, draw]
+summary: A line chart path that draws across the frames via an interpolated stroke offset, plotting the trend point by point.
+difficulty: intermediate
+stack: [react, remotion]
+preview: line-chart-draw
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion line chart whose SVG path strokes itself on by animating strokeDashoffset, with a dot tracing the leading edge, all mapped from useCurrentFrame for a deterministic data draw.
+whereToUse:
+  - Trend and growth reveals in explainer videos
+  - Finance, analytics, and KPI recap clips
+  - Animated infographics for social
+whenNotToUse:
+  - Interactive charts needing tooltips and live data
+  - Dense multi-series plots where a draw reads as clutter
+related: [bar-chart-race, pie-chart-grow, stat-counter-reel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion line chart draw. Build an SVG polyline path from data, set
+      strokeDasharray=length, and animate strokeDashoffset from length to 0 with
+      interpolate(frame,[0,60],...). Center in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <LineDraw> at fps 30, durationInFrames 90. Map data points to SVG
+      coords, build a path d, and measure length LEN. Draw:
+      const progress = interpolate(frame,[0,60],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+      strokeDashoffset = LEN*(1-progress). Trace a dot at the point along the path
+      proportional to progress (sample your coords array). Fade the axis/labels in first via a
+      separate interpolate. Keep it a pure function of frame (no Date/random) so the draw is
+      deterministic. <AbsoluteFill> container; export with `npx remotion render LineDraw out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion line chart draw. At fps 30 over durationInFrames 90, build an SVG path
+      from data, set strokeDasharray to its length, and animate strokeDashoffset via
+      interpolate(frame,[0,60],[LEN,0]) clamped both ends so the line draws left to right. Move
+      a leading dot along the sampled points by the same progress. Stress that the draw is a
+      pure function of frame — reproducible, no Date/random — use <AbsoluteFill>, and explain
+      rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion LineDraw (TypeScript). Props: points: number[], color, label. fps 30,
+      durationInFrames 90. Project points to SVG coords, build path d, get LEN via a ref or
+      precomputed length, animate strokeDashoffset with a clamped interpolate, and trace a
+      leading dot. Keep deterministic — only frame, no Date/random — for reproducible exports.
+      <AbsoluteFill>; render via `npx remotion render`. Provide the underlying data as an
+      accessible caption/table.
+  - tool: v0
+    variant: detailed
+    body: |
+      A glowing analytics line chart that draws itself across the frame, a bright dot riding
+      the leading edge, a subtle area gradient filling under the line as it progresses, axis
+      ticks fading in first. Remotion, fps 30, durationInFrames 90, animated from
+      useCurrentFrame + interpolate.
+  - tool: generic
+    variant: minimal
+    body: |
+      A line chart whose path strokes itself on from left to right with a dot at the tip — the
+      dash offset and dot position computed from the current frame so the draw is reproducible.
+---
+
+## How it works
+
+A line chart draw projects your data points into SVG coordinates and builds a single `path`. You set `strokeDasharray` to the path's length so the whole line is one long dash, then animate `strokeDashoffset` from that length to 0 with `interpolate(frame, [0, 60], …)`. As the offset shrinks, the line appears to draw on from start to end. A leading dot is placed by sampling your coordinate array at the same progress fraction, and axis labels fade in first via a separate `interpolate`.
+
+The single progress value, derived from `frame`, drives both the stroke and the dot, so the chart draws identically every render — clamp the range so it holds fully drawn after frame 60.
+
+```tsx
+import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+
+const pts = [20, 40, 30, 70, 55, 90];
+const coords = pts.map((v, i) => [40 + i * 80, 200 - v * 1.8]);
+const d = coords.map((c, i) => `${i ? "L" : "M"}${c[0]} ${c[1]}`).join(" ");
+const LEN = 520;
+
+export const LineDraw: React.FC = () => {
+  const frame = useCurrentFrame();
+  const progress = interpolate(frame, [0, 60], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const idx = Math.min(coords.length - 1, progress * (coords.length - 1));
+  const tip = coords[Math.round(idx)];
+  return (
+    <AbsoluteFill style={{ background: "#0b0f14", alignItems: "center", justifyContent: "center" }}>
+      <svg width="520" height="260" viewBox="0 0 480 240">
+        <path d={d} fill="none" stroke="#6ee7ff" strokeWidth={4} strokeDasharray={LEN} strokeDashoffset={LEN * (1 - progress)} />
+        <circle cx={tip[0]} cy={tip[1]} r={6} fill="#fff" opacity={progress > 0 ? 1 : 0} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** one `interpolate(frame, …)` progress drives both stroke and dot — no timers or `Date` — so the line draws identically on every render pass.
+- **Performance:** clamp the progress `interpolate` so `strokeDashoffset` stops cleanly at 0 and the dot parks on the final point instead of overshooting past the last sample.
+- **Accessibility:** an animated trend is decorative motion, so surface the actual data as a caption or table and keep a static fully-drawn frame available for reduced-motion contexts.

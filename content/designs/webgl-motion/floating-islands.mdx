@@ -1,0 +1,125 @@
+---
+slug: floating-islands
+title: Floating Islands
+pillar: motion-animation
+category: webgl-motion
+subcategory: floating-islands
+tags: [three, r3f, float, idle, bob, sine]
+summary: Several meshes bobbing on independent sine offsets, a calm field of floating islands at idle.
+difficulty: beginner
+stack: [react, three, react-three-fiber]
+preview: floating-islands
+images: { cover: "", gallery: [] }
+whatItIs: A handful of meshes each given its own phase and amplitude so they bob up and down and rock on a slow sine of time, producing a relaxed idle-float scene where nothing moves in lockstep.
+whereToUse:
+  - Calm hero scenes and friendly landing pages
+  - Idle states for games, toys, and playful products
+  - Ambient 3D backgrounds that should feel alive but unobtrusive
+whenNotToUse:
+  - When a static, focused composition serves the content better
+  - Behind dense text where bobbing motion harms readability
+related: [orbiting-rings, lattice-pulse, tilt-sway]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Floating Islands scene: a few meshes, each with its own phase. In
+      useFrame set each mesh.position.y to Math.sin(clock.elapsedTime + phase) * amp so they bob
+      independently.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a FloatingIslands with @react-three/fiber. Render several meshes (boxes, cones,
+      spheres) at scattered base positions, each with its own phase, amplitude, and a slow rotation
+      speed. Keep refs (or use drei's <Float> helper which does this for you). In useFrame read
+      clock.elapsedTime and for each mesh set position.y = baseY + Math.sin(t * freq + phase) * amp
+      and add a gentle rotation; using independent phases is what stops them moving in lockstep. Light
+      with ambient + directional. Under prefers-reduced-motion render them at rest (t held) and set
+      frameloop="demand". Dispose geometry/material on unmount, keep the object count modest and
+      scaled to devicePixelRatio, and mark the decorative canvas aria-hidden. See drei Float:
+      https://github.com/pmndrs/drei#float
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a calm idle-float scene in react-three-fiber where several meshes bob and rock
+      independently. Give each mesh its own phase and amplitude, and in useFrame offset its Y by a
+      sine of clock time plus that phase. Explain why per-object phase offsets avoid a robotic
+      in-sync look, and mention drei's Float helper as a drop-in. Include lights and the full
+      component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production FloatingIslands in react-three-fiber + TypeScript. Props: items (positions),
+      amplitude, speed. Drive each mesh's Y and rotation from a sine of clock time plus a per-item
+      phase in useFrame, with no per-frame allocations. Light with ambient + directional. Respect
+      prefers-reduced-motion (held at rest, frameloop="demand"). Scale item count to
+      devicePixelRatio, dispose GPU resources on unmount, and mark the canvas wrapper aria-hidden
+      since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A calm hero: a handful of soft low-poly islands and shapes gently bobbing and rocking in the
+      air at different rhythms, pastel sky gradient, soft light. react-three-fiber with per-object
+      sine float (or drei Float). Include a reduced-motion fallback that renders them at rest.
+  - tool: generic
+    variant: minimal
+    body: |
+      Several shapes gently bobbing up and down and rocking in the air at slightly different
+      rhythms, like islands floating at idle.
+---
+
+## How it works
+
+A convincing idle float comes from making each object move on its **own** rhythm. You scatter a few meshes at base positions and give every one a distinct `phase`, `amplitude`, and rotation speed. In `useFrame` you read `clock.elapsedTime` and set each mesh's `position.y` to `baseY + sin(t * freq + phase) * amp`, with a slow rotation on top. The phase offsets are the whole trick — without them every object peaks at the same instant and the scene looks mechanical. drei's `<Float>` helper packages exactly this behaviour if you would rather not wire the refs yourself. A couple of lights give the shapes their form.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
+
+const ITEMS = [
+  { pos: [-2, 0, 0], phase: 0, color: "#60a5fa" },
+  { pos: [0, 0.5, -1], phase: 1.6, color: "#f472b6" },
+  { pos: [2, -0.3, 0.5], phase: 3.1, color: "#34d399" },
+];
+
+function Islands() {
+  const refs = useRef<THREE.Mesh[]>([]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    ITEMS.forEach((it, i) => {
+      const m = refs.current[i];
+      m.position.y = it.pos[1] + Math.sin(t * 0.8 + it.phase) * 0.35;
+      m.rotation.y = t * 0.3 + it.phase;
+    });
+  });
+  return (
+    <>
+      {ITEMS.map((it, i) => (
+        <mesh key={i} ref={(m) => (refs.current[i] = m!)} position={it.pos as [number, number, number]}>
+          <icosahedronGeometry args={[0.6, 0]} />
+          <meshStandardMaterial color={it.color} flatShading />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+export default function FloatingIslands() {
+  return (
+    <Canvas camera={{ position: [0, 1, 6], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[4, 6, 5]} />
+      <Islands />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` render the islands at rest and set `frameloop="demand"` so they stop bobbing.
+- **Performance:** drive everything from one `sin(time)` per object with no per-frame allocations; keep the object count modest and scaled to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; give each object a different phase or the float looks robotic and in-sync.

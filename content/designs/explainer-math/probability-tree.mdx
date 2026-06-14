@@ -1,0 +1,103 @@
+---
+slug: probability-tree
+title: Probability Tree
+pillar: motion-animation
+category: explainer-math
+subcategory: probability-tree
+tags: [manim, probability, tree, branches, statistics]
+summary: A probability tree grows branch by branch with labeled edges so outcome likelihoods multiply down each path.
+difficulty: intermediate
+stack: [python, manim]
+preview: probability-tree
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that draws a branching tree of nodes and edges, labelling each branch with its probability and revealing how path probabilities multiply to outcome leaves.
+whereToUse:
+  - Teaching conditional and joint probability
+  - Showing how branch probabilities multiply along paths
+  - Statistics and decision-analysis explainers
+whenNotToUse:
+  - Many stages, where the tree explodes off-screen
+  - Continuous distributions with no discrete branches
+related: [venn-sets, graph-traversal, number-counter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that grows a 2-level probability tree with labeled edge
+      probabilities and computes leaf probabilities. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class ProbabilityTree(Scene)`. Place a root `Dot`, then for
+      each level create child `Dot`s and connect with `Line` edges, labelling each edge with a
+      `MathTex` probability (e.g. 0.6 / 0.4) via `get_center`/`next_to`. Animate level by level:
+      `self.play(*[Create(edge) for edge in level], *[FadeIn(node) for node in children])`. At the
+      leaves, multiply the branch probabilities in Python and `Write` the path product as `MathTex`
+      next to each leaf. Use `Indicate` to trace one full path. Note Manim renders video (not
+      interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` for a probability tree. Lay out nodes as `Dot`s by level and connect
+      them with labelled `Line` edges (`MathTex` for each branch probability). Animate the tree growing
+      one level at a time, then compute and `Write` each leaf's path probability (product of its
+      branches). Trace one path with `Indicate`. Pace with `self.wait()`. Render with
+      `manim -pql scene.py ProbabilityTree`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 probability-tree scene parameterised by branch probabilities. Build the
+      node/edge layout, label edges with `MathTex`, animate growth level by level, and annotate leaves
+      with the multiplied path probabilities. Highlight a single root-to-leaf path with `Indicate`, keep
+      edge labels legible and non-overlapping, pace with self.wait(), and render previews with
+      `manim -pql`, finals with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A statistics clip: a tree branching from a root dot into two then four leaves, each edge labeled
+      with a probability, leaf products appearing, on a dark background. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a probability tree growing with labeled branches and show each leaf's path probability.
+      Built in Manim, rendered to video.
+---
+
+## How it works
+
+A probability tree turns a sequence of chance events into branches, where the probability of any outcome is the product of the probabilities along its path from the root. In Manim the structure is plain geometry: a root `Dot`, child `Dot`s positioned by level, and `Line` edges between them, each edge captioned with a `MathTex` branch probability placed via `next_to`.
+
+Animating the tree one level at a time — creating that level's edges and fading in its nodes together — keeps the growth readable. At the leaves you compute the path products in Python and write them beside each terminal node, and an `Indicate` can trace a single root-to-leaf path to drive the multiplication home. Manim renders the staged growth to video.
+
+```python
+from manim import *
+
+class ProbabilityTree(Scene):
+    def construct(self):
+        root = Dot(LEFT * 4, color=WHITE)
+        self.play(FadeIn(root))
+
+        branches = [("0.6", UP * 1.5), ("0.4", DOWN * 1.5)]
+        level1 = []
+        for prob, offset in branches:
+            child = Dot(root.get_center() + RIGHT * 3 + offset, color=BLUE)
+            edge = Line(root.get_center(), child.get_center(), color=GREY)
+            label = MathTex(prob).scale(0.7).next_to(edge.get_center(), UP, buff=0.1)
+            self.play(Create(edge), FadeIn(child), Write(label), run_time=0.8)
+            level1.append((child, float(prob)))
+
+        for child, p in level1:
+            for prob, offset in [("0.5", UP * 0.9), ("0.5", DOWN * 0.9)]:
+                leaf = Dot(child.get_center() + RIGHT * 3 + offset, color=GREEN)
+                edge = Line(child.get_center(), leaf.get_center(), color=GREY)
+                lbl = MathTex(prob).scale(0.6).next_to(edge.get_center(), UP, buff=0.05)
+                prod = MathTex(f"{p * float(prob):.2f}").scale(0.6).next_to(leaf, RIGHT)
+                self.play(Create(edge), FadeIn(leaf), Write(lbl), Write(prod), run_time=0.6)
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** grow the tree level by level with short `run_time`s, then `self.wait()` once all leaf products are shown so the totals can be read.
+- **Quality flags:** edge labels crowd quickly — preview at `manim -pql`, adjust spacing, and only then render `-pqh`.
+- **Clarity:** keep branch-probability labels off the edges (above or below) so they never overlap, and color leaf nodes distinctly so outcomes stand apart from internal nodes.

@@ -1,0 +1,110 @@
+---
+slug: squiggle-underline
+title: Squiggle Underline
+pillar: motion-animation
+category: svg-animation
+subcategory: squiggle-underline
+tags: [underline, squiggle, dashes, marching, stroke-dashoffset]
+summary: A wavy SVG underline whose dashes march steadily along the path by animating stroke-dashoffset, giving links a hand-drawn moving accent.
+difficulty: beginner
+stack: [css, tailwind, svg]
+preview: squiggle-underline
+images: { cover: "", gallery: [] }
+whatItIs: A squiggly underline drawn as a wavy SVG path with a repeating dash pattern, where animating stroke-dashoffset makes the dashes crawl continuously along the wave like marching ants.
+whereToUse:
+  - Playful link or heading underlines that want hand-drawn energy
+  - Highlighting an active nav item or selected tab
+  - Marketing and editorial sites with an informal, sketchy tone
+whenNotToUse:
+  - Formal or data-dense UIs where a moving underline feels unprofessional
+  - When the underline must read as a stable, non-distracting affordance
+related: [animated-line-icon, stroke-width-pulse, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a wavy SVG underline path with stroke-dasharray like "8 8", then animate
+      stroke-dashoffset on a keyframe so the dashes march along the squiggle, ~1s linear
+      infinite. Round caps, fill none.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a SquiggleUnderline component (React + Tailwind) that sits under text. Draw a
+      sine-like SVG <path>, fill none, stroke currentColor, linecap round, with
+      stroke-dasharray "8 8". Animate stroke-dashoffset from 0 to -16 (one dash+gap
+      period) on a keyframe, ~1s linear infinite, so dashes march continuously. The
+      underline is decorative, so mark the svg aria-hidden and keep the real link text the
+      accessible element. Under prefers-reduced-motion render a static squiggle (no
+      dashoffset animation). For performance animate only stroke-dashoffset.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a marching-dash squiggle underline in SVG. Use a wavy path with
+      stroke-dasharray (e.g. 8 8) and animate stroke-dashoffset by exactly one
+      dash-plus-gap period on a ~1s linear loop so the dashes appear to crawl forever.
+      Mark the svg aria-hidden since the text is the real content, add a
+      prefers-reduced-motion fallback to a static squiggle, and explain why offsetting by
+      one full period yields a seamless loop.
+  - tool: gemini
+    variant: production
+    body: |
+      Production SquiggleUnderline in React + TypeScript + Tailwind. Props: color, dash
+      (length), speed. Compute stroke-dasharray as "dash dash" and animate
+      stroke-dashoffset by -(dash*2) for a seamless march at the given speed (linear
+      infinite). Keep the svg aria-hidden (decorative; the link text carries meaning), and
+      add a prefers-reduced-motion: reduce branch that disables the animation. Performant:
+      animate only stroke-dashoffset, fill none, round caps.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a playful link with a hand-drawn squiggly underline whose dashes march to the
+      right on a ~1s loop. Wavy SVG path, dasharray 8 8, round caps, currentColor.
+      Tailwind only, with a reduced-motion variant that shows a static squiggle.
+  - tool: generic
+    variant: minimal
+    body: |
+      A wavy underline beneath a link whose little dashes crawl steadily along the squiggle
+      in a continuous loop, like marching ants on a hand-drawn line.
+---
+
+## How it works
+
+A squiggle underline is just a wavy SVG path given a repeating dash pattern with `stroke-dasharray`. To make the dashes *march*, you animate `stroke-dashoffset`: shifting the offset slides the entire dash pattern along the path. The trick to a seamless loop is to offset by exactly one full period — the dash length plus the gap length — so when the keyframe restarts, the pattern lands precisely where it began and the motion never jumps.
+
+The path itself stays static; only the offset that positions the dashes animates, which is a cheap stroke repaint. A `linear` timing function keeps the crawl steady, round caps soften each dash, and `currentColor` lets the underline inherit the link's text color.
+
+```tsx
+export function SquiggleUnderline({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="relative inline-block text-pink-600">
+      {children}
+      <svg
+        viewBox="0 0 120 8"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="absolute -bottom-1 left-0 h-2 w-full"
+      >
+        <path
+          d="M0 4 Q 7.5 0, 15 4 T 30 4 T 45 4 T 60 4 T 75 4 T 90 4 T 105 4 T 120 4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeDasharray="8 8"
+          className="motion-safe:animate-[mo-march_1s_linear_infinite]"
+        />
+      </svg>
+    </span>
+  );
+}
+
+/* globals.css
+@keyframes mo-march { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -16; } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` drop the `mo-march` animation and show a static squiggle so the underline still reads.
+- **Accessibility:** the underline is decorative — keep `aria-hidden` on the `<svg>` and let the real link text carry all meaning and focus.
+- **Performance:** animate only `stroke-dashoffset` (a stroke repaint), and offset by exactly one dash+gap period (`-16` for `8 8`) so the loop is seamless and cheap.

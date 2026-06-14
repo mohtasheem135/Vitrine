@@ -1,0 +1,97 @@
+---
+slug: typewriter-video
+title: Typewriter Video
+pillar: motion-animation
+category: motion-graphics
+subcategory: typewriter-video
+tags: [remotion, typewriter, text, headline, caret]
+summary: A headline typed character by character as a function of frame, with a blinking caret keeping pace.
+difficulty: beginner
+stack: [react, remotion]
+preview: typewriter-video
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion text effect where the number of visible characters is derived from the current frame, slicing the string so it types itself on with a deterministic blinking caret.
+whereToUse:
+  - Code, terminal, and developer-themed intros
+  - Headline reveals in tutorials and explainers
+  - Dramatic one-line statements in story videos
+whenNotToUse:
+  - Long paragraphs where per-character typing drags
+  - UI where a CSS typewriter or Framer Motion fits better
+related: [typewriter, kinetic-captions, animated-title-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion typewriter. Derive count = Math.floor(interpolate(frame,[0,end],[0,text.length]))
+      and render text.slice(0, count). Add a caret that blinks via frame % fps. Center in
+      <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <Typewriter> at fps 30. Props: text, cps (chars per second).
+      const count = Math.floor(interpolate(frame,[0, (text.length/cps)*fps],[0,text.length],
+      {extrapolateLeft:'clamp',extrapolateRight:'clamp'})); render text.slice(0,count). Caret:
+      const blink = Math.floor(frame / (fps/2)) % 2 === 0 ? 1 : 0 for opacity. Keep it a pure
+      function of frame (no Date/random) so typing is deterministic and frame-accurate. Center
+      in <AbsoluteFill> with monospace; export with `npx remotion render Typewriter out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion typewriter headline. At fps 30, map frame to a character count with
+      interpolate(frame,[0, duration],[0, text.length]) clamped both ends, floor it, and render
+      text.slice(0,count). Drive a blinking caret from frame (e.g. (frame % fps) < fps/2).
+      Stress that the visible substring is a pure function of frame — reproducible, no
+      Date/random — use <AbsoluteFill>, and explain rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion Typewriter (TypeScript). Props: text, cps, color, mono. fps 30.
+      Character count via clamped interpolate(frame -> length), floored; blinking caret derived
+      from frame modulo. Keep deterministic — only frame, no Date/random — so output is
+      reproducible. Center in <AbsoluteFill>; render with `npx remotion render`. Provide the
+      full text as a static accessible caption since the typed reveal is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A terminal-style intro: green monospace text types itself onto a dark screen
+      character-by-character, a block caret blinks at the end, a faint scanline overlay.
+      Remotion, fps 30, typed via Math.floor(interpolate(frame -> length)).
+  - tool: generic
+    variant: minimal
+    body: |
+      A line of text that types itself on one character at a time with a blinking caret — the
+      visible character count computed from the current frame so it renders the same every time.
+---
+
+## How it works
+
+A typewriter slices a string by a character count that you derive from `frame`. `interpolate(frame, [0, duration], [0, text.length])` maps the playhead to a fractional count; `Math.floor` turns it into how many characters to show, and `text.slice(0, count)` reveals them. The caret blinks by checking `frame` against a half-second cycle — for example showing it when `frame % fps < fps / 2`.
+
+Both the visible substring and the caret are pure functions of `frame`, so the typing is perfectly frame-accurate and renders identically every pass. Tune speed with a chars-per-second prop that sets the `duration` of the interpolate.
+
+```tsx
+import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+
+export const Typewriter: React.FC<{ text: string; cps?: number }> = ({ text, cps = 14 }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const duration = (text.length / cps) * fps;
+  const count = Math.floor(interpolate(frame, [0, duration], [0, text.length], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const caret = frame % fps < fps / 2 ? 1 : 0;
+  return (
+    <AbsoluteFill style={{ background: "#0a0f0a", alignItems: "center", justifyContent: "center" }}>
+      <pre style={{ color: "#7CFC9B", fontSize: 48, fontFamily: "monospace" }}>
+        {text.slice(0, count)}
+        <span style={{ opacity: caret }}>▋</span>
+      </pre>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** the character count and caret both come from `frame` (and `frame % fps`), never `Date` or random, so the typing is identical and frame-accurate on every render.
+- **Performance:** clamp the count `interpolate` so it locks at `text.length` after the typing window and never tries to slice past the end on later frames.
+- **Accessibility:** a typed reveal is decorative, so present the full text as a static caption or `aria-label` and keep typing speed slow enough that the line is readable when paused.

@@ -1,0 +1,122 @@
+---
+slug: tilt-sway
+title: Tilt Sway
+pillar: motion-animation
+category: 3d-motion
+subcategory: tilt-sway
+tags: [3d, tilt, parallax, sway, react-three-fiber]
+summary: A flat plane under perspective that gently oscillates its rotationX and rotationY on its own, like a parallax tilt that sways idly.
+difficulty: intermediate
+stack: [react, three, react-three-fiber]
+preview: tilt-sway
+images: { cover: "", gallery: [] }
+whatItIs: A card-like plane in a real WebGL scene whose rotationX and rotationY ease back and forth on sine waves driven by useFrame, giving a calm three-dimensional sway under a perspective camera.
+whereToUse:
+  - Hero or feature cards that should feel alive without hover input
+  - Product or portfolio plates where a subtle depth cue adds polish
+  - Idle states that hint a surface is interactive before the user touches it
+whenNotToUse:
+  - When the surface holds dense text that becomes hard to read while it moves
+  - On long lists or grids where many swaying planes compete and distract
+related: [tilt-card, card-flip, perspective-carousel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber plane that gently sways: in useFrame set
+      rotation.x and rotation.y from sin/cos of the clock so it tilts back and
+      forth a few degrees. Perspective camera, one light, decorative canvas.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a TiltSway component with react-three-fiber. Render a <Canvas>
+      (camera fov 35, position [0,0,4]) holding a single mesh with a
+      planeGeometry (~2x1.3) and a meshStandardMaterial. In useFrame, read
+      clock.elapsedTime t and set mesh.rotation.x = Math.sin(t*0.6)*0.18 and
+      rotation.y = Math.cos(t*0.4)*0.22 (radians, ~10-12 degrees) for an
+      out-of-phase sway; lerp toward those targets so it eases. Light with an
+      ambientLight (0.6) plus a directionalLight at [3,4,5]. Gate motion behind
+      prefers-reduced-motion: when reduced, hold a fixed three-quarter tilt and
+      skip the per-frame updates (or set frameloop="demand"). The canvas is
+      decorative, so mark its wrapper aria-hidden and provide the real content
+      as DOM beside it. For performance keep it to one mesh, dispose geometry on
+      unmount, and avoid re-creating materials each render.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a self-tilting plane in react-three-fiber. Inside <Canvas> add a
+      planeGeometry mesh and animate it in useFrame with two out-of-phase sine
+      waves on rotation.x and rotation.y (amplitude ~0.18-0.22 rad, slow
+      frequencies near 0.4-0.6). Use a perspective camera (fov ~35) so the tilt
+      foreshortens convincingly, and add ambient plus directional light.
+      Explain why out-of-phase axes read as an organic sway rather than a wobble,
+      and add a prefers-reduced-motion branch that freezes the pose.
+  - tool: gemini
+    variant: production
+    body: |
+      Production TiltSway in React + TypeScript + react-three-fiber. Props:
+      amplitude, speed, size. A <Canvas camera={{ fov: 35, position: [0,0,4] }}>
+      holds one planeGeometry mesh with meshStandardMaterial; a useFrame hook
+      eases rotation.x/.y toward sin/cos targets via THREE.MathUtils.lerp for
+      smoothing. Add ambientLight + directionalLight. Respect
+      prefers-reduced-motion by switching frameloop to "demand" and rendering a
+      static tilt. Dispose geometry/material on unmount, keep to a single mesh,
+      and set the canvas wrapper aria-hidden with a text alternative nearby since
+      the WebGL surface is purely decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a react-three-fiber card that sways on its own under perspective.
+      Canvas fov 35, a 2x1.3 planeGeometry with a soft standard material, useFrame
+      tilting rotation.x/.y on slow out-of-phase sine waves (~10 degrees). Ambient
+      + directional light, aria-hidden canvas, and a reduced-motion fallback that
+      holds a fixed tilt.
+  - tool: generic
+    variant: minimal
+    body: |
+      A flat plane under a perspective camera that slowly rocks its X and Y tilt
+      on two gentle out-of-phase sine waves, swaying by itself forever.
+---
+
+## How it works
+
+A tilt sway lives in a real WebGL scene: a single plane sits in front of a perspective camera, and instead of being driven by mouse input it animates itself. Each frame, `useFrame` reads the elapsed clock time and feeds it into two out-of-phase sine waves — one on `rotation.x`, one on `rotation.y` — at small amplitudes (~0.2 radians) and slow frequencies. Because the two axes are out of phase, the plane traces a soft figure rather than a flat wobble, and the perspective camera foreshortens the far edge so the motion reads as genuine depth.
+
+Easing the rotation toward the sine targets (rather than snapping to them) keeps the sway buttery, and a single directional light grazing across the surface makes the tilt visible as a shifting highlight.
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import type { Mesh } from "three";
+
+function Plate() {
+  const mesh = useRef<Mesh>(null!);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    mesh.current.rotation.x += (Math.sin(t * 0.6) * 0.18 - mesh.current.rotation.x) * 0.08;
+    mesh.current.rotation.y += (Math.cos(t * 0.4) * 0.22 - mesh.current.rotation.y) * 0.08;
+  });
+  return (
+    <mesh ref={mesh}>
+      <planeGeometry args={[2, 1.3]} />
+      <meshStandardMaterial color="#6366f1" />
+    </mesh>
+  );
+}
+
+export function TiltSway() {
+  return (
+    <Canvas camera={{ fov: 35, position: [0, 0, 4] }} aria-hidden>
+      <ambientLight intensity={0.6} />
+      <directionalLight position={[3, 4, 5]} intensity={1} />
+      <Plate />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** honor `prefers-reduced-motion: reduce` by switching `frameloop` to `"demand"` and resting the plane at a fixed three-quarter tilt instead of animating.
+- **Accessibility & performance:** the canvas is decorative, so set its wrapper `aria-hidden` and keep the real content in the DOM; stay at one mesh and dispose geometry on unmount to avoid leaks.
+- **Lighting gotcha:** a plane lit only by `ambientLight` looks flat — add a `directionalLight` so the tilt shows as a moving highlight, and keep amplitudes small or the plane will edge-on and disappear.

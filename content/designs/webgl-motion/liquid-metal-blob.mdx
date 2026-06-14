@@ -1,0 +1,105 @@
+---
+slug: liquid-metal-blob
+title: Liquid Metal Blob
+pillar: motion-animation
+category: webgl-motion
+subcategory: liquid-metal-blob
+tags: [three, r3f, drei, distort, metal, blob]
+summary: A reflective chrome blob slowly morphing its surface, like liquid mercury catching the light.
+difficulty: advanced
+stack: [react, three, react-three-fiber, drei]
+preview: liquid-metal-blob
+images: { cover: "", gallery: [] }
+whatItIs: A high-detail sphere rendered with drei's MeshDistortMaterial at high metalness under an environment map, so its surface bulges and flows in the shader while reflecting the scene like liquid metal.
+whereToUse:
+  - Premium hero centrepieces and luxury brand moments
+  - Abstract product or art-direction backdrops
+  - Loading or splash scenes wanting a hypnotic focal object
+whenNotToUse:
+  - Without an environment map, where the chrome look falls flat
+  - Low-end devices where high detail plus reflections drop frames
+related: [wobble-sphere, morphing-platonic, morph-blob]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Liquid Metal Blob: a high-detail sphereGeometry with drei's
+      MeshDistortMaterial (high metalness, low roughness) and a drei Environment for reflections. The
+      distort animates in the shader.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a LiquidMetalBlob with @react-three/fiber and @react-three/drei. Render a <mesh> with a
+      sphereGeometry(1.4, 128, 128) — enough detail that the distortion flows smoothly — and a
+      <MeshDistortMaterial distort={0.4} speed={1.5} metalness={1} roughness={0.05} />, which warps
+      vertices in its shader (no CPU geometry work). Add a drei <Environment preset="city" /> so the
+      metal has something to reflect — without it the blob looks dull. Light optionally with a soft
+      ambient. Under prefers-reduced-motion set distort/speed to 0 (frozen blob) and
+      frameloop="demand". Dispose geometry/material on unmount, scale sphere detail to
+      devicePixelRatio, and mark the decorative canvas aria-hidden. See drei MeshDistortMaterial:
+      https://github.com/pmndrs/drei#meshdistortmaterial
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a liquid chrome blob in react-three-fiber. Use a high-detail sphere with drei's
+      MeshDistortMaterial (GPU vertex distortion) at high metalness and low roughness, plus a drei
+      Environment for reflections. Explain why metallic PBR materials need an environment map to read
+      as chrome, why the distortion belongs in the shader rather than CPU vertex updates, and why the
+      sphere needs many segments. Include the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production LiquidMetalBlob in react-three-fiber + TypeScript with drei. Props: distort, speed,
+      detail, envPreset. Use MeshDistortMaterial (GPU distortion) at high metalness with a drei
+      Environment. Respect prefers-reduced-motion by setting distort and speed to 0 and
+      frameloop="demand". Scale sphere detail to devicePixelRatio, dispose GPU resources on unmount,
+      and mark the canvas wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A luxury hero object: a blob of liquid chrome slowly flowing and warping on a dark gradient
+      stage, mirror-like reflections and bright studio highlights. react-three-fiber with drei
+      MeshDistortMaterial and an Environment. Include a reduced-motion fallback that freezes the blob
+      into a still chrome sphere.
+  - tool: generic
+    variant: minimal
+    body: |
+      A blob of mirror-like liquid metal slowly flowing and warping, reflecting the light like
+      mercury.
+---
+
+## How it works
+
+A liquid-metal blob is a high-detail sphere whose surface is distorted in the **shader**, dressed with a metallic PBR material and an environment map to reflect. drei's `MeshDistortMaterial` adds time-driven noise to the vertex positions on the GPU, so the surface flows without any CPU geometry updates. Setting `metalness` near `1` and `roughness` near `0` makes it mirror-like — but a chrome material is only as interesting as what surrounds it, so a drei `<Environment>` supplies the reflections; skip it and the blob looks dead. Give the sphere plenty of segments so the distortion stays smooth rather than faceted.
+
+## How it works in code
+
+```tsx
+import { Canvas } from "@react-three/fiber";
+import { MeshDistortMaterial, Environment } from "@react-three/drei";
+
+function Blob() {
+  return (
+    <mesh>
+      <sphereGeometry args={[1.4, 128, 128]} />
+      <MeshDistortMaterial color="#e2e8f0" distort={0.4} speed={1.5} metalness={1} roughness={0.05} />
+    </mesh>
+  );
+}
+
+export default function LiquidMetalBlob() {
+  return (
+    <Canvas camera={{ position: [0, 0, 5], fov: 45 }} aria-hidden>
+      <ambientLight intensity={0.3} />
+      <Environment preset="city" />
+      <Blob />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` set `distort` and `speed` to `0` so the blob freezes into a still chrome sphere, and use `frameloop="demand"`.
+- **Performance:** the distortion runs in the vertex shader (no CPU cost), but high segment counts plus environment reflections are heavy — scale `detail` to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; a metallic material with no `Environment` or lights renders as a flat dark sphere.

@@ -1,0 +1,113 @@
+---
+slug: gravity-drop
+title: Gravity Drop
+pillar: motion-animation
+category: physics-gesture
+subcategory: gravity-drop
+tags: [gravity, drop, bounce, squash, framer-motion]
+summary: An element falls under gravity, squashes on impact, and rebounds once before settling at rest.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: gravity-drop
+images: { cover: "", gallery: [] }
+whatItIs: An entrance where an element accelerates downward like a falling object, flattens briefly as it hits the floor, springs back up a smaller amount, and settles, selling weight through acceleration and a single rebound.
+whereToUse:
+  - Entrances for cards, toasts, or icons that should land with weight
+  - Drop-in confirmations where the impact reinforces a result
+  - Playful onboarding moments and reward reveals
+whenNotToUse:
+  - High-frequency UI where a heavy drop on every render feels laborious
+  - Precise layouts where the squash deformation distorts content
+related: [squash-stretch, spring-motion, inertia-decay]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate a motion.div falling in: animate y from -120 to 0 with a spring
+      (stiffness 700, damping 18) so it lands and rebounds once.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion GravityDrop. Animate y from -140 to 0
+      with an ease-in feel (acceleration) on the fall, then on landing apply a quick
+      squash via scaleY 0.8 / scaleX 1.15 and rebound back with a spring
+      (stiffness 600, damping 16, mass 1) so it bounces once and settles. Sequence the
+      squash with an animate() keyframe or onAnimationComplete. Respect useReducedMotion
+      by fading in with no fall, and keep it transform-only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a framer-motion gravity-drop. The element falls (y: -120 to 0) accelerating
+      like real gravity, squashes on impact (scaleY down, scaleX up), then rebounds a
+      smaller amount before resting. Use a spring with high stiffness and low-ish damping
+      for one clean bounce. Explain how the squash + single rebound conveys mass, and keep
+      transforms only for GPU compositing. Tailwind styling.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind + framer-motion GravityDrop. Typed props
+      for drop height and bounce firmness mapping to spring stiffness/damping (defaults
+      stiffness 600, damping 16, mass 1). Sequence fall to impact-squash to rebound with
+      animate() and clean up the controls on unmount. Animate only transform, gate the
+      whole motion behind useReducedMotion (instant fade fallback), and keep aria state
+      announced via the surrounding live region rather than the motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      A badge that drops in from above, squashes when it hits the floor, bounces once,
+      and settles. framer-motion motion.div, y fall plus a scaleY/scaleX squash on impact
+      and a single spring rebound. Tailwind styling, soft ground shadow, reduced-motion
+      safe with a plain fade.
+  - tool: generic
+    variant: minimal
+    body: |
+      Gravity drop: an element falls in from above with framer-motion, flattens on
+      impact, bounces back up once, then settles at rest.
+---
+
+## How it works
+
+A convincing drop layers three physics cues. First, **acceleration**: the fall uses an ease-in feel so the element speeds up on the way down like gravity, rather than gliding at a constant rate. Second, **squash on impact**: at the floor the element briefly flattens (`scaleY` down, `scaleX` up) to dissipate the energy of landing — this is the cartoon-physics tell that sells weight. Third, a **single rebound**: a spring with high stiffness and moderate damping kicks it back up a smaller amount before settling, so it bounces once rather than oscillating forever.
+
+Framer Motion's `animate()` lets you sequence these as keyframes on `y`, `scaleX`, and `scaleY`, all transform properties, so the whole sequence composites on the GPU without touching layout.
+
+## Build it
+
+```tsx
+import { useEffect } from "react";
+import { motion, useAnimate, useReducedMotion } from "framer-motion";
+
+export function GravityDrop({ children }: { children: React.ReactNode }) {
+  const [scope, animate] = useAnimate();
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (reduce) {
+      animate(scope.current, { opacity: 1 }, { duration: 0.2 });
+      return;
+    }
+    animate(
+      scope.current,
+      { y: [-140, 0, 0, 0], scaleY: [1, 1, 0.8, 1], scaleX: [1, 1, 1.15, 1] },
+      { duration: 0.7, times: [0, 0.55, 0.65, 1], ease: ["easeIn", "easeOut", "easeOut"] }
+    );
+  }, [animate, scope, reduce]);
+
+  return (
+    <motion.div
+      ref={scope}
+      initial={{ opacity: reduce ? 0 : 1 }}
+      className="h-16 w-16 rounded-2xl bg-indigo-500"
+      style={{ originY: 1 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** check `useReducedMotion()` and swap the fall for a near-instant fade so motion-sensitive users get no plunging or squashing.
+- **Accessibility:** the drop is decorative — announce the underlying status through an `aria-live` region, not the animation, and don't trap focus during the fall.
+- **Performance:** animate only `y`/`scaleX`/`scaleY` (transforms) and anchor the squash with `originY: 1` so it flattens against the floor; never animate `top`/`height`, which forces layout.

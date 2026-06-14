@@ -1,0 +1,103 @@
+---
+slug: unit-circle-sine
+title: Unit Circle to Sine
+pillar: motion-animation
+category: explainer-math
+subcategory: unit-circle-sine
+tags: [manim, trig, sine, unitcircle, valuetracker]
+summary: A point rotating on the unit circle drags out a sine wave on adjacent axes, linking rotation to the function.
+difficulty: intermediate
+stack: [python, manim]
+preview: unit-circle-sine
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene where a dot orbits the unit circle while its height is plotted to the right over time, building the sine curve point-by-point so the connection between angle and sine is unmistakable.
+whereToUse:
+  - Teaching where the sine and cosine curves come from
+  - Linking circular motion to periodic functions
+  - Trigonometry and pre-calculus explainers
+whenNotToUse:
+  - When only the static graph of sine is needed
+  - Audiences who already have the unit-circle intuition
+related: [parametric-trace, fourier-epicycles, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene with a unit circle and a dot orbiting it; trace the dot's
+      height as a sine wave on axes to the right using a ValueTracker. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class UnitCircleSine(Scene)`. On the left, draw a unit
+      `Circle` and an `Axes`; on the right, a wide `Axes` for the wave. Make a `ValueTracker(0)` for
+      the angle `theta`. Use `always_redraw` for a `Dot` at `(cos theta, sin theta)`, a radius `Line`
+      to it, and a dashed `Line` carrying its height across to the wave axes. Build the sine curve so
+      far with `right_axes.plot(lambda t: np.sin(t), x_range=[0, theta.get_value()])` inside
+      `always_redraw`. Animate `self.play(theta.animate.set_value(TAU), run_time=6, rate_func=linear)`
+      so the wave draws as the dot orbits. Label with `MathTex(r"y = \sin\theta")`. Note Manim renders
+      video (not interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` linking the unit circle to sine. Place a `Circle` with a rotating
+      `Dot` on the left and a wave `Axes` on the right. Drive a `ValueTracker` for the angle, and use
+      `always_redraw` so the dot, the radius line, a horizontal connector, and the partial sine plot
+      (`axes.plot(np.sin, x_range=[0, theta])`) all update together. Animate the tracker to TAU with a
+      linear rate. Render with `manim -pql scene.py UnitCircleSine`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 trig scene. Left: unit `Circle` with an orbiting `Dot` and radius line.
+      Right: `Axes` whose `\sin` curve grows via `always_redraw` keyed to an angle `ValueTracker`.
+      Connect the dot's height to the wave with a dashed line, animate theta to TAU at a linear rate
+      over run_time ~6, and label with `MathTex`. Keep the two panels visually balanced and
+      high-contrast, pace with self.wait(), and render previews with `manim -pql`, finals with `-pqh`.
+      Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A trig explainer: a unit circle on the left with a glowing orbiting dot and radius, a sine
+      wave drawing itself on the right in sync, a dashed connector linking them. Manim, rendered video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a point orbiting a circle while its height plots a sine wave alongside, drawn in sync.
+      Built in Manim, rendered to video.
+---
+
+## How it works
+
+Sine is the height of a point on the unit circle as it rotates, so the most memorable way to teach it is to literally draw the wave from that height. A `ValueTracker` holds the angle, and `always_redraw` rebuilds the moving parts every frame: the orbiting `Dot` at `(cos θ, sin θ)`, the radius line, a horizontal connector that carries the dot's height across, and the partial sine plot drawn from `0` up to the current angle.
+
+As the tracker animates from `0` to `TAU`, the dot completes one orbit and the sine curve fills in beat-for-beat alongside it. Because the connector links the circle's vertical extent to the wave's value, the identity `y = sin θ` becomes visual. Manim renders the whole synchronised sequence to video.
+
+```python
+from manim import *
+
+class UnitCircleSine(Scene):
+    def construct(self):
+        circle = Circle(radius=1.5, color=BLUE).shift(LEFT * 4)
+        center = circle.get_center()
+        wave_axes = Axes(x_range=[0, TAU, PI / 2], y_range=[-1.5, 1.5, 1],
+                         x_length=6, y_length=3).shift(RIGHT * 1.5)
+        self.play(Create(circle), Create(wave_axes))
+
+        theta = ValueTracker(0)
+        pos = lambda: center + 1.5 * np.array([np.cos(theta.get_value()),
+                                               np.sin(theta.get_value()), 0])
+        dot = always_redraw(lambda: Dot(pos(), color=YELLOW))
+        radius = always_redraw(lambda: Line(center, pos(), color=GREY))
+        wave = always_redraw(lambda: wave_axes.plot(
+            np.sin, x_range=[0, max(theta.get_value(), 1e-3)], color=YELLOW))
+
+        self.add(dot, radius, wave)
+        self.play(Write(MathTex(r"y = \sin\theta").to_edge(UP)))
+        self.play(theta.animate.set_value(TAU), run_time=6, rate_func=linear)
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** a `linear` rate over `run_time=6` gives a steady, hypnotic orbit; the wave should never get ahead of or behind the dot.
+- **Quality flags:** the per-frame `always_redraw` rebuilds make this render-heavy — iterate at `manim -pql` and reserve `-pqh` for the final.
+- **Clarity:** color the dot, connector, and wave the same hue so the height-to-value link is obvious, and label the axis so the period and amplitude read clearly.

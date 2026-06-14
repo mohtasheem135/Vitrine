@@ -1,0 +1,96 @@
+---
+slug: twelve-principles
+title: The 12 Principles
+pillar: motion-animation
+category: motion-foundations
+subcategory: twelve-principles
+tags: [principles, animation, craft, reference, disney]
+summary: A quick reference to Disney's twelve principles of animation and how each one maps to interface motion.
+difficulty: beginner
+stack: [css, tailwind]
+preview: twelve-principles
+images: { cover: "", gallery: [] }
+whatItIs: An index entry mapping the twelve classic principles of animation (squash and stretch, anticipation, staging, follow-through, and so on) to concrete UI motion techniques, so the craft language has a home in the library.
+whereToUse:
+  - Orienting yourself before designing a motion system
+  - Naming why an animation does or does not feel right
+  - Onboarding teammates to motion vocabulary
+whenNotToUse:
+  - As a checklist to apply all twelve at once — most UI needs only a few
+related: [anticipation-followthrough, squash-stretch, timing-spacing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Summarise Disney's 12 principles of animation and give one concrete UI example of each
+      (e.g. squash and stretch on a like button, anticipation on a drag, follow-through on a
+      panel settle).
+  - tool: claude
+    variant: detailed
+    body: |
+      Produce a reference card of the 12 principles of animation mapped to UI motion. For each
+      principle (squash & stretch, anticipation, staging, straight-ahead vs pose-to-pose,
+      follow-through & overlapping action, slow in & slow out, arcs, secondary action, timing,
+      exaggeration, solid drawing, appeal) give a one-line definition and a concrete interface
+      application with the CSS/Framer technique that delivers it. Note which principles matter
+      most for product UI (slow in/out, anticipation, follow-through, arcs, timing).
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain the 12 principles of animation specifically for interface designers. For each,
+      give the original intent and a modern UI translation, then flag the handful that do the
+      heavy lifting in product work and the ones that are mostly for character animation. End
+      with guidance on applying two or three principles tastefully rather than all twelve.
+  - tool: gemini
+    variant: production
+    body: |
+      Generate a structured, data-driven reference of the 12 principles: an array of { name,
+      definition, uiApplication, technique } objects, rendered as an accessible responsive grid
+      of cards. Each card links the principle to a concrete CSS/Framer pattern. Ensure semantic
+      headings, keyboard focus order, and AA contrast; keep any decorative motion reduced-motion
+      safe.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean reference grid of the 12 principles of animation as numbered cards, each with a
+      title, a one-line definition, and a tiny illustrative motion demo, dark theme. Make the
+      demos reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      List the twelve classic animation principles with a short definition and a UI example for
+      each.
+---
+
+## How it works
+
+The twelve principles, codified by Disney animators, are the grammar of believable motion. Most predate screens, but they map cleanly onto interface work — and naming them is what turns "this animation feels off" into a fixable critique. A practical mapping:
+
+1. **Squash & stretch** — deform on impact/launch (a like button popping). → [squash-stretch](#)
+2. **Anticipation** — a small wind-up before a move (a button dipping before it acts).
+3. **Staging** — direct attention; one clear focal motion at a time.
+4. **Straight-ahead vs pose-to-pose** — continuous vs keyframed; UI is almost always pose-to-pose (defined start/end states).
+5. **Follow-through & overlapping action** — parts settle at different times (a panel overshooting, then its contents catching up).
+6. **Slow in & slow out** — ease; the single most important principle for UI.
+7. **Arcs** — natural movement curves rather than going straight. → [arc-motion](#)
+8. **Secondary action** — supporting motion (an icon nudging as a card expands).
+9. **Timing** — duration and spacing set weight and speed. → [timing-spacing](#)
+10. **Exaggeration** — push a beat past realism for clarity or delight.
+11. **Solid drawing** — consistent volume/perspective; in UI, consistent depth and shadow.
+12. **Appeal** — the motion has personality and feels good.
+
+For product UI, four or five do the heavy lifting: **slow in & out, anticipation, follow-through, arcs, and timing**. The rest are situational.
+
+## In practice
+
+```tsx
+// The principles are levers, not a checklist. A single satisfying "like":
+// anticipation (dip) → squash & stretch (pop) → follow-through (settle) → secondary action (sparkles).
+// Reach for two or three deliberately; applying all twelve at once is noise.
+```
+
+## Tips & gotchas
+
+- **Pick a few:** most interactions need only two or three principles applied well — usually slow in/out plus one of anticipation or follow-through.
+- **Reduced motion:** the principles still apply when motion is reduced — express them with smaller, calmer moves rather than dropping them entirely.
+- **Use them as a critique language:** when a motion feels wrong, name the missing principle (no anticipation, linear timing, no arc) and the fix becomes obvious.

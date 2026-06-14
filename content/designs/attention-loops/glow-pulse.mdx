@@ -1,0 +1,95 @@
+---
+slug: glow-pulse
+title: Glow Pulse
+pillar: motion-animation
+category: attention-loops
+subcategory: glow-pulse
+tags: [glow, pulse, box-shadow, attention, loop]
+summary: A looping soft glow that breathes out from an element via an animated box-shadow, drawing the eye without moving layout.
+difficulty: beginner
+stack: [css, tailwind]
+preview: glow-pulse
+images: { cover: "", gallery: [] }
+whatItIs: An attention loop where an element's box-shadow expands and brightens then settles, creating a halo that pulses on a timer. Because only the shadow animates, nothing reflows.
+whereToUse:
+  - Live or recording indicators and status pills
+  - A primary CTA you want to gently draw attention to
+  - Notification badges and online presence dots
+whenNotToUse:
+  - Dense dashboards where a pulsing glow becomes noise
+  - When the element is already the clear focal point
+related: [pulse-loop, radar-ping, breathing-scale]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a looping glow-pulse to a button using a CSS keyframe that animates
+      box-shadow from a tight low-opacity ring to a wide bright halo and back, ~1.8s
+      ease-in-out infinite. Only animate box-shadow so layout never shifts.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a GlowPulse component (React + Tailwind). Wrap a pill button and drive a CSS
+      keyframe mo-glow: 0%/100% box-shadow 0 0 0 0 rgba(16,185,129,.5), 50% box-shadow
+      0 0 28px 6px rgba(16,185,129,.65). Run 1.8s ease-in-out infinite. Expose a `color`
+      prop that feeds the rgba. Under prefers-reduced-motion, drop the animation and show
+      a single static soft shadow so the affordance still reads.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a status pill with a breathing glow. Use an outer box-shadow animated on a
+      keyframe (spread 0 to ~6px, blur 0 to ~28px) so it pulses every ~1.8s. Keep the
+      element size fixed and animate only box-shadow for GPU-friendly, reflow-free motion.
+      Explain why box-shadow pulses are cheaper than scaling a wrapper.
+  - tool: gemini
+    variant: production
+    body: |
+      Production GlowPulse in React + TypeScript + Tailwind. Props: color, intensity,
+      duration. Compose the box-shadow from intensity (blur/spread multipliers). Use
+      will-change: box-shadow, run the keyframe infinitely, and gate the whole animation
+      behind a prefers-reduced-motion media query (static shadow fallback). Ensure the
+      glow color meets contrast expectations against both light and dark backgrounds.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a dark-mode "Live" pill with an emerald glow that pulses outward on a loop.
+      Rounded-full, small dot + label, animated box-shadow halo. Tailwind only, with a
+      reduced-motion variant that shows a steady glow.
+  - tool: generic
+    variant: minimal
+    body: |
+      A pill whose soft outer glow expands and brightens then contracts on a smooth
+      infinite loop, animating only box-shadow so nothing around it moves.
+---
+
+## How it works
+
+A glow pulse animates only the element's `box-shadow` — its spread and blur grow to a bright halo at the midpoint of the loop, then collapse back. Because `box-shadow` paints outside the box and never participates in layout, the pulse costs nothing in reflow and reads as a soft, ambient "breathing" highlight. Pairing a low-opacity wide blur at the peak with a tight, near-zero shadow at the ends gives the halo its in-and-out rhythm.
+
+## Build it
+
+```tsx
+export function GlowPulse({ children }: { children: React.ReactNode }) {
+  return (
+    <button
+      className="rounded-full bg-emerald-500 px-5 py-2 font-semibold text-white motion-safe:animate-[mo-glow_1.8s_ease-in-out_infinite]"
+      style={{ willChange: "box-shadow" }}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* globals.css
+@keyframes mo-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); }
+  50%      { box-shadow: 0 0 28px 6px rgba(16,185,129,.65); }
+}
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** wrap with `motion-safe:` (or a `prefers-reduced-motion` query) and fall back to one static soft shadow so the indicator still reads.
+- **Accessibility:** a glow is decorative — pair it with a text label or `aria-live` for status, never rely on the pulse alone to convey state.
+- **Performance:** animate `box-shadow` (or `filter: drop-shadow`) only; never animate width/height or a wrapper's size for a glow, which forces layout.

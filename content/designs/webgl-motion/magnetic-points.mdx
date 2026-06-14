@@ -1,0 +1,132 @@
+---
+slug: magnetic-points
+title: Magnetic Points
+pillar: motion-animation
+category: webgl-motion
+subcategory: magnetic-points
+tags: [three, r3f, points, pointer, attraction, easing]
+summary: A field of points pulled toward the pointer then easing back to rest, an interactive magnetic cloud.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: magnetic-points
+images: { cover: "", gallery: [] }
+whatItIs: A single Points object whose particles ease toward the pointer's projected position when it is near, then spring back to their home positions, so the cloud reacts to the cursor like iron filings to a magnet.
+whereToUse:
+  - Interactive hero backgrounds that respond to the cursor
+  - Playful brand moments rewarding pointer movement
+  - Section accents that invite exploration
+whenNotToUse:
+  - Touch-only contexts where there is no hover pointer
+  - Low-end devices where a dense reactive cloud drops frames
+related: [trailing-cursor-3d, particle-swarm, points-logo-morph]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Magnetic Points field: one Points object with home positions and a
+      live position array. Track the pointer; in useFrame ease each point toward (or away from) the
+      pointer when near, else back home, and set position.needsUpdate.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a MagneticPoints with @react-three/fiber. Allocate home positions in a grid/plane
+      (Float32Array, useMemo) and a parallel live array. Render one <points> with that live array and
+      an additive PointsMaterial. Read state.pointer (NDC) in useFrame and map it to world space on
+      the points' plane; for each point compute distance to the pointer, and if within a radius push
+      it along the direction (attract or repel) scaled by falloff, otherwise ease back toward home
+      with a lerp factor; write back and set attributes.position.needsUpdate. No per-frame
+      allocations — reuse a temp Vector3. Under prefers-reduced-motion render the home grid static and
+      frameloop="demand". Dispose geometry/material on unmount, scale count to devicePixelRatio, and
+      mark the decorative canvas aria-hidden. See pointer in r3f state:
+      https://docs.pmnd.rs/react-three-fiber/api/hooks#useframe
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a pointer-reactive magnetic point field in react-three-fiber using ONE Points
+      object. Keep home positions and live positions in typed arrays; in useFrame read the r3f
+      pointer, ease nearby points toward/away from it within a radius, and spring the rest back home.
+      Explain why you store home positions separately, why a single Points object with a reused temp
+      vector avoids allocation, and how the falloff radius shapes the magnet. Include the full
+      component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production MagneticPoints in react-three-fiber + TypeScript. Props: count, radius, strength,
+      color. Keep home and live typed arrays plus one reused Vector3; integrate attraction/return in
+      useFrame with no per-frame allocations. Additive PointsMaterial, depthWrite false. Respect
+      prefers-reduced-motion (static home grid, frameloop="demand"). Provide a sensible no-op on
+      touch. Scale count to devicePixelRatio, dispose GPU resources on unmount, and mark the canvas
+      wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      An interactive hero background: a soft grid of glowing dots that bend toward the cursor like a
+      magnet and ease back when it leaves, dark background with cyan glow. react-three-fiber single
+      Points object reacting to the pointer. Include a reduced-motion fallback that keeps the grid
+      still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A field of glowing dots that get pulled toward the cursor as it moves near them, then ease
+      back to their resting spots.
+---
+
+## How it works
+
+A magnetic field needs two copies of every particle: its **home** position and its **live** position. Both live in typed arrays on one `Points` object. Each frame, `useFrame` reads r3f's `pointer` (normalised device coordinates), maps it onto the points' plane in world space, and for each particle measures its distance to that point. Inside a radius the particle is pushed along the direction to the pointer (attract or repel), scaled by a falloff; outside it, the particle eases back toward home with a simple lerp. A single reused temp `Vector3` keeps the loop allocation-free, and additive blending gives the cloud its glow. The home array is what lets everything settle back to a stable rest state.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+function Field({ n = 40 }) {
+  const ref = useRef<THREE.Points>(null);
+  const { home, live } = useMemo(() => {
+    const home = new Float32Array(n * n * 3);
+    let k = 0;
+    for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) {
+      home[k++] = x / n * 8 - 4; home[k++] = y / n * 8 - 4; home[k++] = 0;
+    }
+    return { home, live: home.slice() };
+  }, [n]);
+
+  useFrame(({ pointer }) => {
+    const px = pointer.x * 4, py = pointer.y * 4;
+    const p = ref.current!.geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < live.length; i += 3) {
+      const dx = live[i] - px, dy = live[i + 1] - py;
+      const d = Math.hypot(dx, dy);
+      if (d < 1.5 && d > 0.001) { live[i] += (dx / d) * 0.06; live[i + 1] += (dy / d) * 0.06; }
+      else { live[i] += (home[i] - live[i]) * 0.08; live[i + 1] += (home[i + 1] - live[i + 1]) * 0.08; }
+    }
+    (p.array as Float32Array).set(live);
+    p.needsUpdate = true;
+  });
+
+  return (
+    <points ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[live, 3]} />
+      </bufferGeometry>
+      <pointsMaterial size={0.07} color="#22d3ee" transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+    </points>
+  );
+}
+
+export default function MagneticPoints() {
+  return (
+    <Canvas camera={{ position: [0, 0, 9], fov: 50 }} aria-hidden>
+      <Field />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` render the static home grid and set `frameloop="demand"` so the cloud never reacts.
+- **Performance:** one `Points` object, home/live typed arrays, and a single reused temp vector — no per-frame allocations; scale count to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; there is no hover pointer on touch, so keep the resting grid meaningful on its own.

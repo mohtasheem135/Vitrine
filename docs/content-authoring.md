@@ -109,7 +109,43 @@ agents (in parallel) and ask them to draft design entries that conform to
 the good ones. This is how the ~55-style Design Styles pillar was built and later enriched
 to ~9 prompts each. Always re-run `npm run build` afterward — the Zod schema + YAML parse
 catch the common agent mistakes (colon-space scalars, quote-led list items, duplicate
-slugs).
+slugs). This is also how Motion & Animation was deepened to 140 patterns.
+
+Work **one category per batch** (taxonomy → MDX → registry render → keyframes → build) so
+each batch stays self-contained and the build stays green. Author the **interdependent**
+parts yourself — a `registry/*.tsx` render and its `globals.css` keyframe must agree on the
+keyframe name — and delegate the independent MDX files to parallel agents. The MDX "Build
+it" code should teach the **real** technique (Framer Motion, react-three-fiber); the
+registry preview is a cheap self-running CSS stand-in. Concept entries with no natural loop
+(e.g. the Motion Foundations `reduced-motion`, `transform-only-performance`,
+`twelve-principles`) use a **static schematic** render instead of an animation.
+
+### Authoring with MCP tools (optional)
+
+A `.mcp.json` at the repo root wires up MCP servers that assist authoring (dev-time tools,
+not part of the shipped site):
+
+- **vitrine** (this app's own `/api/mcp`) — review existing entries and pull a pattern's
+  full write-up + prompts so new copy stays consistent in voice and depth.
+- **threejs** / **remotion** — ground 3D and sequencing prompts in real API docs (e.g. the
+  `BufferGeometry` and Remotion `Easing` references cited in `wave-grid` and `arc-motion`).
+- **manim** — render explanatory diagrams for concept/foundation entries.
+- **playwright** — after a batch, open `/preview/<slug>` and screenshot to confirm a preview
+  actually animates (not a blank fallback).
+
+MCP availability varies by environment; if a server is unreachable, fall back to
+hand-authored code / a static JSX diagram and verify previews over HTTP instead.
+
+The Motion & Animation pillar also carries three **tool-branded categories** —
+`webgl-motion` (Three.js), `motion-graphics` (Remotion), `explainer-math` (Manim). For
+these, the MDX "Build it" code teaches the **real** tool (react-three-fiber, Remotion's
+`useCurrentFrame`/`interpolate`/`spring`/`TransitionSeries`, Manim's `Scene`/`Create`/`Axes`),
+while the preview is a self-running **CSS/SVG stand-in** in `MOTION_SPECS` (those libraries
+aren't installed, and `images.cover` can't play video). A few previews that genuinely need a
+canvas can use a `useEffect`+`requestAnimationFrame` component registered via the
+`previews`/`thumbs` maps (the `FullCanvas` pattern in `registry/previews-more.tsx`) instead of
+`MOTION_SPECS` — keep them few and cheap, and round any computed positions to integers to
+avoid SSR/client hydration mismatches.
 
 ## Reminder: keep docs in sync
 

@@ -1,0 +1,107 @@
+---
+slug: scene-transitions
+title: Scene Transitions
+pillar: motion-animation
+category: motion-graphics
+subcategory: scene-transitions
+tags: [remotion, transitions, sequence, fade, wipe]
+summary: Multiple scenes joined by TransitionSeries with fade, slide, and wipe presentations timed by spring or linear timing.
+difficulty: intermediate
+stack: [react, remotion]
+preview: scene-transitions
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion composition that chains scenes with TransitionSeries, using built-in presentations like fade, slide, and wipe and timings like springTiming and linearTiming to overlap and bridge clips.
+whereToUse:
+  - Multi-scene explainers, ads, and story videos
+  - Stitching separate sections into one polished cut
+  - Any reel that needs more than a hard cut between scenes
+whenNotToUse:
+  - Single-scene clips with nothing to transition between
+  - Edits where hard cuts are the intended pacing
+related: [feature-reel, intro-bumper, animated-title-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion <TransitionSeries> with three scenes. Put a fade() between scene 1 and 2
+      and a slide() between 2 and 3, each via a <TransitionSeries.Transition> with
+      springTiming or linearTiming. Each scene is an <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion composition using <TransitionSeries> from @remotion/transitions, fps 30.
+      Three <TransitionSeries.Sequence durationInFrames={...}> scenes, each an <AbsoluteFill>.
+      Between them add <TransitionSeries.Transition presentation={fade()} timing={springTiming({config:{damping:30}})}/>
+      and another with presentation={slide({direction:'from-right'})} timing={linearTiming({durationInFrames:20})}.
+      Inside scenes, animate content from useCurrentFrame()+interpolate/spring (it restarts at 0
+      per sequence). Mention wipe(), flip(), clockWipe(), iris() as alternative presentations.
+      Keep everything a pure function of frame (no Date/random) so the cut is deterministic.
+      Export with `npx remotion render`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach Remotion scene transitions. Use <TransitionSeries> with several
+      <TransitionSeries.Sequence durationInFrames={...}> scenes and
+      <TransitionSeries.Transition> entries between them. Show presentation={fade()},
+      slide({direction}), wipe(), clockWipe({width,height}), iris(), and flip(), with
+      timing={springTiming(...)} or linearTiming({durationInFrames}). Note that frame restarts
+      at 0 inside each sequence so inner animations use useCurrentFrame + interpolate normally.
+      At fps 30, transitions overlap by their timing duration. Stress determinism and explain
+      rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion SceneShow (TypeScript) using @remotion/transitions. fps 30. Accept a
+      Scene[] (component + durationInFrames) and a transitions config (presentation + timing).
+      Build a <TransitionSeries> mapping sequences and transitions, choosing among fade, slide,
+      wipe, flip, clockWipe({width,height}), iris and springTiming/linearTiming. Keep
+      deterministic — only frame, no Date/random — for reproducible exports. Each scene is an
+      <AbsoluteFill>; render via `npx remotion render`. Note transitions are visual only —
+      carry meaning in on-screen text/captions too.
+  - tool: v0
+    variant: detailed
+    body: |
+      A three-scene product story: scene one fades into scene two, scene two slides from the
+      right into a feature scene, then a clock wipe reveals the closing CTA. Each scene has its
+      own animated headline. Remotion + @remotion/transitions, fps 30, springTiming/linearTiming.
+  - tool: generic
+    variant: minimal
+    body: |
+      Several video scenes joined by built-in transitions — fade, slide, wipe — each bridged by
+      a spring or linear timing, so the clips overlap smoothly instead of hard-cutting.
+---
+
+## How it works
+
+`<TransitionSeries>` (from `@remotion/transitions`) is a `<Series>` with transitions between its sequences. You list `<TransitionSeries.Sequence durationInFrames={…}>` scenes and drop a `<TransitionSeries.Transition>` between any two. Each transition takes a **presentation** — the visual effect (`fade`, `slide`, `wipe`, `flip`, `clockWipe`, `iris`) — and a **timing** — how it is paced (`springTiming` for bounce, `linearTiming({durationInFrames})` for steady). The transition's duration overlaps the two scenes so they cross rather than cut.
+
+Inside each sequence, `useCurrentFrame()` restarts at 0, so scene content animates with the usual `interpolate`/`spring` against its own local frame. Everything stays a pure function of frame, so the whole multi-scene cut renders deterministically.
+
+```tsx
+import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
+import { TransitionSeries, springTiming, linearTiming } from "@remotion/transitions";
+import { fade } from "@remotion/transitions/fade";
+import { slide } from "@remotion/transitions/slide";
+
+const Scene: React.FC<{ label: string; bg: string }> = ({ label, bg }) => {
+  const frame = useCurrentFrame();
+  const o = interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" });
+  return <AbsoluteFill style={{ background: bg, alignItems: "center", justifyContent: "center" }}><h1 style={{ color: "#fff", opacity: o }}>{label}</h1></AbsoluteFill>;
+};
+
+export const SceneShow: React.FC = () => (
+  <TransitionSeries>
+    <TransitionSeries.Sequence durationInFrames={60}><Scene label="One" bg="#1e293b" /></TransitionSeries.Sequence>
+    <TransitionSeries.Transition presentation={fade()} timing={springTiming({ config: { damping: 30 } })} />
+    <TransitionSeries.Sequence durationInFrames={60}><Scene label="Two" bg="#0f766e" /></TransitionSeries.Sequence>
+    <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: 20 })} />
+    <TransitionSeries.Sequence durationInFrames={60}><Scene label="Three" bg="#7c2d12" /></TransitionSeries.Sequence>
+  </TransitionSeries>
+);
+```
+
+## Tips & gotchas
+
+- **Determinism:** scene content still animates from `useCurrentFrame()` (which restarts at 0 per sequence) with no `Date`/random, so the whole series renders identically every pass.
+- **Performance:** keep transition `durationInFrames` modest and prefer the built-in presentations, which are GPU-friendly, over hand-rolled cross-fades that re-render both scenes longer than needed.
+- **Accessibility:** transitions are purely visual, so carry any meaning in on-screen text/captions and avoid stacking many fast wipes, which can be uncomfortable for motion-sensitive viewers.

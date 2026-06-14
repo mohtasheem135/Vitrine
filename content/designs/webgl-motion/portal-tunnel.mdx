@@ -1,0 +1,126 @@
+---
+slug: portal-tunnel
+title: Portal Tunnel
+pillar: motion-animation
+category: webgl-motion
+subcategory: portal-tunnel
+tags: [three, r3f, tunnel, tube, camera, warp]
+summary: A tunnel of rings the camera flies through endlessly, a wormhole warp into the screen.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: portal-tunnel
+images: { cover: "", gallery: [] }
+whatItIs: A series of rings or a tube geometry receding into depth, scrolled toward the camera every frame so old rings recycle to the back, producing an endless wormhole the viewer appears to fly through.
+whereToUse:
+  - Loading, transition, and warp-speed hero moments
+  - Sci-fi, gaming, and music brand intros
+  - Section transitions that pull the viewer inward
+whenNotToUse:
+  - Calm or content-heavy pages where rushing motion overwhelms
+  - Users prone to motion discomfort without a reduced-motion path
+related: [ribbon-trail, scroll-dolly-scene, particle-swarm]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Portal Tunnel: a row of ring meshes stretching into depth. In
+      useFrame move each ring toward the camera by delta*speed and recycle any that pass the camera
+      to the far end, looping endlessly.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a PortalTunnel with @react-three/fiber. Lay out N rings (torusGeometry or
+       ringGeometry) along -Z at even spacing, each slightly rotated for a twist; keep refs. In
+      useFrame use the delta argument: advance each ring's z by delta*speed, and when a ring's z
+      passes the camera (z > camZ) wrap it back by N*spacing so the tunnel is endless. Optionally pulse
+      emissive colour by depth for a neon glow. Prefer recycling rings over a fly-through camera so
+      you avoid clipping, but you may instead dolly the camera along -Z and loop it. Light with
+      ambient + a point light near the camera. Under prefers-reduced-motion render a static depth of
+      rings (no advance) and frameloop="demand". Dispose geometry/material on unmount, scale ring
+      count to devicePixelRatio, and mark the decorative canvas aria-hidden. See TorusGeometry:
+      https://threejs.org/docs/index.html#api/en/geometries/TorusGeometry
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an endless portal/wormhole tunnel in react-three-fiber. Arrange rings into depth and
+      scroll them toward the camera each frame, recycling rings that pass it back to the far end.
+      Explain why recycling a fixed pool of rings (rather than spawning new ones or flying the camera
+      forever) keeps it endless and allocation-free, and how delta makes the warp speed
+      framerate-independent. Include lights and the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production PortalTunnel in react-three-fiber + TypeScript. Props: ringCount, spacing, speed,
+      color. Lay out a fixed pool of rings into depth; advance and recycle them in useFrame using
+      delta with no per-frame allocations. Emissive pulse by depth. Light with ambient + a point
+      light. Respect prefers-reduced-motion (static depth, frameloop="demand") — this effect is
+      intense, so the still fallback matters. Scale ring count to devicePixelRatio, dispose GPU
+      resources on unmount, and mark the canvas wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A warp-speed hero: an endless glowing tunnel of neon rings rushing toward the viewer into deep
+      space, cyan-magenta gradient, dark void. react-three-fiber with a recycled pool of ring meshes.
+      Include a reduced-motion fallback that renders the tunnel deep but completely still.
+  - tool: generic
+    variant: minimal
+    body: |
+      An endless tunnel of glowing rings rushing toward the viewer, like flying through a wormhole
+      into the screen.
+---
+
+## How it works
+
+A portal tunnel is a fixed pool of rings laid into depth and scrolled toward the camera forever. You place `N` rings evenly along the `-Z` axis, each with a slight twist, and keep refs to all of them. In `useFrame`, the `delta` argument advances every ring's `z` by `delta * speed`; the moment a ring passes the camera, you wrap it back by the full tunnel length so it re-enters at the far end. Recycling a fixed pool — rather than spawning rings or flying a camera that eventually runs out — keeps the effect endless and allocation-free. Pulsing each ring's `emissive` by depth and a point light near the camera give the neon warp glow.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
+
+const N = 30, SPACING = 1.2, SPEED = 6;
+
+function Tunnel() {
+  const refs = useRef<THREE.Mesh[]>([]);
+  useFrame((_, delta) => {
+    refs.current.forEach((ring) => {
+      ring.position.z += delta * SPEED;
+      if (ring.position.z > 4) ring.position.z -= N * SPACING;
+      ring.rotation.z += delta * 0.3;
+    });
+  });
+  return (
+    <>
+      {Array.from({ length: N }, (_, i) => (
+        <mesh
+          key={i}
+          ref={(m) => (refs.current[i] = m!)}
+          position={[0, 0, -i * SPACING]}
+          rotation={[0, 0, i * 0.2]}
+        >
+          <torusGeometry args={[1.4, 0.04, 12, 64]} />
+          <meshStandardMaterial color="#22d3ee" emissive="#a21caf" emissiveIntensity={0.6} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+export default function PortalTunnel() {
+  return (
+    <Canvas camera={{ position: [0, 0, 4], fov: 70 }} aria-hidden>
+      <ambientLight intensity={0.3} />
+      <pointLight position={[0, 0, 3]} intensity={3} color="#67e8f9" />
+      <Tunnel />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** this warp is intense — under `prefers-reduced-motion` render the rings deep but completely still and set `frameloop="demand"`.
+- **Performance:** recycle a fixed ring pool and advance with `delta` — no spawning per frame; scale ring count to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; wrap rings back by the full tunnel length (not to a fixed z) so the loop has no visible seam.

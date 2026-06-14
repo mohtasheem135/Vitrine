@@ -1,0 +1,96 @@
+---
+slug: wave-loader
+title: Wave Loader
+pillar: motion-animation
+category: loading
+subcategory: wave-loader
+tags: [wave, dots, bob, sine, loop]
+summary: A row of dots bobbing up and down on a travelling sine wave, each delayed slightly so the crest sweeps across.
+difficulty: beginner
+stack: [css, tailwind]
+preview: wave-loader
+images: { cover: "", gallery: [] }
+whatItIs: Several dots in a line each run the same vertical bob keyframe with an incremental per-dot delay, so their peaks ripple from one side to the other like a wave moving through the row.
+whereToUse:
+  - Indeterminate loaders that want a softer, more organic feel than a spinner
+  - Inline "loading" cues next to a label in lists or toolbars
+  - Playful empty or buffering states where a flowing motion suits the brand
+whenNotToUse:
+  - Determinate operations where a percentage communicates more
+  - Calm, minimal layouts where continuous motion distracts
+related: [typing-indicator, dots-loader, equalizer-bars]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a wave loader: five dots in a flex row, each running a translateY bob keyframe
+      (0 to -8px and back), ~1.2s ease-in-out infinite, with delays increasing by ~0.1s per
+      dot so the crest travels across the row.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a WaveLoader component (React + Tailwind). Render N dots in a flex row; each runs
+      a wave keyframe translateY 0 to -8px to 0, ~1.2s ease-in-out infinite, with
+      animation-delay = index * 0.1s so the peak sweeps left to right. Gate behind motion-safe
+      / prefers-reduced-motion and fall back to a static row. Wrap with role="status" and
+      aria-label="Loading"; animate transform only so nothing reflows.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a travelling-wave dot loader. Lay several dots in a row, give each the same
+      translateY bob keyframe (up ~8px and back) and an incremental animation-delay (index *
+      0.1s) so a crest moves across like a sine wave. Use 1.2s ease-in-out infinite. Add
+      role="status" with an aria-label, respect prefers-reduced-motion with a static fallback,
+      and explain why translateY is cheaper than animating top.
+  - tool: gemini
+    variant: production
+    body: |
+      Production WaveLoader in React + TypeScript + Tailwind. Props: dots, color, speed,
+      amplitude. Generate dots from `dots`; each animation-delay = index * step. Animate
+      transform: translateY only (compositor-friendly), will-change: transform. Add
+      role="status" aria-label="Loading" and a prefers-reduced-motion branch with a static row.
+      Self-contained and leak-free.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a wave loader on a dark card: a row of emerald dots bobbing up and down with a
+      crest that travels across like a moving sine wave. Tailwind only, per-dot translateY
+      delay, role="status" with aria-label, plus a reduced-motion fallback to steady dots.
+  - tool: generic
+    variant: minimal
+    body: |
+      A row of dots that bob up and down, each starting a moment after the previous one, so a
+      wave appears to travel across the row, looping forever.
+---
+
+## How it works
+
+Every dot in the row runs the identical bob — a `translateY` from `0` up to about `-8px` and back — but each starts a fixed beat later than the one before it (`animation-delay = index * 0.1s`). That incremental offset means neighbouring dots are always at slightly different points in their cycle, so the crest of the motion appears to glide from one end of the row to the other, reading as a travelling sine wave. Animating `transform: translateY` keeps the whole row on the compositor with no layout cost.
+
+## Build it
+
+```tsx
+export function WaveLoader({ dots = 5 }) {
+  return (
+    <div className="flex items-center gap-1.5" role="status" aria-label="Loading">
+      {Array.from({ length: dots }).map((_, i) => (
+        <span
+          key={i}
+          className="h-2.5 w-2.5 rounded-full bg-emerald-500 motion-safe:animate-[wave_1.2s_ease-in-out_infinite]"
+          style={{ animationDelay: `${i * 0.1}s`, willChange: "transform" }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* globals.css
+@keyframes wave { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-8px); } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** gate the bob with `motion-safe:` (or a `prefers-reduced-motion` query) and show a static row of dots so the loading state still reads.
+- **Accessibility:** wrap in `role="status"` with `aria-label="Loading"`; the dots are decorative and convey nothing on their own.
+- **Performance:** animate `transform: translateY` instead of `top` or `margin`, so each dot bobs on the compositor without triggering layout.

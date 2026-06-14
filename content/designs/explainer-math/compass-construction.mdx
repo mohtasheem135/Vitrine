@@ -1,0 +1,100 @@
+---
+slug: compass-construction
+title: Compass Construction
+pillar: motion-animation
+category: explainer-math
+subcategory: compass-construction
+tags: [manim, geometry, compass, construction, classical]
+summary: A compass-and-straightedge construction animates arcs and lines to build a figure step by step.
+difficulty: advanced
+stack: [python, manim]
+preview: compass-construction
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that recreates a classical Euclidean construction, drawing arcs with Create and straightedge lines through intersection points to bisect a segment or build an equilateral triangle.
+whereToUse:
+  - Teaching Euclidean compass-and-straightedge constructions
+  - Geometry lessons on bisectors and perpendiculars
+  - Showing why a construction is exact, not measured
+whenNotToUse:
+  - Constructions needing many steps that crowd one frame
+  - When coordinate geometry is the intended method
+related: [pythagoras-proof, circle-area-unroll, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that constructs an equilateral triangle on a segment using two
+      compass arcs and straightedge lines. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class CompassConstruction(Scene)`. Draw a base segment as a
+      `Line` from A to B; `Create` it. Draw the first compass arc as a `Circle` (or `Arc`) centred at A
+      with radius |AB| and `Create` it, then a second centred at B. Compute the intersection point C
+      analytically in Python, place a `Dot` there, and `Create` the two straightedge `Line`s A to C and
+      B to C to complete the equilateral triangle, labelling vertices with `MathTex`. Use a faint stroke
+      for construction arcs and a solid stroke for the final triangle. Note Manim renders video (not
+      interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` recreating a compass-and-straightedge construction. Draw the base
+      `Line`, animate compass `Circle`/`Arc`s with `Create`, compute the intersection in Python, mark it
+      with a `Dot`, and draw the straightedge `Line`s that complete the figure. Distinguish construction
+      strokes (faint) from the final figure (solid) and label points with `MathTex`. Pace with
+      `self.wait()`. Render with `manim -pql scene.py CompassConstruction`; output is video.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 classical-construction scene parameterised by the base points. Animate
+      compass arcs as `Circle`/`Arc` Create, derive intersections analytically, and draw straightedge
+      `Line`s to complete the figure with `MathTex` vertex labels. Keep construction arcs faint and the
+      result solid so the final figure pops, pace with self.wait(), and render previews with
+      `manim -pql`, finals with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A geometry clip: a base segment on dark, two faint compass arcs sweeping out, their crossing
+      marked, then solid lines completing an equilateral triangle with labeled vertices. Manim, rendered video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a compass-and-straightedge construction: arcs sweep, an intersection is marked, lines
+      complete the figure. Built in Manim, rendered to video.
+---
+
+## How it works
+
+A Euclidean construction uses only a compass (arcs) and a straightedge (lines), and its power is that the result is exact — defined by intersections, never measured. In Manim a compass arc is a `Circle` or `Arc` centred at a point with a chosen radius, animated in with `Create` so it sweeps like a real compass. The straightedge steps are `Line`s drawn between known and constructed points.
+
+The one piece of real work is the intersection: Manim does not solve geometry for you, so you compute the crossing of two arcs analytically in Python and place a `Dot` there. Keeping the construction arcs faint and the final figure solid separates the scaffolding from the answer. Manim renders the staged construction to video.
+
+```python
+from manim import *
+
+class CompassConstruction(Scene):
+    def construct(self):
+        A, B = LEFT * 2, RIGHT * 2
+        r = np.linalg.norm(B - A)
+        base = Line(A, B, color=WHITE)
+        self.play(Create(base))
+        self.play(Write(MathTex("A").next_to(A, DOWN)),
+                  Write(MathTex("B").next_to(B, DOWN)))
+
+        arc_a = Circle(radius=r, color=BLUE, stroke_opacity=0.4).move_to(A)
+        arc_b = Circle(radius=r, color=GREEN, stroke_opacity=0.4).move_to(B)
+        self.play(Create(arc_a), run_time=1.5)
+        self.play(Create(arc_b), run_time=1.5)
+
+        # intersection of two equal circles: apex of equilateral triangle
+        C = (A + B) / 2 + UP * (r * np.sqrt(3) / 2)
+        self.play(FadeIn(Dot(C, color=YELLOW)), Write(MathTex("C").next_to(C, UP)))
+        self.play(Create(Line(A, C, color=WHITE)), Create(Line(B, C, color=WHITE)))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** give each arc a slow `run_time=1.5` Create so it reads as a compass sweep rather than appearing instantly.
+- **Quality flags:** thin arcs can look ragged at low res — preview at `manim -pql` for the choreography, then render `-pqh` for crisp curves.
+- **Clarity:** keep construction arcs faint and low-opacity while the final figure is solid and full-strength, and label every constructed point so the logic is followable.

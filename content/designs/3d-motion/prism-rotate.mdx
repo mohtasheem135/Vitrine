@@ -1,0 +1,122 @@
+---
+slug: prism-rotate
+title: Prism Rotate
+pillar: motion-animation
+category: 3d-motion
+subcategory: prism-rotate
+tags: [3d, prism, rotate, lighting, react-three-fiber]
+summary: A triangular three-sided prism spinning continuously around its Y axis, each face catching and releasing the light as it turns.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: prism-rotate
+images: { cover: "", gallery: [] }
+whatItIs: A real WebGL prism built from a low-radial cylinderGeometry (three segments) that rotates steadily on its Y axis in useFrame, so each flat face sweeps through a directional light and flares as it faces the camera.
+whereToUse:
+  - Brand or hero accents where a faceted spinning solid signals craft
+  - Loaders and idle states that want geometric depth over a flat spinner
+  - Showcases where shifting light across crisp faces is the whole point
+whenNotToUse:
+  - When you need readable content on the surface rather than abstract shape
+  - On low-end GPUs if you also stack heavy post-processing or many lights
+related: [cube-rotate, perspective-carousel, coin-flip]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a react-three-fiber triangular prism: a cylinderGeometry with 3 radial
+      segments, spun on rotation.y each frame via useFrame. One directional light
+      so faces catch it. Decorative canvas.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a PrismRotate component in react-three-fiber. Render <Canvas>
+      (camera fov 40, position [0,0,4]) with a mesh using
+      cylinderGeometry args [1, 1, 1.6, 3] — three radial segments makes a
+      triangular prism — and a meshStandardMaterial with some metalness/roughness
+      so faces read. In useFrame, increment mesh.rotation.y by delta * 0.6
+      (about one turn every ~10s) so it spins steadily; tip rotation.x slightly
+      so the top is visible. Use flatShading on the material so each face is a
+      crisp plane, and light with a directionalLight at [5,5,5] plus a low
+      ambientLight — the directional light is what makes faces flare as they pass.
+      Respect prefers-reduced-motion: when reduced, stop the useFrame rotation and
+      pose the prism at a three-quarter angle (or frameloop="demand"). The canvas
+      is decorative, so wrap it aria-hidden. For performance, keep one mesh,
+      multiply by delta (not a fixed step) so speed is frame-rate independent, and
+      dispose geometry on unmount.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a spinning triangular prism with react-three-fiber. Use a
+      cylinderGeometry with 3 radial segments and flatShading so you get three
+      flat faces plus triangular caps. Spin it on rotation.y in useFrame using
+      delta-scaled speed for frame-rate independence, and add a single
+      directionalLight so each face brightens as it rotates toward it. Explain why
+      flatShading is required here (otherwise the GPU smooths the faces into a
+      cylinder) and add a prefers-reduced-motion static pose.
+  - tool: gemini
+    variant: production
+    body: |
+      Production PrismRotate in React + TypeScript + react-three-fiber. Props:
+      speed, metalness, height. A <Canvas camera={{ fov: 40, position: [0,0,4] }}>
+      holds one cylinderGeometry mesh (args [1,1,height,3]) with a flatShaded
+      meshStandardMaterial. useFrame advances rotation.y by delta*speed; add
+      ambientLight + directionalLight so faces catch light. Switch frameloop to
+      "demand" and freeze a pose under prefers-reduced-motion. Dispose
+      geometry/material on unmount, keep to a single mesh and one directional
+      light, and set the canvas wrapper aria-hidden since the surface is
+      decorative — provide a text label nearby if it conveys meaning.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a react-three-fiber triangular prism rotating on its Y axis. Canvas
+      fov 40, cylinderGeometry [1,1,1.6,3] with a flatShaded standard material,
+      useFrame spinning rotation.y by delta*0.6. Ambient + one directional light so
+      faces flare, aria-hidden canvas, and a reduced-motion fallback that holds a
+      three-quarter pose.
+  - tool: generic
+    variant: minimal
+    body: |
+      A three-sided prism that turns steadily around its vertical axis, each flat
+      face brightening as it sweeps past a single light, looping forever.
+---
+
+## How it works
+
+A prism is just a cylinder with very few sides: a `cylinderGeometry` with `3` radial segments produces a triangular cross-section — three flat side faces plus two triangular caps. The trick that makes it read as a faceted solid rather than a tube is `flatShading` on the material, which stops the GPU from averaging normals across the faces. Each frame, `useFrame` adds `delta * speed` to `rotation.y` so the spin is smooth and frame-rate independent, and a single `directionalLight` off to one side makes each face flare to its brightest exactly as it turns to face the light.
+
+A slight permanent tilt on `rotation.x` lets the camera see the top cap, which sells the three-dimensionality more than a dead-on side view would.
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import type { Mesh } from "three";
+
+function Prism() {
+  const mesh = useRef<Mesh>(null!);
+  useFrame((_, delta) => {
+    mesh.current.rotation.y += delta * 0.6;
+  });
+  return (
+    <mesh ref={mesh} rotation={[0.35, 0, 0]}>
+      <cylinderGeometry args={[1, 1, 1.6, 3]} />
+      <meshStandardMaterial color="#a855f7" metalness={0.3} roughness={0.4} flatShading />
+    </mesh>
+  );
+}
+
+export function PrismRotate() {
+  return (
+    <Canvas camera={{ fov: 40, position: [0, 0, 4] }} aria-hidden>
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[5, 5, 5]} intensity={1.2} />
+      <Prism />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, stop the per-frame spin (or set `frameloop="demand"`) and rest the prism at a three-quarter angle.
+- **Accessibility & performance:** the canvas is decorative, so mark its wrapper `aria-hidden`; scale rotation by `delta` (not a fixed step) for frame-rate independence and dispose the geometry on unmount.
+- **Lighting gotcha:** without `flatShading` the three segments get smoothed into a rounded cylinder — flat shading is what keeps the faces crisp, and you need a directional (not just ambient) light for them to flare as they turn.

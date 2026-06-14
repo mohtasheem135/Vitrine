@@ -1,0 +1,109 @@
+---
+slug: char-flip-board
+title: Split-Flap Board
+pillar: motion-animation
+category: text-motion
+subcategory: char-flip-board
+tags: [split-flap, flip, rotateX, departure-board, characters]
+summary: Characters that flip over like an airport split-flap departure board using a rotateX hinge per character.
+difficulty: advanced
+stack: [react, tailwind, framer-motion]
+preview: char-flip-board
+images: { cover: "", gallery: [] }
+whatItIs: A character animation where each glyph is a tile that rotates on an X-axis hinge to swap from its old value to a new one, staggered across the string like a mechanical split-flap board.
+whereToUse:
+  - Departure-board style headlines and retro display panels
+  - Live counters and scoreboards that change values
+  - Hero words that resolve into place with a mechanical reveal
+whenNotToUse:
+  - Long text where dozens of flipping tiles overwhelm the layout
+  - Content needing instant, calm presentation
+related: [letter-fade-up, number-counter, text-scramble]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Render each character as a tile that flips on rotateX (Framer Motion) to
+      swap to a new value, staggered across the string like a split-flap board.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Framer Motion SplitFlapBoard component. Render each
+      character as an inline-block tile with perspective on the row container
+      and transformStyle: preserve-3d on the tile. When a character's target
+      value changes, animate rotateX from 0 to -180 (or animate the front/back
+      faces) and key the motion node on the value so it re-mounts and flips.
+      Stagger tiles with a per-index delay so the board resolves left to right.
+      CRITICAL a11y: per-character tiles break the accessible name — put the
+      full readable string in aria-label on the board wrapper and mark every
+      tile aria-hidden. Under prefers-reduced-motion swap values instantly with
+      no flip. Use transform-gpu/will-change: transform for smooth 3D.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a split-flap departure board. Each character is a 3D tile: parent
+      row has perspective, tile has preserve-3d, and flipping animates rotateX
+      around a horizontal hinge while a face swaps to the new glyph. Stagger by
+      index for the mechanical cascade. CRITICAL a11y: the board wrapper
+      carries aria-label with the full text and every tile is aria-hidden so
+      screen readers read words, not flipping cells. Respect
+      prefers-reduced-motion (instant value swap, no flip). Mention
+      transform-gpu/will-change for performance.
+  - tool: gemini
+    variant: production
+    body: |
+      Production SplitFlapBoard in React + TypeScript + Tailwind. Props: text,
+      stagger, flipDuration. Track previous vs next per character; flip only
+      the tiles whose value changed by animating rotateX with the value keyed
+      on the motion node, staggered by index. perspective on the row,
+      preserve-3d + transform-gpu/will-change: transform on tiles. a11y is
+      critical for split text: wrapper carries aria-label with the full string
+      and every tile is aria-hidden. Under prefers-reduced-motion swap values
+      instantly. Provide TypeScript types.
+  - tool: v0
+    variant: detailed
+    body: |
+      Retro airport split-flap board spelling a word, each character on a dark
+      tile that flips on a horizontal hinge, staggered left to right. Framer
+      Motion, Tailwind, rotateX with perspective + preserve-3d. The board
+      wrapper has aria-label with the full text and the tiles are aria-hidden.
+      Include a reduced-motion variant that swaps values instantly.
+  - tool: generic
+    variant: minimal
+    body: |
+      Each character is a tile that flips over on a horizontal hinge to reveal
+      a new glyph, staggered across the string like a departure board.
+---
+
+## How it works
+
+Each character becomes its own tile. The row container gets a `perspective` so rotation reads as 3D depth, and each tile uses `transform-style: preserve-3d`. When a tile's target value changes, a Framer Motion node keyed on that value re-mounts and animates `rotateX` around a horizontal hinge, swapping the visible glyph mid-flip. A per-index delay staggers the tiles so the board resolves left to right with that mechanical split-flap cascade.
+
+Per-character tiles destroy the accessible name, so the fix is mandatory: the board wrapper carries an `aria-label` with the full readable string, and every tile is `aria-hidden`. Screen readers then announce the word once instead of reading flipping cells.
+
+```tsx
+export function SplitFlapBoard({ text }: { text: string }) {
+  return (
+    <span aria-label={text} className="inline-flex gap-1 [perspective:400px]">
+      {[...text].map((c, i) => (
+        <motion.span
+          key={`${i}-${c}`}
+          aria-hidden
+          initial={{ rotateX: -90, opacity: 0 }}
+          animate={{ rotateX: 0, opacity: 1 }}
+          transition={{ delay: i * 0.06, duration: 0.35 }}
+          className="inline-block rounded bg-neutral-900 px-2 py-1 font-mono text-white transform-gpu [transform-style:preserve-3d]"
+        >
+          {c === " " ? " " : c}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, swap each tile's value instantly with no `rotateX` flip so the board still updates without spinning.
+- **Accessibility:** per-character tiles break the accessible name — put the full text in `aria-label` on the board wrapper and mark every tile `aria-hidden`, so screen readers read the word, not flipping cells.
+- **Performance:** keep tiles `transform-gpu` with `will-change: transform` and `preserve-3d`; key each flipping node on its value so only changed tiles re-render and animate.

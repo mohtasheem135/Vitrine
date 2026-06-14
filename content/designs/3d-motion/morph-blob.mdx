@@ -1,0 +1,109 @@
+---
+slug: morph-blob
+title: Morphing Blob
+pillar: motion-animation
+category: 3d-motion
+subcategory: morph-blob
+tags: [three, r3f, blob, noise, distort, organic]
+summary: A glossy sphere whose surface bulges and ripples organically as noise distorts its vertices over time.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: morph-blob
+images: { cover: "", gallery: [] }
+whatItIs: A high-detail icosphere whose vertices are pushed along their normals by a time-varying noise function, giving a soft, lava-lamp-like blob that morphs continuously under glossy lighting.
+whereToUse:
+  - AI, web3, and creative brand hero moments
+  - Abstract product or feature accents
+  - Loading and idle states that should feel alive
+whenNotToUse:
+  - Conservative or data-dense enterprise UI
+  - Low-end devices where high-poly noise is costly
+related: [wave-grid, particle-swarm, blob-morph]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber morphing blob: an icosahedron sphere with high detail and
+      drei's MeshDistortMaterial (distort + speed), under a couple of lights so it reads glossy.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a MorphBlob with @react-three/fiber and @react-three/drei. Render an
+      <icosahedronGeometry args={[1.4, 32]} /> with <MeshDistortMaterial color="#a855f7"
+      distort={0.45} speed={2} roughness={0.15} metalness={0.1} />. Add an ambientLight and a
+      directionalLight (plus an Environment for reflections if available). Slowly rotate the mesh
+      in useFrame. If you prefer no library, write a custom vertex displacement: keep the base
+      positions, and each frame offset each vertex along its normal by simplex/curl noise of
+      (position * freq + time), then computeVertexNormals. Under prefers-reduced-motion, set
+      distort speed to 0 (hold a static shape). Canvas wrapper is aria-hidden.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an organic morphing blob in react-three-fiber. Compare two approaches: (a)
+      drei's MeshDistortMaterial for a one-line glossy result, and (b) a hand-rolled vertex
+      displacement that offsets each vertex along its normal by 3D noise of position+time and
+      recomputes normals. Explain the tradeoffs (control vs simplicity, and why you must keep
+      an untouched copy of the base positions). Provide a complete component with lighting.
+  - tool: gemini
+    variant: production
+    body: |
+      Production MorphBlob in react-three-fiber + TypeScript. Props: detail, distort, speed,
+      color. Prefer MeshDistortMaterial for perf; if custom, cache base positions and a single
+      noise instance, mutate the position attribute without allocations, and recompute normals.
+      Respect prefers-reduced-motion (speed 0, frameloop="demand"). Dispose geometry/material on
+      unmount, keep detail adaptive to devicePixelRatio, and mark the canvas decorative
+      (aria-hidden).
+  - tool: v0
+    variant: detailed
+    body: |
+      A glossy purple-to-pink morphing blob floating center stage on a dark background, soft
+      studio lighting and a subtle glow, gently wobbling. react-three-fiber + drei
+      MeshDistortMaterial. Include a reduced-motion fallback that holds the shape still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A shiny 3D sphere whose surface keeps bulging and rippling organically, like a slow lava
+      lamp, lit so it looks glossy.
+---
+
+## How it works
+
+A morphing blob is a high-detail sphere whose surface is perturbed by noise over time. The quick path is drei's `MeshDistortMaterial`, which displaces vertices in a shader for you — set `distort` and `speed` and light it glossily. The controllable path is to do it yourself: keep an untouched copy of the base vertex positions, and each frame push every vertex **along its normal** by a 3D noise value of `(position × frequency + time)`, then `computeVertexNormals()` so the lighting tracks the new shape. Either way the trick is starting from a high-subdivision icosphere so the deformation stays smooth.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { MeshDistortMaterial } from "@react-three/drei";
+import { useRef } from "react";
+import * as THREE from "three";
+
+function Blob() {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.rotation.y = clock.elapsedTime * 0.3;
+  });
+  return (
+    <mesh ref={ref}>
+      <icosahedronGeometry args={[1.4, 32]} />
+      <MeshDistortMaterial color="#a855f7" distort={0.45} speed={2} roughness={0.15} metalness={0.1} />
+    </mesh>
+  );
+}
+
+export default function MorphBlob() {
+  return (
+    <Canvas camera={{ position: [0, 0, 4], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[3, 4, 5]} intensity={1.2} />
+      <Blob />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** set the distort `speed` to 0 (or freeze the noise time) under `prefers-reduced-motion` so the blob holds a static shape.
+- **Performance:** prefer the shader-based `MeshDistortMaterial`; if you displace vertices on the CPU, cache the base positions and mutate in place, and keep the subdivision adaptive.
+- **Lighting:** recompute normals after any CPU displacement or the surface will shade flat; a glossy material needs an environment or a key light to read as a blob, not a ball.

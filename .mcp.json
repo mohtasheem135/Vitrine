@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "vitrine": {
+      "type": "http",
+      "url": "https://vitrine-three-pearl.vercel.app/api/mcp"
+    },
+    "remotion": {
+      "command": "npx",
+      "args": ["-y", "@remotion/mcp@latest"]
+    },
+    "threejs": {
+      "command": "node",
+      "args": ["/Users/mohtasheemejaz/mcp-servers/ThreeJSMCP/dist/index.js"]
+    },
+    "manim": {
+      "command": "/Users/mohtasheemejaz/mcp-servers/manim-mcp-server/.venv/bin/python",
+      "args": ["/Users/mohtasheemejaz/mcp-servers/manim-mcp-server/src/manim_server.py"],
+      "env": {
+        "MANIM_EXECUTABLE": "/Users/mohtasheemejaz/mcp-servers/manim-mcp-server/.venv/bin/manim"
+      }
+    }
+  }
+}

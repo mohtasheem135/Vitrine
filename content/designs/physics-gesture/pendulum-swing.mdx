@@ -1,0 +1,98 @@
+---
+slug: pendulum-swing
+title: Pendulum Swing
+pillar: motion-animation
+category: physics-gesture
+subcategory: pendulum-swing
+tags: [pendulum, swing, rotate, transform-origin, css]
+summary: An element swings side to side about a fixed top pivot, eased like a real pendulum that slows at the extremes.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: pendulum-swing
+images: { cover: "", gallery: [] }
+whatItIs: A looping rotation about a top transform-origin where the element rocks between two angles, easing in and out so it lingers at the extremes and speeds through the bottom like gravity-driven swinging.
+whereToUse:
+  - Hanging signs, tags, ornaments, and notification chimes
+  - Loaders or empty states that want a calm, organic idle motion
+  - Playful badges that should feel suspended from a point
+whenNotToUse:
+  - Interactive controls where constant motion distracts from the action
+  - Data-dense layouts where a swinging element reads as noise
+related: [spring-motion, jelly-wobble, elastic]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a pendulum swing: a CSS keyframe that rotates an element between
+      -12deg and 12deg with transform-origin top center, ease-in-out infinite alternate.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a PendulumSwing component (React + Tailwind, CSS-only). Set
+      transform-origin to top center and drive a keyframe mo-pendulum that rotates
+      from -12deg to 12deg, ~2s cubic-bezier ease-in-out infinite alternate so it
+      slows at each extreme and accelerates through the bottom. Animate transform
+      only for GPU compositing. Under prefers-reduced-motion, drop the animation and
+      leave the element at 0deg. Add aria-hidden since the swing is decorative.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a hanging-sign pendulum effect. transform-origin: top center, a single
+      keyframe rocking the element between two equal angles with ease-in-out so it
+      dwells at the peaks. Explain why the top pivot plus easing reads as gravity, and
+      why animating rotate (transform) avoids layout. Tailwind classes only.
+  - tool: gemini
+    variant: production
+    body: |
+      Production PendulumSwing in React + TypeScript + Tailwind, CSS-driven. Props for
+      angle and duration feeding the keyframe via CSS variables. transform-origin top
+      center, will-change: transform, infinite alternate. Gate the whole animation
+      behind a prefers-reduced-motion media query (static, level element) and mark the
+      element aria-hidden as decorative. Export a reusable wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A small hanging tag that gently swings from a pin at its top edge. Tailwind only,
+      transform-origin top, a CSS keyframe rotating a few degrees each way on a calm
+      loop, slowing at the extremes. Include a reduced-motion variant that hangs still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A pendulum: an element pinned at its top edge that rocks left and right between
+      two angles, slowing at each end, on a smooth infinite loop.
+---
+
+## How it works
+
+A pendulum reads as physics because of two choices: the **pivot** and the **easing**. Setting `transform-origin: top center` makes the element rotate about its top edge like something hung from a hook, and an `ease-in-out` rotation between two equal angles makes it linger at the extremes and rush through the bottom — exactly how gravity trades the swing's speed for height. Running the keyframe `infinite alternate` reverses cleanly at each peak without a jump.
+
+Because only `rotate` (a transform) animates, the swing is reflow-free and composites on the GPU. The amplitude (`±12deg` here) and duration set the personality: small and slow feels like a gentle hanging sign, wider and faster feels like a ringing chime.
+
+## Build it
+
+```tsx
+export function PendulumSwing({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      aria-hidden
+      className="origin-top motion-safe:animate-[mo-pendulum_2s_ease-in-out_infinite_alternate]"
+      style={{ willChange: "transform" }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/* globals.css
+@keyframes mo-pendulum {
+  from { transform: rotate(-12deg); }
+  to   { transform: rotate(12deg); }
+}
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** gate with `motion-safe:` (or a `prefers-reduced-motion` query) and leave the element resting at `0deg` so nothing swings for motion-sensitive users.
+- **Accessibility:** the swing is purely decorative — mark it `aria-hidden` and never encode meaning in the motion alone.
+- **Performance:** animate only `rotate`/`transform` and set `will-change: transform`; never animate margins or position, which forces layout each frame.

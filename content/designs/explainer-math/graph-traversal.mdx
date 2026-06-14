@@ -1,0 +1,105 @@
+---
+slug: graph-traversal
+title: Graph Traversal
+pillar: motion-animation
+category: explainer-math
+subcategory: graph-traversal
+tags: [manim, graph, bfs, dfs, algorithm]
+summary: A node-edge Graph lights up in BFS or DFS order so the traversal algorithm becomes visible step by step.
+difficulty: advanced
+stack: [python, manim]
+preview: graph-traversal
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that builds a Graph mobject and animates a breadth-first or depth-first walk, recoloring nodes and edges in visit order to expose how the algorithm explores.
+whereToUse:
+  - Teaching BFS and DFS on a small graph
+  - Computer-science and discrete-math explainers
+  - Showing visit order, frontiers, and backtracking
+whenNotToUse:
+  - Very large graphs that clutter the frame
+  - When pseudocode alone conveys the idea
+related: [sorting-bars, probability-tree, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene with a Graph of ~6 nodes that animates a BFS by recoloring
+      nodes in visit order. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class GraphTraversal(Scene)`. Build
+      `g = Graph(vertices, edges, layout="spring", labels=True)` and `Create` it. Compute a BFS order
+      in plain Python from a start node, then loop: for each visited node
+      `self.play(g[node].animate.set_color(YELLOW))` and `self.play(g.edges[(u, v)].animate.set_color(GREEN))`
+      for the tree edge used to reach it. Keep a small `MathTex` or `Text` queue display updating to
+      show the frontier. Use `Indicate` to flash the current node. Note Manim renders video (not
+      interactive); preview with `manim -pql`. Pace with run_time and self.wait() so each visit reads.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` that animates graph traversal. Create a `Graph(vertices, edges,
+      layout=..., labels=True)`, compute BFS or DFS order in Python, and step through it recoloring
+      each `g[node]` and the edge taken to reach it (`g.edges[(u, v)].animate.set_color`). Optionally
+      show a queue/stack as `Text`. Use `self.wait()` between visits. Render with
+      `manim -pql scene.py GraphTraversal`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 traversal scene parameterised by the graph and a choice of BFS/DFS.
+      Build a `Graph` with a stable layout and labels, derive the visit order in Python, and animate
+      node/edge recoloring in order with `Indicate` on the active node. Maintain a visible frontier
+      (queue for BFS, stack for DFS) as `Text`. Keep colors distinct (unvisited/frontier/visited),
+      pace with self.wait(), and render previews with `manim -pql`, finals with `-pqh`. Output is
+      fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A CS-explainer clip: a small graph of labeled circles and edges on dark, nodes lighting up one
+      by one in BFS order with the active node flashing and a queue shown. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a graph being explored node by node in BFS or DFS order, recoloring visited nodes and
+      edges. Built in Manim, rendered to video.
+---
+
+## How it works
+
+Manim's `Graph` mobject takes a vertex list and edge list and lays them out automatically, exposing each node as `g[v]` and each edge as `g.edges[(u, v)]`. The algorithm itself runs as ordinary Python — a BFS queue or a DFS stack producing a visit order — and the animation simply walks that order, recoloring the current node and the tree edge used to reach it. An `Indicate` flash on the active node keeps the frontier obvious.
+
+Because the traversal logic and the visuals are separate, you can swap BFS for DFS by changing the Python and reuse the same animation loop. A small `Text` queue or stack display mirrors the data structure so viewers connect the abstraction to the picture. Manim renders the stepped sequence to video.
+
+```python
+from manim import *
+from collections import deque
+
+class GraphTraversal(Scene):
+    def construct(self):
+        verts = [1, 2, 3, 4, 5, 6]
+        edges = [(1, 2), (1, 3), (2, 4), (3, 5), (3, 6), (5, 6)]
+        g = Graph(verts, edges, layout="spring", labels=True,
+                  vertex_config={"radius": 0.25})
+        self.play(Create(g))
+
+        adj = {v: [] for v in verts}
+        for u, v in edges:
+            adj[u].append(v); adj[v].append(u)
+
+        seen, q = {1}, deque([1])
+        while q:
+            u = q.popleft()
+            self.play(Indicate(g[u]), g[u].animate.set_color(YELLOW), run_time=0.6)
+            for w in adj[u]:
+                if w not in seen:
+                    seen.add(w); q.append(w)
+                    key = (u, w) if (u, w) in g.edges else (w, u)
+                    self.play(g.edges[key].animate.set_color(GREEN), run_time=0.4)
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** keep each node visit short (`run_time≈0.6`) but add a `self.wait()` at the end so the final colored tree lingers.
+- **Quality flags:** layout can jitter between runs — fix a `layout_scale` or pass explicit positions, and preview at `manim -pql` before committing to `-pqh`.
+- **Clarity:** use three distinct colors for unvisited, frontier, and visited nodes, and label every vertex so the visit order is unambiguous.

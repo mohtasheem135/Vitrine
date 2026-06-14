@@ -1,0 +1,115 @@
+---
+slug: zoom-blur-in
+title: Zoom Blur In
+pillar: motion-animation
+category: entrance
+subcategory: zoom-blur-in
+tags: [zoom, blur, filter, focus, framer-motion]
+summary: An element scales down from larger than life while a blur resolves to sharp focus, like a camera pulling the subject into clarity.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: zoom-blur-in
+images: { cover: "", gallery: [] }
+whatItIs: A focus-pull entrance where scale animates from above 1 down to 1 while a CSS blur filter goes from several pixels to zero and opacity fades in, so the element snaps into clarity.
+whereToUse:
+  - Hero media or product shots that should resolve into crisp focus
+  - Modal or lightbox content arriving with a cinematic settle
+  - Feature highlights where a focus-pull adds a premium feel
+whenNotToUse:
+  - For long text blocks, where the initial blur reads as a rendering glitch
+  - On low-powered devices or large surfaces, where animating blur is costly
+related: [expand-clip-in, blur-in, scale-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Framer Motion zoom-blur-in: initial { opacity: 0, scale: 1.2, filter:
+      "blur(12px)" }, animate { opacity: 1, scale: 1, filter: "blur(0px)" },
+      duration 0.6 easeOut. React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a ZoomBlurIn component with framer-motion and Tailwind. motion.div
+      with initial { opacity: 0, scale: 1.2, filter: "blur(12px)" }, animate to
+      opacity 1, scale 1, filter "blur(0px)" so the element zooms down into sharp
+      focus. Tween 0.6s ease [0.16,1,0.3,1] (or spring stiffness 220 damping 24),
+      transformOrigin center, className transform-gpu with willChange filter.
+      Fire once with whileInView and viewport { once: true, amount: 0.3 }. Call
+      useReducedMotion and, when set, drop the scale and blur and fade opacity
+      only. Keep ARIA and alt on the content so the focus-pull stays decorative,
+      and reserve the box so the scale causes no layout shift.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + framer-motion ZoomBlurIn. Animate a motion.div from
+      { opacity: 0, scale: 1.2, filter: "blur(12px)" } to { opacity: 1, scale:
+      1, filter: "blur(0px)" } over 600ms easeOut, center origin, transform-gpu,
+      willChange filter, so it resolves like a camera focus-pull. Trigger once
+      via whileInView once:true. Honor prefers-reduced-motion with
+      useReducedMotion and fade only. Keep ARIA label and alt on the content,
+      reserve the box to avoid shift, and explain why blur is paint-heavy and
+      should be kept short and small.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ZoomBlurIn for a React/Tailwind system. Typed props for start
+      scale and blur amount. framer-motion initial { opacity: 0, scale: 1.2,
+      filter: "blur(12px)" }, animate to rest, ease [0.16,1,0.3,1] 0.6s,
+      transformOrigin center, transform-gpu, willChange filter. Fire once with
+      whileInView viewport once:true. Use useReducedMotion to fade only and
+      respect prefers-reduced-motion. Keep ARIA on the content and reserve the
+      box to prevent CLS; note that filter blur is paint-bound.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a ZoomBlurIn component. motion.div scale 1.2 to 1 + blur 12px to
+      0 + opacity 0 to 1, 0.6s easeOut, center origin, transform-gpu, whileInView
+      once. Tailwind, reduced-motion safe via useReducedMotion. Demo with a
+      product image pulling into focus.
+  - tool: generic
+    variant: minimal
+    body: |
+      Scale an element down from larger than full size while a blur filter
+      resolves to zero and it fades in, ~0.6s easeOut, so it snaps into focus.
+      Trigger once; under reduced motion, fade only.
+---
+
+## How it works
+
+A zoom-blur-in mimics a camera focus-pull: the element starts slightly oversized (`scale: 1.2`) and out of focus (`filter: blur(12px)`), then settles to `scale: 1` and `blur(0px)` while opacity fades in. The simultaneous shrink and sharpen reads as the subject snapping into clarity — the scale gives a subtle push toward the viewer, and the resolving blur is what makes it feel like focus rather than a plain zoom. The `transform-origin` stays centered. Because `filter: blur()` is paint-heavy, keep the duration short and the blurred node modest in size, and fire it once with `whileInView` so the expensive blur animation runs a single time.
+
+## Build it
+
+```tsx framer-motion
+import { motion, useReducedMotion } from "framer-motion";
+
+export function ZoomBlurIn({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className="transform-gpu"
+      style={{ transformOrigin: "center", willChange: "filter, transform" }}
+      initial={
+        reduce
+          ? { opacity: 0 }
+          : { opacity: 0, scale: 1.2, filter: "blur(12px)" }
+      }
+      whileInView={
+        reduce
+          ? { opacity: 1 }
+          : { opacity: 1, scale: 1, filter: "blur(0px)" }
+      }
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop both the scale and the blur and fade opacity only — a blurred, scaling entrance combines two strong triggers for motion-sensitive viewers.
+- Keep `alt` and `aria-label` on the content; the focus-pull is decorative, so assistive tech should read the element rather than its transient blur.
+- `filter: blur()` is paint-bound and expensive, so keep it short, set `will-change: filter`, pair it with `transform-gpu`, and reserve the box so the scale never shifts layout.

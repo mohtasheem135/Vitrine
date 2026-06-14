@@ -32,6 +32,16 @@ body {
   inherits: false;
   initial-value: 0deg;
 }
+@property --x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 30%;
+}
+@property --y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 30%;
+}
 
 @keyframes shimmer {
   100% {
@@ -89,6 +99,14 @@ body {
 @keyframes sec-grow {
   0%, 100% { transform: scaleY(0.6); }
   50% { transform: scaleY(1); }
+}
+/* sec-spot : a cursor-spotlight glow that drifts across the Spotlight Card so a
+   static preview keeps re-playing the pointer-follow effect. */
+@keyframes sec-spot {
+  0% { --x: 20%; --y: 25%; }
+  35% { --x: 80%; --y: 35%; }
+  65% { --x: 60%; --y: 80%; }
+  100% { --x: 20%; --y: 25%; }
 }
 
 @keyframes marquee {
@@ -184,6 +202,83 @@ body {
 @keyframes mo-shared { 0%, 100% { transform: translate(0, 0) scale(1); border-radius: 9999px; } 50% { transform: translate(120px, 30px) scale(1.6); border-radius: 12px; } }
 @keyframes mo-accordion { 0%, 20% { transform: scaleY(0); } 40%, 80% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
 @keyframes mo-sqcircle { 0%, 100% { border-radius: 8%; transform: rotate(0); } 50% { border-radius: 50%; transform: rotate(90deg); } }
+
+/* mo-* additions — attention & loops */
+@keyframes mo-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); } 50% { box-shadow: 0 0 28px 6px rgba(16, 185, 129, 0.65); } }
+@keyframes mo-ping { from { transform: scale(1); opacity: 0.6; } to { transform: scale(3); opacity: 0; } }
+@keyframes mo-sheen { 0% { transform: translateX(-150%) skewX(-12deg); } 100% { transform: translateX(300%) skewX(-12deg); } }
+@keyframes mo-breathe { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes mo-tada { 0%, 100% { transform: scale(1) rotate(0); } 10%, 20% { transform: scale(0.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } }
+@keyframes mo-jello { 0%, 100% { transform: skewX(0) skewY(0); } 22% { transform: skewX(-12deg) skewY(-12deg); } 33% { transform: skewX(8deg) skewY(8deg); } 44% { transform: skewX(-4deg) skewY(-4deg); } 55% { transform: skewX(2deg) skewY(2deg); } 66% { transform: skewX(-1deg) skewY(-1deg); } }
+@keyframes mo-hue { from { filter: hue-rotate(0); } to { filter: hue-rotate(360deg); } }
+
+/* mo-* additions — loading */
+@keyframes mo-eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+@keyframes mo-orbit { to { transform: rotate(360deg); } }
+@keyframes mo-steps { 0% { width: 6%; } 25% { width: 33%; } 50% { width: 66%; } 75%, 100% { width: 100%; } }
+
+/* mo-* additions — entrance (cycle: hidden at 0/100, shown at 25-75) */
+@keyframes mo-rotatein { 0%, 100% { opacity: 0; transform: rotate(-90deg) scale(0.6); } 25%, 75% { opacity: 1; transform: rotate(0) scale(1); } }
+@keyframes mo-swingin { 0%, 100% { opacity: 0; transform: rotateX(-90deg); } 25%, 75% { opacity: 1; transform: rotateX(0); } }
+@keyframes mo-rollin { 0%, 100% { opacity: 0; transform: translateX(-80px) rotate(-120deg); } 25%, 75% { opacity: 1; transform: translateX(0) rotate(0); } }
+@keyframes mo-clipgrow { 0%, 100% { clip-path: circle(0% at 50% 50%); } 25%, 75% { clip-path: circle(75% at 50% 50%); } }
+@keyframes mo-zoomblur { 0%, 100% { opacity: 0; filter: blur(12px); transform: scale(1.3); } 25%, 75% { opacity: 1; filter: blur(0); transform: scale(1); } }
+@keyframes mo-curtain-l { 0%, 100% { transform: translateX(0); } 30%, 70% { transform: translateX(-100%); } }
+@keyframes mo-curtain-r { 0%, 100% { transform: translateX(0); } 30%, 70% { transform: translateX(100%); } }
+
+/* mo-* additions — scroll */
+@keyframes mo-dotstep { 0%, 18% { transform: translateY(0); } 27%, 45% { transform: translateY(22px); } 54%, 72% { transform: translateY(44px); } 81%, 100% { transform: translateY(66px); } }
+@keyframes mo-clipwipe { 0%, 100% { clip-path: inset(0 100% 0 0); } 35%, 80% { clip-path: inset(0 0 0 0); } }
+
+/* mo-* additions — micro-interactions */
+@keyframes mo-swap { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes mo-labelfloat { 0%, 40% { transform: translateY(0) scale(1); color: rgb(148 163 184); } 60%, 100% { transform: translateY(-0.95rem) scale(0.8); color: rgb(16 185 129); } }
+@keyframes mo-seg3 { 0%, 20% { transform: translateX(0); } 33%, 53% { transform: translateX(100%); } 66%, 86% { transform: translateX(200%); } 100% { transform: translateX(0); } }
+@keyframes mo-tooltip { 0%, 20% { opacity: 0; transform: translateY(6px) scale(0.9); } 35%, 80% { opacity: 1; transform: translateY(0) scale(1); } 95%, 100% { opacity: 0; transform: translateY(6px) scale(0.9); } }
+
+/* mo-* additions — transitions */
+@keyframes mo-tabline { 0%, 20% { transform: translateX(0); width: 2.6rem; } 40%, 60% { transform: translateX(3.6rem); width: 2.3rem; } 80%, 100% { transform: translateX(6.9rem); width: 3rem; } }
+@keyframes mo-drawer { 0%, 100% { transform: translateX(100%); } 22%, 78% { transform: translateX(0); } }
+@keyframes mo-toast { 0%, 100% { opacity: 0; transform: translateY(20px); } 15%, 80% { opacity: 1; transform: translateY(0); } }
+@keyframes mo-sharedx-out { 0%, 25% { opacity: 1; transform: translateX(0); } 45%, 80% { opacity: 0; transform: translateX(-40%); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes mo-sharedx-in { 0%, 25% { opacity: 0; transform: translateX(40%); } 45%, 80% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(40%); } }
+@keyframes mo-fadethrough { 0%, 35% { opacity: 1; transform: scale(1); } 50%, 90% { opacity: 0; transform: scale(0.92); } 100% { opacity: 1; transform: scale(1); } }
+
+/* mo-* additions — text */
+@keyframes mo-bgsweep { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+@keyframes mo-glitch { 0%, 100% { transform: translate(0); text-shadow: none; } 20% { transform: translate(-2px, 1px); text-shadow: 2px 0 #f0f, -2px 0 #0ff; } 40% { transform: translate(2px, -1px); text-shadow: -2px 0 #f0f, 2px 0 #0ff; } 60% { transform: translate(-1px, 0); } 80% { transform: translate(1px, 1px); } }
+@keyframes mo-flipx { 0%, 40% { transform: rotateX(0); } 50% { transform: rotateX(-90deg); } 60%, 100% { transform: rotateX(0); } }
+@keyframes mo-underline { 0%, 15% { transform: scaleX(0); } 40%, 80% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+
+/* mo-* additions — physics & gesture */
+@keyframes mo-pendulum { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+@keyframes mo-drop { 0% { transform: translateY(-60px) scale(1, 1); } 55% { transform: translateY(0) scale(1, 1); } 65% { transform: translateY(0) scale(1.2, 0.7); } 75% { transform: translateY(-16px) scale(1, 1); } 90%, 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes mo-rubber { 0%, 100% { transform: translateX(0) scaleX(1); } 35% { transform: translateX(24px) scaleX(1.12); } 60% { transform: translateX(-6px) scaleX(0.98); } 80% { transform: translateX(2px) scaleX(1); } }
+@keyframes mo-squash { 0%, 100% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(-30px) scale(0.9, 1.12); } 50% { transform: translateY(0) scale(1.15, 0.85); } 60% { transform: translateY(0) scale(1, 1); } }
+@keyframes mo-snapx { 0% { transform: translateX(-50px); } 50% { transform: translateX(8px); } 70% { transform: translateX(-3px); } 85% { transform: translateX(1px); } 100% { transform: translateX(0); } }
+
+/* mo-* additions — svg */
+@keyframes mo-offsetpath { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes mo-strokepulse { 0%, 100% { stroke-width: 1.5; } 50% { stroke-width: 4; } }
+@keyframes mo-dashmarch { to { stroke-dashoffset: -32; } }
+
+/* mo-* additions — 3d-motion (CSS-3D stand-ins) */
+@keyframes mo-tiltsway { 0%, 100% { transform: rotateX(10deg) rotateY(-16deg); } 50% { transform: rotateX(-10deg) rotateY(16deg); } }
+@keyframes mo-spin3d { from { transform: rotateX(-15deg) rotateY(0); } to { transform: rotateX(-15deg) rotateY(360deg); } }
+@keyframes mo-bookflip { 0%, 15% { transform: rotateY(0); } 60%, 75% { transform: rotateY(-160deg); } 100% { transform: rotateY(0); } }
+@keyframes mo-dice { 0% { transform: rotateX(0) rotateY(0); } 35% { transform: rotateX(340deg) rotateY(200deg); } 70%, 100% { transform: rotateX(450deg) rotateY(360deg); } }
+
+/* mo-* additions — motion-foundations */
+@keyframes mo-track { from { transform: translateX(0); } to { transform: translateX(164px); } }
+@keyframes mo-springx { 0% { transform: translateX(0); } 55% { transform: translateX(176px); } 72% { transform: translateX(150px); } 86% { transform: translateX(170px); } 100% { transform: translateX(164px); } }
+
+/* mo-* additions — tool categories (Three.js / Remotion / Manim stand-ins) */
+@keyframes mo-confetti { 0% { transform: translateY(-30px) rotate(0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translateY(130px) rotate(380deg); opacity: 0; } }
+@keyframes mo-explode { 0%, 14%, 86%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(var(--tx, 0), var(--ty, 0)) rotate(35deg); } }
+@keyframes mo-converge { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.28); } }
+@keyframes mo-kenburns { 0% { transform: scale(1.15) translate(3%, 3%); } 100% { transform: scale(1.35) translate(-3%, -3%); } }
+@keyframes mo-matrixskew { 0%, 100% { transform: skewX(0) scaleY(1); } 50% { transform: skewX(-22deg) scaleY(1.12); } }
+@keyframes mo-zoomin { 0%, 100% { transform: scale(1); } 55% { transform: scale(2.4); } }
 
 /* ---- Shiki / rehype-pretty-code code blocks ---- */
 [data-rehype-pretty-code-figure] pre {

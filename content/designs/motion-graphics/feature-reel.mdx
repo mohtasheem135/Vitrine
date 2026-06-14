@@ -1,0 +1,109 @@
+---
+slug: feature-reel
+title: Feature Reel
+pillar: motion-animation
+category: motion-graphics
+subcategory: feature-reel
+tags: [remotion, series, features, product, sequence]
+summary: Sequenced product feature highlights using Series, each feature getting its own timed window on screen.
+difficulty: intermediate
+stack: [react, remotion]
+preview: feature-reel
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion feature reel that lays out highlights with Series so each one plays for a fixed duration, animating its content from a local frame for a clean back-to-back showcase.
+whereToUse:
+  - Product launch and feature-tour videos
+  - Onboarding reels walking through capabilities
+  - Release-notes clips for social and email
+whenNotToUse:
+  - Single-message clips with nothing to sequence
+  - Content needing overlapping transitions (use TransitionSeries)
+related: [scene-transitions, progress-story, intro-bumper]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion feature reel with <Series>. Each feature is a
+      <Series.Sequence durationInFrames={...}> that animates its icon/title from
+      useCurrentFrame()+spring (frame restarts at 0 per sequence). Wrap content in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <FeatureReel> at fps 30 using <Series> from remotion. Map a features
+      array to <Series.Sequence durationInFrames={75}> blocks. Inside each, useCurrentFrame()
+      starts at 0; enter = spring({frame, fps, config:{damping:16}}); use interpolate(enter,
+      [0,1],[40,0]) for translateY and enter for opacity, and an exit
+      interpolate(frame,[60,75],[1,0],{extrapolateLeft:'clamp',extrapolateRight:'clamp'}). Show
+      an icon, title, and one-line description per feature. Keep everything a pure function of
+      frame (no Date/random) so the reel is deterministic. <AbsoluteFill> per scene; export with
+      `npx remotion render FeatureReel out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion feature reel with <Series>. At fps 30, each feature is a
+      <Series.Sequence durationInFrames={75}>; inside, useCurrentFrame() restarts at 0 so you
+      animate the title/icon in with spring(frame, fps) and interpolate, then fade out over the
+      last frames with a clamped interpolate. Explain that Series plays sequences back-to-back
+      (unlike TransitionSeries, which overlaps them). Stress determinism — frame only, no
+      Date/random — use <AbsoluteFill>, and show rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion FeatureReel (TypeScript) using <Series>. Props: features:
+      {icon, title, desc}[], perFeatureFrames. fps 30. Map to <Series.Sequence>; per feature
+      animate enter via spring(frame, fps) + interpolate and exit via clamped interpolate over
+      the tail. Keep deterministic — only frame, no Date/random — for reproducible exports.
+      <AbsoluteFill> per scene; render with `npx remotion render`. Ensure each feature's text is
+      legible long enough and mirrored in captions.
+  - tool: v0
+    variant: detailed
+    body: |
+      A slick feature reel for a SaaS launch: four features play back-to-back, each with a big
+      icon that springs up, a bold title, and a one-line benefit, on a dark gradient with an
+      accent bar. Remotion + <Series>, fps 30, animated from useCurrentFrame + spring + interpolate.
+  - tool: generic
+    variant: minimal
+    body: |
+      Product features shown one after another, each on screen for a set time with its own
+      spring-in and fade-out — sequenced so the highlights play back-to-back deterministically.
+---
+
+## How it works
+
+A feature reel uses `<Series>` to play blocks back-to-back. Each feature is a `<Series.Sequence durationInFrames={…}>`, and Series stacks their windows end to end. Crucially, `useCurrentFrame()` restarts at 0 inside each sequence, so every feature animates against its own local timeline: a `spring` brings the title and icon in, holds, and a clamped `interpolate` over the tail fades it out before the next feature begins.
+
+This differs from `<TransitionSeries>`, which overlaps scenes with a transition — `<Series>` is clean hard hand-offs. Because all content is a pure function of the local `frame`, the whole reel renders deterministically.
+
+```tsx
+import { AbsoluteFill, Series, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+const features = [{ icon: "⚡", title: "Fast", desc: "Renders in seconds" }, { icon: "🔒", title: "Secure", desc: "Encrypted by default" }];
+
+const Feature: React.FC<(typeof features)[number]> = ({ icon, title, desc }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const enter = spring({ frame, fps, config: { damping: 16 } });
+  const out = interpolate(frame, [60, 75], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ background: "#0e1116", alignItems: "center", justifyContent: "center", opacity: enter * out, transform: `translateY(${interpolate(enter, [0, 1], [40, 0])}px)` }}>
+      <div style={{ fontSize: 80 }}>{icon}</div>
+      <h2 style={{ color: "#fff", fontSize: 56 }}>{title}</h2>
+      <p style={{ color: "#94a3b8" }}>{desc}</p>
+    </AbsoluteFill>
+  );
+};
+
+export const FeatureReel: React.FC = () => (
+  <Series>
+    {features.map((f, i) => (
+      <Series.Sequence key={i} durationInFrames={75}><Feature {...f} /></Series.Sequence>
+    ))}
+  </Series>
+);
+```
+
+## Tips & gotchas
+
+- **Determinism:** each feature animates off its local `useCurrentFrame()` (which restarts at 0 per sequence) with no `Date`/random, so the reel renders identically every pass.
+- **Performance:** fade each feature out with a clamped `interpolate` so its values pin at 0 — sequences outside their window should not compute live transforms.
+- **Accessibility:** keep each feature on screen long enough to read and mirror its title/description in captions, since fast-cut reels can outrun slower readers and screen readers.

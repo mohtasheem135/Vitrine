@@ -1,0 +1,107 @@
+---
+slug: rotate-in
+title: Rotate In
+pillar: motion-animation
+category: entrance
+subcategory: rotate-in
+tags: [rotate, scale, spin, entrance, framer-motion]
+summary: An element spins up from a small tilted state into place, combining a quarter-turn rotation with a scale-up and fade.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: rotate-in
+images: { cover: "", gallery: [] }
+whatItIs: A playful entrance where rotate animates from around -90deg to 0 while scale grows from small to full and opacity fades in, settling the element into its resting position.
+whereToUse:
+  - Icons, badges, or avatars that should arrive with a little personality
+  - Feature tiles or stat chips popping into a grid
+  - Empty-state illustrations that benefit from a lighthearted entry
+whenNotToUse:
+  - For paragraphs of body text, where the spin hurts readability mid-motion
+  - In dense lists where many simultaneous spins read as chaos
+related: [swing-in, scale-in, flip-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Framer Motion rotate-in: initial { opacity: 0, rotate: -90, scale: 0.6 },
+      animate { opacity: 1, rotate: 0, scale: 1 }, duration 0.5, easeOut,
+      transformOrigin center. React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a RotateIn component with framer-motion and Tailwind. motion.div with
+      initial { opacity: 0, rotate: -90, scale: 0.6 }, animate to opacity 1,
+      rotate 0, scale 1. Drive it with whileInView and viewport { once: true,
+      amount: 0.3 } so it fires a single time, transition spring stiffness 260
+      damping 20 (or tween 0.5s ease [0.16,1,0.3,1]), transformOrigin center,
+      className transform-gpu. Call useReducedMotion and, when true, drop the
+      rotate and scale and fade opacity only. Reserve the box size so the spin
+      causes no layout shift, and ensure the wrapped content carries its own
+      ARIA label rather than relying on the motion to convey meaning.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + framer-motion RotateIn. Animate a motion.div from
+      { opacity: 0, rotate: -90, scale: 0.6 } to { opacity: 1, rotate: 0,
+      scale: 1 } over 500ms easeOut with center transform-origin, using
+      transform-gpu. Trigger once via whileInView and viewport once:true.
+      Read prefers-reduced-motion through useReducedMotion and fade only when
+      set. Keep semantics on the child (alt text or aria-label) so screen
+      readers ignore the decorative spin, and explain why scale plus rotate
+      reads more alive than either alone.
+  - tool: gemini
+    variant: production
+    body: |
+      Production RotateIn for a React/Tailwind system. Typed props for duration
+      and a `spin` direction. framer-motion initial { opacity: 0, rotate: -90,
+      scale: 0.6 }, animate to rest with a spring stiffness 260 damping 20,
+      transformOrigin center, transform-gpu. Fire once with whileInView and
+      viewport once:true. Use useReducedMotion to collapse to an opacity-only
+      fade and respect prefers-reduced-motion. Keep the element's ARIA role and
+      label on the child, and reserve space to prevent CLS.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a RotateIn component. motion.div spins from rotate -90 + scale
+      0.6 + opacity 0 to rest, 0.5s easeOut, center origin, transform-gpu,
+      whileInView once. Tailwind, reduced-motion safe via useReducedMotion.
+      Demo with a circular badge icon.
+  - tool: generic
+    variant: minimal
+    body: |
+      Spin a small tilted element up to full size and zero rotation while it
+      fades in, around 0.5s easeOut, centered origin. Trigger once; under
+      reduced motion, fade only.
+---
+
+## How it works
+
+A rotate-in pairs three transforms so the element feels like it twirls into existence: `rotate` swings from about `-90deg` back to `0`, `scale` grows from a small value to `1`, and `opacity` fades from `0` to `1`. Doing all three together is what gives it character — a bare rotation looks mechanical, but adding the scale-up makes the element seem to land and settle. The `transform-origin` (center here) is the pivot point, and because everything is a compositor-friendly transform, the spin stays smooth. Driving it with `whileInView` and `once: true` means each element animates a single time as it scrolls into view.
+
+## Build it
+
+```tsx framer-motion
+import { motion, useReducedMotion } from "framer-motion";
+
+export function RotateIn({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className="transform-gpu"
+      style={{ transformOrigin: "center" }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, rotate: -90, scale: 0.6 }}
+      whileInView={reduce ? { opacity: 1 } : { opacity: 1, rotate: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ type: "spring", stiffness: 260, damping: 20 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop both the rotate and scale and animate only opacity — spinning entrances are among the most disorienting effects for sensitive viewers.
+- Keep any meaning on the child (alt text or `aria-label`); the spin is decorative, so screen readers should read the content, not the motion.
+- Use `transform-gpu` and animate only transform and opacity, and reserve the element's box size so the spin never triggers layout shift.

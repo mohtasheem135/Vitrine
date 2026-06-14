@@ -1,0 +1,94 @@
+---
+slug: parametric-trace
+title: Parametric Trace
+pillar: motion-animation
+category: explainer-math
+subcategory: parametric-trace
+tags: [manim, parametric, movealongpath, curve, trace]
+summary: A dot moves along a parametric curve with MoveAlongPath, drawing the path as the parameter advances.
+difficulty: beginner
+stack: [python, manim]
+preview: parametric-trace
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that defines a parametric curve and sends a Dot travelling along it with MoveAlongPath, optionally leaving a trail so the shape is drawn by the moving point.
+whereToUse:
+  - Teaching parametric curves and the role of the parameter t
+  - Showing motion along a path with changing speed
+  - Lissajous figures, spirals, and orbit explainers
+whenNotToUse:
+  - Curves easier to express as y = f(x)
+  - When the path matters but the motion along it does not
+related: [polar-rose, fourier-epicycles, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene with a ParametricFunction spiral and a Dot moving along it via
+      MoveAlongPath, leaving a TracedPath. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class ParametricTrace(Scene)`. Define
+      `path = ParametricFunction(lambda t: np.array([np.sin(2*t), np.sin(3*t), 0]) * 2,
+      t_range=[0, TAU], color=BLUE)` (a Lissajous figure). Place a `Dot` at the path start and attach a
+      `TracedPath(dot.get_center, stroke_color=YELLOW)` so it leaves a trail. Animate
+      `self.play(MoveAlongPath(dot, path), run_time=5, rate_func=linear)` so the dot draws the curve as
+      it travels. Add a `MathTex` for the parametric equations with `Write`. Note Manim renders video
+      (not interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` that traces a parametric curve. Create a `ParametricFunction` over a
+      `t_range`, put a `Dot` at its start with a `TracedPath` attached, and animate
+      `MoveAlongPath(dot, path)` so the point draws the curve. Show the `x(t), y(t)` equations in
+      `MathTex`. Use a `linear` rate for steady motion. Render with `manim -pql scene.py ParametricTrace`;
+      output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 parametric-trace scene parameterised by `x(t)` and `y(t)`. Build the
+      `ParametricFunction`, attach a `TracedPath` to a moving `Dot`, and animate `MoveAlongPath` over
+      run_time ~5 at a linear rate, with `MathTex` showing the equations. Keep the trail color distinct
+      from the dot, pace with self.wait(), and render previews with `manim -pql`, finals with `-pqh`.
+      Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A math clip on dark: a glowing dot gliding along a looping Lissajous curve, leaving a bright
+      trail that draws the figure, with the parametric equations shown. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a dot moving along a parametric curve, leaving a trail that draws the shape. Built in
+      Manim, rendered to video.
+---
+
+## How it works
+
+A parametric curve describes a point's position as a function of a single parameter `t`, sweeping out a path as `t` advances. Manim captures this with `ParametricFunction(lambda t: ...)`, which becomes a `VMobject` path. To animate motion *along* that path, `MoveAlongPath(dot, path)` interpolates a `Dot` from the start to the end as `t` runs across its range.
+
+Attach a `TracedPath` to the dot's centre and the moving point leaves a trail, so the curve is drawn by the motion itself rather than appearing all at once. A `linear` rate gives constant parameter speed; an eased rate would visibly slow and speed the dot. Pairing it with the `x(t), y(t)` equations ties the picture to the formula. Manim renders the trace to video.
+
+```python
+from manim import *
+
+class ParametricTrace(Scene):
+    def construct(self):
+        path = ParametricFunction(
+            lambda t: np.array([np.sin(2 * t), np.sin(3 * t), 0]) * 2,
+            t_range=[0, TAU], color=BLUE, stroke_opacity=0.25)
+        dot = Dot(path.point_from_proportion(0), color=YELLOW)
+        trail = TracedPath(dot.get_center, stroke_color=YELLOW, stroke_width=3)
+        eqs = MathTex(r"x(t)=\sin 2t,\;\; y(t)=\sin 3t").to_edge(UP)
+
+        self.add(path, trail)
+        self.play(Write(eqs))
+        self.play(MoveAlongPath(dot, path), run_time=5, rate_func=linear)
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** a `linear` rate over `run_time=5` keeps the parameter moving steadily; swap to an eased rate if you specifically want to show speed varying along the curve.
+- **Quality flags:** `TracedPath` quality follows the frame rate — preview at `manim -pql`, then render `-pqh` so the trail is smooth.
+- **Clarity:** give the moving dot and its trail a single bright color distinct from the faint underlying path, and show the parametric equations so `t` has explicit meaning.

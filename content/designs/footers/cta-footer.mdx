@@ -1,0 +1,137 @@
+---
+slug: cta-footer
+title: CTA Footer
+pillar: sections-blocks
+category: footers
+subcategory: cta-footer
+tags: [footer, cta, conversion, links, gradient]
+summary: A footer that fuses a final call-to-action band on top with the standard link columns below it.
+difficulty: beginner
+stack: [react, tailwind]
+preview: cta-footer
+images:
+  cover: ""
+  gallery: []
+whatItIs: A two-part footer — a prominent CTA band (headline + button on an accent panel) sitting directly above the usual multi-column footer of brand, link groups, and legal row. It catches intent at the very bottom of the page before the links.
+whereToUse:
+  - Marketing sites that want one last conversion prompt
+  - Landing pages where the footer is the final scroll destination
+  - Replacing a separate CTA section + footer with one combined block
+whenNotToUse:
+  - App shells and dashboards where a heavy footer is noise
+  - When a dedicated mid-page CTA already carries the conversion
+related: [multi-column-footer, cta-band, mega-footer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a CTA footer in React + Tailwind: a top accent band with a headline and a
+      button, then a multi-column footer below (brand + tagline, 3 link columns, social
+      icons) and a bottom legal row. Responsive: columns stack on mobile. Semantic
+      <footer> with nav landmarks and accessible links.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained CTA Footer as a React + Tailwind component:
+      - A top CTA band: an accent/gradient panel with an <h2>, a short line, and a solid
+        button, laid out as headline-left / button-right (stacking on mobile).
+      - Below it, a dark footer: a brand column (logo, tagline, social icons) plus three
+        <nav> link groups in a responsive grid.
+      - A bottom bar with copyright on the left and legal links on the right, divided by a
+        top border.
+      - Use semantic <footer>, aria-labelled nav groups, focus rings, and AA contrast. No
+        external dependencies.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in one sentence why ending the page with a CTA above the footer links works.
+      Then build a single React + Tailwind component: a footer that starts with an accent
+      CTA band (headline + button) and continues into a multi-column link footer with a
+      brand column, three nav groups, social icons, and a legal bottom row. Make it
+      responsive and use semantic, accessible markup.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready CTAFooter in React with TypeScript and Tailwind. Typed
+      props: cta ({ title, subtitle, label, href }), columns ({ title, links }[]), social
+      ({ label, href, icon }[]), and legalLinks. Render a gradient CTA band over a dark
+      multi-column footer with a brand column and aria-labelled nav groups, plus a legal
+      bottom bar. Handle edge cases: variable column counts (responsive grid), no social,
+      and long link lists. Ensure AA contrast on the gradient and focus-visible rings.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a polished, dark CTA Footer. Top: an indigo-to-violet gradient band with a
+      bold white headline, a muted subline, and a white pill button. Below: a near-black
+      footer with a brand column (accent square logo, tagline, round social buttons) and
+      three columns of muted links, then a faint-bordered legal row. Responsive stacking,
+      Tailwind only with dark: variants.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind footer: a top accent CTA band
+      (headline + button) over a multi-column footer (brand + tagline, 3 link columns,
+      social icons) and a legal bottom row. Stacks on mobile, semantic footer/nav.
+---
+
+## What it is
+
+A CTA Footer makes the bottom of the page do double duty. A bright call-to-action band catches the visitor who scrolled all the way down without converting, and the familiar link columns sit right beneath it. Combining them means one fewer section to design — and one last, well-placed prompt to act.
+
+## Build it
+
+```tsx
+const COLUMNS = [
+  { title: "Product", links: ["Features", "Pricing", "Changelog"] },
+  { title: "Company", links: ["About", "Careers", "Blog"] },
+  { title: "Legal", links: ["Privacy", "Terms", "Security"] },
+];
+
+export default function CTAFooter() {
+  return (
+    <footer className="bg-slate-950 text-slate-300">
+      <div className="bg-gradient-to-r from-indigo-600 to-violet-600">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-10 text-white sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-2xl font-bold">Start building today</h2>
+            <p className="text-white/70">Free to try — no credit card required.</p>
+          </div>
+          <a href="#" className="rounded-lg bg-white px-5 py-3 font-semibold text-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            Get started
+          </a>
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 sm:grid-cols-2 md:grid-cols-4">
+        <div>
+          <div className="flex items-center gap-2 font-bold text-white">
+            <span className="h-5 w-5 rounded bg-indigo-500" aria-hidden /> Vitrine
+          </div>
+          <p className="mt-3 text-sm text-slate-400">The toolkit for shipping faster.</p>
+        </div>
+        {COLUMNS.map((c) => (
+          <nav key={c.title} aria-label={c.title}>
+            <h3 className="text-sm font-semibold text-white">{c.title}</h3>
+            <ul className="mt-3 space-y-2 text-sm">
+              {c.links.map((l) => <li key={l}><a href="#" className="hover:text-white">{l}</a></li>)}
+            </ul>
+          </nav>
+        ))}
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Vitrine, Inc.</p>
+          <div className="flex gap-4"><a href="#" className="hover:text-white">Privacy</a><a href="#" className="hover:text-white">Terms</a></div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+```
+
+## Notes
+
+- Give the CTA band a distinct background so it reads as a call to action, not just more footer.
+- Each link group is its own `<nav>` with an `aria-label` for clean landmark navigation.
+- If a mid-page CTA already converts, soften this band to avoid two competing asks.

@@ -1,0 +1,123 @@
+---
+slug: card-fan-3d
+title: 3D Card Fan
+pillar: motion-animation
+category: webgl-motion
+subcategory: card-fan-3d
+tags: [three, r3f, cards, planes, fan, shuffle]
+summary: A stack of plane cards fanning out and shuffling in 3D, like dealing a hand of cards.
+difficulty: intermediate
+stack: [react, three, react-three-fiber]
+preview: card-fan-3d
+images: { cover: "", gallery: [] }
+whatItIs: A set of plane meshes that interpolate between a tight stack and a spread arc, each card given a target rotation and offset so the group fans open, shuffles, and closes on a loop.
+whereToUse:
+  - Card, wallet, and gallery product showcases
+  - Hero moments dealing or fanning a hand of cards
+  - Onboarding steps revealed as a spread of cards
+whenNotToUse:
+  - When real flat card UI components communicate better
+  - Low-end devices where many lit planes drop frames
+related: [kinetic-type-3d, floating-islands, tilt-sway]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber 3D Card Fan: several plane meshes. In useFrame compute a 0..1 fan
+      factor and lerp each card's rotation.z and x-offset from stacked to spread so the hand fans
+      open and closes.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a CardFan3D with @react-three/fiber. Render N <mesh> planes (planeGeometry(1, 1.5),
+      side=DoubleSide) with a meshStandardMaterial. Precompute each card's spread target: angle =
+      (i - (N-1)/2) * spreadStep and x = same * gap. Keep refs. In useFrame compute a ping-pong fan
+      factor f (0..1) from clock time, and for each card lerp rotation.z toward angle*f and position.x
+      toward x*f, with a slight z-depth per card so they layer; damp with THREE.MathUtils.lerp toward
+      targets rather than snapping. Light with ambient + directional. Under prefers-reduced-motion
+      render the fanned (or stacked) pose static and frameloop="demand". Dispose geometry/material on
+      unmount, keep N modest and scaled to devicePixelRatio, and mark the decorative canvas
+      aria-hidden. See PlaneGeometry:
+      https://threejs.org/docs/index.html#api/en/geometries/PlaneGeometry
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a 3D card fan in react-three-fiber where plane meshes spread from a stack into an arc
+      and back. Precompute each card's spread rotation and offset, then in useFrame lerp toward those
+      targets scaled by a ping-pong factor. Explain why precomputing targets and damping with lerp
+      gives smooth motion, why DoubleSide planes are needed, and how a per-card z-depth keeps the
+      layering correct. Include lights and the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production CardFan3D in react-three-fiber + TypeScript. Props: cardCount, spread, speed.
+      Precompute spread targets once; lerp each card's rotation and offset in useFrame toward a
+      ping-pong factor with no per-frame allocations. Plane geometry DoubleSide. Light with ambient +
+      directional. Respect prefers-reduced-motion (static fanned pose, frameloop="demand"). Scale
+      card count to devicePixelRatio, dispose GPU resources on unmount, and mark the canvas wrapper
+      aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A hero showcase: a hand of glossy cards fanning open from a neat stack into a smooth arc and
+      closing again, soft 3D depth and a gentle key light, dark stage. react-three-fiber with plane
+      meshes. Include a reduced-motion fallback that shows the cards fanned and still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A stack of cards fanning open into an arc and shuffling closed in 3D, like dealing and
+      gathering a hand of cards.
+---
+
+## How it works
+
+A card fan interpolates each plane between two poses: a tight stack and a spread arc. You give every card a precomputed spread target — `angle = (i - (N-1)/2) * step` and a matching horizontal offset — plus a tiny per-card z-depth so they layer correctly. In `useFrame` you compute a ping-ponging fan factor `f` between `0` and `1` from `clock.elapsedTime`, then `lerp` each card's `rotation.z` and `position.x` toward `target * f`. Damping toward the target (rather than assigning it outright) keeps the motion soft. Because the planes are flat, they need `DoubleSide` so their backs stay visible mid-shuffle, and lights give them dimension.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
+
+const N = 7;
+
+function Fan() {
+  const refs = useRef<THREE.Mesh[]>([]);
+  useFrame(({ clock }) => {
+    const f = (Math.sin(clock.elapsedTime * 0.8) + 1) / 2;
+    refs.current.forEach((card, i) => {
+      const angle = (i - (N - 1) / 2) * 0.25;
+      const x = (i - (N - 1) / 2) * 0.6;
+      card.rotation.z = THREE.MathUtils.lerp(card.rotation.z, angle * f, 0.1);
+      card.position.x = THREE.MathUtils.lerp(card.position.x, x * f, 0.1);
+    });
+  });
+  return (
+    <>
+      {Array.from({ length: N }, (_, i) => (
+        <mesh key={i} ref={(m) => (refs.current[i] = m!)} position={[0, 0, i * 0.02]}>
+          <planeGeometry args={[1, 1.5]} />
+          <meshStandardMaterial color={i % 2 ? "#f8fafc" : "#e2e8f0"} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+export default function CardFan3D() {
+  return (
+    <Canvas camera={{ position: [0, 0, 6], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.6} />
+      <directionalLight position={[3, 4, 5]} />
+      <Fan />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` render the cards in a static fanned pose and set `frameloop="demand"` so nothing shuffles.
+- **Performance:** precompute spread targets and damp with `lerp` — no per-frame allocations; keep card count modest and scaled to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; give each card a small z-offset or coplanar planes z-fight and flicker.

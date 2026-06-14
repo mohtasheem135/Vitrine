@@ -1,0 +1,115 @@
+---
+slug: drawer-slide
+title: Drawer Slide
+pillar: motion-animation
+category: transitions
+subcategory: drawer-slide
+tags: [drawer, slide, scrim, panel, animatepresence]
+summary: A side drawer slides in from the edge over a dimmed scrim and slides back out when dismissed.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: drawer-slide
+images: { cover: "", gallery: [] }
+whatItIs: An overlay panel anchored to a screen edge that animates its translate from off-screen to flush while a backdrop fades in, then reverses both on close via AnimatePresence.
+whereToUse:
+  - Navigation menus and filter panels on mobile
+  - Detail or settings panes that overlay the current page
+  - Cart and notification trays that slide from the edge
+whenNotToUse:
+  - For short confirmations where a centered modal fits better
+  - When the panel content is small enough to be a popover
+related: [modal-enter, shared-axis, toast-in-out]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a side drawer in React + Framer Motion. Wrap it in AnimatePresence; the panel
+      animates translateX from 100% to 0 (and back on exit), and a backdrop fades opacity
+      0 to 1. Render to the right edge over a dimmed scrim.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Drawer (React + Tailwind + Framer Motion). Use AnimatePresence around an
+      open state. Backdrop: motion.div fading opacity 0 to 1, click closes. Panel:
+      role="dialog" aria-modal="true" with aria-labelledby, motion.div translating x from
+      "100%" to 0 on enter and back on exit. On open, move focus into the panel and trap it;
+      on close, restore focus to the trigger. Close on Escape. Disable body scroll while
+      open and re-enable it on close (cleanup). Gate the slide behind prefers-reduced-motion
+      (fade the panel instead of translating).
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an edge drawer in React + Framer Motion. Animate the panel translateX from
+      off-screen to 0 over a backdrop that fades in, using AnimatePresence so the exit plays
+      on close. Make it role="dialog" aria-modal="true", trap focus inside, close on Escape
+      and scrim click, restore focus to the trigger, and lock body scroll while open
+      (remove the lock on cleanup). Respect prefers-reduced-motion. Explain why
+      AnimatePresence is required for the exit animation.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Drawer in React + TypeScript + Tailwind + Framer Motion. Props: open,
+      onClose, side. Panel translates from the chosen edge; backdrop fades. role="dialog"
+      aria-modal="true", aria-labelledby, full focus trap, Escape to close, focus restored
+      to the trigger on close, and body-scroll lock with cleanup on unmount. Use a portal.
+      Gate motion behind prefers-reduced-motion (fade only). Ensure the scrim meets a
+      sufficient dim for contrast against page content.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a right-side navigation drawer that slides in over a dark scrim. Panel with a
+      header and links, a translucent backdrop, close on backdrop click. Tailwind, Framer
+      Motion AnimatePresence for enter/exit, with a reduced-motion variant that fades.
+  - tool: generic
+    variant: minimal
+    body: |
+      A panel that slides in from the right edge of the screen over a dimmed background,
+      then slides back out and the dim fades away when you close it.
+---
+
+## How it works
+
+A drawer is two coordinated animations wrapped in `AnimatePresence`: a backdrop that fades its opacity and a panel that translates in from a screen edge. `AnimatePresence` is what makes the close animation possible — it keeps the drawer mounted while its `exit` transition plays, so the panel can slide back out and the scrim can fade before React removes them from the tree.
+
+The panel translates on `x` (`"100%"` → `0` for a right drawer) rather than animating `left`/`width`, keeping it on the compositor. Everything else around a drawer — focus trapping, Escape to close, body-scroll locking — is plumbing that makes it a real dialog rather than a decorative slide.
+
+```tsx
+"use client";
+import { AnimatePresence, motion } from "framer-motion";
+
+export function DrawerSlide({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/50"
+          />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 400, damping: 40 }}
+            className="fixed inset-y-0 right-0 w-80 bg-neutral-900 p-6 text-white shadow-xl"
+          >
+            {children}
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` replace the translate with a simple opacity fade so the panel appears without sliding.
+- **Accessibility:** it is a real dialog — set `role="dialog"`/`aria-modal`, trap focus, close on Escape, and restore focus to the trigger on close.
+- **Performance:** animate `transform` (the `x` shorthand), not `left` or `width`, and remove the body-scroll lock in cleanup so scrolling is not left disabled.

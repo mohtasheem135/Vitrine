@@ -1,0 +1,103 @@
+---
+slug: crossfade-swap
+title: Crossfade Swap
+pillar: motion-animation
+category: transitions
+subcategory: crossfade-swap
+tags: [crossfade, opacity, swap, animatepresence, fade]
+summary: Two views crossfade through opacity when swapping between them, the outgoing fading out as the incoming fades in.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: crossfade-swap
+images: { cover: "", gallery: [] }
+whatItIs: A swap where the leaving view animates opacity to zero while the entering view animates opacity to one, so one surface dissolves into another with no directional movement.
+whereToUse:
+  - Switching between equivalent panels or chart views
+  - Image or avatar swaps where motion would feel wrong
+  - Loading-to-loaded transitions on the same surface
+whenNotToUse:
+  - When the two views differ a lot and a hard cut would be clearer
+  - For navigation where directionality (slide) helps orient the user
+related: [fade-through, tab-underline-slide, page-transition]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a crossfade swap in React + Framer Motion: wrap the current view in
+      AnimatePresence with mode="wait" off (so both overlap), key it by id, and animate
+      opacity 0 to 1 in and 1 to 0 out. Stack the views so they occupy the same space.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Crossfade component (React + Tailwind + Framer Motion). Children are keyed by
+      an `activeKey` prop. Use AnimatePresence (without mode="wait" so the two overlap) and
+      a motion.div per view: initial opacity 0, animate 1, exit 0, ~200ms ease. Position
+      both views absolutely in a relative container so they share the same box during the
+      fade. Add role="status" aria-live="polite" if the swap conveys a state change. Gate
+      the fade behind prefers-reduced-motion (instant swap) and rely on AnimatePresence to
+      unmount the old view so nothing leaks.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a crossfade between two panels in React + Framer Motion. Both panels share one
+      grid cell; the outgoing animates opacity to 0 while the incoming animates from 0 to 1
+      using AnimatePresence keyed by the active id. Respect prefers-reduced-motion with an
+      instant swap and announce content changes with aria-live where appropriate. Explain
+      why overlapping (not mode="wait") gives a true crossfade.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Crossfade in React + TypeScript + Tailwind + Framer Motion. Prop:
+      activeKey plus children. Stack views in a relative container, absolute-position each
+      motion.div, fade opacity 0 to 1 in and out over a configurable duration. Use
+      AnimatePresence so exiting views unmount (no leaks). Add aria-live="polite" when the
+      swap is a status change, and disable the animation under prefers-reduced-motion. Make
+      sure focus is not lost when the old view unmounts mid-interaction.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a card that crossfades between two states (for example a chart and its empty
+      state). Both occupy the same area; one dissolves into the other on toggle. Tailwind,
+      Framer Motion AnimatePresence, with a reduced-motion variant that swaps instantly.
+  - tool: generic
+    variant: minimal
+    body: |
+      Two panels that share the same spot, where switching makes one gently fade away as
+      the other fades in, with no sliding or movement.
+---
+
+## How it works
+
+A crossfade dissolves one view into another by overlapping their opacity animations. Both views are stacked in the same box — the container is `relative` and each view is absolutely positioned — so they occupy identical space. As the active key changes, `AnimatePresence` keeps the outgoing view mounted long enough to run its `exit` (opacity → 0) while the incoming view runs its `initial → animate` (0 → 1) at the same time.
+
+The key detail is *not* using `mode="wait"`. With `mode="wait"` Framer fully exits the old view before entering the new one, which gives a fade-out-then-in, not a true crossfade. Letting them overlap is what produces the dissolve. Keying each `motion.div` by the active id is what tells `AnimatePresence` that a swap happened.
+
+```tsx
+"use client";
+import { AnimatePresence, motion } from "framer-motion";
+
+export function CrossfadeSwap({ activeKey, children }: { activeKey: string; children: React.ReactNode }) {
+  return (
+    <div className="relative h-40">
+      <AnimatePresence>
+        <motion.div
+          key={activeKey}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: "easeInOut" }}
+          className="absolute inset-0"
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` set the durations to 0 so the swap is instant; a crossfade is purely aesthetic and safe to drop.
+- **Accessibility:** if the swap reflects a state change, wrap meaningful content in `aria-live="polite"` and avoid losing focus when the old view unmounts.
+- **Performance:** animate only `opacity` and keep both views the same size so the absolute stacking does not cause layout shift behind the fade.

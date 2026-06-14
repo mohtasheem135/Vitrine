@@ -1,0 +1,103 @@
+---
+slug: text-mask-reveal
+title: Text Mask Reveal
+pillar: motion-animation
+category: motion-graphics
+subcategory: text-mask-reveal
+tags: [remotion, mask, clip-path, text, reveal]
+summary: Text revealed through an animated moving mask, a clip-path sweeping across the headline as a function of frame.
+difficulty: intermediate
+stack: [react, remotion]
+preview: text-mask-reveal
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion headline reveal where an animated clip-path or gradient mask sweeps across the text so it wipes into view, with the mask position interpolated from useCurrentFrame.
+whereToUse:
+  - Premium headline and title reveals
+  - Brand taglines and hero text in video
+  - Section openers that need a refined entrance
+whenNotToUse:
+  - Body copy where a wipe slows reading
+  - Cases where a simple fade communicates just as well
+related: [logo-reveal, kinetic-typography, quote-reveal]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion text mask reveal. Animate the headline's clip-path inset right edge from
+      100% to 0% via interpolate(frame,[0,end],...) so it wipes in. Center in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <MaskReveal> at fps 30, durationInFrames 90. Center a headline in
+      <AbsoluteFill>. const p = interpolate(frame,[0,40],[0,1],
+      {extrapolateLeft:'clamp',extrapolateRight:'clamp'}); clipPath = `inset(0 ${100 -
+      p*100}% 0 0)`. Slide the text up slightly as it reveals: translateY =
+      interpolate(p,[0,1],[20,0]). For a softer edge, use a maskImage linear-gradient whose
+      stop position is interpolated instead of a hard inset. Keep everything a pure function of
+      frame (no Date/random) so the reveal is deterministic. Export with `npx remotion render
+      MaskReveal out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion text mask reveal. At fps 30 over durationInFrames 90, sweep the
+      headline's clip-path inset from frame (interpolate clamped both ends) so it wipes in left
+      to right, with a slight upward translate. For a feathered edge, animate a maskImage
+      gradient stop instead. Stress that the mask position is a pure function of frame —
+      reproducible, no Date/random — use <AbsoluteFill> for centering, and explain rendering to
+      mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion MaskReveal (TypeScript). Props: text, direction, feather. fps 30,
+      durationInFrames 90. Reveal via a clamped interpolate(frame -> clip-path inset) or an
+      animated maskImage gradient for a soft edge, plus a small translateY. Keep deterministic —
+      only frame, no Date/random — for reproducible exports. Center in <AbsoluteFill>; render
+      with `npx remotion render`. Provide the text as an accessible caption since it is animated.
+  - tool: v0
+    variant: detailed
+    body: |
+      A premium tagline reveal: large bold text wipes into view through a soft-edged mask
+      sweeping left to right, lifting up slightly as it appears, over a dark gradient with a
+      faint accent glow. Remotion, fps 30, durationInFrames 90, mask driven by useCurrentFrame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A headline that wipes into view through a moving mask sweeping across it — the mask
+      position computed from the current frame so the reveal renders the same every time.
+---
+
+## How it works
+
+A text mask reveal wipes a headline into view by animating its mask rather than its opacity. The simplest mask is a `clip-path: inset()` whose right edge you interpolate from `frame`: as `p` goes 0 to 1, the inset shrinks from `100%` to `0%` and the text is uncovered left to right. A small upward `translateY` during the wipe adds polish.
+
+For a softer, feathered edge you swap the hard inset for an animated `maskImage` linear-gradient whose stop position is interpolated instead. Either way the mask position is a pure function of `frame`, so the reveal renders deterministically every pass.
+
+```tsx
+import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+
+export const MaskReveal: React.FC<{ text: string }> = ({ text }) => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [0, 40], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ background: "#0b0b12", alignItems: "center", justifyContent: "center" }}>
+      <h1
+        style={{
+          color: "#fff",
+          fontSize: 96,
+          fontWeight: 800,
+          clipPath: `inset(0 ${100 - p * 100}% 0 0)`,
+          transform: `translateY(${interpolate(p, [0, 1], [20, 0])}px)`,
+        }}
+      >
+        {text}
+      </h1>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** the mask's clip-path (or gradient stop) is driven only by `interpolate(frame, …)` — no timers or `Date` — so the wipe renders identically on every pass.
+- **Performance:** `clip-path` and `mask-image` stay on the compositor; clamp the `interpolate` so the text ends fully revealed instead of re-clipping on frames past the range.
+- **Accessibility:** the headline is meaningful text, so expose it as a real caption or `aria-label` and keep the wipe quick enough that reduced-motion re-edits can swap it for a plain cut.

@@ -1,0 +1,86 @@
+---
+slug: color-cycle
+title: Color Cycle
+pillar: motion-animation
+category: attention-loops
+subcategory: color-cycle
+tags: [color, hue, rainbow, cycle, loop]
+summary: A continuous hue rotation that cycles an element through the color wheel, ideal for playful or AI-flavored accents.
+difficulty: beginner
+stack: [css, tailwind]
+preview: color-cycle
+images: { cover: "", gallery: [] }
+whatItIs: An attention loop that animates hue-rotate (or a moving gradient) so an element's color drifts smoothly around the spectrum and back, reading as energetic and alive.
+whereToUse:
+  - AI and generative features that want an iridescent accent
+  - Playful badges, borders, and live indicators
+  - Hero gradients and logos that should feel dynamic
+whenNotToUse:
+  - Where brand color consistency matters
+  - Behind text or data where shifting hue hurts contrast or meaning
+related: [glow-pulse, gradient-text-sweep, sheen-sweep]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate an element's color through the spectrum using filter: hue-rotate from 0 to
+      360deg, ~4s linear infinite. Apply to a colored shape or an icon.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a ColorCycle wrapper (React + Tailwind). Animate filter: hue-rotate(0) to
+      hue-rotate(360deg) over ~4s linear infinite on a saturated base color. Expose
+      `duration`. Note: hue-rotate shifts a base hue, so start from a vivid color. Provide
+      a prefers-reduced-motion fallback that holds a single pleasing hue.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an iridescent border that cycles through colors on a loop. Compare two
+      approaches: filter: hue-rotate on a colored element vs. animating
+      background-position on a multi-stop conic/linear gradient. Explain the tradeoffs and
+      pick one, looping smoothly with no visible seam.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ColorCycle in React + TypeScript + Tailwind. Props: duration, mode
+      ("hue" | "gradient"). For hue, animate filter: hue-rotate; for gradient, animate
+      background-position on a 200% conic gradient. will-change accordingly and a
+      prefers-reduced-motion branch that freezes on a static hue/gradient. Ensure overlaid
+      text keeps adequate contrast.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an AI-style badge whose accent color smoothly cycles through the rainbow on a
+      loop, on a dark surface. Tailwind only, reduced-motion safe (static hue fallback).
+  - tool: generic
+    variant: minimal
+    body: |
+      An element whose color drifts smoothly all the way around the color wheel and back,
+      looping forever.
+---
+
+## How it works
+
+The simplest color cycle animates `filter: hue-rotate()` from `0deg` to `360deg`, which rotates every color in the element around the wheel and lands exactly where it started — a seamless loop. Because hue-rotate shifts an existing hue, you start from a saturated base color so the journey stays vivid. For finer control over the palette, animate `background-position` across a wide multi-stop gradient instead, which lets you choose precisely which colors appear.
+
+## Build it
+
+```tsx
+export function ColorCycle({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="inline-grid place-items-center rounded-2xl bg-emerald-500 p-6 motion-safe:animate-[mo-hue_4s_linear_infinite]">
+      {children}
+    </div>
+  );
+}
+
+/* globals.css — reuses the effects hue keyframe
+@keyframes mo-hue { from { filter: hue-rotate(0); } to { filter: hue-rotate(360deg); } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** freeze on a single pleasant hue under `prefers-reduced-motion`.
+- **Accessibility:** never encode meaning in the shifting color, and keep overlaid text readable across the whole cycle (test the lowest-contrast hue).
+- **Performance:** `hue-rotate` is a cheap filter; for gradient mode prefer animating `background-position` over re-declaring `background` each frame.

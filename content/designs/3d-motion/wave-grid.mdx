@@ -1,0 +1,120 @@
+---
+slug: wave-grid
+title: Wave Grid
+pillar: motion-animation
+category: 3d-motion
+subcategory: wave-grid
+tags: [three, r3f, vertices, wave, grid, displacement]
+summary: A grid of points or a plane whose vertices rise and fall on a travelling sine wave, driven per-vertex in the render loop.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: wave-grid
+images: { cover: "", gallery: [] }
+whatItIs: A field of points (or a subdivided plane) where each vertex is displaced on the Z axis by a sine function of its X/Z position and elapsed time, producing a rippling ocean-like surface that animates every frame.
+whereToUse:
+  - Hero backdrops and audio or data visualisers
+  - Generative and creative-coding landing moments
+  - Ambient 3D backgrounds behind a product shot
+whenNotToUse:
+  - Low-power devices where a high-density grid drops frames
+  - Behind dense text where the motion harms readability
+related: [particle-swarm, morph-blob, cube-rotate]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Wave Grid: a PlaneGeometry (or a Points cloud) subdivided
+      into a grid, and in useFrame displace each vertex's z by Math.sin(x * f + time) so a
+      wave travels across it. Update geometry.attributes.position and flag needsUpdate.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a WaveGrid component with @react-three/fiber. Use a PlaneGeometry(10, 10, 64, 64)
+      rotated -Math.PI/2 so it lies flat. Keep a ref to the geometry. In useFrame((state),)
+      read state.clock.elapsedTime, then loop the position BufferAttribute: for each vertex
+      compute z = Math.sin(x * 0.6 + t) * 0.4 + Math.cos(y * 0.5 + t) * 0.3, call
+      setZ(i, z), and set position.needsUpdate = true plus computeVertexNormals(). Light it
+      with an ambientLight and a directionalLight; use a MeshStandardMaterial with flatShading
+      or render as <points> with a small PointsMaterial. Cap the grid density and clamp the
+      frameloop. Under prefers-reduced-motion, freeze at t=0 (render one static frame). The
+      canvas is decorative so mark its container aria-hidden. See the BufferGeometry docs:
+      https://threejs.org/docs/index.html#api/en/core/BufferGeometry
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a rippling 3D wave grid in react-three-fiber. Subdivide a plane, and on every
+      frame mutate the position attribute so each vertex's height follows a sum of sine waves
+      of its planar coordinates plus clock time. Explain why you mutate the existing
+      BufferAttribute and set needsUpdate rather than recreating geometry each frame, and when
+      to recompute normals for correct lighting. Provide the full component including lights
+      and a camera at a slight downward angle.
+  - tool: gemini
+    variant: production
+    body: |
+      Production WaveGrid in react-three-fiber + TypeScript. Props: size, segments, amplitude,
+      speed. Allocate the geometry once (useMemo), mutate positions in useFrame via the typed
+      Float32 BufferAttribute (no per-frame allocations), and computeVertexNormals only as
+      often as needed. Respect prefers-reduced-motion (render a single static frame and stop
+      the frameloop with frameloop="demand"). Dispose geometry/material on unmount. Keep
+      segment count adaptive to devicePixelRatio for perf, and mark the canvas wrapper
+      aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A full-bleed dark hero background: a low-poly wavy grid of glowing points gently rippling
+      in 3D, emerald-to-cyan tint, slight perspective. react-three-fiber with a Points cloud and
+      an additive PointsMaterial. Include a reduced-motion fallback that renders a still frame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A 3D grid of points whose heights ripple like water on a moving sine wave, recomputed
+      every frame from each point's position and the elapsed time.
+---
+
+## How it works
+
+A wave grid is a subdivided surface whose vertices are displaced every frame. You build the geometry once — a `PlaneGeometry` with many segments, or a `Points` cloud over a grid — and keep a reference to its position [`BufferGeometry`](https://threejs.org/docs/index.html#api/en/core/BufferGeometry) attribute. Inside `useFrame`, you read `clock.elapsedTime` and overwrite each vertex's Z with a sum of sine/cosine terms of its X/Y coordinates plus time, then set `position.needsUpdate = true`. Mutating the existing typed array (instead of rebuilding geometry) is what keeps it fast; recomputing normals afterwards keeps the lighting correct.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+function Grid() {
+  const geo = useMemo(() => new THREE.PlaneGeometry(10, 10, 64, 64), []);
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      pos.setZ(i, Math.sin(x * 0.6 + t) * 0.4 + Math.cos(y * 0.5 + t) * 0.3);
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+  });
+  return (
+    <mesh ref={ref} geometry={geo} rotation={[-Math.PI / 2, 0, 0]}>
+      <meshStandardMaterial color="#34d399" flatShading wireframe />
+    </mesh>
+  );
+}
+
+export default function WaveGrid() {
+  return (
+    <Canvas camera={{ position: [0, 6, 8], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[5, 8, 5]} />
+      <Grid />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, render a single frame and set `frameloop="demand"` so the surface holds still.
+- **Performance:** allocate the geometry once with `useMemo` and mutate its typed array in place — never recreate geometry per frame; keep segment counts modest and scale them to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — mark its wrapper `aria-hidden` and never put essential content only inside the WebGL scene.

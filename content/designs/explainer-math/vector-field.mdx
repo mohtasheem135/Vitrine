@@ -1,0 +1,99 @@
+---
+slug: vector-field
+title: Vector Field
+pillar: motion-animation
+category: explainer-math
+subcategory: vector-field
+tags: [manim, vectorfield, arrows, flow, calculus]
+summary: A grid of arrows materialises to show a 2D vector field, then animates to trace the flow it defines.
+difficulty: intermediate
+stack: [python, manim]
+preview: vector-field
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that draws an ArrowVectorField over the plane so each arrow points along the field at that location, optionally animating streamlines to reveal the flow.
+whereToUse:
+  - Visualising gradients, forces, or velocity fields
+  - Differential-equations and physics explainers
+  - Showing the direction and magnitude of a 2D function
+whenNotToUse:
+  - Single isolated vectors where one Arrow is clearer
+  - Very dense fields where arrows overlap into noise
+related: [matrix-transform-grid, parametric-trace, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that creates an ArrowVectorField for F(x,y) = (-y, x) over a
+      plane and animates it in. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class VectorFieldScene(Scene)`. Add a `NumberPlane()` and
+      `Create` it. Define `func = lambda pos: np.array([-pos[1], pos[0], 0])` and build
+      `field = ArrowVectorField(func)`. Animate it with `self.play(*[GrowArrow(a) for a in field])`
+      or `self.play(Create(field), run_time=2)`. Then drop a `Dot` and animate it along the flow with
+      `MoveAlongPath` over a streamline, or use `StreamLines(func)` and `field.animate` to suggest
+      motion. Label the field with `MathTex(r"\vec F = (-y,\, x)")`. Note Manim renders video (not
+      interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` that visualises a 2D vector field. Create a `NumberPlane`, define a
+      vector-valued lambda over positions, and build an `ArrowVectorField`. Animate the arrows in
+      (Create or GrowArrow), then add `StreamLines` and animate them to convey flow direction. Add a
+      `MathTex` label for the field. Render with `manim -pql scene.py VectorFieldScene`; output is
+      video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 vector-field scene parameterised by a function `pos -> vector`. Lay down a
+      `NumberPlane`, build an `ArrowVectorField`, scale arrow length/color by magnitude, and animate
+      the field in. Optionally overlay animated `StreamLines`. Keep arrow density readable, add a
+      `MathTex` label, pace with self.wait(), and render previews with `manim -pql`, finals with
+      `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A math clip on a dark NumberPlane: a swirling field of colored arrows pointing around the
+      origin, fading in, with a streamline tracing the rotation. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a grid of arrows showing a 2D field's direction and strength at each point, then trace
+      its flow. Built in Manim, rendered to video.
+---
+
+## How it works
+
+A vector field assigns a direction and magnitude to every point of the plane, and Manim's `ArrowVectorField` turns a position-to-vector lambda into exactly that: a `VGroup` of arrows sampled across a `NumberPlane`, each scaled and colored by its magnitude. Animating the group in with `Create` (or arrow-by-arrow `GrowArrow`) reveals the structure of the field — here a rotation `(-y, x)` swirling around the origin.
+
+To convey *flow* rather than a static snapshot, overlay `StreamLines` or send a `Dot` along a path that follows the field. Manim renders the whole thing to video, so the arrival of arrows and the motion of streamlines are choreographed with `run_time` and `self.wait()`.
+
+```python
+from manim import *
+
+class VectorFieldScene(Scene):
+    def construct(self):
+        plane = NumberPlane(x_range=[-4, 4], y_range=[-3, 3])
+        self.play(Create(plane), run_time=1.5)
+
+        func = lambda pos: np.array([-pos[1], pos[0], 0])
+        field = ArrowVectorField(func)
+        label = MathTex(r"\vec F = (-y,\; x)").to_corner(UR)
+
+        self.play(Create(field), run_time=2)
+        self.play(Write(label))
+
+        dot = Dot(plane.c2p(2, 0), color=YELLOW)
+        path = ParametricFunction(
+            lambda t: plane.c2p(2 * np.cos(t), 2 * np.sin(t)), t_range=[0, TAU])
+        self.add(dot)
+        self.play(MoveAlongPath(dot, path), run_time=3)
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** bring the arrows in over `run_time=2` and give the flow dot a slow `run_time=3` lap so the rotation reads as a continuous motion rather than a jump.
+- **Quality flags:** dense fields are heavy to render; preview with `manim -pql` and only commit to `-pqh` once arrow spacing and color look right.
+- **Clarity:** scale arrow color by magnitude and keep the sampling sparse enough that arrows do not overlap, and label the field so its meaning is unambiguous.

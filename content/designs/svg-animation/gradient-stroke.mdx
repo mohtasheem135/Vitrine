@@ -1,0 +1,110 @@
+---
+slug: gradient-stroke
+title: Gradient Stroke
+pillar: motion-animation
+category: svg-animation
+subcategory: gradient-stroke
+tags: [gradient, stroke, animated-stops, path, flow]
+summary: An animated gradient that flows along an SVG path's stroke by shifting the gradient stops, making color appear to stream down the line.
+difficulty: intermediate
+stack: [css, tailwind, svg]
+preview: gradient-stroke
+images: { cover: "", gallery: [] }
+whatItIs: A path whose stroke is painted with a linearGradient whose stops animate their offsets in a loop, so a band of color travels along the line and reads as energy flowing through the stroke.
+whereToUse:
+  - Progress paths, wires, or connectors that should feel alive
+  - Hero underlines and dividers that want a flowing accent
+  - Charts or diagrams highlighting an active edge or data flow
+whenNotToUse:
+  - Where the gradient hue clashes with a strict brand or accessibility palette
+  - Dense diagrams where many flowing strokes compete and distract
+related: [draw-path, dot-along-path, squiggle-underline]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make an SVG path with stroke="url(#g)" where #g is a linearGradient. Animate the
+      stops' offsets (or use SMIL animate on offset) so a color band slides along the
+      stroke on a ~2.5s loop. Keep the path itself static.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a GradientStroke component (React + Tailwind). One <path> painted with
+      stroke="url(#flow)" referencing a <linearGradient> whose three stops animate their
+      offset attributes on a keyframe (or SMIL <animate>) so the highlight band marches
+      along the stroke over ~2.5s linear infinite. Round line caps, fill none. Mark the
+      svg aria-hidden when decorative, or role="img" + <title> if it conveys progress.
+      Under prefers-reduced-motion: reduce, render a static gradient with no stop
+      animation. For performance keep the path simple and animate stop offsets only — no
+      filters per frame.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an SVG line whose stroke shows a gradient flowing along it. Paint the path
+      with a linearGradient via stroke="url(#id)" and animate the gradient stops' offsets
+      so a bright band travels the length on a ~2.5s loop. Mark the svg aria-hidden if
+      decorative (or role="img" + <title>), add a prefers-reduced-motion fallback to a
+      static gradient, and explain why animating stop offsets repaints the stroke without
+      reflowing layout.
+  - tool: gemini
+    variant: production
+    body: |
+      Production GradientStroke in React + TypeScript + Tailwind. Props: d, colors[],
+      duration. Build a <linearGradient> from colors and animate the stops' offset values
+      on a linear loop so the band flows along stroke="url(#id)". fill none, round caps,
+      will-change kept minimal. Use aria-hidden for the decorative svg (role="img" +
+      <title> when it signals state) and a prefers-reduced-motion: reduce branch with a
+      static gradient. Note SMIL vs CSS @property tradeoffs for animating the stops.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a dark progress wire where a teal-to-fuchsia gradient band streams along the
+      stroke of a curved SVG path, looping every ~2.5s. Round caps, fill none. Tailwind
+      only, with a reduced-motion variant that shows a static gradient stroke.
+  - tool: generic
+    variant: minimal
+    body: |
+      A line whose color gradient flows along its length in a continuous loop, a bright
+      band streaming down the stroke while the line itself stays still.
+---
+
+## How it works
+
+An SVG stroke can be painted with a gradient by referencing it as `stroke="url(#id)"`. To make that gradient *flow*, you animate the gradient's stop offsets: a bright band is defined by a tight cluster of stops, and shifting all of their `offset` values across the loop slides that band along the stroke. The path geometry never changes — only the paint that fills it moves.
+
+You can drive the offsets with SMIL `<animate>` on each stop, or with CSS by animating registered `@property` custom properties that feed the offsets. Either way the cost is a repaint of the stroke, not a relayout. Round line caps keep the band's edges soft, and `fill: none` ensures the gradient only ever shows in the line itself.
+
+```tsx
+export function GradientStroke() {
+  return (
+    <svg viewBox="0 0 200 60" aria-hidden="true" className="w-52">
+      <defs>
+        <linearGradient id="flow" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#14b8a6">
+            <animate attributeName="offset" values="-0.3;1" dur="2.5s" repeatCount="indefinite" />
+          </stop>
+          <stop offset="20%" stopColor="#e879f9">
+            <animate attributeName="offset" values="-0.1;1.2" dur="2.5s" repeatCount="indefinite" />
+          </stop>
+          <stop offset="40%" stopColor="#14b8a6">
+            <animate attributeName="offset" values="0.1;1.4" dur="2.5s" repeatCount="indefinite" />
+          </stop>
+        </linearGradient>
+      </defs>
+      <path
+        d="M10 40 C 50 8, 90 8, 120 32 S 180 56, 192 24"
+        fill="none"
+        stroke="url(#flow)"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce` stop the SMIL/CSS stop animation and render a static gradient so the stroke still looks intentional.
+- **Accessibility:** mark the `<svg>` `aria-hidden` when it's a decorative accent, or give it `role="img"` and a `<title>` if the flow communicates progress.
+- **Performance:** animate only the gradient stop offsets (a stroke repaint); keep the path simple and avoid re-running filters or re-creating the gradient each frame.

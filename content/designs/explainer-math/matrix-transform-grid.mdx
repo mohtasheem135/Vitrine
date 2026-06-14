@@ -1,0 +1,98 @@
+---
+slug: matrix-transform-grid
+title: Matrix Transform Grid
+pillar: motion-animation
+category: explainer-math
+subcategory: matrix-transform-grid
+tags: [manim, matrix, linear-algebra, grid, transform]
+summary: A coordinate grid deforms under a 2x2 matrix via apply_matrix, showing how linear maps warp space.
+difficulty: intermediate
+stack: [python, manim]
+preview: matrix-transform-grid
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that takes a NumberPlane and animates it through a 2x2 matrix with apply_matrix, so basis vectors and the whole grid shear, rotate, or scale to illustrate a linear transformation.
+whereToUse:
+  - Teaching linear transformations and basis vectors
+  - Showing the geometric meaning of a matrix
+  - Demonstrating determinant as an area scale factor
+whenNotToUse:
+  - Non-linear maps that bend straight lines
+  - When numeric matrix arithmetic is the point, not geometry
+related: [vector-field, equation-morph, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that draws a NumberPlane and applies the 2x2 matrix
+      [[2, 1], [0, 1]] to it with apply_matrix. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class MatrixTransformGrid(Scene)`. Add a `NumberPlane`
+      and two basis-vector `Arrow`s (i-hat in green, j-hat in red) in a `VGroup`. `Create` the plane
+      and `GrowArrow` the basis vectors. Define `matrix = [[2, 1], [0, 1]]` and animate the warp with
+      `self.play(plane.animate.apply_matrix(matrix), *[v.animate.apply_matrix(...) for v in basis],
+      run_time=3)`. Show the matrix itself with `Matrix([[2, 1], [0, 1]])` placed in a corner and
+      `Write` it. Optionally annotate the determinant with `MathTex(r"\det = 2")`. Note Manim renders
+      video (not interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` for linear transformations. Create a `NumberPlane`, draw the two
+      basis vectors as colored `Arrow`s, and display the matrix with `Matrix(...)`. Animate the
+      transformation by calling `plane.animate.apply_matrix([[a, b], [c, d]])` inside `self.play`,
+      transforming the basis vectors too. Add a `MathTex` determinant note. Render with
+      `manim -pql scene.py MatrixTransformGrid`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 linear-algebra scene parameterised by a 2x2 matrix. Lay down a
+      `NumberPlane`, draw labelled basis vectors, and render the matrix with `Matrix`. Apply the map
+      via `apply_matrix` animated over run_time ~3, keeping basis arrows in sync, and surface the
+      determinant in `MathTex`. Use distinct colors for i-hat and j-hat, pace with self.wait(), and
+      render previews with `manim -pql`, finals with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A linear-algebra clip: a blue coordinate grid on dark, with green and red basis arrows, that
+      smoothly shears under a 2x2 matrix shown in the corner. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a coordinate grid warping under a 2x2 matrix, with the basis vectors moving and the
+      matrix shown. Built in Manim, rendered to video.
+---
+
+## How it works
+
+A linear transformation is most intuitive when you watch space itself deform under it. Manim's `NumberPlane` is a single `VMobject`, so calling `plane.animate.apply_matrix([[a, b], [c, d]])` interpolates every gridline from its starting position to its image under the matrix — straight lines stay straight, the origin stays fixed, and the whole plane shears, rotates, or scales smoothly.
+
+Drawing the two basis vectors (i-hat and j-hat) as colored arrows and applying the same matrix to them makes the columns-of-the-matrix story concrete: each basis vector lands exactly on a column. Pairing the animation with a `Matrix` mobject and a determinant note ties the geometry back to the numbers. Manim renders the sequence to video.
+
+```python
+from manim import *
+
+class MatrixTransformGrid(Scene):
+    def construct(self):
+        plane = NumberPlane(x_range=[-5, 5], y_range=[-3, 3])
+        i_hat = Arrow(plane.c2p(0, 0), plane.c2p(1, 0), buff=0, color=GREEN)
+        j_hat = Arrow(plane.c2p(0, 0), plane.c2p(0, 1), buff=0, color=RED)
+        basis = VGroup(i_hat, j_hat)
+
+        self.play(Create(plane))
+        self.play(GrowArrow(i_hat), GrowArrow(j_hat))
+
+        matrix = [[2, 1], [0, 1]]
+        m_tex = Matrix(matrix).scale(0.7).to_corner(UR)
+        self.play(Write(m_tex))
+        self.play(plane.animate.apply_matrix(matrix),
+                  basis.animate.apply_matrix(matrix), run_time=3)
+        self.play(Write(MathTex(r"\det = 2").next_to(m_tex, DOWN)))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** use a single slow `run_time=3` for the warp so each gridline's motion is followable; a fast apply makes the transformation look like a cut.
+- **Quality flags:** preview the deformation with `manim -pql`; bump to `-pqh` only once you have settled on the matrix and the grid's range.
+- **Clarity:** give i-hat and j-hat clearly different colors and keep them visible after the map so viewers see exactly where the basis lands — the columns of the matrix.

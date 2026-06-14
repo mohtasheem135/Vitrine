@@ -1,0 +1,104 @@
+---
+slug: animated-title-card
+title: Animated Title Card
+pillar: motion-animation
+category: motion-graphics
+subcategory: animated-title-card
+tags: [remotion, title, spring, video, intro]
+summary: A title that springs and scales in, holds on screen, then exits, every keyframe a pure function of the current frame.
+difficulty: beginner
+stack: [react, remotion]
+preview: animated-title-card
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion title card where the headline scales and fades in with a spring, sits for a beat, then slides or fades out, all driven by useCurrentFrame so it renders deterministically to video.
+whereToUse:
+  - Opening cards for tutorials, ads, and social videos
+  - Section dividers between scenes in a longer edit
+  - Any moment that needs a clean, branded headline beat
+whenNotToUse:
+  - Interactive UI where CSS or Framer Motion already fits
+  - Static thumbnails that never play as video
+related: [intro-bumper, lower-third, kinetic-typography]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion title card. Read useCurrentFrame() and spring({frame, fps}) to
+      scale the headline from 0.8 to 1 and fade it in, hold, then fade out near the end of
+      durationInFrames. Wrap everything in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <TitleCard> composition at fps 30, durationInFrames 90. Drive all
+      animation from useCurrentFrame() and useVideoConfig() — nothing from Date or
+      Math.random (keep it a pure function of frame so every render is deterministic).
+      Enter: const enter = spring({frame, fps, config:{damping:14}}); use it for scale
+      (interpolate(enter,[0,1],[0.8,1])) and opacity. Hold from frame ~20 to ~70. Exit:
+      const out = interpolate(frame,[70,90],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'})
+      drives an upward translateY and fade-out. Put the headline + subtitle centered in an
+      <AbsoluteFill>. Render to mp4 with `npx remotion render TitleCard out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion animated title card. At fps 30 over durationInFrames 90, derive a
+      spring(frame, fps) for the entrance and map it with interpolate to scale (0.8 to 1)
+      and opacity (0 to 1), always clamping with extrapolateLeft/Right:'clamp'. Hold the
+      title, then drive an exit with interpolate(frame,[70,90],[0,1]) for translateY and
+      fade. Stress that frame is the single source of truth so the render is reproducible,
+      use <AbsoluteFill> for layout, and explain rendering to mp4 via the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion TitleCard (TypeScript). Props: title, subtitle, accent. fps 30,
+      durationInFrames 90. Entrance via spring({frame, fps, config:{damping:14, stiffness:120}})
+      feeding interpolate for scale and opacity; exit via a clamped interpolate over the last
+      20 frames. Keep it deterministic — no Date/random, only frame — so the output is
+      reproducible across renders and machines. Layout in <AbsoluteFill>; render with
+      `npx remotion render`. Add a caption track note for accessibility.
+  - tool: v0
+    variant: detailed
+    body: |
+      A bold dark title card for a product teaser. Headline springs up and scales in, a thin
+      accent line wipes under it, holds, then the whole card fades. Remotion, fps 30,
+      durationInFrames 90, animation driven by useCurrentFrame + spring + interpolate.
+  - tool: generic
+    variant: minimal
+    body: |
+      A video title that scales and fades in with a spring, holds, then fades out — every
+      value computed from the current frame number so it renders the same every time.
+---
+
+## How it works
+
+A Remotion title card is just a React component that paints differently on every frame. You read the playhead with `useCurrentFrame()` and the timeline shape with `useVideoConfig()` (fps, durationInFrames). For the entrance you compute a `spring({frame, fps})` value that rises from 0 to 1, then map it through `interpolate` to a scale and opacity. The card holds for a beat, then an exit `interpolate` over the final frames fades and lifts it away.
+
+The key discipline is **frame purity**: every visual is a pure function of `frame`, never `Date.now()` or unseeded `Math.random()`. That is what lets Remotion render frame 47 identically whether it runs in the Studio preview or on a render farm, and is what makes `npx remotion render` produce a deterministic mp4.
+
+```tsx
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+export const TitleCard: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  const enter = spring({ frame, fps, config: { damping: 14, stiffness: 120 } });
+  const scale = interpolate(enter, [0, 1], [0.8, 1]);
+  const out = interpolate(frame, [durationInFrames - 20, durationInFrames], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const opacity = enter - out;
+  return (
+    <AbsoluteFill style={{ background: "#0b0b12", alignItems: "center", justifyContent: "center" }}>
+      <h1 style={{ color: "#fff", fontSize: 96, opacity, transform: `translateY(${out * -40}px) scale(${scale})` }}>
+        Vitrine
+      </h1>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** keep every value a pure function of `frame` — no `Date` or unseeded `Math.random`, or the same frame will render differently across passes and the export will flicker.
+- **Performance:** always pass `{extrapolateLeft:'clamp', extrapolateRight:'clamp'}` to `interpolate` so values outside your frame range stay pinned instead of overshooting into invalid transforms.
+- **Captioning:** a title card is on-screen text, so mirror it in your caption/subtitle track and keep it readable long enough to be reduced-motion friendly when re-edited.

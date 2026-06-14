@@ -1,0 +1,102 @@
+---
+slug: tangent-sweep
+title: Tangent Sweep
+pillar: motion-animation
+category: explainer-math
+subcategory: tangent-sweep
+tags: [manim, derivative, tangent, valuetracker, calculus]
+summary: A tangent line slides along a curve as a ValueTracker moves, visualising the derivative as a changing slope.
+difficulty: intermediate
+stack: [python, manim]
+preview: tangent-sweep
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene where a point and its tangent line glide across a function graph driven by a ValueTracker, so the live-updating slope builds intuition for the derivative at every x.
+whereToUse:
+  - Introducing the derivative as the slope of the tangent
+  - Showing where a curve is increasing, flat, or decreasing
+  - Building toward the definition of the limit of secants
+whenNotToUse:
+  - When you only need a static slope at one point
+  - Discrete data with no smooth differentiable curve
+related: [function-plot-draw, riemann-to-integral, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene where a tangent line sweeps along y = x^2 using a ValueTracker
+      and always_redraw to recompute the slope. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class TangentSweep(Scene)`. In `construct`, Create an
+      `Axes` and plot `graph = axes.plot(lambda x: x**2, color=BLUE)`. Make a `ValueTracker(-2)`
+      called `x`. Use `always_redraw` to build a `Dot` at `axes.c2p(x.get_value(), x.get_value()**2)`
+      and a tangent line whose slope is the derivative `2*x.get_value()` — construct it with
+      `axes.plot(lambda t: m*(t - x0) + y0)` clipped to a small window, or a `Line` rotated by the
+      slope angle. Animate `self.play(x.animate.set_value(2), run_time=4, rate_func=linear)` so the
+      tangent sweeps the curve, with a `MathTex` showing `f'(x) = 2x` updating alongside. Note Manim
+      renders video (not interactive) and preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` that animates the derivative as a moving tangent. Plot a curve on
+      `Axes`, create a `ValueTracker` for x, and use `always_redraw` so a `Dot` and a tangent `Line`
+      recompute from the analytic slope as the tracker changes. Drive it with
+      `self.play(tracker.animate.set_value(end), run_time=4)`. Show a `MathTex` slope readout that
+      updates too. Render with `manim -pql scene.py TangentSweep`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 derivative-intuition scene. Parameterise `f` and its derivative `df`.
+      Plot the curve, bind a `ValueTracker` to x, and wrap the tangent line and tracing dot in
+      `always_redraw` so they follow `f` and `df` live. Sweep with
+      `self.play(x.animate.set_value(b), run_time=4, rate_func=linear)` and surface a live `MathTex`
+      slope value. Keep colors high-contrast, pace with self.wait(), and render previews with
+      `manim -pql`, finals with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A calculus explainer clip: a blue parabola on dark axes, with a glowing dot and its tangent
+      line sweeping smoothly from left to right while a f'(x) = 2x label updates. Manim, rendered video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a tangent line sliding along a curve so its slope visibly changes, driven by a value
+      that ticks across the domain. Built in Manim, rendered to video.
+---
+
+## How it works
+
+The derivative is the slope of the tangent, so the cleanest way to *show* it is to keep a tangent glued to a moving point and let viewers watch its tilt change. Manim's `ValueTracker` holds a single animatable number — here the x-coordinate — and `always_redraw` re-runs a builder function every frame against that number. As the tracker animates from one end of the domain to the other, the dot, the tangent line, and any `MathTex` slope readout all recompute from `f(x)` and `f'(x)`.
+
+Because the tangent's slope comes straight from the analytic derivative, the line stays perfectly tangent throughout the sweep. Manim renders this to a fixed-length video, so you control the lesson's rhythm with `run_time` and `self.wait()`.
+
+```python
+from manim import *
+
+class TangentSweep(Scene):
+    def construct(self):
+        axes = Axes(x_range=[-3, 3, 1], y_range=[-1, 9, 2])
+        graph = axes.plot(lambda x: x**2, color=BLUE)
+        self.play(Create(axes), Create(graph), run_time=2)
+
+        x = ValueTracker(-2)
+        f = lambda t: t**2
+        df = lambda t: 2 * t
+
+        dot = always_redraw(lambda: Dot(axes.c2p(x.get_value(), f(x.get_value())), color=YELLOW))
+        tangent = always_redraw(lambda: axes.plot(
+            lambda t: df(x.get_value()) * (t - x.get_value()) + f(x.get_value()),
+            x_range=[x.get_value() - 1, x.get_value() + 1], color=YELLOW))
+        slope = always_redraw(lambda: MathTex(f"f'(x) = {df(x.get_value()):.1f}").to_corner(UR))
+
+        self.add(dot, tangent, slope)
+        self.play(x.animate.set_value(2), run_time=4, rate_func=linear)
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** use a `linear` rate and a long `run_time=4` for the sweep so the slope change is easy to track; pause with `self.wait()` at notable points (the flat vertex, for instance).
+- **Quality flags:** `always_redraw` rebuilds every frame, so preview with `manim -pql` to keep iteration fast and only render `-pqh` at the end.
+- **Clarity:** color the tangent and slope readout the same hue so the eye links the line to the number, and keep that color distinct from the curve.

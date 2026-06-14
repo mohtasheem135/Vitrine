@@ -1,0 +1,112 @@
+---
+slug: scroll-scale-pin
+title: Pin & Scale
+pillar: motion-animation
+category: scroll
+subcategory: scroll-scale-pin
+tags: [scroll, sticky, pin, scale, framer-motion]
+summary: A pinned sticky element that scales up as the user scrolls through the tall section that holds it.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: scroll-scale-pin
+images: { cover: "", gallery: [] }
+whatItIs: A scroll effect where a sticky element stays fixed in the viewport while its parent section scrolls past, and its scale is driven by section progress so it grows from small to full as the reader moves through.
+whereToUse:
+  - Hero imagery or product shots that should bloom as the reader arrives
+  - Feature reveals where a single visual deserves a held, scaling moment
+  - Landing sections that want a cinematic zoom tied to scroll
+whenNotToUse:
+  - Short sections where there is too little scroll range to feel the scale
+  - Content-dense areas where a pinned, growing element blocks reading
+related: [sticky-stack, image-clip-reveal, scroll-rotate]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Create a tall section with a sticky top-0 h-screen child. Use Framer Motion
+      useScroll on the section with offset and useTransform to map progress to a
+      scale on a motion.div, so the pinned element grows as you scroll the section.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a ScrollScalePin component (React + Tailwind + Framer Motion). The outer
+      section is tall (h-[200vh]); inside, a sticky top-0 flex h-screen wrapper holds
+      a motion.div. Use useScroll({ target: section, offset: ["start start", "end
+      end"] }) and useTransform(progress, [0, 1], [0.6, 1]) for scale, optionally
+      pairing opacity. Apply scale on the GPU via transform; add will-change:
+      transform. Under prefers-reduced-motion, fix scale to 1 (or the final value) so
+      the element is shown at rest with no scrubbing. If the pinned element is an
+      image, keep its alt; if decorative, mark aria-hidden. useScroll removes its own
+      listeners on unmount; no manual scroll handler or rAF throttle needed.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a pin-and-scale scroll section: a sticky element that stays centered in the
+      viewport while a tall parent scrolls, growing from ~0.6 to 1 in scale. Use Framer
+      Motion useScroll with the section as target and useTransform for scale so it is
+      scrubbed by scroll. Add a prefers-reduced-motion branch that shows it at final
+      scale, keep image alt text, and explain why position:sticky pins without a scroll
+      listener.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ScrollScalePin in React + TypeScript + Tailwind + Framer Motion. Tall
+      target section + position:sticky top-0 h-screen inner wrapper. useScroll({
+      target, offset: ["start start", "end end"] }); useTransform to map progress to
+      scale (and optional opacity). transform-only animation, will-change: transform.
+      Props: from, to, fade. Reduced-motion guard pins scale to `to`. Preserve alt on
+      images or aria-hidden if decorative. useScroll attaches passive listeners and
+      cleans them up on unmount — do not add your own throttled scroll handler.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a scroll section where a product image is pinned to the center of the
+      screen and zooms from small to full as you scroll past it, then releases. Rounded,
+      soft shadow. Use position:sticky plus Framer Motion useScroll + useTransform on
+      scale. Include a reduced-motion variant that shows the image at full size.
+  - tool: generic
+    variant: minimal
+    body: |
+      An element that sticks in place on screen while a tall section scrolls past,
+      growing larger as the reader moves through, then letting go at the end.
+---
+
+## How it works
+
+The pin is pure CSS: a tall parent section gives you scroll runway, and a `position: sticky; top: 0` child stays glued to the viewport while that runway passes beneath it. Framer Motion's `useScroll` then measures the *section's* progress with `offset: ["start start", "end end"]`, giving a clean `0 → 1` for the time the pinned child is held.
+
+Feed that progress through `useTransform` to a `scale` value and the held element grows as the reader scrolls. Scale is a transform, so it's composited and never reflows — pair it with a little opacity for a softer bloom if you like.
+
+```tsx
+"use client";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+
+export function ScrollScalePin() {
+  const section = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: section,
+    offset: ["start start", "end end"],
+  });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.6, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.3], [0.4, 1]);
+
+  return (
+    <section ref={section} className="relative h-[200vh]">
+      <div className="sticky top-0 flex h-screen items-center justify-center">
+        <motion.div
+          style={{ scale, opacity, willChange: "transform" }}
+          className="size-64 rounded-3xl bg-gradient-to-br from-fuchsia-500 to-indigo-600 shadow-2xl"
+          aria-hidden
+        />
+      </div>
+    </section>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, pin `scale` to its final value so the element is shown settled, with no scroll-scrubbed growth.
+- **Accessibility:** if the pinned element is meaningful imagery keep its `alt`; if it's purely decorative (as above) mark it `aria-hidden` so it isn't announced.
+- **Performance:** animate only `transform` (`scale`) and let `position: sticky` do the pinning — `useScroll` registers passive listeners and removes them on unmount, so no hand-rolled scroll handler or rAF throttle is needed.

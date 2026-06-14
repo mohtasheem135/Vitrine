@@ -1,0 +1,128 @@
+---
+slug: mesh-explode
+title: Mesh Explode
+pillar: motion-animation
+category: webgl-motion
+subcategory: mesh-explode
+tags: [three, r3f, explode, normals, instancing, reassemble]
+summary: A mesh whose pieces push outward along their normals then reassemble, an exploded-view loop.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: mesh-explode
+images: { cover: "", gallery: [] }
+whatItIs: A shape broken into many small pieces drawn as one InstancedMesh, where each piece slides out along its outward normal and rotates, then eases back to its origin on a ping-pong loop, like an exploded-view diagram coming apart and back together.
+whereToUse:
+  - Exploded-view product or hardware showcases
+  - Hero reveals where an object assembles itself
+  - Transitions that scatter and regather a shape
+whenNotToUse:
+  - When users need to read a stable, intact object
+  - Low-end devices where many animated pieces drop frames
+related: [confetti-3d, morphing-platonic, morph-blob]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Mesh Explode: an InstancedMesh of small pieces, each with a stored
+      base position and outward normal. In useFrame, offset each instance along its normal by a
+      ping-pong factor, write the matrix, and set instanceMatrix.needsUpdate.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a MeshExplode with @react-three/fiber. Sample a source geometry into N pieces, storing
+      each piece's base position and outward normal (useMemo). Render one <instancedMesh args={[null,
+      null, N]}> of small boxes/tetrahedra with a meshStandardMaterial. Keep a reusable
+      THREE.Object3D dummy. In useFrame compute a ping-pong explode factor e (0..1) from clock time;
+      for each piece set dummy.position to base + normal * e * spread, add a rotation proportional to
+      e, updateMatrix and setMatrixAt(i, dummy.matrix); then instanceMatrix.needsUpdate = true. No
+      per-frame allocations. Light with ambient + directional. Under prefers-reduced-motion render
+      the assembled state (e=0) and frameloop="demand". Dispose geometry/material on unmount, scale
+      N to devicePixelRatio, and mark the decorative canvas aria-hidden. See InstancedMesh:
+      https://threejs.org/docs/index.html#api/en/objects/InstancedMesh
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an exploded-view animation in react-three-fiber where a shape's pieces push out
+      along their normals and reassemble on a loop, using a single InstancedMesh. Store each piece's
+      base position and normal once, and each frame offset along the normal by a ping-pong factor
+      with a reused Object3D dummy. Explain why instancing keeps hundreds of pieces in one draw call
+      and why storing normals up front avoids recomputation. Include lights and the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production MeshExplode in react-three-fiber + TypeScript. Props: pieceCount, spread, speed.
+      Precompute base positions and normals once; write instance matrices in useFrame with a single
+      reused Object3D dummy and zero per-frame allocations. Light with ambient + directional.
+      Respect prefers-reduced-motion (assembled static, frameloop="demand"). Scale pieceCount to
+      devicePixelRatio and cap on mobile, dispose GPU resources on unmount, and mark the canvas
+      wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A hero reveal: a 3D object that bursts apart into dozens of glossy fragments floating outward
+      then snaps cleanly back together on a loop, dark stage with a key light. react-three-fiber
+      with a single InstancedMesh. Include a reduced-motion fallback that shows the object whole and
+      still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A 3D shape that breaks into many pieces drifting outward then pulls itself back together,
+      repeating like an exploded-view diagram.
+---
+
+## How it works
+
+An explode effect is an exploded-view diagram on a loop: every fragment moves out along the direction it faces, then comes back. You sample the source shape into `N` pieces once, storing each piece's **base position** and **outward normal**, and draw them as a single `InstancedMesh` so hundreds of fragments cost one draw call. Each frame, `useFrame` computes a ping-ponging explode factor `e` from `clock.elapsedTime`, then for each piece sets a reused `Object3D` dummy to `base + normal * e * spread` (plus a little rotation for life), copies its matrix with `setMatrixAt`, and flags `instanceMatrix.needsUpdate`. Because positions and normals are precomputed, the loop allocates nothing.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+const dummy = new THREE.Object3D();
+
+function Pieces({ n = 200 }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const data = useMemo(() =>
+    Array.from({ length: n }, () => {
+      const dir = new THREE.Vector3().randomDirection();
+      return { base: dir.clone().multiplyScalar(1.2), normal: dir };
+    }), [n]);
+
+  useFrame(({ clock }) => {
+    const e = (Math.sin(clock.elapsedTime) + 1) / 2;
+    data.forEach((d, i) => {
+      dummy.position.copy(d.base).addScaledVector(d.normal, e * 2);
+      dummy.rotation.set(e * 3, e * 2, 0);
+      dummy.updateMatrix();
+      ref.current!.setMatrixAt(i, dummy.matrix);
+    });
+    ref.current!.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, n]}>
+      <tetrahedronGeometry args={[0.18]} />
+      <meshStandardMaterial color="#fb923c" />
+    </instancedMesh>
+  );
+}
+
+export default function MeshExplode() {
+  return (
+    <Canvas camera={{ position: [0, 0, 7], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[5, 6, 5]} />
+      <Pieces />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` render the assembled state (`e = 0`) and set `frameloop="demand"` so nothing bursts apart.
+- **Performance:** one `InstancedMesh` with a single reused dummy; precompute bases and normals so `useFrame` allocates nothing, and scale piece count to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; a ping-pong (not modulo) factor avoids a hard snap when pieces reset to the assembled pose.

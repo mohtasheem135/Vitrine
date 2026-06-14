@@ -1,0 +1,90 @@
+---
+slug: copy-confirm
+title: Copy to Clipboard
+pillar: motion-animation
+category: micro-interactions
+subcategory: copy-confirm
+tags: [copy, clipboard, confirm, crossfade, icon]
+summary: A copy button that crossfades its clipboard icon to a check and its label to Copied on click, then reverts.
+difficulty: beginner
+stack: [react, tailwind]
+preview: copy-confirm
+images: { cover: "", gallery: [] }
+whatItIs: A button that writes text to the clipboard and briefly swaps its icon and label to a success state, crossfading back to the idle state after a short timeout.
+whereToUse:
+  - Copy buttons beside code snippets, tokens, or share links
+  - Inline copy affordances in tables of keys or IDs
+  - Any one-tap copy where users need confirmation the action worked
+whenNotToUse:
+  - When the copied value is long and the user needs to verify it visually
+  - In contexts where clipboard access is blocked or untrusted
+related: [button-press, ripple, toggle-switch]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind copy button that calls navigator.clipboard.writeText, then crossfades its icon from a clipboard to a check and its label to "Copied" for ~1.5s before reverting.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a CopyButton (React + Tailwind) with a `text` prop. On click, await navigator.clipboard.writeText(text), set copied=true, and start a timeout to reset after 1500ms. Crossfade between the clipboard and check icons with opacity transitions (duration-200), swapping the label to "Copied". Clear the timeout on unmount and on re-click to avoid stale resets. Add aria-label that reflects state ("Copy" / "Copied") and an aria-live="polite" region announcing success. Under prefers-reduced-motion, swap states without the fade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a CopyButton in TypeScript that copies a `text` prop and shows a transient success state. Use useState(copied) and a useRef-held timeout cleared in a useEffect cleanup. Crossfade clipboard to check icon via absolutely-stacked spans toggling opacity (duration-200 ease-out). Update aria-label to "Copied" and announce via an aria-live polite region. Respect prefers-reduced-motion by removing the transition.
+  - tool: gemini
+    variant: production
+    body: |
+      Production CopyButton in React + TypeScript + Tailwind. Props: text, resetMs (default 1500). Await clipboard.writeText, guard with try/catch, toggle copied, and reset via a ref-stored timeout cleared on unmount. Crossfade icon and label with opacity transition duration-200. Accessibility: dynamic aria-label, aria-live polite confirmation, keyboard activation via the native button. Disable the fade under prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a copy-to-clipboard button beside a code line. On click it crossfades a clipboard icon to a green check and the label flips to "Copied" for a moment, then reverts. Clean, rounded, subtle.
+  - tool: generic
+    variant: minimal
+    body: |
+      A copy button whose clipboard icon fades into a check and whose label changes to "Copied" right after you click, then changes back a second or two later.
+---
+
+## How it works
+
+The button holds a single `copied` boolean. On click it writes the value to the clipboard, flips `copied` to true, and schedules a timeout to flip it back after about 1.5 seconds. The idle and success icons are stacked in the same box and crossfade by animating `opacity`, so the clipboard glyph fades out exactly as the check fades in — no layout jump. The label swaps in lockstep. Because the timeout is stored in a ref and cleared on unmount and re-click, rapid clicks never leave a stale reset firing against a fresh state.
+
+## Build it
+
+```tsx
+import { useRef, useState } from "react";
+
+export function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+
+  async function onCopy() {
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 1500);
+  }
+
+  return (
+    <button
+      onClick={onCopy}
+      aria-label={copied ? "Copied" : "Copy"}
+      className="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm"
+    >
+      <span className="relative grid h-4 w-4 place-items-center">
+        <span className={`absolute transition-opacity duration-200 ${copied ? "opacity-0" : "opacity-100"}`}>📋</span>
+        <span className={`absolute text-emerald-500 transition-opacity duration-200 ${copied ? "opacity-100" : "opacity-0"}`}>✓</span>
+      </span>
+      {copied ? "Copied" : "Copy"}
+      <span className="sr-only" aria-live="polite">{copied ? "Copied to clipboard" : ""}</span>
+    </button>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop the `transition-opacity` so the icon and label swap instantly instead of crossfading.
+- Reflect state in `aria-label` and announce success through an `aria-live="polite"` region so screen-reader users hear the confirmation.
+- Store the reset timeout in a ref and clear it on unmount and re-click; a leaked timeout is the classic bug that flickers the button later.

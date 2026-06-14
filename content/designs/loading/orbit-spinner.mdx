@@ -1,0 +1,94 @@
+---
+slug: orbit-spinner
+title: Orbit Spinner
+pillar: motion-animation
+category: loading
+subcategory: orbit-spinner
+tags: [orbit, spinner, rotate, dot, loop]
+summary: A single dot orbiting a still center dot, made by spinning a wrapper that holds an offset satellite.
+difficulty: beginner
+stack: [css, tailwind]
+preview: orbit-spinner
+images: { cover: "", gallery: [] }
+whatItIs: A loader where a small satellite dot is offset from center inside a wrapper, and the wrapper rotates 360 degrees on a loop so the dot traces a circle around a static core.
+whereToUse:
+  - Lightweight indeterminate loaders for buttons, cards, and toolbars
+  - Playful brand moments where a planet-and-moon motif fits
+  - Inline "working" states next to a label
+whenNotToUse:
+  - Determinate operations where progress can be shown as a percentage
+  - Very small sizes where the orbiting dot becomes hard to perceive
+related: [spinner, percentage-ring, equalizer-bars]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build an orbit spinner: a relative wrapper rotating 360deg with animate-spin, holding
+      a static center dot plus a satellite dot pushed to the top edge. The wrapper's rotation
+      carries the satellite around the still center, ~1.2s linear infinite.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create an OrbitSpinner component (React + Tailwind). A relative wrapper rotates 360deg
+      over ~1.2s linear infinite. Inside, a static center dot and a satellite dot absolutely
+      positioned at the top, centered horizontally. Only the wrapper spins, so the satellite
+      orbits the core. Gate the spin behind motion-safe / prefers-reduced-motion (show both
+      dots static), add role="status" with aria-label="Loading", and animate transform only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an orbiting-dot loader. Put a center dot and an offset satellite dot inside a
+      wrapper, then rotate the wrapper 360deg with a linear keyframe (~1.2s infinite) so the
+      satellite circles the static center. Add role="status" with an aria-label, respect
+      prefers-reduced-motion with a static fallback, and explain why rotating one wrapper is
+      cheaper than animating the satellite's left/top each frame.
+  - tool: gemini
+    variant: production
+    body: |
+      Production OrbitSpinner in React + TypeScript + Tailwind. Props: size, color, speed.
+      Derive the satellite offset from size. Rotate the wrapper with transform: rotate
+      (compositor-friendly), will-change: transform, linear timing infinite. Add role="status"
+      aria-label="Loading" and a prefers-reduced-motion branch that renders both dots without
+      motion. Self-contained and leak-free.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an orbit spinner on a dark card: a still indigo center dot with a smaller dot
+      circling it on a smooth loop. Tailwind only, rotate a wrapper that holds an offset dot,
+      role="status" with aria-label, plus a reduced-motion fallback to two static dots.
+  - tool: generic
+    variant: minimal
+    body: |
+      A small dot that travels in a circle around a stationary center dot, looping forever,
+      like a moon orbiting a planet.
+---
+
+## How it works
+
+The orbit is an illusion created by rotating a wrapper, not by moving the dot itself. Inside a relative wrapper sit two dots: a static core centered in the box, and a satellite pushed to the top edge and centered horizontally. When the wrapper spins a full `360deg` on a `linear` loop, it carries the offset satellite around with it, so the satellite traces a circle while the core appears fixed at the pivot. Animating a single `transform: rotate` keeps the whole thing on the compositor and avoids recomputing positions per frame.
+
+## Build it
+
+```tsx
+export function OrbitSpinner() {
+  return (
+    <span className="relative inline-flex h-8 w-8 items-center justify-center" role="status" aria-label="Loading">
+      <span className="absolute h-2 w-2 rounded-full bg-indigo-300" />
+      <span
+        className="absolute inset-0 motion-safe:animate-[spin_1.2s_linear_infinite]"
+        style={{ willChange: "transform" }}
+      >
+        <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-indigo-500" />
+      </span>
+    </span>
+  );
+}
+
+/* Tailwind's animate-spin == @keyframes spin { to { transform: rotate(360deg); } } */
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** gate the spinning wrapper with `motion-safe:` (or a `prefers-reduced-motion` query) and leave both dots visible so the affordance still reads.
+- **Accessibility:** wrap in `role="status"` with `aria-label="Loading"`; the dots convey nothing to screen readers on their own.
+- **Performance:** rotate one wrapper via `transform: rotate` instead of animating the satellite's `left`/`top` each frame, which would force layout.

@@ -1,0 +1,111 @@
+---
+slug: easing-cheatsheet
+title: Easing Cheat-Sheet
+pillar: motion-animation
+category: motion-foundations
+subcategory: easing-cheatsheet
+tags: [easing, cubic-bezier, reference, cheatsheet, foundations]
+summary: A quick reference of named easings and their cubic-bezier values with guidance on which to reach for.
+difficulty: beginner
+stack: [css, tailwind]
+preview: easing-cheatsheet
+images: { cover: "", gallery: [] }
+whatItIs: A lookup table that pairs common named easing curves with their cubic-bezier values and the situations each one fits, so you can pick an intentional curve without re-deriving the math.
+whereToUse:
+  - Reaching for a sensible easing fast without guessing the bezier
+  - Defining a project's easing tokens from a shared, named set
+  - Teaching a team the vocabulary of standard, emphasized, and back curves
+whenNotToUse:
+  - Physics-driven motion that is better modeled as a spring than a curve
+  - Bespoke signature curves a brand has tuned outside the standard set
+related: [easing-curves, duration-scale, spring-vs-tween]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Define CSS easing tokens for ease-out, ease-in, ease-in-out, and a back-out
+      curve, then use them on this component's transitions by intent.
+  - tool: claude
+    variant: detailed
+    body: |
+      Add an easing token set to this project and apply it: --ease-out:
+      cubic-bezier(0, 0, 0.2, 1) for entrances; --ease-in: cubic-bezier(0.4, 0,
+      1, 1) for exits; --ease-standard: cubic-bezier(0.4, 0, 0.2, 1) for
+      move-and-settle; --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1) for a
+      playful overshoot. Map each transition to a token by intent and pair with
+      durations from the product scale. Keep motion on transform/opacity and
+      respect prefers-reduced-motion: reduce by collapsing durations.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Give me a reusable easing cheat-sheet as CSS custom properties — ease-out
+      cubic-bezier(0, 0, 0.2, 1), ease-in cubic-bezier(0.4, 0, 1, 1),
+      ease-in-out cubic-bezier(0.4, 0, 0.2, 1), back-out cubic-bezier(0.34, 1.56,
+      0.64, 1) — and apply them to this component by intent (decelerate
+      entrances, accelerate exits, settle moves, overshoot for delight). Note
+      that a y above 1 in the bezier creates overshoot. Keep transitions on
+      transform/opacity and respect prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      Define a production easing scale as CSS variables (ease-out, ease-in,
+      ease-standard, ease-emphasized, ease-back with their cubic-bezier values)
+      and refactor this component so every transition references a token rather
+      than a raw curve. Choose tokens by intent and pair with shared duration
+      tokens. Animate transform/opacity only for compositor-only motion and gate
+      behind prefers-reduced-motion: reduce. Document each token's intended use.
+  - tool: v0
+    variant: detailed
+    body: |
+      Apply named easings to this UI via Tailwind: ease-out for things entering,
+      ease-in for things leaving, and a custom ease-[cubic-bezier(0.34,1.56,
+      0.64,1)] for a playful overshoot on a primary button. Pair with ~200-300ms
+      durations, transform/opacity only, and a motion-reduce variant that
+      removes the motion.
+  - tool: generic
+    variant: minimal
+    body: |
+      Use a standard easing curve for each transition here — decelerate things
+      coming in, accelerate things going out — instead of linear.
+---
+
+## How it works
+
+A handful of cubic-bezier curves cover the vast majority of UI motion, and memorizing them turns easing from guesswork into a quick lookup. Each `cubic-bezier(x1, y1, x2, y2)` defines two control points between the start (0,0) and end (1,1). The x values position the handles along time; the y values along progress. Pull the early handle's y up and the curve front-loads progress (decelerating finish, ease-out); pull the late handle's y down and it back-loads (accelerating finish, ease-in).
+
+The most useful family is the *decelerate / accelerate / standard* trio. **Ease-out** decelerates into place and is the workhorse for entrances and anything arriving. **Ease-in** accelerates away and suits exits and dismissals. **Ease-in-out** (the "standard" curve) eases at both ends and is right for elements that move from one resting spot to another. Beyond those, an **emphasized** variant is steeper for larger, more expressive transitions, and a **back-out** curve — recognizable by a `y` value greater than 1, which pushes the curve *past* the target before it returns — gives a playful overshoot for buttons and confirmations.
+
+Store these as tokens rather than scattering raw beziers through your styles. Named tokens make intent legible (`var(--ease-out)` reads better than four magic numbers), let you retune the whole product from one place, and pair naturally with a duration scale: tokens for *shape* alongside tokens for *length*.
+
+| Name | cubic-bezier | Feel | Use for |
+| --- | --- | --- | --- |
+| linear | `0, 0, 1, 1` | constant | spinners, continuous loops |
+| ease-out | `0, 0, 0.2, 1` | decelerate | entrances, reveals |
+| ease-in | `0.4, 0, 1, 1` | accelerate | exits, dismissals |
+| ease-in-out | `0.4, 0, 0.2, 1` | settle | move-and-settle (drawers, accordions) |
+| emphasized | `0.2, 0, 0, 1` | strong decelerate | large or hero transitions |
+| back-out | `0.34, 1.56, 0.64, 1` | overshoot | playful pops, confirmations |
+
+```css
+:root {
+  --ease-out:        cubic-bezier(0, 0, 0.2, 1);
+  --ease-in:         cubic-bezier(0.4, 0, 1, 1);
+  --ease-standard:   cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-back:       cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reveal { transition: transform 250ms var(--ease-out), opacity 250ms var(--ease-out); }
+.dismiss { transition: transform 200ms var(--ease-in), opacity 200ms var(--ease-in); }
+.pop { transition: transform 300ms var(--ease-back); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .dismiss, .pop { transition-duration: 0.01ms; }
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** the curve is irrelevant when there is no travel — under `prefers-reduced-motion: reduce`, collapse durations or fall back to a fade.
+- **Accessibility:** back-out overshoot is a flourish; use it sparingly and never as the sole signal of a state change, since it vanishes under reduced motion.
+- **Performance:** any curve is free to compute, but apply it to `transform`/`opacity` so the eased motion stays compositor-only and never forces layout.

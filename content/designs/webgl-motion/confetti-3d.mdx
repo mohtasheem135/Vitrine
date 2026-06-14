@@ -1,0 +1,137 @@
+---
+slug: confetti-3d
+title: 3D Confetti
+pillar: motion-animation
+category: webgl-motion
+subcategory: confetti-3d
+tags: [three, r3f, instancing, confetti, physics, celebration]
+summary: Instanced confetti planes bursting upward and tumbling under gravity, a 3D celebration burst.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: confetti-3d
+images: { cover: "", gallery: [] }
+whatItIs: A few hundred small coloured planes drawn as one InstancedMesh, each launched with a random upward velocity and tumbling rotation, then integrated under gravity every frame so they arc up and flutter down like confetti.
+whereToUse:
+  - Success, checkout, and celebration moments
+  - Onboarding completion and reward screens
+  - Festive seasonal hero or banner accents
+whenNotToUse:
+  - Serious or error states where celebration is inappropriate
+  - Low-end devices where hundreds of tumbling pieces drop frames
+related: [mesh-explode, points-logo-morph, particle-swarm]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber 3D Confetti burst: one InstancedMesh of small planes, each with a
+      velocity and spin. In useFrame integrate position by velocity, apply gravity, spin each, write
+      matrices, and set instanceMatrix.needsUpdate.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Confetti3D with @react-three/fiber. Allocate per-instance state arrays (useMemo):
+      position, velocity (random upward + spread), and angular velocity, for N pieces. Render one
+      <instancedMesh args={[null, null, N]}> with a planeGeometry(0.15, 0.25) and a
+      meshStandardMaterial with vertexColors or per-instance color via setColorAt; set
+      side=DoubleSide so flipped pieces stay visible. Keep a reused THREE.Object3D dummy. In useFrame
+      use the delta argument: velocity.y -= gravity*delta, position += velocity*delta, rotation +=
+      angularVel*delta; reset/recycle pieces once they fall below the floor. setMatrixAt each, then
+      instanceMatrix.needsUpdate = true (and instanceColor.needsUpdate if colours change). No
+      per-frame allocations. Light with ambient + directional. Under prefers-reduced-motion render a
+      static settled scatter and frameloop="demand". Dispose on unmount, scale N to devicePixelRatio,
+      and mark the decorative canvas aria-hidden. See InstancedMesh:
+      https://threejs.org/docs/index.html#api/en/objects/InstancedMesh
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a 3D confetti burst in react-three-fiber using a single InstancedMesh of small
+      double-sided planes. Each piece gets a random upward velocity and spin; in useFrame integrate
+      position and rotation under gravity using delta, and recycle pieces that fall offscreen.
+      Explain why instancing plus delta-based integration keeps hundreds of pieces in one draw call
+      and framerate-independent, and why DoubleSide matters for flat planes. Include lights and the
+      full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Confetti3D in react-three-fiber + TypeScript. Props: count, gravity, spread, colors.
+      Keep per-instance position/velocity/spin arrays and a reused Object3D dummy; integrate under
+      gravity in useFrame with delta and zero per-frame allocations; recycle fallen pieces. Plane
+      geometry DoubleSide, per-instance colours via setColorAt. Light with ambient + directional.
+      Respect prefers-reduced-motion (static settled scatter, frameloop="demand"). Scale count to
+      devicePixelRatio and cap on mobile, dispose GPU resources on unmount, and mark the canvas
+      wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A celebration burst: hundreds of small colourful confetti rectangles shooting up from the
+      bottom and tumbling down under gravity in 3D, bright multicolour on a light background.
+      react-three-fiber with a single InstancedMesh. Include a reduced-motion fallback that renders a
+      settled scatter of confetti with no motion.
+  - tool: generic
+    variant: minimal
+    body: |
+      Hundreds of small colourful paper rectangles bursting upward and tumbling back down under
+      gravity in 3D, like confetti at a celebration.
+---
+
+## How it works
+
+Confetti is a tiny particle simulation. Each piece is a small double-sided plane with three bits of state: position, velocity (a random upward launch plus horizontal spread), and angular velocity for the tumble. All pieces live in one `InstancedMesh`, so hundreds of them cost a single draw call. Every frame, `useFrame` integrates with the `delta` argument — subtract gravity from `velocity.y`, advance `position` by `velocity`, and spin by `angularVel` — so the motion is the same on any refresh rate. Pieces that fall below the floor get recycled back to the launch point. A reused `Object3D` dummy writes each matrix, and `DoubleSide` keeps pieces visible when they flip edge-on.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+const dummy = new THREE.Object3D();
+
+function Confetti({ n = 250 }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const pieces = useMemo(() =>
+    Array.from({ length: n }, () => ({
+      pos: new THREE.Vector3((Math.random() - 0.5) * 2, -3, (Math.random() - 0.5) * 2),
+      vel: new THREE.Vector3((Math.random() - 0.5) * 3, 5 + Math.random() * 3, (Math.random() - 0.5) * 3),
+      rot: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6),
+      spin: new THREE.Vector3(Math.random() * 4, Math.random() * 4, Math.random() * 4),
+    })), [n]);
+
+  useFrame((_, delta) => {
+    pieces.forEach((p, i) => {
+      p.vel.y -= 9.8 * delta;
+      p.pos.addScaledVector(p.vel, delta);
+      p.rot.addScaledVector(p.spin, delta);
+      if (p.pos.y < -3) { p.pos.set((Math.random() - 0.5) * 2, -3, (Math.random() - 0.5) * 2); p.vel.set((Math.random() - 0.5) * 3, 5 + Math.random() * 3, (Math.random() - 0.5) * 3); }
+      dummy.position.copy(p.pos);
+      dummy.rotation.set(p.rot.x, p.rot.y, p.rot.z);
+      dummy.updateMatrix();
+      ref.current!.setMatrixAt(i, dummy.matrix);
+    });
+    ref.current!.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, n]}>
+      <planeGeometry args={[0.15, 0.25]} />
+      <meshStandardMaterial color="#f472b6" side={THREE.DoubleSide} />
+    </instancedMesh>
+  );
+}
+
+export default function Confetti3D() {
+  return (
+    <Canvas camera={{ position: [0, 0, 9], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.6} />
+      <directionalLight position={[4, 6, 5]} />
+      <Confetti />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` render a static settled scatter and set `frameloop="demand"` so nothing bursts.
+- **Performance:** one `InstancedMesh` with reused state vectors and a single dummy; integrate with `delta` and recycle fallen pieces instead of allocating new ones — scale count to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; flat planes need `side: DoubleSide` or they vanish when they tumble edge-on.

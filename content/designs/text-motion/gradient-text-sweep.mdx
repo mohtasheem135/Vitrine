@@ -1,0 +1,107 @@
+---
+slug: gradient-text-sweep
+title: Gradient Text Sweep
+pillar: motion-animation
+category: text-motion
+subcategory: gradient-text-sweep
+tags: [gradient, text, background-clip, sweep, shimmer]
+summary: A color gradient that sweeps across text by animating background-position on a background-clip text fill.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: gradient-text-sweep
+images: { cover: "", gallery: [] }
+whatItIs: A text effect where an oversized gradient is clipped to the glyph shapes and its background-position animates so the color band slides across the letters on a loop.
+whereToUse:
+  - Hero headlines and brand wordmarks that want a lively, premium feel
+  - Pricing or feature highlights where one phrase should pop
+  - Animated logos and section titles on dark backgrounds
+whenNotToUse:
+  - Long body copy where shifting color hurts readability and contrast
+  - Surfaces that must hold a fixed brand color exactly
+related: [text-shimmer, highlight-sweep, kinetic-typography]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a heading with a moving gradient fill: set a wide linear-gradient
+      background, bg-clip-text with text-transparent, and animate
+      background-position left to right on an infinite loop.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a GradientTextSweep component (React + Tailwind). Apply a
+      linear-gradient background sized background-size: 200% 100% on the
+      heading, clip it with background-clip: text + color: transparent, and
+      animate a keyframe moving background-position from 0% to 200% over ~3s
+      ease-in-out infinite. The text stays plain readable text, so no aria
+      changes are needed — but if you split it into per-letter spans for any
+      reason, put the full string in aria-label on the wrapper and mark the
+      spans aria-hidden. Gate the animation behind prefers-reduced-motion
+      (show a static gradient) and use transform-gpu/will-change:
+      background-position so the loop stays smooth.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an animated gradient headline. Use background-clip: text with a
+      transparent fill so the gradient shows through the glyphs, set
+      background-size to 200% so there is room to travel, and animate
+      background-position across the text on a keyframe (~3s). Respect
+      prefers-reduced-motion by freezing the gradient. Keep it as real text
+      (do not split into spans) for accessibility; if you ever do split,
+      aria-label the wrapper with the full text and aria-hidden the spans.
+      Mention performance: prefer compositor-friendly animation and
+      will-change.
+  - tool: gemini
+    variant: production
+    body: |
+      Production GradientTextSweep in React + TypeScript + Tailwind. Props:
+      colors[], duration, angle. Build the gradient from colors and angle,
+      bg-clip-text + text-transparent, background-size 200%, animate
+      background-position on a keyframe. Under prefers-reduced-motion render a
+      static centered gradient. The component renders a single text node so
+      screen readers read it normally; document that if a variant splits into
+      letter spans, the wrapper must carry aria-label with the full text and
+      the spans must be aria-hidden. Add transform-gpu/will-change and verify
+      gradient contrast against the background.
+  - tool: v0
+    variant: detailed
+    body: |
+      Dark hero heading with a vibrant gradient (indigo -> fuchsia -> cyan)
+      that sweeps across the words on a loop. Tailwind, bg-clip-text
+      text-transparent, animated background-position. Include a reduced-motion
+      variant that shows a static gradient.
+  - tool: generic
+    variant: minimal
+    body: |
+      A heading filled with a wide gradient clipped to the letters, where the
+      gradient slides across the text on a smooth infinite loop.
+---
+
+## How it works
+
+A gradient text sweep paints a wide `linear-gradient` as the element's background, then clips that background to the glyph shapes with `background-clip: text` and a transparent text color — so the gradient shows only inside the letters. The trick is making the gradient larger than the box (`background-size: 200% 100%`) so there is somewhere to travel; a keyframe then animates `background-position` from one end to the other, sliding the color band across the text on a loop.
+
+Because the underlying element is still a single text node, the markup stays fully readable to assistive tech with no extra work. You only need the `aria-label` / `aria-hidden` split-text pattern if you break the heading into per-letter spans for a different effect.
+
+```tsx
+export function GradientTextSweep({ children }: { children: React.ReactNode }) {
+  return (
+    <h1
+      className="bg-[linear-gradient(90deg,#6366f1,#d946ef,#22d3ee,#6366f1)] bg-[length:200%_100%] bg-clip-text text-5xl font-bold text-transparent motion-safe:animate-[mo-grad_3s_ease-in-out_infinite]"
+      style={{ willChange: "background-position" }}
+    >
+      {children}
+    </h1>
+  );
+}
+
+/* globals.css
+@keyframes mo-grad { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** wrap with `motion-safe:` (or a `prefers-reduced-motion` query) and fall back to a static gradient so the fill still looks intentional.
+- **Accessibility:** keep it as one real text node so screen readers read it normally; if you ever split the heading into per-letter spans, put the full text in `aria-label` on the wrapper and mark each span `aria-hidden`.
+- **Performance:** animate only `background-position`, add `will-change: background-position` (or `transform-gpu`), and avoid coloring long paragraphs where the moving band drops contrast below AA.

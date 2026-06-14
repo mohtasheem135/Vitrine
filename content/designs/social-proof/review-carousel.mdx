@@ -1,0 +1,130 @@
+---
+slug: review-carousel
+title: Review Carousel
+pillar: sections-blocks
+category: social-proof
+subcategory: review-carousel
+tags: [testimonial, carousel, slider, social-proof, reviews]
+summary: A single-testimonial spotlight that rotates through reviews with prev/next controls and dot indicators.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: review-carousel
+images:
+  cover: ""
+  gallery: []
+whatItIs: A social-proof section that shows one customer review at a time in a centered card, with arrow controls and dot indicators to page through the rest — focusing attention on a single quote instead of a wall of them.
+whereToUse:
+  - Landing pages that want quotes to feel curated, not crowded
+  - Sections with a handful of strong, quotable reviews
+  - Mobile-first layouts where a grid of testimonials wouldn't fit
+whenNotToUse:
+  - When you want all proof visible at once (use a testimonial wall)
+  - When auto-advancing would distract from a primary CTA
+related: [single-testimonial, testimonial-wall, testimonial-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a review carousel in React + Tailwind: a centered card showing one
+      testimonial (stars, quote, avatar, name, role) with prev/next arrow buttons and
+      dot indicators below. Clicking arrows or dots changes the active review. Accessible
+      buttons with labels; keyboard operable.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained Review Carousel as a React + Tailwind component:
+      - An array of reviews ({ quote, name, role, rating }); state for the active index.
+      - A centered card showing the active review: a star row, the quote, and an
+        avatar + name + role footer.
+      - Prev/next icon buttons (wrapping around) and a row of dots; the active dot is
+        wider/filled. All controls are real <button>s with aria-labels.
+      - Wrap the live region in aria-live="polite" so screen readers announce changes.
+      - Support left/right arrow keys when the carousel is focused. No auto-play by
+        default; AA contrast and focus rings throughout.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in one sentence why showing one review at a time can feel more credible.
+      Then build a single React + Tailwind component: a centered testimonial card (stars,
+      quote, avatar, name, role) with previous/next buttons and dot indicators that page
+      through an array of reviews. Make controls accessible (aria-labels, keyboard), wrap
+      around at the ends, and announce changes politely to assistive tech.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready ReviewCarousel in React with TypeScript and Tailwind.
+      Typed props: reviews ({ quote, name, role, rating, avatar? }[]), optional autoPlayMs.
+      Manage the active index, wrap at both ends, and expose prev/next + dot controls as
+      accessible buttons. Add an aria-live region, left/right arrow-key navigation, pause
+      autoplay on hover/focus, and respect prefers-reduced-motion. Handle edge cases:
+      one review (hide controls), missing avatar (initials), long quotes.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an elegant, dark-mode-friendly Review Carousel. A single floating card with a
+      soft shadow holds a row of amber stars, a large quote, and an avatar with name/role.
+      Flanking circular arrow buttons (one ghost, one accent-filled) and a row of dots
+      below — the active dot a stretched indigo pill. Smooth crossfade between reviews,
+      responsive, Tailwind only with dark: variants.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind review carousel: a centered
+      card (stars, quote, avatar, name, role) with prev/next buttons and dot indicators
+      that cycle through an array of reviews. Keyboard operable, aria-live, placeholder data.
+---
+
+## What it is
+
+A Review Carousel spotlights testimonials one at a time. A single centered card holds the current quote, and arrow buttons plus dot indicators let visitors page through the rest. It reads as curated rather than overwhelming, and it fits gracefully on small screens where a grid of quotes would sprawl.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+
+const REVIEWS = [
+  { quote: "This completely changed how our team ships.", name: "Ava Reyes", role: "CTO, Northwind", rating: 5 },
+  { quote: "Setup took ten minutes and paid for itself in a week.", name: "Jon Park", role: "Founder, Loop", rating: 5 },
+  { quote: "The support team actually understands our stack.", name: "Mira Shah", role: "Eng Lead, Vela", rating: 5 },
+];
+
+export default function ReviewCarousel() {
+  const [i, setI] = useState(0);
+  const go = (n: number) => setI((p) => (p + n + REVIEWS.length) % REVIEWS.length);
+  const r = REVIEWS[i];
+  return (
+    <section
+      className="mx-auto max-w-2xl px-6 py-20 text-center"
+      onKeyDown={(e) => { if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1); }}
+    >
+      <div className="flex items-center justify-center gap-4">
+        <button onClick={() => go(-1)} aria-label="Previous review" className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-slate-300 dark:ring-white/15">‹</button>
+        <div aria-live="polite" className="flex-1 rounded-2xl bg-white p-8 shadow-lg ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+          <div className="text-amber-400" aria-hidden>{"★".repeat(r.rating)}</div>
+          <blockquote className="mt-3 text-lg font-medium text-slate-900 dark:text-white">“{r.quote}”</blockquote>
+          <figcaption className="mt-4 flex items-center justify-center gap-3 text-sm">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-slate-200 font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-200">
+              {r.name.split(" ").map((w) => w[0]).join("")}
+            </span>
+            <span className="text-left"><strong className="block text-slate-900 dark:text-white">{r.name}</strong><span className="text-slate-500 dark:text-slate-400">{r.role}</span></span>
+          </figcaption>
+        </div>
+        <button onClick={() => go(1)} aria-label="Next review" className="grid h-10 w-10 place-items-center rounded-full bg-indigo-600 text-white">›</button>
+      </div>
+      <div className="mt-6 flex justify-center gap-2">
+        {REVIEWS.map((_, n) => (
+          <button key={n} onClick={() => setI(n)} aria-label={`Go to review ${n + 1}`} aria-current={n === i}
+            className={`h-2 rounded-full transition-all ${n === i ? "w-5 bg-indigo-600" : "w-2 bg-slate-300 dark:bg-white/20"}`} />
+        ))}
+      </div>
+    </section>
+  );
+}
+```
+
+## Notes
+
+- An `aria-live="polite"` wrapper announces each new quote without interrupting the user.
+- Wrap-around (`% length`) keeps the arrows always useful; hide them entirely for a single review.
+- If you auto-advance, pause on hover/focus and honor `prefers-reduced-motion`.

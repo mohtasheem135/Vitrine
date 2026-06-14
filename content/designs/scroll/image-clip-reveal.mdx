@@ -1,0 +1,114 @@
+---
+slug: image-clip-reveal
+title: Image Clip Reveal
+pillar: motion-animation
+category: scroll
+subcategory: image-clip-reveal
+tags: [scroll, clip-path, reveal, image, framer-motion]
+summary: An image that unwipes into view by animating a clip-path inset as it scrolls into the viewport.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: image-clip-reveal
+images: { cover: "", gallery: [] }
+whatItIs: A scroll-triggered reveal where an image starts fully clipped by a clip-path inset and the inset relaxes to zero as the element enters view, wiping the picture open from one edge without moving or scaling the image itself.
+whereToUse:
+  - Editorial and portfolio galleries where images should arrive with intent
+  - Hero or feature imagery that benefits from a cinematic entrance
+  - Case-study sections where each visual unwipes as the reader reaches it
+whenNotToUse:
+  - Above-the-fold images that must be instantly visible for LCP
+  - Dense grids of thumbnails where many simultaneous wipes feel busy
+related: [scroll-reveal, parallax-scroll, scroll-scale-pin]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Reveal an image on scroll by animating clip-path from inset(0 100% 0 0) to
+      inset(0 0 0 0) in React + Framer Motion. Use whileInView with viewport once
+      true, or useScroll + useTransform mapped to the element entering the viewport.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build an ImageClipReveal component (React + Tailwind + Framer Motion). Wrap an
+      <Image>/<img> in a motion.div and animate clip-path from inset(0 100% 0 0)
+      (fully hidden from the right) to inset(0 0 0 0). Prefer useScroll({ target,
+      offset: ["start 0.9", "start 0.4"] }) with useTransform to map progress to the
+      inset string so the wipe is scrubbed by scroll position, not a one-shot. Add
+      will-change: clip-path. Under prefers-reduced-motion, render the image with no
+      clip (fully visible immediately). The image itself never moves or scales, so the
+      <img> stays in the a11y tree with its alt text intact. useScroll cleans up its
+      own listeners on unmount.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a scroll-into-view image reveal using an animated clip-path inset that
+      wipes the picture open from left to right. Use Framer Motion useScroll with an
+      element target and an offset so the inset is driven by how far the image has
+      entered the viewport, mapped via useTransform. Keep alt text on the underlying
+      img, add a prefers-reduced-motion branch that shows the image unclipped, and
+      explain why clip-path animates without reflow.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ImageClipReveal in React + TypeScript + Tailwind + Framer Motion.
+      useScroll({ target: ref, offset: ["start 85%", "start 35%"] }) -> progress;
+      useTransform(progress, [0, 1], ["inset(0 100% 0 0)", "inset(0 0 0 0)"]) bound to
+      a motion.div clipPath. will-change: clip-path, transform-friendly direction prop
+      (left/right/top). Keep the img element with required alt; the reveal is purely
+      visual. Add a reduced-motion guard that fixes clipPath to inset(0). useScroll
+      manages its own scroll/resize listeners and removes them on unmount — no manual
+      rAF throttling needed.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an editorial image block that wipes open from the left as it scrolls into
+      view, like a curtain pulling back. Rounded corners, subtle shadow. Use Framer
+      Motion useScroll + useTransform on clip-path inset, scrubbed by scroll. Include a
+      reduced-motion variant that shows the image fully revealed.
+  - tool: generic
+    variant: minimal
+    body: |
+      An image that is hidden behind a clip and unwipes open from one edge as you scroll
+      it into view, the picture itself staying perfectly still.
+---
+
+## How it works
+
+`clip-path: inset()` lets you hide an element behind rectangular insets without touching its box or its position. Start at `inset(0 100% 0 0)` — the right inset is full width, so nothing shows — and animate to `inset(0 0 0 0)`, and the image wipes open from the left. Crucially the `<img>` never moves or scales, so its `alt` text stays in the accessibility tree and there's no layout cost.
+
+Driving the inset with Framer Motion's `useScroll` plus an element `target` and an `offset` *scrubs* the reveal to scroll position: the picture opens precisely as far as it has entered the viewport, rather than firing once. `useTransform` maps the `0 → 1` progress to the `inset()` string.
+
+```tsx
+"use client";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+
+export function ImageClipReveal({ src, alt }: { src: string; alt: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 0.9", "start 0.4"],
+  });
+  const clipPath = useTransform(
+    scrollYProgress,
+    [0, 1],
+    ["inset(0 100% 0 0)", "inset(0 0 0 0)"]
+  );
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{ clipPath, willChange: "clip-path" }}
+      className="overflow-hidden rounded-2xl shadow-lg"
+    >
+      <img src={src} alt={alt} className="block w-full" />
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, pin `clipPath` to `inset(0 0 0 0)` so the image is simply present with no wipe.
+- **Accessibility:** animate the wrapper, not the `<img>` — the image keeps its `alt` and stays in the a11y tree, since the reveal is purely decorative.
+- **Performance:** `clip-path` and `transform` are composited and never reflow; `useScroll` attaches its own passive scroll/resize listeners and removes them on unmount, so there's no rAF loop to hand-roll.

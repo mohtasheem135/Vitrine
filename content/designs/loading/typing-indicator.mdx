@@ -1,0 +1,95 @@
+---
+slug: typing-indicator
+title: Typing Indicator
+pillar: motion-animation
+category: loading
+subcategory: typing-indicator
+tags: [typing, chat, dots, bounce, loop]
+summary: Three dots in a chat bubble that bob up in sequence to signal someone is composing a message.
+difficulty: beginner
+stack: [css, tailwind]
+preview: typing-indicator
+images: { cover: "", gallery: [] }
+whatItIs: The familiar chat "is typing" cue where three dots in a rounded bubble each run a small bounce keyframe with staggered delays, so they lift one after another in a rolling wave.
+whereToUse:
+  - Chat and messaging UIs while the other party or an assistant is composing
+  - Live-support widgets waiting on an agent reply
+  - Any conversational surface needing a low-key "working" cue
+whenNotToUse:
+  - Long or determinate waits where a progress indicator sets expectations better
+  - Non-conversational contexts where the chat-bubble metaphor confuses
+related: [dots-loader, wave-loader, load-to-success]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a typing indicator: a rounded bubble holding three small dots, each running a
+      translateY bounce keyframe (0 to -5px and back), ~1.2s ease-in-out infinite, with
+      delays 0s, 0.15s, 0.3s so they lift in sequence.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a TypingIndicator component (React + Tailwind). A rounded-2xl bubble contains
+      three dots in a flex row; each dot runs a bob keyframe translateY 0 to -5px to 0 over
+      ~1.2s ease-in-out infinite with staggered animation-delays (0, .15s, .3s). Gate the
+      bounce behind motion-safe / prefers-reduced-motion and fall back to three static dots.
+      Wrap with role="status" and aria-label="Typing"; animate transform only so no reflow.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a chat "is typing" indicator: three dots in a bubble, each animating
+      translateY up ~5px and back via one keyframe, staggered by animation-delay so the
+      bounce rolls left to right. Use 1.2s ease-in-out infinite. Add role="status" with an
+      aria-label, respect prefers-reduced-motion with a static fallback, and explain why
+      translateY is cheaper than animating margin or top.
+  - tool: gemini
+    variant: production
+    body: |
+      Production TypingIndicator in React + TypeScript + Tailwind. Render three dots in a
+      bubble; derive each dot's animation-delay from its index. Animate transform: translateY
+      only (compositor-friendly), will-change: transform. Add role="status" aria-label="Typing"
+      and a prefers-reduced-motion branch showing static dots. Self-contained and leak-free.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a chat typing indicator: a soft gray bubble with three dots bobbing up one after
+      another on a loop, like iMessage. Tailwind only, staggered translateY bounce,
+      role="status" with aria-label, plus a reduced-motion fallback to steady dots.
+  - tool: generic
+    variant: minimal
+    body: |
+      Three small dots inside a chat bubble that hop up one at a time in a repeating left-to-
+      right wave, signalling that someone is typing.
+---
+
+## How it works
+
+Three dots sit in a rounded bubble, and each runs the same small bounce — a `translateY` from `0` up to about `-5px` and back. The sequence comes from staggering each dot's `animation-delay` (roughly `0`, `0.15s`, `0.3s`), so the lift rolls from the first dot to the last and creates the rhythmic "typing" cadence. Animating `transform: translateY` keeps the dots on the compositor and avoids any layout work as they hop.
+
+## Build it
+
+```tsx
+export function TypingIndicator() {
+  return (
+    <div className="inline-flex items-center gap-1.5 rounded-2xl bg-slate-200 px-4 py-3" role="status" aria-label="Typing">
+      {[0, 0.15, 0.3].map((delay, i) => (
+        <span
+          key={i}
+          className="h-2 w-2 rounded-full bg-slate-500 motion-safe:animate-[bob_1.2s_ease-in-out_infinite]"
+          style={{ animationDelay: `${delay}s`, willChange: "transform" }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* globals.css
+@keyframes bob { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** gate the bounce with `motion-safe:` (or a `prefers-reduced-motion` query) and show three steady dots so the cue still reads.
+- **Accessibility:** wrap in `role="status"` with `aria-label="Typing"`; consider an `aria-live="polite"` region so the state is announced once, not on every frame.
+- **Performance:** animate `transform: translateY` rather than `top` or `margin`, so the dots never trigger layout while bobbing.

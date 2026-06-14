@@ -1,0 +1,97 @@
+---
+slug: derivative-area-bars
+title: Derivative Area Bars
+pillar: motion-animation
+category: explainer-math
+subcategory: derivative-area-bars
+tags: [manim, barchart, statistics, data, growth]
+summary: A statistical bar chart grows each bar to its data value with a value label counting up alongside.
+difficulty: beginner
+stack: [python, manim]
+preview: derivative-area-bars
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that builds a BarChart and animates the bars rising from zero to their data heights, with value labels, turning a dataset into a clean animated chart.
+whereToUse:
+  - Animating a dataset for a report or explainer
+  - Showing relative magnitudes growing into place
+  - Statistics and data-storytelling videos
+whenNotToUse:
+  - Continuous data better shown as a curve
+  - Too many categories to fit legibly on screen
+related: [sorting-bars, number-counter, riemann-to-integral]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene with a BarChart of 5 values that grows the bars from zero to
+      their heights. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class DerivativeAreaBars(Scene)`. Build
+      `chart = BarChart(values=[3, 7, 2, 8, 5], bar_names=["A", "B", "C", "D", "E"],
+      y_range=[0, 10, 2], bar_colors=[BLUE, GREEN])`. Add `chart.get_bar_labels()` for value labels.
+      Create the axes first, then animate the bars growing: start them at zero and
+      `self.play(chart.animate.change_bar_values([3, 7, 2, 8, 5]), run_time=2)`, or grow each bar with
+      `GrowFromEdge(..., DOWN)`. `Write` the labels after. Add a `Text` title. Note Manim renders video
+      (not interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` that animates a bar chart. Create a `BarChart` with values and
+      `bar_names`, draw the axes, then grow the bars to their data heights (start at zero and
+      `chart.animate.change_bar_values(values)`, or `GrowFromEdge` each bar from the baseline). Add
+      `get_bar_labels` and a title. Pace with `self.wait()`. Render with
+      `manim -pql scene.py DerivativeAreaBars`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 bar-chart scene parameterised by the dataset. Build a `BarChart` with a
+      sensible `y_range` and category names, draw the axes, then animate bars rising from zero with
+      `change_bar_values` over run_time ~2 and reveal value labels via `get_bar_labels`. Use a clear
+      color scheme, add a title, pace with self.wait(), and render previews with `manim -pql`, finals
+      with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A data clip on dark: a clean bar chart with labeled categories whose bars grow up from the axis
+      to their values, with numbers appearing on top and a title. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a bar chart's bars growing from zero to their data values with labels. Built in Manim,
+      rendered to video.
+---
+
+## How it works
+
+Manim ships a `BarChart` mobject that handles axes, ticks, categories, and bars for you. The animated version of the cliché "bars rising into place" is built by starting the chart with all values at zero, then calling `chart.animate.change_bar_values(data)` inside a `self.play` — Manim interpolates each bar's height from the baseline to its target, so the whole dataset grows together. Alternatively, `GrowFromEdge(bar, DOWN)` grows bars individually from the axis.
+
+Value labels come from `chart.get_bar_labels()`, written in after the growth so the numbers land on settled bars. A `Text` title frames the data. Manim renders the chart animation to video, with `run_time` setting how briskly the bars climb.
+
+```python
+from manim import *
+
+class DerivativeAreaBars(Scene):
+    def construct(self):
+        values = [3, 7, 2, 8, 5]
+        chart = BarChart(
+            values=[0, 0, 0, 0, 0],
+            bar_names=["A", "B", "C", "D", "E"],
+            y_range=[0, 10, 2],
+            bar_colors=[BLUE, GREEN, BLUE, GREEN, BLUE],
+        )
+        title = Text("Category values", font_size=32).to_edge(UP)
+        self.play(Create(chart), Write(title))
+
+        self.play(chart.animate.change_bar_values(values), run_time=2)
+        labels = chart.get_bar_labels(font_size=28)
+        self.play(Write(labels))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** grow all bars together over `run_time=2`, then `self.wait()` after the labels appear so the values can be read.
+- **Quality flags:** preview the chart at `manim -pql` to check spacing and label overlap before rendering the final at `-pqh`.
+- **Clarity:** keep the category count small, label each bar's value, and choose bar colors with enough contrast against the dark background to read at a glance.

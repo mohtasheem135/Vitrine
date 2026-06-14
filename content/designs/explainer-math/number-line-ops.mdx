@@ -1,0 +1,96 @@
+---
+slug: number-line-ops
+title: Number Line Ops
+pillar: motion-animation
+category: explainer-math
+subcategory: number-line-ops
+tags: [manim, numberline, arithmetic, addition, education]
+summary: Arrows hop along a NumberLine to show addition and multiplication as movement and scaling.
+difficulty: beginner
+stack: [python, manim]
+preview: number-line-ops
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that animates arithmetic on a NumberLine, with a marker jumping forward for addition and stretching outward for multiplication so operations become spatial.
+whereToUse:
+  - Teaching arithmetic to early learners
+  - Showing addition as translation and multiplication as scaling
+  - Introducing signed numbers and direction
+whenNotToUse:
+  - Multi-step symbolic algebra where a NumberLine cannot keep up
+  - Operations on very large numbers that overflow the visible range
+related: [number-counter, equation-morph, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene with a NumberLine where a dot hops +3 then +2 with labeled
+      arrows to show 3 + 2 = 5. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class NumberLineOps(Scene)`. Build a
+      `NumberLine(x_range=[0, 10, 1], include_numbers=True)` and `Create` it. Place a `Dot` at
+      `number_line.n2p(0)`. For addition, draw a curved `Arrow` spanning 0 to 3, move the dot with
+      `self.play(dot.animate.move_to(number_line.n2p(3)))`, then a second arrow for +2 landing at 5;
+      show `MathTex("3 + 2 = 5")` with `Write`. For multiplication, animate a bracket or a scaled
+      arrow from 0 to 2 repeated, landing at 6 with `MathTex(r"2 \times 3 = 6")`. Use
+      `MoveAlongPath` or `.animate.move_to` for the hops. Note Manim renders video (not interactive);
+      preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` that does arithmetic on a `NumberLine`. Create the line with
+      `include_numbers=True`, place a `Dot`, and animate addition as labeled `Arrow` hops
+      (`dot.animate.move_to(number_line.n2p(target))`). Then show multiplication as repeated equal
+      jumps or a stretching span. Reveal each result with `MathTex` via `Write`. Render with
+      `manim -pql scene.py NumberLineOps`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 arithmetic scene parameterised by operands and operation. Lay down a
+      `NumberLine` with numbers, animate a marker hopping for addition and scaling for
+      multiplication using `.animate.move_to(number_line.n2p(...))`, and annotate each step with
+      `MathTex`. Use directional arrows for sign, keep labels legible, pace with self.wait(), and
+      render previews with `manim -pql`, finals with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A friendly math clip: a horizontal number line with numbers, a glowing dot that hops forward in
+      labeled arcs to add, then stretches to multiply, with the equation appearing. Manim, rendered video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a marker moving along a number line to show addition as hops and multiplication as
+      stretching, with equations. Built in Manim, rendered to video.
+---
+
+## How it works
+
+Arithmetic feels abstract until you see it as movement. A Manim `NumberLine` with `include_numbers=True` gives you a labelled ruler, and `number_line.n2p(value)` converts any number to a screen position. Addition becomes a translation: place a `Dot` at the start, then animate it to `n2p(start + addend)` while a curved `Arrow` spans the hop. Multiplication is repeated equal jumps — or a single stretching span — landing the marker at the product.
+
+Each result is anchored with a `MathTex` equation revealed by `Write`. Because the marker's position is always tied back to a number, the spatial story and the symbolic story stay in lockstep. Manim renders the sequence to video.
+
+```python
+from manim import *
+
+class NumberLineOps(Scene):
+    def construct(self):
+        nl = NumberLine(x_range=[0, 10, 1], length=10, include_numbers=True)
+        dot = Dot(nl.n2p(0), color=YELLOW)
+        self.play(Create(nl), FadeIn(dot))
+
+        arrow1 = CurvedArrow(nl.n2p(0), nl.n2p(3), color=GREEN, angle=-PI / 3)
+        self.play(Create(arrow1), dot.animate.move_to(nl.n2p(3)), run_time=1.5)
+        arrow2 = CurvedArrow(nl.n2p(3), nl.n2p(5), color=GREEN, angle=-PI / 3)
+        self.play(Create(arrow2), dot.animate.move_to(nl.n2p(5)), run_time=1.5)
+
+        eq = MathTex("3 + 2 = 5").to_edge(UP)
+        self.play(Write(eq))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** time each hop at `run_time≈1.5` and `self.wait()` after the equation appears so learners connect the jump to the symbols.
+- **Quality flags:** this is a light scene — `manim -pql` is fine for iteration, and `-pqh` for a clean classroom-ready export.
+- **Clarity:** use directional, colored arrows for sign and keep `include_numbers=True` so every landing spot is labelled and unambiguous.

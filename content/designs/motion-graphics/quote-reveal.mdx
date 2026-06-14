@@ -1,0 +1,101 @@
+---
+slug: quote-reveal
+title: Quote Reveal
+pillar: motion-animation
+category: motion-graphics
+subcategory: quote-reveal
+tags: [remotion, quote, reveal, testimonial, attribution]
+summary: An animated quote that reveals line by line then brings the author in after, each stage timed off the frame.
+difficulty: beginner
+stack: [react, remotion]
+preview: quote-reveal
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion quote card where the quotation rises and fades in, holds, then the author and role appear on a delayed spring, all derived from useCurrentFrame for a clean testimonial beat.
+whereToUse:
+  - Testimonial and review clips for social proof
+  - Inspirational or pull-quote moments in story videos
+  - Press and praise callouts in promo reels
+whenNotToUse:
+  - Long multi-paragraph passages that drag as video
+  - Static quote graphics needing no motion
+related: [text-mask-reveal, lower-third, kinetic-typography]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion quote reveal. spring({frame, fps}) brings the quote up and in; a second
+      spring on frame - delay brings the author in after. Center in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <QuoteReveal> at fps 30, durationInFrames 120. Props: quote, author,
+      role. Quote: const q = spring({frame, fps, config:{damping:18}}); translateY =
+      interpolate(q,[0,1],[30,0]); opacity = q. Author after a hold:
+      const a = spring({frame: frame - 35, fps, config:{damping:16}}); opacity = a; translateY =
+      interpolate(a,[0,1],[16,0]). Optionally fade a large opening quote-mark in first via
+      interpolate(frame,[0,12],[0,0.2]). Keep everything a pure function of frame
+      (no Date/random) so it is deterministic. Center in <AbsoluteFill>; export with
+      `npx remotion render QuoteReveal out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion quote reveal. At fps 30 over durationInFrames 120, spring(frame, fps)
+      lifts the quote in (translateY via interpolate, opacity), then a delayed spring on
+      frame - 35 brings the author and role in after a hold. Add a faint oversized quotation
+      mark fading in first. Stress that each stage is a pure function of frame — reproducible,
+      no Date/random — use <AbsoluteFill> for centering, and explain rendering to mp4 with the
+      Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion QuoteReveal (TypeScript). Props: quote, author, role, accent. fps 30,
+      durationInFrames 120. Quote enters via spring(frame, fps) -> interpolate translateY +
+      opacity; author/role via a delayed spring (frame - 35). Keep deterministic — only frame,
+      no Date/random — for reproducible exports. Center in <AbsoluteFill>; render with
+      `npx remotion render`. Ensure quote contrast and provide the text as an accessible caption.
+  - tool: v0
+    variant: detailed
+    body: |
+      An elegant testimonial card: a large serif quote rises and fades in over a faint
+      oversized quotation mark, then the author's name and company fade in beneath with a thin
+      accent line. Dark, premium. Remotion, fps 30, durationInFrames 120, animated from
+      useCurrentFrame + spring + interpolate.
+  - tool: generic
+    variant: minimal
+    body: |
+      A quotation that rises and fades into view, holds, then the author's name appears after —
+      each stage timed off the current frame so the reveal renders the same every time.
+---
+
+## How it works
+
+A quote reveal is a two-beat reveal. The quotation enters first: a `spring({frame, fps})` drives its `translateY` and opacity so it lifts and fades in. After a deliberate hold, the author and role come in on a **delayed** spring — sampled at `frame - 35` so they start later than the quote. An oversized quotation mark can fade in first via a simple `interpolate` for atmosphere.
+
+The delay is the whole effect, and it is achieved purely by offsetting the frame fed to the second spring. Because every stage reads only from `frame`, the timing is exact and the card renders deterministically.
+
+```tsx
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+export const QuoteReveal: React.FC<{ quote: string; author: string; role: string }> = ({ quote, author, role }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const q = spring({ frame, fps, config: { damping: 18 } });
+  const a = spring({ frame: frame - 35, fps, config: { damping: 16 } });
+  return (
+    <AbsoluteFill style={{ background: "#0b0b12", alignItems: "center", justifyContent: "center", padding: 80 }}>
+      <blockquote style={{ color: "#fff", fontSize: 56, fontFamily: "Georgia, serif", textAlign: "center", opacity: q, transform: `translateY(${interpolate(q, [0, 1], [30, 0])}px)` }}>
+        “{quote}”
+      </blockquote>
+      <div style={{ marginTop: 28, color: "#9ca3af", opacity: a, transform: `translateY(${interpolate(a, [0, 1], [16, 0])}px)` }}>
+        — {author}, <span style={{ color: "#6ee7ff" }}>{role}</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** the author delay is just `frame - 35` fed to a second spring — no timers or `Date` — so both beats render identically every pass.
+- **Performance:** springs and `interpolate` on opacity/transform stay on the compositor; avoid animating layout-affecting properties so each frame stays cheap to render.
+- **Accessibility:** keep the quote on screen long enough to read and provide the full text plus attribution as a caption, since a serif quote over a dark card can be low contrast for some viewers.
