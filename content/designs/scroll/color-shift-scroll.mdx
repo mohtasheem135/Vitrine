@@ -1,0 +1,109 @@
+---
+slug: color-shift-scroll
+title: Color Shift on Scroll
+pillar: motion-animation
+category: scroll
+subcategory: color-shift-scroll
+tags: [scroll, color, interpolate, background, framer-motion]
+summary: A background whose color interpolates between section hues as the user scrolls through the page.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: color-shift-scroll
+images: { cover: "", gallery: [] }
+whatItIs: A scroll effect that maps scroll progress to a backgroundColor, blending smoothly from one section's hue to the next so the canvas shifts mood as the reader descends.
+whereToUse:
+  - Long landing pages where each section owns a distinct mood or theme
+  - Storytelling scrolls that move through chapters or times of day
+  - Portfolios that want a quiet, continuous sense of progression
+whenNotToUse:
+  - Pages with heavy text where shifting backgrounds threaten contrast
+  - Sections that already use strong full-bleed imagery as their backdrop
+related: [scroll-progress-bar, scroll-rotate, scrollytelling]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Interpolate a page background color on scroll in React + Framer Motion:
+      useScroll for scrollYProgress and useTransform(progress, [0, 0.5, 1], [c1, c2,
+      c3]) bound to a fixed motion.div backgroundColor behind the content.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a ColorShiftScroll component (React + Tailwind + Framer Motion). Use
+      useScroll() for scrollYProgress, then useTransform(progress, [0, 0.5, 1],
+      ["#0f172a", "#4c1d95", "#155e63"]) — Framer Motion interpolates colors natively.
+      Render a fixed inset-0 -z-10 motion.div with style backgroundColor so the
+      content scrolls over a shifting canvas. Optionally smooth with useSpring. Under
+      prefers-reduced-motion, set a single static background and skip the transform.
+      Verify text contrast against every stop on the gradient (AA). The color layer is
+      decorative — keep it aria-hidden and behind real content. useScroll cleans up its
+      own listeners on unmount.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a page whose background color blends between three hues as the user scrolls.
+      Use Framer Motion useScroll for scrollYProgress and useTransform with multiple
+      color stops (Framer interpolates colors for you), bound to a fixed full-screen
+      layer behind the content. Add a prefers-reduced-motion fallback with one static
+      color, keep the layer aria-hidden, and check text stays AA-legible at every stop.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ColorShiftScroll in React + TypeScript + Tailwind + Framer Motion.
+      useScroll() -> scrollYProgress; useTransform(progress, stops, colors) for
+      backgroundColor on a fixed inset-0 -z-10 motion.div; optional useSpring smoothing.
+      Props: colors[], stops[]. aria-hidden decorative layer. Reduced-motion guard
+      renders a single solid background and bypasses the transform. Validate AA contrast
+      for foreground text across the full interpolation range. useScroll attaches
+      passive listeners and removes them on unmount — no manual scroll handler or rAF.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a long scrolling page whose background eases from deep navy to violet to teal
+      as you move down through three sections, content sitting on a fixed color layer.
+      Use Framer Motion useScroll + useTransform on backgroundColor. Include a
+      reduced-motion variant with a single static background and ensure white text stays
+      readable throughout.
+  - tool: generic
+    variant: minimal
+    body: |
+      A page background that slowly blends from one color into the next as you scroll
+      down, so the whole canvas changes mood section by section.
+---
+
+## How it works
+
+Framer Motion's `useTransform` interpolates colors out of the box: give it multiple input stops and matching color outputs and it blends through them as the input changes. Pair it with `useScroll`'s `scrollYProgress` and the `backgroundColor` of a fixed, full-screen layer eases from hue to hue as the reader scrolls — content scrolls *over* that layer, which sits at `-z-10`.
+
+Because the color layer is fixed and behind everything, there's no layout work and no per-element repaint cost beyond the background. A gentle `useSpring` can smooth the value so fast scrolls don't snap between stops.
+
+```tsx
+"use client";
+import { motion, useScroll, useTransform } from "framer-motion";
+
+export function ColorShiftScroll({ children }: { children: React.ReactNode }) {
+  const { scrollYProgress } = useScroll();
+  const backgroundColor = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    ["#0f172a", "#4c1d95", "#155e63"]
+  );
+
+  return (
+    <>
+      <motion.div
+        aria-hidden
+        style={{ backgroundColor }}
+        className="fixed inset-0 -z-10"
+      />
+      <div className="text-white">{children}</div>
+    </>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, render a single static `backgroundColor` and skip the transform so the canvas never shifts mid-scroll.
+- **Accessibility:** the color layer is decorative — keep it `aria-hidden` and behind real content, and check foreground text holds AA contrast against *every* stop in the interpolation, not just the endpoints.
+- **Performance:** animate `backgroundColor` on one fixed layer rather than recoloring many elements; `useScroll` adds a single passive listener and removes it on unmount, so there's no rAF loop to throttle.

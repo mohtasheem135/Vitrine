@@ -1,0 +1,107 @@
+---
+slug: duration-scale
+title: Duration Scale
+pillar: motion-animation
+category: motion-foundations
+subcategory: duration-scale
+tags: [duration, tokens, timing, consistency, foundations]
+summary: Establishing a token scale of durations so motion feels consistent and intentional across a whole product.
+difficulty: beginner
+stack: [css, tailwind]
+preview: duration-scale
+images: { cover: "", gallery: [] }
+whatItIs: A small named set of duration values (such as 100, 200, 300, and 500ms) used as tokens, so every transition picks from the scale by intent instead of each component inventing its own arbitrary timing.
+whereToUse:
+  - Design systems that need motion to feel uniform across many components
+  - Mapping duration to distance, so small moves are fast and large moves slower
+  - Replacing scattered one-off transition times with a shared vocabulary
+whenNotToUse:
+  - Continuous loops, whose period is set by feel rather than a UI token
+  - Highly bespoke signature animations that intentionally break the system
+related: [easing-curves, easing-cheatsheet, spring-vs-tween]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Define duration tokens (--dur-fast: 150ms, --dur-base: 250ms, --dur-slow:
+      400ms) and replace the hard-coded transition times here with them.
+  - tool: claude
+    variant: detailed
+    body: |
+      Introduce a duration scale and refactor this component to use it. Tokens:
+      --dur-1: 100ms (micro feedback), --dur-2: 200ms (small UI), --dur-3: 300ms
+      (panels), --dur-5: 500ms (large/page-level). Pick by distance traveled —
+      small moves fast, large moves slower. Pair with ease-out cubic-bezier(0,
+      0, 0.2, 1) for entrances. Keep animations on transform/opacity. Under
+      prefers-reduced-motion: reduce, collapse all durations toward 0.01ms.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Set up a duration token scale (100/200/300/500ms) as CSS custom properties
+      and apply it across this UI by intent: micro feedback at 100ms, standard
+      controls at 200ms, panels at 300ms, page-level at 500ms. Explain the
+      principle that duration should scale with the distance an element travels.
+      Keep transitions on transform/opacity and add a prefers-reduced-motion
+      query that drops them to near-instant.
+  - tool: gemini
+    variant: production
+    body: |
+      Create a production duration scale as CSS variables (--dur-1: 100ms,
+      --dur-2: 200ms, --dur-3: 300ms, --dur-5: 500ms) plus matching easing
+      tokens, and wire this component to consume them so no raw millisecond
+      values remain. Map duration to travel distance. Animate transform/opacity
+      only for compositor-only motion, and gate the whole system behind a
+      prefers-reduced-motion: reduce media query that sets durations to 0.01ms.
+  - tool: v0
+    variant: detailed
+    body: |
+      Apply a consistent timing scale to this UI using Tailwind duration
+      utilities: duration-100 for hovers, duration-200 for buttons/toggles,
+      duration-300 for dropdowns/panels, duration-500 for sheets. Pair with
+      ease-out and transform/opacity transitions. Include a motion-reduce
+      variant that removes the transitions.
+  - tool: generic
+    variant: minimal
+    body: |
+      Replace the random transition times in this UI with a small fixed set of
+      durations and use the same values everywhere for consistency.
+---
+
+## How it works
+
+Inconsistent timing is one of the quietest ways a UI feels unpolished. When a hover takes 180ms, a dropdown 420ms, and a modal 250ms — all numbers someone typed in the moment — the product has no rhythm. A **duration scale** fixes this the same way a type or spacing scale does: you define a small set of named values and require every transition to choose from them. Components stop inventing timing and start *selecting* it.
+
+A good scale is short and roughly geometric — something like 100, 200, 300, 500ms. The values map to intent rather than to specific components. Micro-feedback (a hover tint, a focus ring) lives at the fast end where it should feel instantaneous. Standard controls — buttons, toggles, tabs — sit in the middle. Panels, dropdowns, and sheets take longer because they move more pixels and carry more weight. Page-level transitions sit at the slow end. The underlying principle is that **duration should scale with distance**: a 4px nudge at 300ms feels sludgy, while a full-screen sheet at 100ms feels like a glitch.
+
+Expressing the scale as tokens (CSS custom properties or Tailwind `duration-*` utilities) makes it tunable and enforceable. If motion across the product feels a touch slow, you adjust the tokens once and everything moves together. It also pairs cleanly with an easing scale: tokens for *how long* and tokens for *what shape*, chosen by the same intent.
+
+| Token | Value | Use for |
+| --- | --- | --- |
+| `--dur-1` | 100ms | micro feedback (hover, focus ring) |
+| `--dur-2` | 200ms | standard controls (buttons, toggles, tabs) |
+| `--dur-3` | 300ms | panels, dropdowns, accordions |
+| `--dur-5` | 500ms | sheets, page-level transitions |
+
+```css
+:root {
+  --dur-1: 100ms;
+  --dur-2: 200ms;
+  --dur-3: 300ms;
+  --dur-5: 500ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.btn      { transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
+.dropdown { transition: transform var(--dur-3) var(--ease-out), opacity var(--dur-3) var(--ease-out); }
+.sheet    { transition: transform var(--dur-5) var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0.01ms; --dur-2: 0.01ms; --dur-3: 0.01ms; --dur-5: 0.01ms; }
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** redefine the duration tokens to `0.01ms` inside a `prefers-reduced-motion: reduce` block so the whole system goes near-instant in one place.
+- **Accessibility:** keep the slow end genuinely useful — durations past ~500ms for ordinary UI make the product feel laggy, not premium.
+- **Performance:** tokens set how long, not what is animated; still restrict transitions to `transform`/`opacity` so every tokened animation stays compositor-only.

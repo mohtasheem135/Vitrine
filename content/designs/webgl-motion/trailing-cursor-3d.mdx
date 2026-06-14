@@ -1,0 +1,121 @@
+---
+slug: trailing-cursor-3d
+title: 3D Trailing Cursor
+pillar: motion-animation
+category: webgl-motion
+subcategory: trailing-cursor-3d
+tags: [three, r3f, cursor, trail, easing, pointer]
+summary: A chain of 3D objects following the cursor with easing lag, a soft trailing comet in space.
+difficulty: intermediate
+stack: [react, three, react-three-fiber]
+preview: trailing-cursor-3d
+images: { cover: "", gallery: [] }
+whatItIs: A chain of meshes where the head eases toward the pointer's projected world position and each following link eases toward the one ahead of it, so the cursor leaves a soft, lagging 3D trail.
+whereToUse:
+  - Playful interactive heroes and brand cursors
+  - Creative portfolios and experimental landing pages
+  - Section accents rewarding pointer movement
+whenNotToUse:
+  - Touch-only experiences with no hover pointer
+  - Dense productivity UIs where a cursor trail distracts
+related: [ribbon-trail, magnetic-points, tilt-sway]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber 3D Trailing Cursor: a chain of meshes. In useFrame ease the head
+      toward the pointer's world position, then ease each link toward the one ahead, creating a
+      lagging trail.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a TrailingCursor3D with @react-three/fiber. Render a chain of N meshes (small spheres,
+      shrinking down the chain), keep refs. Each frame, project state.pointer (NDC) onto a plane in
+      world space (e.g. z=0) to get the target. In useFrame ease link[0] toward that target with
+      link[0].position.lerp(target, 0.2), then for i>0 ease link[i] toward link[i-1] with a lerp —
+      the chained lerps produce the trailing lag. Scale each link smaller down the chain. Light with
+      ambient + a point light at the head for glow. Use a reused Vector3 for the target — no per-frame
+      allocations. Under prefers-reduced-motion park the chain at rest (or center) and frameloop=
+      "demand" ticking on pointer move. Dispose geometry/material on unmount, keep N modest and scaled
+      to devicePixelRatio, and mark the decorative canvas aria-hidden. See pointer in r3f:
+      https://docs.pmnd.rs/react-three-fiber/api/hooks#useframe
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a 3D trailing cursor in react-three-fiber: a chain of meshes where the head eases
+      toward the pointer's world position and each link eases toward the link ahead. Explain how
+      projecting the NDC pointer onto a world plane gives the target, why chained lerps create the
+      lagging trail, and why a reused target vector avoids per-frame allocation. Include lights and
+      the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production TrailingCursor3D in react-three-fiber + TypeScript. Props: links, ease, color. Project
+      the pointer to world space; ease the head toward it and each link toward the previous in
+      useFrame with a reused Vector3 and no per-frame allocations; shrink links down the chain. Light
+      with ambient + a head point light. Respect prefers-reduced-motion (chain parked at rest) and
+      provide a touch no-op. Scale link count to devicePixelRatio, dispose GPU resources on unmount,
+      and mark the canvas wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A playful interactive hero: a glowing comet of shrinking spheres that chases the cursor with a
+      soft lag through 3D space, leaving a trailing tail, cyan glow on a dark background.
+      react-three-fiber with a chained-lerp trail. Include a reduced-motion fallback that parks the
+      chain still at centre.
+  - tool: generic
+    variant: minimal
+    body: |
+      A chain of shrinking 3D balls that chases the cursor with a soft lag, leaving a trailing comet
+      tail through space.
+---
+
+## How it works
+
+A trailing cursor is a chain where each link follows the one ahead of it with a lag. First you turn the pointer into a world-space target: r3f gives you `pointer` in normalised device coordinates, which you map onto a plane (say `z = 0`) so the chain has somewhere to chase. In `useFrame`, the head link eases toward that target with `position.lerp(target, ease)`, then every following link eases toward the link in front of it. Those chained lerps are the entire trick — each link is always a little behind its predecessor, so the chain reads as a soft, comet-like tail. Shrinking each link down the chain and a point light at the head give it the glow.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
+
+const N = 12;
+const target = new THREE.Vector3();
+
+function Chain() {
+  const refs = useRef<THREE.Mesh[]>([]);
+  useFrame(({ pointer, viewport }) => {
+    target.set((pointer.x * viewport.width) / 2, (pointer.y * viewport.height) / 2, 0);
+    refs.current[0].position.lerp(target, 0.25);
+    for (let i = 1; i < N; i++) refs.current[i].position.lerp(refs.current[i - 1].position, 0.35);
+  });
+  return (
+    <>
+      {Array.from({ length: N }, (_, i) => (
+        <mesh key={i} ref={(m) => (refs.current[i] = m!)}>
+          <sphereGeometry args={[0.25 * (1 - i / N) + 0.05, 16, 16]} />
+          <meshStandardMaterial color="#22d3ee" emissive="#0891b2" emissiveIntensity={0.5} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+export default function TrailingCursor3D() {
+  return (
+    <Canvas camera={{ position: [0, 0, 8], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.4} />
+      <pointLight position={[0, 0, 4]} intensity={2} color="#67e8f9" />
+      <Chain />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` park the chain at rest (or centre) and tick the frameloop only on pointer move via `frameloop="demand"`.
+- **Performance:** one reused target `Vector3` and plain chained lerps — no per-frame allocations; keep the link count modest and scaled to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; there is no hover pointer on touch, so provide a sensible no-op rather than a stuck chain.

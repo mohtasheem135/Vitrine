@@ -1,0 +1,94 @@
+---
+slug: equation-morph
+title: Equation Morph
+pillar: motion-animation
+category: explainer-math
+subcategory: equation-morph
+tags: [manim, mathtex, algebra, transform, equation]
+summary: One equation morphs into the next with TransformMatchingTex so shared symbols glide and the change is legible.
+difficulty: beginner
+stack: [python, manim]
+preview: equation-morph
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that animates an algebraic step by transforming one MathTex into another, matching common sub-expressions so unchanged terms move smoothly while new terms fade in.
+whereToUse:
+  - Walking through algebra one rearrangement at a time
+  - Highlighting exactly which terms change in a derivation
+  - Any explainer where the math itself is the animation
+whenNotToUse:
+  - Equations with no shared structure between steps
+  - When a static side-by-side comparison is clearer
+related: [number-line-ops, pythagoras-proof, kinetic-typography]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that morphs MathTex("x^2 + 2x + 1") into
+      MathTex("(x + 1)^2") with TransformMatchingTex. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class EquationMorph(Scene)`. Create
+      `eq1 = MathTex("a^2", "-", "b^2")` and `eq2 = MathTex("(a + b)", "(a - b)")`, giving matching
+      substrings explicit tokens so `TransformMatchingTex` can pair them. `Write` eq1, `self.wait()`,
+      then `self.play(TransformMatchingTex(eq1, eq2), run_time=2)` so shared symbols glide and new ones
+      fade in. Chain a third step if useful. Optionally color a key term with `eq1.set_color_by_tex(...)`.
+      Note Manim renders video (not interactive); preview with `manim -pql`. Pace with run_time and
+      self.wait() between steps so each rearrangement is readable.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` that animates an algebra step. Construct two `MathTex` objects split
+      into matching tokens, `Write` the first, then `self.play(TransformMatchingTex(eq1, eq2))` so the
+      common terms move and the rest fade. Use `set_color_by_tex` to highlight the factor that changes.
+      Pace with `self.wait()`. Render with `manim -pql scene.py EquationMorph`; output is video.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 derivation scene that chains several `TransformMatchingTex` steps. Tokenise
+      each `MathTex` so shared sub-expressions are matched and glide between steps; fade in genuinely new
+      terms. Color-highlight the term being manipulated, hold each line with `self.wait()`, and keep
+      font size readable. Render previews with `manim -pql`, finals with `-pqh`. Output is
+      fixed-timeline video, not interactive.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean algebra clip on dark: x^2 + 2x + 1 written out, then smoothly folding into (x + 1)^2 with
+      shared symbols sliding into place. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate one equation transforming into another so shared symbols slide and changed terms fade.
+      Built in Manim, rendered to video.
+---
+
+## How it works
+
+`TransformMatchingTex` is Manim's purpose-built tool for animating algebra: given two `MathTex` objects, it looks at their LaTeX sub-strings, pairs up the ones that match, and morphs each matched piece from its old position to its new one — while genuinely new terms fade in and removed terms fade out. The result reads like a teacher rewriting a line, with the unchanged structure flowing across the equals step.
+
+The trick is tokenising the `MathTex` so the matcher has clean pieces to pair, e.g. `MathTex("a^2", "-", "b^2")`. Color a key term with `set_color_by_tex` to draw the eye to what is being factored. Manim renders the morph to video, so a `self.wait()` between steps gives readers time to follow each rearrangement.
+
+```python
+from manim import *
+
+class EquationMorph(Scene):
+    def construct(self):
+        eq1 = MathTex("a^2", "-", "b^2").scale(1.5)
+        eq2 = MathTex("(a + b)", "(a - b)").scale(1.5)
+        eq1.set_color_by_tex("a^2", YELLOW)
+
+        self.play(Write(eq1))
+        self.wait(1)
+        self.play(TransformMatchingTex(eq1, eq2), run_time=2)
+        self.wait(1)
+
+        eq3 = MathTex("(a + b)(a - b)").scale(1.5)
+        self.play(TransformMatchingTex(eq2, eq3))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** give each morph `run_time=2` and a `self.wait(1)` on either side; algebra read too fast loses the audience.
+- **Quality flags:** `MathTex` needs a LaTeX install to compile; preview at `manim -pql` to catch typesetting errors early, then render `-pqh`.
+- **Clarity:** keep equations large and `set_color_by_tex` the term you are manipulating so viewers can find it instantly across the transform.

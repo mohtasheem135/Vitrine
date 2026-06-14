@@ -1,0 +1,130 @@
+---
+slug: dna-helix
+title: DNA Helix
+pillar: motion-animation
+category: webgl-motion
+subcategory: dna-helix
+tags: [three, r3f, instancing, helix, dna, rotation]
+summary: Two helical strands of instanced spheres rotating around a vertical axis, a spinning DNA double helix.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: dna-helix
+images: { cover: "", gallery: [] }
+whatItIs: Two intertwined helices of spheres laid out with sine and cosine of a height parameter, drawn as a single InstancedMesh and slowly rotated as a group so the double helix turns around its vertical axis.
+whereToUse:
+  - Science, biotech, and health brand moments
+  - Hero or loading scenes for research and data products
+  - Decorative spinning centrepieces with structure
+whenNotToUse:
+  - Off-theme products where a DNA motif feels arbitrary
+  - Low-end devices where a long, dense helix drops frames
+related: [orbiting-rings, spiral-galaxy, particle-swarm]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber DNA Helix: one InstancedMesh of spheres positioned on two helices
+      (cos/sin of a height parameter, offset by PI for the second strand). Rotate the parent group
+      in useFrame.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a DnaHelix with @react-three/fiber. Precompute instance positions (useMemo): for i in
+      0..N, let y = i * step and angle = i * twist; place strand-A spheres at (cos(angle)*r, y,
+      sin(angle)*r) and strand-B at angle + Math.PI; optionally add rung spheres between them.
+      Render ONE <instancedMesh args={[null, null, total]}> of sphereGeometry with a
+      meshStandardMaterial, writing each base matrix once with a reused Object3D dummy and
+      setMatrixAt, then instanceMatrix.needsUpdate. In useFrame rotate the parent <group> by
+      delta*0.4 (the layout is static; only the group spins) so there are no per-frame matrix
+      rewrites. Light with ambient + directional. Under prefers-reduced-motion hold the static helix
+      and frameloop="demand". Dispose geometry/material on unmount, scale N to devicePixelRatio, and
+      mark the decorative canvas aria-hidden. See InstancedMesh:
+      https://threejs.org/docs/index.html#api/en/objects/InstancedMesh
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a rotating DNA double helix in react-three-fiber using a single InstancedMesh. Place
+      spheres on two helices via cos/sin of a height parameter (the second strand offset by PI), set
+      each instance matrix once, then spin the whole parent group in useFrame. Explain why writing
+      the static layout once and rotating only the group is far cheaper than recomputing positions
+      every frame, and why one InstancedMesh beats hundreds of sphere meshes. Include lights and the
+      full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production DnaHelix in react-three-fiber + TypeScript. Props: spheresPerStrand, radius, twist,
+      speed. Write instance matrices once for the static layout with a reused Object3D dummy; in
+      useFrame rotate only the parent group by delta*speed (no per-frame matrix rewrites). Light
+      with ambient + directional. Respect prefers-reduced-motion (static helix, frameloop="demand").
+      Scale sphere count to devicePixelRatio, dispose GPU resources on unmount, and mark the canvas
+      wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A biotech hero: a glowing double-helix of small spheres slowly rotating around its vertical
+      axis, two strands in teal and blue with faint rungs between them, dark background. r3f with a
+      single InstancedMesh. Include a reduced-motion fallback that holds the helix still.
+  - tool: generic
+    variant: minimal
+    body: |
+      Two intertwined strands of small spheres forming a DNA double helix that slowly rotates around
+      its vertical axis.
+---
+
+## How it works
+
+A double helix is two strands wound around a shared axis. You compute each sphere's position from a height parameter: walk `i` from `0` to `N`, let `y = i * step` and `angle = i * twist`, and place strand A at `(cos(angle) * r, y, sin(angle) * r)` with strand B at the same angle plus `π`. All those spheres go into one `InstancedMesh`, with each base matrix written **once** through a reused `Object3D` dummy. The key efficiency: the layout never changes, so you only spin the parent `group` in `useFrame` — no per-frame matrix rewrites at all. Lights give the spheres their rounded form.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef, useEffect } from "react";
+import * as THREE from "three";
+
+const dummy = new THREE.Object3D();
+
+function Helix({ n = 40 }) {
+  const total = n * 2;
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const group = useRef<THREE.Group>(null);
+  const layout = useMemo(() =>
+    Array.from({ length: total }, (_, k) => {
+      const i = Math.floor(k / 2), strand = k % 2;
+      const angle = i * 0.5 + strand * Math.PI;
+      return new THREE.Vector3(Math.cos(angle) * 1.2, i * 0.18 - n * 0.09, Math.sin(angle) * 1.2);
+    }), [total, n]);
+
+  useEffect(() => {
+    layout.forEach((p, i) => { dummy.position.copy(p); dummy.updateMatrix(); ref.current!.setMatrixAt(i, dummy.matrix); });
+    ref.current!.instanceMatrix.needsUpdate = true;
+  }, [layout]);
+
+  useFrame((_, delta) => { group.current!.rotation.y += delta * 0.4; });
+
+  return (
+    <group ref={group}>
+      <instancedMesh ref={ref} args={[undefined, undefined, total]}>
+        <sphereGeometry args={[0.13, 16, 16]} />
+        <meshStandardMaterial color="#2dd4bf" />
+      </instancedMesh>
+    </group>
+  );
+}
+
+export default function DnaHelix() {
+  return (
+    <Canvas camera={{ position: [0, 0, 7], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[4, 6, 5]} />
+      <Helix />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` hold the static helix and set `frameloop="demand"` so it stops turning.
+- **Performance:** write the helix layout once into the `InstancedMesh` and only spin the parent group — no per-frame matrix rewrites; scale sphere count to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; offsetting the second strand by exactly `π` keeps the two strands evenly opposed.

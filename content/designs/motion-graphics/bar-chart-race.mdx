@@ -1,0 +1,112 @@
+---
+slug: bar-chart-race
+title: Bar Chart Race
+pillar: motion-animation
+category: motion-graphics
+subcategory: bar-chart-race
+tags: [remotion, chart, race, data, bars]
+summary: Ranked bars that grow and reorder over time, the data-driven race where each bar's length and rank are functions of frame.
+difficulty: advanced
+stack: [react, remotion]
+preview: bar-chart-race
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion bar chart race where per-frame values drive each bar's width and its vertical rank, animated with interpolate and spring so bars grow and swap positions deterministically.
+whereToUse:
+  - Data storytelling and trend recaps as video
+  - Sports, finance, or popularity rankings over time
+  - Social explainers built around changing numbers
+whenNotToUse:
+  - Static comparisons where a plain bar chart suffices
+  - Interactive dashboards needing hover and real-time data
+related: [line-chart-draw, pie-chart-grow, stat-counter-reel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion bar chart race. Per frame, interpolate each bar's value over keyframes,
+      sort to get ranks, and interpolate each bar's translateY to its rank slot. Width =
+      value/max. Layout in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <BarRace> at fps 30, durationInFrames 240. Input: series with values
+      at frame keyframes. Per frame: value = interpolate(frame, keyframeFrames, keyframeValues,
+      {extrapolateLeft:'clamp',extrapolateRight:'clamp'}) for each bar; width =
+      (value/maxValue)*100%. Sort bars by current value to get rank, then set each bar's Y via
+      a spring({frame, fps}) toward rankIndex*rowHeight so reorders glide. Animate the count
+      label with Math.round. Keep everything a pure function of frame (no Date/random) so the
+      race is deterministic. <AbsoluteFill> container; export with `npx remotion render`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion bar chart race. At fps 30 over durationInFrames 240, interpolate each
+      series' value across frame keyframes (clamped both ends), derive width = value/max, then
+      sort by current value to assign ranks and ease each bar's translateY toward its rank slot
+      with a spring so swaps glide. Round value labels per frame. Emphasize that every value
+      and position is a pure function of frame — deterministic, no Date/random — use
+      <AbsoluteFill>, and explain rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion BarRace (TypeScript). Input: Datum[] each with id, color, and
+      keyframes [{frame, value}]. fps 30, durationInFrames 240. Per frame interpolate values
+      (clamped), normalize widths to the running max, sort for ranks, and spring({frame, fps})
+      each bar's Y toward its slot. Math.round labels. Keep deterministic — only frame, no
+      Date/random — for reproducible exports. <AbsoluteFill>; render via `npx remotion render`.
+      Add an accessible data table/caption summarizing the final ranking.
+  - tool: v0
+    variant: detailed
+    body: |
+      A colorful bar chart race of top brands over a decade: bars grow left-to-right, swap
+      ranks smoothly as values cross, each shows a live count and label, year ticks up in the
+      corner. Remotion, fps 30, durationInFrames 240, animated from useCurrentFrame +
+      interpolate + spring.
+  - tool: generic
+    variant: minimal
+    body: |
+      Horizontal bars whose lengths grow and whose order reshuffles as the data changes over
+      time — each bar's width and rank computed from the current frame so the race is reproducible.
+---
+
+## How it works
+
+A bar chart race is two animations layered. First, each bar's **value** is an `interpolate` across frame keyframes, which sets its width as `value / max`. Second, you sort the bars by their current value every frame to get **ranks**, then ease each bar's `translateY` toward its rank's row with a `spring`. The spring is what makes the reorder glide instead of snap when two bars cross.
+
+Both the values and the positions are pure functions of `frame`, so the entire race — including which bar is on top at frame 137 — renders deterministically. Round the value labels with `Math.round` so they roll up alongside the bars.
+
+```tsx
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+const data = [
+  { id: "A", color: "#6ee7ff", kf: [[0, 10], [240, 90]] },
+  { id: "B", color: "#f9a8d4", kf: [[0, 40], [240, 60]] },
+  { id: "C", color: "#fde68a", kf: [[0, 70], [240, 30]] },
+];
+
+export const BarRace: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const vals = data.map((d) => ({ ...d, v: interpolate(frame, d.kf.map((k) => k[0]), d.kf.map((k) => k[1]), { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }));
+  const max = Math.max(...vals.map((d) => d.v));
+  const ranks = [...vals].sort((a, b) => b.v - a.v);
+  return (
+    <AbsoluteFill style={{ background: "#0e1116", padding: 40 }}>
+      {vals.map((d) => {
+        const rank = ranks.findIndex((r) => r.id === d.id);
+        const y = spring({ frame, fps, config: { damping: 200 }, from: rank * 70, to: rank * 70 });
+        return (
+          <div key={d.id} style={{ position: "absolute", top: y, height: 56, width: `${(d.v / max) * 100}%`, background: d.color, color: "#000", fontWeight: 800, paddingLeft: 12, display: "flex", alignItems: "center" }}>
+            {d.id} {Math.round(d.v)}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** values and ranks must come only from `frame` (interpolated keyframes + per-frame sort) — never timers — so the same frame always shows the same standings.
+- **Performance:** clamp the value `interpolate`s so bars hold at their first/last keyframe instead of extrapolating to negative widths off the ends of the timeline.
+- **Accessibility:** a racing chart is motion-heavy, so pair it with a static data table or end-frame caption stating the final ranking for screen readers and reduced-motion viewers.

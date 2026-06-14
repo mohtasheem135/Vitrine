@@ -1,0 +1,102 @@
+---
+slug: timing-spacing
+title: Timing & Spacing
+pillar: motion-animation
+category: motion-foundations
+subcategory: timing-spacing
+tags: [timing, spacing, easing, weight, principle]
+summary: How the spacing of an element between frames creates the sense of speed, weight, and easing in motion.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: timing-spacing
+images: { cover: "", gallery: [] }
+whatItIs: The animation principle that an object's perceived speed and weight come from how far it travels between successive frames. Tightly spaced steps read as slow or heavy; widely spaced steps read as fast — and varying the spacing is exactly what easing does.
+whereToUse:
+  - Reasoning about why an animation feels sluggish or snappy
+  - Tuning easing curves and durations to convey weight
+  - Teaching why linear motion feels lifeless
+whenNotToUse:
+  - It is a concept, not a component — apply it through easing and duration choices
+related: [easing-curves, easing-cheatsheet, anticipation-followthrough]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Explain timing and spacing with a demo: animate one dot with linear easing and one with
+      ease-in-out over the same distance and duration, and show how the eased dot's uneven
+      spacing reads as acceleration and weight.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a teaching demo of timing vs spacing in React + CSS. Render two tracks: a dot moving
+      with linear timing and a dot moving with cubic-bezier(0.45,0,0.2,1). Overlay tick marks at
+      equal time intervals to visualise spacing — the eased dot's ticks bunch at the ends and
+      spread in the middle. Explain that "timing" is the duration and "spacing" is how distance
+      is distributed across that time, and that easing is literally a spacing function. Respect
+      prefers-reduced-motion by showing the end states statically.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach the timing-and-spacing principle. Show that two animations with identical duration
+      can feel completely different depending on how the element is spaced between frames.
+      Demonstrate slow-in/slow-out (ease-in-out) versus constant spacing (linear), and connect
+      it to weight — heavy objects accelerate slowly (tight early spacing), light objects snap.
+      Provide a small visual with motion plus spacing tick marks.
+  - tool: gemini
+    variant: production
+    body: |
+      Build a reusable SpacingRuler dev tool: given an easing function and duration, sample
+      positions at equal time steps and render tick marks so designers can see the spacing an
+      easing produces. Support cubic-bezier and spring inputs, annotate the slow-in/slow-out
+      regions, and respect prefers-reduced-motion. Keep it transform-only and clean up the
+      sampling on unmount.
+  - tool: v0
+    variant: detailed
+    body: |
+      An educational panel: two horizontal lanes, a "linear" dot and an "eased" dot racing the
+      same distance, with faint tick marks dropped at equal time intervals so the uneven spacing
+      of the eased dot is obvious. Clean, minimal, dark. Reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      Show how the gap an object covers between frames sets its perceived speed and weight —
+      bunched spacing reads slow or heavy, spread-out spacing reads fast.
+---
+
+## How it works
+
+In classic animation, **timing** is *how long* a move takes and **spacing** is *how the distance is distributed* across that time. They are the two dials behind every motion's feel. Hold the duration fixed and change only the spacing — bunch the steps at the start and end, spread them in the middle — and a lifeless slide becomes a weighty, satisfying ease. That redistribution is exactly what an easing curve encodes: `ease-in-out` is a spacing function that says "cover little ground at first, accelerate, then settle."
+
+Spacing is also how you convey **weight**. Heavy objects accelerate slowly (tight spacing early, a long slow-in); light objects snap to speed almost immediately. Linear motion — perfectly even spacing — feels mechanical precisely because nothing in nature moves that way.
+
+## How it works in code
+
+```tsx
+// Same distance, same duration — only the spacing (easing) differs.
+export function TimingSpacing() {
+  return (
+    <div className="space-y-4">
+      <Track label="linear" ease="linear" />
+      <Track label="ease-in-out" ease="cubic-bezier(0.45,0,0.2,1)" />
+    </div>
+  );
+}
+
+function Track({ label, ease }: { label: string; ease: string }) {
+  return (
+    <div className="relative h-6 rounded-full bg-slate-200">
+      <span
+        className="absolute left-0 top-0 h-6 w-6 rounded-full bg-indigo-500"
+        style={{ animation: `slide 2s ${ease} infinite alternate` }}
+      />
+    </div>
+  );
+}
+/* @keyframes slide { from { transform: translateX(0); } to { transform: translateX(16rem); } } */
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** this is a teaching concept — in shipped UI, honour `prefers-reduced-motion` by reducing the distance/duration rather than the lesson.
+- **Convey weight with spacing:** give heavy elements a longer slow-in; let light ones reach speed quickly. Match the easing to the metaphor.
+- **Avoid pure linear** for anything representing a physical object — even spacing is the fastest way to make motion feel dead.

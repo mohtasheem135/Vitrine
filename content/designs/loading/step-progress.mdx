@@ -1,0 +1,103 @@
+---
+slug: step-progress
+title: Step Progress
+pillar: motion-animation
+category: loading
+subcategory: step-progress
+tags: [stepper, steps, progress, nodes, determinate]
+summary: A multi-step stepper whose connecting bar fills node by node as each step is marked complete.
+difficulty: beginner
+stack: [react, tailwind]
+preview: step-progress
+images: { cover: "", gallery: [] }
+whatItIs: A row of numbered nodes joined by a track, with a colored fill that grows across the track in proportion to how many steps are done, while completed nodes light up to show position in a flow.
+whereToUse:
+  - Checkout, onboarding, and wizard flows with discrete ordered stages
+  - Multi-part forms where users benefit from seeing remaining steps
+  - Setup or verification sequences with a known number of stages
+whenNotToUse:
+  - Continuous or unknown-length loads — use a bar or spinner instead
+  - Flows with many steps where the stepper gets too cramped to read
+related: [progress-bar, percentage-ring, load-to-success]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React stepper. Given steps and current, render numbered nodes in a row with a
+      track behind them; a colored fill grows to width current/(steps-1)*100% with a
+      transition. Mark done nodes with an accent color.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a StepProgress (React + Tailwind). Props: steps (count) and current (0-based).
+      Render a relative row of circular nodes; behind them a full-width muted track and an
+      accent fill whose width is current/(steps-1)*100% with a transition-[width] ~400ms.
+      Completed nodes get the accent fill and a check or number; the active node is ringed.
+      Add role="progressbar" with aria-valuenow=current+1, aria-valuemin=1, aria-valuemax=steps
+      and an accessible name. Under prefers-reduced-motion, drop the width transition.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a horizontal stepper in React + Tailwind. Lay numbered nodes over a track;
+      compute the fill width as current/(steps-1)*100% and transition it so the connector
+      grows node by node. Style done, active, and upcoming nodes distinctly. Add
+      role="progressbar" with aria-valuenow/min/max, respect prefers-reduced-motion by
+      snapping the fill, and explain why width here is acceptable since it animates rarely on
+      discrete state changes.
+  - tool: gemini
+    variant: production
+    body: |
+      Production StepProgress in React + TypeScript + Tailwind. Props: steps, current, labels.
+      Render nodes from the count; the connector fill width is current/(steps-1)*100% with a
+      ~400ms transition (or transform: scaleX for compositor-friendliness). Distinct done /
+      active / upcoming styles. role="progressbar" with aria-valuenow/min/max and an accessible
+      name; mark decorative connectors aria-hidden. Include a prefers-reduced-motion branch
+      that snaps the fill. Self-contained.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a checkout stepper: four numbered circles joined by a line, with an indigo fill
+      that advances and lights up nodes as steps complete. React + Tailwind, transitioned
+      connector fill, distinct active node ring, role="progressbar" with aria-valuenow/min/max,
+      plus a reduced-motion fallback that snaps.
+  - tool: generic
+    variant: minimal
+    body: |
+      A row of numbered step circles linked by a bar, where the bar fills and circles light up
+      one at a time as each step is completed. Include role="progressbar" with
+      aria-valuenow/min/max.
+---
+
+## How it works
+
+The stepper is a row of numbered nodes laid over a connecting track. Behind the nodes sits a muted full-width line and a colored fill whose width is `current / (steps - 1) * 100%` — so with five steps and `current = 2`, the fill reaches halfway, landing exactly under the active node. A `transition` on that width makes the connector grow smoothly as `current` advances, while each node past the cursor switches to the accent style. Because the fill only changes on discrete state transitions (not every frame), animating `width` here is cheap.
+
+## Build it
+
+```tsx
+function StepProgress({ steps = 4, current = 0 }) {
+  const pct = (current / (steps - 1)) * 100;
+  return (
+    <div className="relative flex items-center justify-between" role="progressbar"
+      aria-valuenow={current + 1} aria-valuemin={1} aria-valuemax={steps} aria-label="Progress">
+      <div className="absolute left-0 right-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-200" aria-hidden />
+      <div className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-indigo-500 transition-[width] duration-400"
+        style={{ width: `${pct}%` }} aria-hidden />
+      {Array.from({ length: steps }).map((_, i) => (
+        <span key={i}
+          className={`relative grid h-7 w-7 place-items-center rounded-full text-xs font-semibold ${
+            i <= current ? "bg-indigo-500 text-white" : "bg-slate-200 text-slate-500"
+          }`}>
+          {i + 1}
+        </span>
+      ))}
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, remove the `transition-[width]` so the connector snaps to each step instead of sliding.
+- **Accessibility:** use `role="progressbar"` with `aria-valuenow/valuemin/valuemax` and a name; mark the decorative track and fill `aria-hidden`, and label each step's status for screen readers.
+- **Performance:** the width change fires only on discrete step changes, so it's inexpensive; switch to `transform: scaleX` if you ever animate it continuously.

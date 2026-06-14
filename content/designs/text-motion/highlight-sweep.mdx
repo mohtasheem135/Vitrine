@@ -1,0 +1,102 @@
+---
+slug: highlight-sweep
+title: Highlight Sweep
+pillar: motion-animation
+category: text-motion
+subcategory: highlight-sweep
+tags: [highlight, marker, wipe, underline, reveal]
+summary: A marker-style highlight that wipes in behind text from left to right via an animated gradient or scaleX band.
+difficulty: beginner
+stack: [css, tailwind]
+preview: highlight-sweep
+images: { cover: "", gallery: [] }
+whatItIs: A text accent where a colored highlight band paints in behind a word from the left edge to the right, mimicking a marker stroke, usually on view or on hover.
+whereToUse:
+  - Emphasizing a key phrase in a headline or paragraph
+  - Hover states on links and menu items
+  - Drawing the eye to a single benefit or keyword on scroll-in
+whenNotToUse:
+  - Many phrases at once, where competing highlights add noise
+  - When the highlight color drops text contrast below AA
+related: [underline-grow, gradient-text-sweep, text-shimmer]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a marker highlight wipe in behind a word from the left: a no-repeat
+      background-size 0% 100% that animates to 100% 100%, or a scaleX
+      origin-left band behind the text.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a HighlightSweep component (React + Tailwind). Wrap an inline span
+      with a no-repeat linear-gradient background placed behind the text
+      (background-size: 0% 100%, background-position left); animate
+      background-size to 100% 100% over ~0.5s ease-out on view or on hover so
+      the marker wipes left to right. Keep the text above the band (relative
+      z-index) for contrast. It is plain text, so it reads normally for screen
+      readers; if you ever split it into per-letter/word spans, put the full
+      text in aria-label on the wrapper and mark the spans aria-hidden. Gate
+      the animation behind prefers-reduced-motion (show the highlight already
+      filled). Use transform-gpu/will-change appropriately.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a marker-highlight reveal behind a phrase. Use a no-repeat
+      background gradient with background-size 0% 100% animating to 100% 100%
+      (or a scaleX: 0 -> 1 origin-left pseudo-element band), wiping left to
+      right on hover or in view. Keep the text on top so contrast holds.
+      Explain the background-size wipe vs the scaleX approach. Respect
+      prefers-reduced-motion by showing the highlight fully painted. Keep it as
+      real text; if split into spans, aria-label the wrapper and aria-hidden
+      the spans. Mention will-change/transform-gpu.
+  - tool: gemini
+    variant: production
+    body: |
+      Production HighlightSweep in React + TypeScript + Tailwind. Props: color,
+      duration, trigger ('hover' | 'inView'). Use a scaleX origin-left band
+      behind the text (cheaper than animating background-size) and toggle it on
+      the trigger. Under prefers-reduced-motion render the highlight fully
+      painted. Single text node reads normally; document that a split-span
+      variant must carry aria-label on the wrapper with the full text and
+      aria-hidden spans. Add transform-gpu/will-change: transform and verify
+      text contrast over the highlight color meets AA.
+  - tool: v0
+    variant: detailed
+    body: |
+      A keyword in a headline with a yellow marker highlight that wipes in
+      behind it from the left on scroll into view. Tailwind, a scaleX
+      origin-left band behind the text. Include a reduced-motion variant that
+      shows the highlight already filled.
+  - tool: generic
+    variant: minimal
+    body: |
+      A colored marker highlight that paints in behind a word from left to
+      right, with the text staying readable on top.
+---
+
+## How it works
+
+A highlight sweep paints a colored band in behind the text from one edge to the other. Two clean approaches: a no-repeat background gradient sized `background-size: 0% 100%` that animates up to `100% 100%` from the left, or a pseudo-element band that scales from `scaleX: 0` to `1` with `transform-origin: left`. The `scaleX` route is the cheaper one because it animates a compositor-friendly transform rather than a paint property. The text sits above the band on a raised `z-index` so it stays legible as the marker fills in. Triggering on hover or on scroll-in makes the wipe feel like a deliberate emphasis.
+
+The element is still a single text node, so it reads normally for assistive tech. The `aria-label` / `aria-hidden` split-text pattern only applies if you break the phrase into per-letter or per-word spans.
+
+```tsx
+export function HighlightSweep({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="group relative inline-block">
+      <span
+        aria-hidden
+        className="absolute inset-0 origin-left scale-x-0 bg-yellow-300 transition-transform duration-500 ease-out transform-gpu group-hover:scale-x-100 motion-reduce:scale-x-100 motion-reduce:transition-none"
+      />
+      <span className="relative px-1 font-semibold">{children}</span>
+    </span>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce` (here via `motion-reduce:`), render the highlight already fully painted with no transition.
+- **Accessibility:** it is one real text node, so it reads normally; if you split the phrase into per-letter/word spans, put the full text in `aria-label` on the wrapper and mark each span `aria-hidden`.
+- **Performance:** prefer the `scaleX` band with `transform-gpu`/`will-change: transform` over animating `background-size`, and check that the text stays above AA contrast on the highlight color.

@@ -1,0 +1,98 @@
+---
+slug: equalizer-bars
+title: Equalizer Bars
+pillar: motion-animation
+category: loading
+subcategory: equalizer-bars
+tags: [equalizer, bars, scaley, audio, loop]
+summary: Five vertical bars that scale up and down at staggered phases like an audio equalizer reacting to sound.
+difficulty: beginner
+stack: [css, tailwind]
+preview: equalizer-bars
+images: { cover: "", gallery: [] }
+whatItIs: A row of thin bars each running the same scaleY keyframe with a different animation-delay, so their heights rise and fall out of phase and read like a live sound-level meter.
+whereToUse:
+  - Audio or voice players signalling that a track is playing or buffering
+  - Compact "now processing" indicators where a playful loader fits the brand
+  - Voice-assistant or recording surfaces that want a sound-wave motif
+whenNotToUse:
+  - Determinate loads where a percentage or progress bar communicates more
+  - Calm, content-dense layouts where bouncing bars feel noisy
+related: [wave-loader, dots-loader, spinner]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build five thin vertical bars in a flex row that each run a scaleY keyframe
+      from 0.3 to 1 and back, ~1s ease-in-out infinite, with staggered animation-delays
+      like -0.1s, -0.3s, -0.6s, -0.2s, -0.4s so they bob out of phase.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create an EqualizerBars component (React + Tailwind). Render five rounded bars in an
+      items-end flex row, each transform-origin bottom, running keyframe eq from scaleY .3
+      to scaleY 1 and back, 1s ease-in-out infinite, with negative animation-delays per bar
+      so heights desync. Gate it behind motion-safe / prefers-reduced-motion and fall back
+      to three static mid-height bars. Wrap in role="status" with aria-label="Loading" and
+      keep transform-only animation so nothing reflows.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement an audio-equalizer loader of five bars. Each bar shares a scaleY keyframe
+      (0.3 to 1) with transform-origin bottom and an individual animation-delay so they
+      oscillate independently. Use 1s ease-in-out infinite. Add role="status" with an
+      aria-label, respect prefers-reduced-motion with a static fallback, and explain why
+      animating scaleY beats animating height for performance.
+  - tool: gemini
+    variant: production
+    body: |
+      Production EqualizerBars in React + TypeScript + Tailwind. Props: bars, color, speed.
+      Generate bars from `bars`, each with a deterministic negative delay derived from its
+      index. Animate transform: scaleY only (compositor-friendly, transform-origin bottom),
+      will-change: transform. Add role="status" aria-label="Loading" and a
+      prefers-reduced-motion branch that renders static bars. Clean and self-contained.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a music-player equalizer loader: five emerald bars bobbing up and down at
+      offset phases like a sound meter, on a dark card. Tailwind only, transform-origin
+      bottom, role="status" with aria-label, plus a reduced-motion fallback to steady bars.
+  - tool: generic
+    variant: minimal
+    body: |
+      A row of five short vertical bars that grow and shrink in height out of sync with each
+      other, looping forever like an audio level meter.
+---
+
+## How it works
+
+Each bar is a thin rounded rectangle that runs the same `scaleY` keyframe — shrinking to about 30% of its height and growing back — with `transform-origin: bottom` so it grows upward from a shared baseline. The trick is desync: every bar gets a different (often negative) `animation-delay`, which starts each one mid-cycle, so at any instant their heights differ and the row reads like a live equalizer. Because only `transform` animates, nothing reflows and the motion stays on the compositor.
+
+## Build it
+
+```tsx
+export function EqualizerBars() {
+  const delays = ["-0.1s", "-0.3s", "-0.6s", "-0.2s", "-0.4s"];
+  return (
+    <div className="flex h-8 items-end gap-1" role="status" aria-label="Loading">
+      {delays.map((d, i) => (
+        <span
+          key={i}
+          className="h-full w-1.5 origin-bottom rounded-full bg-emerald-500 motion-safe:animate-[eq_1s_ease-in-out_infinite]"
+          style={{ animationDelay: d, willChange: "transform" }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* globals.css
+@keyframes eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** gate with `motion-safe:` (or a `prefers-reduced-motion` query) and show a couple of static mid-height bars so the loading state still reads.
+- **Accessibility:** wrap the bars in `role="status"` with an `aria-label="Loading"`; the bars themselves are decorative.
+- **Performance:** animate `transform: scaleY` with `transform-origin: bottom`, never `height` — scaling is compositor-only and avoids per-frame layout.

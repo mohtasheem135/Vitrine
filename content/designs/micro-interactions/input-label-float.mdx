@@ -1,0 +1,81 @@
+---
+slug: input-label-float
+title: Floating Label
+pillar: motion-animation
+category: micro-interactions
+subcategory: input-label-float
+tags: [input, label, float, focus, form]
+summary: A text input whose placeholder label floats up and shrinks onto the border when the field is focused or filled.
+difficulty: beginner
+stack: [react, tailwind]
+preview: input-label-float
+images: { cover: "", gallery: [] }
+whatItIs: A form field where the label starts as inline placeholder text, then animates up and smaller to perch on the input's top border once the field is focused or holds a value.
+whereToUse:
+  - Compact forms where a persistent label outside the field would crowd the layout
+  - Sign-in and checkout fields that benefit from a tidy, modern feel
+  - Multi-field forms where labels and placeholders would otherwise compete
+whenNotToUse:
+  - When the label text is long and would not fit shrunk on the border
+  - For users who need a always-visible label for cognitive accessibility
+related: [segmented-slide, copy-confirm, button-press]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + Tailwind floating-label input. The label sits as placeholder text and, when the field is focused or non-empty, animates up and smaller onto the top border. Use peer-focus and peer-[:not(:placeholder-shown)] transitions.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a FloatingInput (React + Tailwind). Use a real input with an empty placeholder=" " and a peer class, plus an absolutely-positioned label. With Tailwind peer variants, the label transitions (duration-150 ease-out) from centered placeholder position to a smaller scale parked on the top border when peer-focus or peer-[:not(:placeholder-shown)]. Keep the label tied to the input via htmlFor/id so it stays a real accessible label, not decoration. Honor prefers-reduced-motion by removing the transition. Ensure the floated label has a background chip so it reads over the border.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a FloatingLabelInput in TypeScript. The input has placeholder=" " and the peer class; the label uses peer-focus and peer-[:not(:placeholder-shown)] Tailwind variants to translate up and scale down (transition-all duration-150 ease-out). Bind label htmlFor to the input id so it remains a programmatic label. Respect prefers-reduced-motion by disabling the transition.
+  - tool: gemini
+    variant: production
+    body: |
+      Production FloatingInput in React + TypeScript + Tailwind. Props: id, label, type. Use placeholder=" " + peer to detect filled/focus purely in CSS; animate the label translate/scale with transition-all duration-150 ease-out. Accessibility: htmlFor/id pairing for a real label, visible focus ring, error state hookup. Disable the float animation under prefers-reduced-motion (label simply sits floated when filled).
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a floating-label text input: the label starts inside the field and smoothly rises and shrinks onto the border on focus. Show empty, focused, and filled states in a small form.
+  - tool: generic
+    variant: minimal
+    body: |
+      A text field whose label sits inside it like a placeholder, then glides up and gets smaller to rest on the top edge when you click in or type.
+---
+
+## How it works
+
+The trick is to let CSS detect both states with no JavaScript. The input carries `placeholder=" "` (a single space) and a `peer` class; a sibling `<label>` is absolutely positioned over it. Tailwind's `peer-focus` and `peer-[:not(:placeholder-shown)]` variants fire when the field is focused or holds a value, and they drive the label to translate upward and scale down with a short `transition-all`, parking it on the top border. Crucially the label stays a real `<label htmlFor>` bound to the input, so it is announced correctly — the float is pure presentation layered on top of a semantically sound field.
+
+## Build it
+
+```tsx
+export function FloatingInput({ id = "email", label = "Email" }) {
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        placeholder=" "
+        className="peer w-full rounded-md border px-3 pt-5 pb-1.5 outline-none focus:border-emerald-500"
+      />
+      <label
+        htmlFor={id}
+        className="pointer-events-none absolute left-3 top-3.5 origin-left bg-white px-1 text-slate-500 transition-all duration-150 ease-out
+                   peer-focus:-top-2 peer-focus:scale-75 peer-focus:text-emerald-600
+                   peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:scale-75"
+      >
+        {label}
+      </label>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop the `transition-all` so the label simply appears in its floated spot when filled rather than sliding.
+- Keep the `<label htmlFor>` bound to the input `id`; the float is decoration, but the element must remain a programmatic label for screen readers.
+- Give the floated label a small background chip (matching the field background) so it reads cleanly where it crosses the border, and animate only transform/opacity-friendly props.

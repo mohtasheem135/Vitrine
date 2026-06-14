@@ -1,0 +1,115 @@
+---
+slug: container-transform
+title: Container Transform
+pillar: motion-animation
+category: transitions
+subcategory: container-transform
+tags: [material, container-transform, layout, morph, expand]
+summary: A card expands and morphs into a larger surface or detail view using a shared Framer layout animation.
+difficulty: advanced
+stack: [react, tailwind, framer-motion]
+preview: container-transform
+images: { cover: "", gallery: [] }
+whatItIs: A Material container transform where a small element's bounds animate seamlessly into a larger detail surface, with shared layoutId elements morphing position and size so the source and destination feel like one object.
+whereToUse:
+  - Card to detail or full-screen view expansions
+  - List item opening into an editor or reader pane
+  - Search field morphing into a results surface
+whenNotToUse:
+  - When source and destination share no visual elements to morph
+  - On low-end devices where animating large surfaces stutters
+related: [shared-element, modal-enter, fade-through]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Material container transform in React + Framer Motion. Give the card and the
+      expanded detail the same layoutId so Framer morphs the bounds between them. Wrap in
+      AnimatePresence and toggle which one renders.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a ContainerTransform (React + Tailwind + Framer Motion) implementing the Material
+      container transform. A grid card and its expanded detail share a layoutId so Framer
+      animates the box from card bounds to the larger surface; inner elements (image, title)
+      share their own layoutIds to morph in place. Wrap in AnimatePresence; the detail is
+      role="dialog" aria-modal="true" with aria-labelledby. On open, move focus into the
+      detail and trap it; on close, restore focus to the card and animate back. Close on
+      Escape, lock body scroll (cleanup on close), and add a fading scrim. Gate the layout
+      animation behind prefers-reduced-motion (crossfade instead of morph). Note that
+      layout animations animate transforms, so border-radius needs layout-aware handling.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a Material container transform in React + Framer Motion where a card morphs into
+      a detail view. Share a layoutId between card and detail (and on inner image/title) so
+      the bounds animate as one object inside AnimatePresence. Make the detail role="dialog"
+      aria-modal, trap focus, restore focus to the card on close, close on Escape, and lock
+      body scroll with cleanup. Respect prefers-reduced-motion with a crossfade fallback.
+      Explain how shared layoutIds drive the morph and how to keep border-radius correct.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ContainerTransform (Material) in React + TypeScript + Tailwind + Framer
+      Motion. A card and its detail share a layoutId; inner media/title share their own.
+      AnimatePresence with a fading scrim. Detail is role="dialog" aria-modal="true",
+      aria-labelledby, full focus trap, Escape to close, focus restored to the source card,
+      and body-scroll lock cleaned up on close. Tune the spring; handle border-radius via
+      layout so it does not stretch. Gate the morph behind prefers-reduced-motion (crossfade)
+      and use a portal. Ensure no listeners or scroll locks leak on unmount.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a gallery card that expands into a full detail view using a Material container
+      transform: the card grows and morphs into the larger surface, image and title carrying
+      over. Tailwind, Framer Motion shared layoutId + AnimatePresence, with a dimmed scrim
+      and a reduced-motion variant that crossfades.
+  - tool: generic
+    variant: minimal
+    body: |
+      Tapping a card makes it grow and reshape smoothly into a larger detail panel as if the
+      card itself unfolded, instead of the detail appearing as a separate new screen.
+---
+
+## How it works
+
+A container transform makes a small element feel like it *becomes* a larger one. The technique is shared-layout animation: the source card and the destination detail surface carry the **same** `layoutId`. When you swap which one is rendered, Framer Motion measures both bounds and animates the box — position, size, and corner radius — from the card to the full surface, so they read as a single morphing object rather than two screens. Inner elements like the image and title get their own matching `layoutId`s so they glide into their new positions instead of crossfading.
+
+This is the most demanding transition here because Framer drives it with transforms: it scales and translates the shared element, which means `border-radius` and aspect ratios need layout-aware handling to avoid stretching. Because it is effectively a modal expansion, it also carries all the dialog plumbing — focus trapping, Escape, scrim, scroll lock — on top of the animation.
+
+```tsx
+"use client";
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+
+export function ContainerTransform({ title, src }: { title: string; src: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {!open && (
+        <motion.button layoutId="card" onClick={() => setOpen(true)} className="overflow-hidden rounded-xl">
+          <motion.img layoutId="card-img" src={src} alt="" className="h-40 w-full object-cover" />
+          <motion.h3 layoutId="card-title" className="p-3 text-white">{title}</motion.h3>
+        </motion.button>
+      )}
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60" onClick={() => setOpen(false)} />
+            <motion.div layoutId="card" role="dialog" aria-modal="true" aria-label={title} className="fixed inset-8 overflow-hidden rounded-2xl bg-neutral-900">
+              <motion.img layoutId="card-img" src={src} alt="" className="h-64 w-full object-cover" />
+              <motion.h3 layoutId="card-title" className="p-5 text-2xl text-white">{title}</motion.h3>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` skip the shared-layout morph and crossfade the detail in, since a large scaling surface is exactly the kind of motion the setting targets.
+- **Accessibility:** the expanded surface is a dialog — set `role="dialog"`/`aria-modal`, trap focus, close on Escape, and restore focus to the source card on close.
+- **Performance:** layout animations animate `transform`, so keep shared subtrees small, handle `border-radius` via layout to avoid stretching, and clean up the scroll lock on close.

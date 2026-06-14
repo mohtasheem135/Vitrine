@@ -1,0 +1,134 @@
+---
+slug: perspective-carousel
+title: Perspective Carousel
+pillar: motion-animation
+category: 3d-motion
+subcategory: perspective-carousel
+tags: [3d, carousel, cover-flow, cylinder, react-three-fiber]
+summary: Several cards arranged evenly around a cylinder that rotates on its Y axis, a 3D cover-flow style carousel under perspective.
+difficulty: advanced
+stack: [react, three, react-three-fiber, drei]
+preview: perspective-carousel
+images: { cover: "", gallery: [] }
+whatItIs: A ring of card meshes placed at even angles around a central group using sin/cos for position and each card turned to face outward, with the whole group rotating on its Y axis in useFrame so cards swing past the camera like cover flow.
+whereToUse:
+  - Featured galleries and product showcases that cycle several items
+  - Hero sections wanting a tactile, browsable cover-flow feel
+  - Testimonial or logo rings that rotate slowly to reveal each card
+whenNotToUse:
+  - When users must compare items side by side rather than one at a time
+  - On small screens where the perspective ring crowds and clips the cards
+related: [cube-rotate, tilt-card, prism-rotate]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber carousel: place N card meshes around a circle with
+      sin/cos, each turned to face outward, all inside one group whose rotation.y
+      you advance in useFrame. Perspective camera, decorative canvas.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a PerspectiveCarousel in react-three-fiber. For N cards, loop i=0..N
+      and compute angle = (i / N) * Math.PI * 2; place each card at
+      [Math.sin(angle) * radius, 0, Math.cos(angle) * radius] and set its
+      rotation.y = angle so it faces outward from the ring center. Parent all cards
+      to one <group>; in useFrame advance group.rotation.y by delta * 0.4 so the
+      ring spins and each card sweeps past the camera (cover-flow). Camera fov 45 at
+      [0,0,6] gives the depth; add ambientLight + a directionalLight. Build cards
+      from planeGeometry with a meshStandardMaterial (side=DoubleSide so backs
+      show). Respect prefers-reduced-motion: stop the spin and rest with one card
+      facing front (or frameloop="demand"). For performance, reuse ONE shared
+      geometry/material across cards (or use instancing) rather than allocating per
+      card, multiply rotation by delta, and dispose on unmount. The canvas is
+      decorative — wrap it aria-hidden and expose the card data as DOM/links too,
+      since 3D text is not accessible. Optionally add drei OrbitControls
+      (enableZoom false) to let users nudge the ring.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a 3D cover-flow carousel in react-three-fiber. Distribute N card
+      planes around a circle using angle = i/N * 2PI, position with sin/cos at a
+      fixed radius, and rotate each card by that angle to face outward. Put them all
+      in one group and spin the group's rotation.y in useFrame (delta-scaled). Use a
+      perspective camera (fov ~45) so cards near the camera loom larger. Explain why
+      rotating each card by its own angle is needed (otherwise they all face the same
+      way), share one geometry/material for performance, and add a
+      prefers-reduced-motion resting pose.
+  - tool: gemini
+    variant: production
+    body: |
+      Production PerspectiveCarousel in React + TypeScript + react-three-fiber
+      (+ drei). Props: items, radius, speed. Map items to card meshes placed at
+      angle = index/count * 2PI via sin/cos and rotated to face outward, all under
+      one group whose rotation.y advances by delta*speed in useFrame. Camera fov 45
+      at [0,0,6], ambientLight + directionalLight, DoubleSide standard material.
+      Share a single geometry/material instance (or InstancedMesh) across cards to
+      cap draw cost; switch frameloop to "demand" and rest one card front under
+      prefers-reduced-motion. Dispose shared resources on unmount, wrap the canvas
+      aria-hidden, and render the same items as real links in the DOM so the content
+      is accessible. Optional drei OrbitControls with enableZoom disabled.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a react-three-fiber cover-flow carousel. N card planes placed around a
+      circle with sin/cos and rotated to face outward, all in one group spinning on
+      rotation.y via useFrame (delta*0.4). Perspective camera fov 45, ambient +
+      directional light, shared geometry/material, aria-hidden canvas, and a
+      reduced-motion fallback resting one card front.
+  - tool: generic
+    variant: minimal
+    body: |
+      Several cards spaced evenly around a cylinder, each facing outward, with the
+      whole ring slowly rotating on its vertical axis so cards swing past the front.
+---
+
+## How it works
+
+A perspective carousel arranges cards around an invisible cylinder. For `N` cards you walk an index `i` and compute `angle = (i / N) * 2π`; placing each card at `[sin(angle) * radius, 0, cos(angle) * radius]` spaces them evenly around the ring. The second half of the trick is setting each card's own `rotation.y = angle`, which turns it to face outward — without that, every card would point the same direction. All the cards parent to a single `group`, and `useFrame` advances that group's `rotation.y` by `delta * speed`, so the entire ring spins and cards sweep past the camera. A perspective camera makes the card nearest the lens loom larger, giving the cover-flow read.
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import { DoubleSide } from "three";
+import type { Group } from "three";
+
+const CARDS = 6;
+const RADIUS = 2.6;
+
+function Ring() {
+  const group = useRef<Group>(null!);
+  useFrame((_, delta) => {
+    group.current.rotation.y += delta * 0.4;
+  });
+  return (
+    <group ref={group}>
+      {Array.from({ length: CARDS }, (_, i) => {
+        const a = (i / CARDS) * Math.PI * 2;
+        return (
+          <mesh key={i} position={[Math.sin(a) * RADIUS, 0, Math.cos(a) * RADIUS]} rotation={[0, a, 0]}>
+            <planeGeometry args={[1.4, 2]} />
+            <meshStandardMaterial color={`hsl(${i * 60}, 70%, 60%)`} side={DoubleSide} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
+export function PerspectiveCarousel() {
+  return (
+    <Canvas camera={{ fov: 45, position: [0, 0, 6] }} aria-hidden>
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[0, 2, 5]} intensity={1} />
+      <Ring />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, stop the spin (or set `frameloop="demand"`) and rest one card facing the camera.
+- **Accessibility & performance:** the canvas is decorative, so wrap it `aria-hidden` and also render the card content as real DOM links; share one geometry/material (or use `InstancedMesh`) across cards and scale rotation by `delta`.
+- **Facing gotcha:** if cards look wrong it is almost always the per-card `rotation.y = angle` — drop it and every card faces the same way instead of outward; use `DoubleSide` so the cards rounding the back of the ring still render.

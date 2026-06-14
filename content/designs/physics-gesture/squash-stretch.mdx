@@ -1,0 +1,102 @@
+---
+slug: squash-stretch
+title: Squash & Stretch
+pillar: motion-animation
+category: physics-gesture
+subcategory: squash-stretch
+tags: [squash, stretch, bounce, deformation, css]
+summary: A hopping ball stretches as it moves and squashes on impact, the classic twelve-principles deformation that conveys weight and energy.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: squash-stretch
+images: { cover: "", gallery: [] }
+whatItIs: A bounce loop where an element elongates along its direction of travel through the arc and flattens against the floor at the bottom, preserving apparent volume so it reads as soft and full of momentum.
+whereToUse:
+  - Playful loaders and bouncing-ball idle animations
+  - Mascots, emoji, and characterful empty states
+  - Onboarding moments that benefit from lively, cartoon energy
+whenNotToUse:
+  - Serious or data-dense interfaces where cartoon deformation feels off
+  - Elements with text or imagery that distorts badly when scaled
+related: [gravity-drop, jelly-wobble, spring-motion]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a bouncing-ball squash-and-stretch: a CSS keyframe that moves an element up
+      and down while scaling scaleY up (stretch) in the air and scaleX up (squash) at the floor.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a SquashStretch component (React + Tailwind, CSS-only). One keyframe
+      mo-squash drives a bounce: at the floor scaleY 0.7 / scaleX 1.3 (squash) with
+      transform-origin bottom, mid-air translateY up with scaleY 1.15 / scaleX 0.9
+      (stretch), keeping apparent volume roughly constant. Run ~0.9s ease-in-out infinite.
+      Animate transform only for GPU compositing, mark it aria-hidden as decorative, and
+      under prefers-reduced-motion drop the animation to a static resting ball.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create the classic squash-and-stretch bouncing ball with CSS. A single keyframe
+      translates the element up and down; on the way it stretches (taller, narrower) and
+      at the floor it squashes (shorter, wider) with transform-origin bottom. Explain how
+      conserving volume keeps it believable and why stretch sells speed. Tailwind only,
+      transform-only animation.
+  - tool: gemini
+    variant: production
+    body: |
+      Production SquashStretch in React + TypeScript + Tailwind, CSS-driven. Props for
+      bounce height and squash intensity feeding the keyframe via CSS variables.
+      transform-origin bottom, will-change: transform, infinite loop conserving apparent
+      volume. Animate transform only, mark the element aria-hidden, and gate the whole
+      animation behind a prefers-reduced-motion media query (static ball). Export a wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A bouncing ball that stretches as it rises and falls and squashes flat when it hits
+      the floor, looping forever. Tailwind only, CSS keyframe with transform-origin bottom,
+      scaleX/scaleY deformation plus translateY. Include a reduced-motion variant that sits
+      still.
+  - tool: generic
+    variant: minimal
+    body: |
+      Squash and stretch: a ball that bounces, getting taller and thinner mid-air and
+      shorter and wider when it lands, on a smooth infinite loop.
+---
+
+## How it works
+
+Squash and stretch is the first of animation's twelve principles, and it works by deforming an element to imply force while keeping its apparent **volume** constant. As the ball travels fast through the arc it **stretches** — taller and narrower (`scaleY` up, `scaleX` down) — which reads as speed and softness. At the floor it **squashes** — shorter and wider (`scaleY` down, `scaleX` up) — absorbing the impact. Because the wide squash and the tall stretch trade height for width, the ball never looks like it's gaining or losing mass.
+
+Anchoring `transform-origin` to `bottom` makes the squash flatten against the floor rather than around the center, which is what makes the landing convincing. Pairing the scale changes with a `translateY` bounce in one keyframe, eased so it slows at the top, gives the whole hop its cartoon weight — all on `transform`, so it's reflow-free.
+
+## Build it
+
+```tsx
+export function SquashStretch() {
+  return (
+    <div className="grid h-40 place-items-end">
+      <div
+        aria-hidden
+        className="h-14 w-14 origin-bottom rounded-full bg-amber-400 motion-safe:animate-[mo-squash_0.9s_ease-in-out_infinite]"
+        style={{ willChange: "transform" }}
+      />
+    </div>
+  );
+}
+
+/* globals.css
+@keyframes mo-squash {
+  0%, 100% { transform: translateY(0) scaleX(1.3) scaleY(0.7); }
+  15%      { transform: translateY(-8px) scaleX(1) scaleY(1); }
+  50%      { transform: translateY(-90px) scaleX(0.9) scaleY(1.15); }
+  85%      { transform: translateY(-8px) scaleX(1) scaleY(1); }
+}
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** gate with `motion-safe:` (or a `prefers-reduced-motion` query) and show a static resting ball so motion-sensitive users get no bouncing or deformation.
+- **Accessibility:** the bounce is purely decorative — mark it `aria-hidden` and never carry meaning in the motion alone.
+- **Performance:** animate only `transform` (scale + translate) with `transform-origin: bottom` and `will-change: transform`; never animate `width`/`height`/`top`, which forces layout every frame.

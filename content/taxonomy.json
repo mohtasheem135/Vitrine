@@ -813,6 +813,10 @@
             {
               "slug": "product-hero",
               "title": "Product Hero"
+            },
+            {
+              "slug": "stats-hero",
+              "title": "Hero with Stats"
             }
           ]
         },
@@ -859,6 +863,10 @@
             {
               "slug": "feature-split-list",
               "title": "Feature Split List"
+            },
+            {
+              "slug": "feature-accordion",
+              "title": "Feature Accordion"
             }
           ]
         },
@@ -893,6 +901,10 @@
             {
               "slug": "donation-tiers",
               "title": "Donation Tiers"
+            },
+            {
+              "slug": "free-vs-pro",
+              "title": "Free vs Pro Pricing"
             }
           ]
         },
@@ -939,6 +951,10 @@
             {
               "slug": "customer-logos-grid",
               "title": "Customer Logos Grid"
+            },
+            {
+              "slug": "review-carousel",
+              "title": "Review Carousel"
             }
           ]
         },
@@ -977,6 +993,10 @@
             {
               "slug": "sticky-cta-bar",
               "title": "Sticky CTA Bar"
+            },
+            {
+              "slug": "split-cta",
+              "title": "Split CTA"
             }
           ]
         },
@@ -1027,6 +1047,10 @@
             {
               "slug": "notification-card",
               "title": "Notification Card"
+            },
+            {
+              "slug": "horizontal-card",
+              "title": "Horizontal Card"
             }
           ]
         },
@@ -1065,6 +1089,10 @@
             {
               "slug": "expanding-card",
               "title": "Expanding Card"
+            },
+            {
+              "slug": "spotlight-hover-card",
+              "title": "Spotlight Card"
             }
           ]
         },
@@ -1099,6 +1127,10 @@
             {
               "slug": "bottom-tab-bar",
               "title": "Bottom Tab Bar"
+            },
+            {
+              "slug": "centered-logo-header",
+              "title": "Centered-Logo Header"
             }
           ]
         },
@@ -1129,6 +1161,10 @@
             {
               "slug": "social-footer",
               "title": "Social Footer"
+            },
+            {
+              "slug": "cta-footer",
+              "title": "CTA Footer"
             }
           ]
         },
@@ -1151,6 +1187,10 @@
             {
               "slug": "categorized-faq",
               "title": "Categorized FAQ"
+            },
+            {
+              "slug": "faq-with-cta",
+              "title": "FAQ with Support CTA"
             }
           ]
         },
@@ -1197,6 +1237,10 @@
             {
               "slug": "logos-marquee",
               "title": "Logos Marquee"
+            },
+            {
+              "slug": "quote-section",
+              "title": "Pull-Quote Section"
             }
           ]
         },
@@ -1227,6 +1271,10 @@
             {
               "slug": "reveal-on-scroll",
               "title": "Reveal on Scroll"
+            },
+            {
+              "slug": "stacking-cards-scroll",
+              "title": "Stacking Cards on Scroll"
             }
           ]
         }
@@ -1268,6 +1316,42 @@
             {
               "slug": "animated-hamburger",
               "title": "Animated Hamburger"
+            },
+            {
+              "slug": "star-rating-fill",
+              "title": "Star Rating Fill"
+            },
+            {
+              "slug": "copy-confirm",
+              "title": "Copy to Clipboard"
+            },
+            {
+              "slug": "play-pause-morph",
+              "title": "Play / Pause Morph"
+            },
+            {
+              "slug": "input-label-float",
+              "title": "Floating Label"
+            },
+            {
+              "slug": "segmented-slide",
+              "title": "Segmented Control"
+            },
+            {
+              "slug": "badge-count-pop",
+              "title": "Notification Badge Pop"
+            },
+            {
+              "slug": "theme-toggle",
+              "title": "Theme Toggle"
+            },
+            {
+              "slug": "tooltip-pop",
+              "title": "Tooltip Pop"
+            },
+            {
+              "slug": "radio-select",
+              "title": "Radio Select"
             }
           ]
         },
@@ -1294,6 +1378,30 @@
             {
               "slug": "sticky-stack",
               "title": "Sticky Stack"
+            },
+            {
+              "slug": "scroll-progress-bar",
+              "title": "Scroll Progress Bar"
+            },
+            {
+              "slug": "scroll-snap-dots",
+              "title": "Scroll-Snap Dots"
+            },
+            {
+              "slug": "image-clip-reveal",
+              "title": "Image Clip Reveal"
+            },
+            {
+              "slug": "scroll-scale-pin",
+              "title": "Pin & Scale"
+            },
+            {
+              "slug": "scroll-rotate",
+              "title": "Scroll Rotate"
+            },
+            {
+              "slug": "color-shift-scroll",
+              "title": "Color Shift on Scroll"
             }
           ]
         },
@@ -1320,6 +1428,38 @@
             {
               "slug": "modal-enter",
               "title": "Modal Enter / Exit"
+            },
+            {
+              "slug": "tab-underline-slide",
+              "title": "Tab Underline Slide"
+            },
+            {
+              "slug": "crossfade-swap",
+              "title": "Crossfade Swap"
+            },
+            {
+              "slug": "drawer-slide",
+              "title": "Drawer Slide"
+            },
+            {
+              "slug": "toast-in-out",
+              "title": "Toast In / Out"
+            },
+            {
+              "slug": "height-expand",
+              "title": "Expand / Collapse Height"
+            },
+            {
+              "slug": "shared-axis",
+              "title": "Shared Axis"
+            },
+            {
+              "slug": "fade-through",
+              "title": "Fade Through"
+            },
+            {
+              "slug": "container-transform",
+              "title": "Container Transform"
             }
           ]
         },
@@ -1362,6 +1502,34 @@
             {
               "slug": "rotating-words",
               "title": "Rotating Words"
+            },
+            {
+              "slug": "gradient-text-sweep",
+              "title": "Gradient Text Sweep"
+            },
+            {
+              "slug": "text-shimmer",
+              "title": "Text Shimmer"
+            },
+            {
+              "slug": "letter-fade-up",
+              "title": "Letter Fade-Up"
+            },
+            {
+              "slug": "glitch-text",
+              "title": "Glitch Text"
+            },
+            {
+              "slug": "char-flip-board",
+              "title": "Split-Flap Board"
+            },
+            {
+              "slug": "highlight-sweep",
+              "title": "Highlight Sweep"
+            },
+            {
+              "slug": "underline-grow",
+              "title": "Underline Grow"
             }
           ]
         },
@@ -1392,6 +1560,30 @@
             {
               "slug": "jelly-wobble",
               "title": "Jelly / Wobble"
+            },
+            {
+              "slug": "pendulum-swing",
+              "title": "Pendulum Swing"
+            },
+            {
+              "slug": "gravity-drop",
+              "title": "Gravity Drop"
+            },
+            {
+              "slug": "inertia-decay",
+              "title": "Inertia Decay"
+            },
+            {
+              "slug": "rubber-band",
+              "title": "Rubber-Band Overscroll"
+            },
+            {
+              "slug": "squash-stretch",
+              "title": "Squash & Stretch"
+            },
+            {
+              "slug": "magnetic-snap",
+              "title": "Magnetic Snap"
             }
           ]
         },
@@ -1426,6 +1618,34 @@
             {
               "slug": "success-checkmark",
               "title": "Success Checkmark"
+            },
+            {
+              "slug": "equalizer-bars",
+              "title": "Equalizer Bars"
+            },
+            {
+              "slug": "orbit-spinner",
+              "title": "Orbit Spinner"
+            },
+            {
+              "slug": "typing-indicator",
+              "title": "Typing Indicator"
+            },
+            {
+              "slug": "percentage-ring",
+              "title": "Percentage Ring"
+            },
+            {
+              "slug": "load-to-success",
+              "title": "Loading to Success"
+            },
+            {
+              "slug": "step-progress",
+              "title": "Step Progress"
+            },
+            {
+              "slug": "wave-loader",
+              "title": "Wave Loader"
             }
           ]
         },
@@ -1456,6 +1676,30 @@
             {
               "slug": "bounce-in",
               "title": "Bounce In"
+            },
+            {
+              "slug": "rotate-in",
+              "title": "Rotate In"
+            },
+            {
+              "slug": "swing-in",
+              "title": "Swing In"
+            },
+            {
+              "slug": "roll-in",
+              "title": "Roll In"
+            },
+            {
+              "slug": "expand-clip-in",
+              "title": "Expand In (Clip)"
+            },
+            {
+              "slug": "zoom-blur-in",
+              "title": "Zoom Blur In"
+            },
+            {
+              "slug": "curtain-reveal",
+              "title": "Curtain Reveal"
             }
           ]
         },
@@ -1486,6 +1730,34 @@
             {
               "slug": "heartbeat",
               "title": "Heartbeat"
+            },
+            {
+              "slug": "glow-pulse",
+              "title": "Glow Pulse"
+            },
+            {
+              "slug": "radar-ping",
+              "title": "Radar Ping"
+            },
+            {
+              "slug": "sheen-sweep",
+              "title": "Sheen Sweep"
+            },
+            {
+              "slug": "breathing-scale",
+              "title": "Breathing Scale"
+            },
+            {
+              "slug": "tada",
+              "title": "Tada"
+            },
+            {
+              "slug": "jello",
+              "title": "Jello"
+            },
+            {
+              "slug": "color-cycle",
+              "title": "Color Cycle"
             }
           ]
         },
@@ -1512,6 +1784,26 @@
             {
               "slug": "blob-morph",
               "title": "Blob Morph"
+            },
+            {
+              "slug": "signature-draw",
+              "title": "Signature Draw"
+            },
+            {
+              "slug": "dot-along-path",
+              "title": "Dot Along Path"
+            },
+            {
+              "slug": "stroke-width-pulse",
+              "title": "Stroke Width Pulse"
+            },
+            {
+              "slug": "gradient-stroke",
+              "title": "Gradient Stroke"
+            },
+            {
+              "slug": "squiggle-underline",
+              "title": "Squiggle Underline"
             }
           ]
         },
@@ -1530,6 +1822,366 @@
             {
               "slug": "coin-flip",
               "title": "Coin Flip"
+            },
+            {
+              "slug": "tilt-sway",
+              "title": "Tilt Sway"
+            },
+            {
+              "slug": "prism-rotate",
+              "title": "Prism Rotate"
+            },
+            {
+              "slug": "book-flip",
+              "title": "Book Flip"
+            },
+            {
+              "slug": "perspective-carousel",
+              "title": "Perspective Carousel"
+            },
+            {
+              "slug": "dice-roll",
+              "title": "Dice Roll"
+            },
+            {
+              "slug": "wave-grid",
+              "title": "Wave Grid"
+            },
+            {
+              "slug": "particle-swarm",
+              "title": "Particle Swarm"
+            },
+            {
+              "slug": "morph-blob",
+              "title": "Morphing Blob"
+            }
+          ]
+        },
+        {
+          "slug": "motion-foundations",
+          "title": "Motion Foundations",
+          "subcategories": [
+            {
+              "slug": "easing-curves",
+              "title": "Easing & Curves"
+            },
+            {
+              "slug": "stagger-orchestration",
+              "title": "Stagger & Orchestration"
+            },
+            {
+              "slug": "spring-vs-tween",
+              "title": "Spring vs Tween"
+            },
+            {
+              "slug": "duration-scale",
+              "title": "Duration Scale"
+            },
+            {
+              "slug": "anticipation-followthrough",
+              "title": "Anticipation & Follow-Through"
+            },
+            {
+              "slug": "choreography-sequencing",
+              "title": "Choreography & Sequencing"
+            },
+            {
+              "slug": "transform-only-performance",
+              "title": "Transform-Only Performance"
+            },
+            {
+              "slug": "reduced-motion",
+              "title": "Reduced Motion"
+            },
+            {
+              "slug": "easing-cheatsheet",
+              "title": "Easing Cheat-Sheet"
+            },
+            {
+              "slug": "arc-motion",
+              "title": "Arc Motion"
+            },
+            {
+              "slug": "timing-spacing",
+              "title": "Timing & Spacing"
+            },
+            {
+              "slug": "twelve-principles",
+              "title": "The 12 Principles"
+            }
+          ]
+        },
+        {
+          "slug": "webgl-motion",
+          "title": "WebGL Motion (Three.js)",
+          "subcategories": [
+            {
+              "slug": "instanced-cube-wave",
+              "title": "Instanced Cube Wave"
+            },
+            {
+              "slug": "torus-knot-spin",
+              "title": "Torus Knot Spin"
+            },
+            {
+              "slug": "wobble-sphere",
+              "title": "Wobble Sphere"
+            },
+            {
+              "slug": "points-logo-morph",
+              "title": "Points Logo Morph"
+            },
+            {
+              "slug": "mesh-explode",
+              "title": "Mesh Explode"
+            },
+            {
+              "slug": "ribbon-trail",
+              "title": "Ribbon Trail"
+            },
+            {
+              "slug": "orbiting-rings",
+              "title": "Orbiting Rings"
+            },
+            {
+              "slug": "dna-helix",
+              "title": "DNA Helix"
+            },
+            {
+              "slug": "floating-islands",
+              "title": "Floating Islands"
+            },
+            {
+              "slug": "magnetic-points",
+              "title": "Magnetic Points"
+            },
+            {
+              "slug": "liquid-metal-blob",
+              "title": "Liquid Metal Blob"
+            },
+            {
+              "slug": "confetti-3d",
+              "title": "3D Confetti"
+            },
+            {
+              "slug": "portal-tunnel",
+              "title": "Portal Tunnel"
+            },
+            {
+              "slug": "card-fan-3d",
+              "title": "3D Card Fan"
+            },
+            {
+              "slug": "globe-arcs-3d",
+              "title": "3D Globe Arcs"
+            },
+            {
+              "slug": "ripple-plane",
+              "title": "Ripple Plane"
+            },
+            {
+              "slug": "kinetic-type-3d",
+              "title": "3D Kinetic Type"
+            },
+            {
+              "slug": "boids-flock",
+              "title": "Boids Flocking"
+            },
+            {
+              "slug": "spiral-galaxy",
+              "title": "Spiral Galaxy"
+            },
+            {
+              "slug": "morphing-platonic",
+              "title": "Morphing Platonic Solids"
+            },
+            {
+              "slug": "shader-waves-plane",
+              "title": "Shader Wave Plane"
+            },
+            {
+              "slug": "scroll-dolly-scene",
+              "title": "Scroll Dolly Scene"
+            },
+            {
+              "slug": "lattice-pulse",
+              "title": "Lattice Pulse"
+            },
+            {
+              "slug": "trailing-cursor-3d",
+              "title": "3D Trailing Cursor"
+            }
+          ]
+        },
+        {
+          "slug": "motion-graphics",
+          "title": "Motion Graphics (Remotion)",
+          "subcategories": [
+            {
+              "slug": "animated-title-card",
+              "title": "Animated Title Card"
+            },
+            {
+              "slug": "lower-third",
+              "title": "Lower Third"
+            },
+            {
+              "slug": "kinetic-captions",
+              "title": "Kinetic Captions"
+            },
+            {
+              "slug": "stat-counter-reel",
+              "title": "Stat Counter Reel"
+            },
+            {
+              "slug": "logo-reveal",
+              "title": "Logo Reveal"
+            },
+            {
+              "slug": "bar-chart-race",
+              "title": "Bar Chart Race"
+            },
+            {
+              "slug": "line-chart-draw",
+              "title": "Line Chart Draw"
+            },
+            {
+              "slug": "scene-transitions",
+              "title": "Scene Transitions"
+            },
+            {
+              "slug": "typewriter-video",
+              "title": "Typewriter Video"
+            },
+            {
+              "slug": "audiogram",
+              "title": "Audiogram"
+            },
+            {
+              "slug": "feature-reel",
+              "title": "Feature Reel"
+            },
+            {
+              "slug": "countdown-timer",
+              "title": "Countdown Timer"
+            },
+            {
+              "slug": "quote-reveal",
+              "title": "Quote Reveal"
+            },
+            {
+              "slug": "image-ken-burns",
+              "title": "Ken Burns Pan"
+            },
+            {
+              "slug": "progress-story",
+              "title": "Progress Story"
+            },
+            {
+              "slug": "confetti-celebration",
+              "title": "Confetti Celebration"
+            },
+            {
+              "slug": "before-after-wipe",
+              "title": "Before / After Wipe"
+            },
+            {
+              "slug": "text-mask-reveal",
+              "title": "Text Mask Reveal"
+            },
+            {
+              "slug": "intro-bumper",
+              "title": "Intro Bumper"
+            },
+            {
+              "slug": "pie-chart-grow",
+              "title": "Pie Chart Grow"
+            }
+          ]
+        },
+        {
+          "slug": "explainer-math",
+          "title": "Explainer & Math (Manim)",
+          "subcategories": [
+            {
+              "slug": "function-plot-draw",
+              "title": "Function Plot Draw"
+            },
+            {
+              "slug": "tangent-sweep",
+              "title": "Tangent Sweep"
+            },
+            {
+              "slug": "riemann-to-integral",
+              "title": "Riemann to Integral"
+            },
+            {
+              "slug": "vector-field",
+              "title": "Vector Field"
+            },
+            {
+              "slug": "matrix-transform-grid",
+              "title": "Matrix Transform Grid"
+            },
+            {
+              "slug": "unit-circle-sine",
+              "title": "Unit Circle to Sine"
+            },
+            {
+              "slug": "pythagoras-proof",
+              "title": "Pythagoras Proof"
+            },
+            {
+              "slug": "number-line-ops",
+              "title": "Number Line Ops"
+            },
+            {
+              "slug": "equation-morph",
+              "title": "Equation Morph"
+            },
+            {
+              "slug": "graph-traversal",
+              "title": "Graph Traversal"
+            },
+            {
+              "slug": "sorting-bars",
+              "title": "Sorting Bars"
+            },
+            {
+              "slug": "fourier-epicycles",
+              "title": "Fourier Epicycles"
+            },
+            {
+              "slug": "venn-sets",
+              "title": "Venn Sets"
+            },
+            {
+              "slug": "probability-tree",
+              "title": "Probability Tree"
+            },
+            {
+              "slug": "compass-construction",
+              "title": "Compass Construction"
+            },
+            {
+              "slug": "polar-rose",
+              "title": "Polar Rose"
+            },
+            {
+              "slug": "limit-zoom",
+              "title": "Limit Zoom"
+            },
+            {
+              "slug": "parametric-trace",
+              "title": "Parametric Trace"
+            },
+            {
+              "slug": "derivative-area-bars",
+              "title": "Derivative Area Bars"
+            },
+            {
+              "slug": "circle-area-unroll",
+              "title": "Circle Area Unroll"
             }
           ]
         }

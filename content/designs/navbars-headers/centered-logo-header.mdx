@@ -1,0 +1,126 @@
+---
+slug: centered-logo-header
+title: Centered-Logo Header
+pillar: sections-blocks
+category: navbars-headers
+subcategory: centered-logo-header
+tags: [header, navbar, navigation, centered, logo]
+summary: A header with the logo centered and navigation links split symmetrically to its left and right.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: centered-logo-header
+images:
+  cover: ""
+  gallery: []
+whatItIs: A site header that places the brand mark in the middle, flanked by two balanced groups of nav links (and often a CTA on the far right). It reads as editorial and premium, common on fashion, agency, and brand sites.
+whereToUse:
+  - Brand, fashion, agency, and editorial sites
+  - Marketing pages where the logo is a focal point
+  - Layouts with a small, even number of primary nav items
+whenNotToUse:
+  - Apps with many nav items or deep menus (use a left-aligned navbar)
+  - When the logo is wide and crowds the center
+related: [navbar, transparent-header, sticky-header]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a centered-logo header in React + Tailwind: nav links on the left, the logo
+      centered, more links plus a CTA on the right. Use a 3-column grid so the logo stays
+      truly centered. Collapse to a logo + hamburger on mobile. Semantic <header>/<nav>
+      with accessible labels.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained Centered-Logo Header as a React + Tailwind component:
+      - A semantic <header> with a <nav aria-label="Primary"> using a 3-column grid
+        (left links / centered logo / right links + CTA) so the logo is always centered
+        regardless of link widths.
+      - Equal link groups on each side; the far right ends in a primary CTA button.
+      - Below md, hide the link groups and show the logo with a hamburger toggle that
+        opens an accessible mobile menu (button with aria-expanded/aria-controls).
+      - Visible focus rings, AA contrast, no external dependencies.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in one sentence why a centered logo reads as premium. Then build a single
+      React + Tailwind component: a header using a 3-column grid with nav links left, a
+      centered logo, and links + a CTA on the right. Keep the logo perfectly centered even
+      with uneven link widths, collapse to a hamburger on mobile, and use semantic
+      header/nav markup with accessible labels and focus states.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready CenteredLogoHeader in React with TypeScript and
+      Tailwind. Typed props: leftLinks, rightLinks ({ label, href }[]), logo, and an
+      optional cta. Use a grid-cols-3 layout so the logo stays centered; render an
+      accessible primary nav. Add a mobile menu with a toggle button (aria-expanded),
+      focus trapping when open, and Escape-to-close. Handle edge cases: uneven link
+      counts, no CTA, and long brand names. Ensure AA contrast and focus-visible rings.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a refined, dark-mode-friendly Centered-Logo Header. A thin top bar: muted
+      uppercase nav links on the left, a bold centered wordmark with a small accent square,
+      and a couple of links plus a solid accent CTA on the right. Subtle bottom border,
+      generous letter-spacing, collapses to logo + hamburger on mobile. Tailwind only with
+      dark: variants.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind header: a 3-column grid with
+      nav links left, centered logo, and links + CTA right. Collapses to a hamburger on
+      mobile. Semantic header/nav, focus rings, placeholder links.
+---
+
+## What it is
+
+A Centered-Logo Header anchors the brand in the middle and balances navigation around it. The symmetry feels editorial and considered — which is why fashion, agency, and brand sites favor it over the utilitarian left-aligned navbar. The trick is keeping the logo *truly* centered even when the two link groups differ in width.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+
+const LEFT = [{ label: "Shop", href: "#" }, { label: "Collections", href: "#" }];
+const RIGHT = [{ label: "About", href: "#" }, { label: "Journal", href: "#" }];
+
+export default function CenteredLogoHeader() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="border-b border-slate-200 dark:border-white/10">
+      <nav aria-label="Primary" className="mx-auto grid max-w-6xl grid-cols-2 items-center px-6 py-4 md:grid-cols-3">
+        <ul className="hidden gap-6 text-sm text-slate-600 md:flex dark:text-slate-300">
+          {LEFT.map((l) => <li key={l.label}><a href={l.href} className="hover:text-slate-900 dark:hover:text-white">{l.label}</a></li>)}
+        </ul>
+        <a href="#" className="flex items-center gap-2 justify-self-start font-bold tracking-tight text-slate-900 md:justify-self-center dark:text-white">
+          <span className="h-5 w-5 rounded bg-indigo-500" aria-hidden /> Atelier
+        </a>
+        <div className="hidden items-center justify-end gap-6 text-sm text-slate-600 md:flex dark:text-slate-300">
+          {RIGHT.map((l) => <a key={l.label} href={l.href} className="hover:text-slate-900 dark:hover:text-white">{l.label}</a>)}
+          <a href="#" className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white">Sign up</a>
+        </div>
+        <button
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          className="justify-self-end text-slate-700 md:hidden dark:text-slate-200"
+        >
+          ☰<span className="sr-only">Toggle menu</span>
+        </button>
+      </nav>
+      {open && (
+        <ul id="mobile-menu" className="space-y-2 px-6 pb-4 md:hidden">
+          {[...LEFT, ...RIGHT].map((l) => <li key={l.label}><a href={l.href} className="block py-1">{l.label}</a></li>)}
+        </ul>
+      )}
+    </header>
+  );
+}
+```
+
+## Notes
+
+- `grid-cols-3` with the logo in the middle cell keeps it centered no matter how wide either link group gets.
+- Keep each side to two or three links — symmetry breaks down with long, lopsided menus.
+- The mobile menu should trap focus and close on Escape for full keyboard accessibility.

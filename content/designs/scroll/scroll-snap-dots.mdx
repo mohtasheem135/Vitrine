@@ -1,0 +1,142 @@
+---
+slug: scroll-snap-dots
+title: Scroll-Snap Dots
+pillar: motion-animation
+category: scroll
+subcategory: scroll-snap-dots
+tags: [scroll, snap, dots, indicator, intersection-observer]
+summary: A dot rail beside full-height sections where the active dot advances as the user scroll-snaps from one section to the next.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: scroll-snap-dots
+images: { cover: "", gallery: [] }
+whatItIs: A vertical row of dots fixed to the edge of the viewport, each mapped to a full-height scroll-snap section, where the dot for the section currently in view grows and brightens to mark position.
+whereToUse:
+  - Full-screen storytelling pages built from snap-aligned sections
+  - Product tours and portfolios that move one panel at a time
+  - Onboarding flows where each step is its own full-height screen
+whenNotToUse:
+  - Continuous long-form reading where snapping fights natural scroll
+  - More than roughly seven sections, where dots become an unreadable rail
+related: [scroll-progress-bar, sticky-stack, scrollytelling]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build full-height sections in a snap-y snap-mandatory container with a fixed
+      vertical dot rail. Use an IntersectionObserver to track which section is most
+      in view and highlight its dot. Clicking a dot scrolls to that section.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a ScrollSnapDots component (React + Tailwind). A scroll container is
+      h-screen overflow-y-scroll snap-y snap-mandatory; each child section is
+      h-screen snap-start. Observe every section with one IntersectionObserver
+      (threshold 0.6, root = the scroll container) and set the active index to the
+      entry with the highest intersectionRatio. Render a fixed right-edge rail of
+      buttons (one per section); the active one scales up and brightens. Each button
+      calls scrollIntoView({ behavior }). Give each dot an aria-label and
+      aria-current="true" when active; the rail is a nav with aria-label. Choose
+      behavior "auto" under prefers-reduced-motion and "smooth" otherwise. Disconnect
+      the observer in the effect cleanup.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a full-screen scroll-snap page with a dot navigation rail. Use CSS scroll
+      snapping (snap-y mandatory, each panel snap-start h-screen) and an
+      IntersectionObserver to light up the dot for the panel in view. Dots are buttons
+      that scrollIntoView on click; mark the active one with aria-current and respect
+      prefers-reduced-motion by jumping instead of smooth-scrolling. Explain why
+      IntersectionObserver beats a throttled scroll handler here.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ScrollSnapDots in React + TypeScript + Tailwind. Snap container
+      (snap-y mandatory), h-screen snap-start sections, and a single
+      IntersectionObserver with the container as root that picks the most-visible
+      section. Active state via aria-current on dot buttons; rail is a labelled nav.
+      Click -> scrollIntoView with behavior derived from a reduced-motion check.
+      Memoize the observer, store section refs in an array, and disconnect on unmount.
+      Avoid a scroll listener entirely; if you must throttle anything, wrap it in rAF.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a dark full-screen scroll-snap landing with 5 panels and a minimal vertical
+      dot indicator on the right. Active dot is larger and filled; inactive dots are
+      faint outlines. Dots are clickable. Include an IntersectionObserver hook for the
+      active panel and a reduced-motion fallback that snaps instantly.
+  - tool: generic
+    variant: minimal
+    body: |
+      Full-height panels that snap into place as you scroll, with a column of small dots
+      at the edge where the dot for the panel you are looking at lights up.
+---
+
+## How it works
+
+The sections themselves do the snapping: a scroll container with `snap-y snap-mandatory` and `h-screen snap-start` children locks each panel to the viewport as the user scrolls. The dot rail only needs to know *which* panel is currently showing — and the cheap, reliable way to learn that is a single `IntersectionObserver` watching all sections with the container as its `root`. Whichever entry reports the highest `intersectionRatio` becomes the active index, which scales and brightens its dot.
+
+Each dot is a real `<button>` that calls `scrollIntoView` on its section, so the rail doubles as navigation. Using the observer instead of a scroll handler means the browser tells you when visibility actually changes, rather than you sampling scroll offsets every frame.
+
+```tsx
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+const SECTIONS = ["Intro", "Features", "Pricing", "Team", "Contact"];
+
+export function ScrollSnapDots() {
+  const root = useRef<HTMLDivElement>(null);
+  const refs = useRef<(HTMLElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const top = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (top) setActive(refs.current.indexOf(top.target as HTMLElement));
+      },
+      { root: root.current, threshold: 0.6 }
+    );
+    refs.current.forEach((el) => el && io.observe(el));
+    root.current?.style.setProperty("scroll-behavior", reduce ? "auto" : "smooth");
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div ref={root} className="h-screen snap-y snap-mandatory overflow-y-scroll">
+      {SECTIONS.map((label, i) => (
+        <section
+          key={label}
+          ref={(el) => { refs.current[i] = el; }}
+          className="flex h-screen snap-start items-center justify-center"
+        >
+          <h2 className="text-3xl font-semibold">{label}</h2>
+        </section>
+      ))}
+
+      <nav aria-label="Section navigation" className="fixed right-6 top-1/2 -translate-y-1/2 space-y-3">
+        {SECTIONS.map((label, i) => (
+          <button
+            key={label}
+            aria-label={`Go to ${label}`}
+            aria-current={active === i ? "true" : undefined}
+            onClick={() => refs.current[i]?.scrollIntoView()}
+            className={`block size-3 rounded-full transition-all ${
+              active === i ? "scale-150 bg-sky-400" : "bg-white/30"
+            }`}
+          />
+        ))}
+      </nav>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** read `prefers-reduced-motion` and set the container's `scroll-behavior` to `auto` so dot clicks jump instead of gliding.
+- **Accessibility:** dots are `<button>`s inside a labelled `<nav>`, each with an `aria-label`, and the active one carries `aria-current` so the rail is operable and announced.
+- **Performance:** one `IntersectionObserver` (not a scroll listener) decides the active section; remember to `disconnect()` it in the effect cleanup to avoid leaks across remounts.

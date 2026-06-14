@@ -1,0 +1,130 @@
+---
+slug: morphing-platonic
+title: Morphing Platonic Solids
+pillar: motion-animation
+category: webgl-motion
+subcategory: morphing-platonic
+tags: [three, r3f, morph, platonic, geometry, crossfade]
+summary: A shape morphing between platonic solids via morph targets, cycling tetrahedron to icosahedron and back.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: morphing-platonic
+images: { cover: "", gallery: [] }
+whatItIs: A single mesh whose geometry carries morph-target attributes for several platonic solids sharing a vertex count, with the morph influences animated each frame so it smoothly transforms from one solid into the next on a loop.
+whereToUse:
+  - Abstract hero centrepieces and brand transitions
+  - Geometry, math, and design-tool product moments
+  - Loading scenes that cycle through evolving shapes
+whenNotToUse:
+  - When a single stable shape suits the composition
+  - Low-end devices where high-detail morphing geometry drops frames
+related: [mesh-explode, liquid-metal-blob, morph-blob]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Morphing Platonic Solids: a base geometry with morphAttributes for
+      other solids (same vertex count). In useFrame animate mesh.morphTargetInfluences to crossfade
+      between solids.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a MorphingPlatonic with @react-three/fiber. Build several platonic solids resampled to a
+      SHARED vertex count (the morph targets must align index-for-index — e.g. take sphere-projected
+      versions of each solid at the same subdivision). Set base geometry.morphAttributes.position to
+      an array of the target position deltas. Render a <mesh> with a meshStandardMaterial
+      (morphTargets supported automatically). Keep mesh.morphTargetInfluences as an array; in useFrame
+      compute which two solids you are between from clock time and set their influences to crossfade
+      (one easing 1->0, the next 0->1), leaving the rest at 0. Spin the mesh slowly with delta. Light
+      with ambient + directional. Under prefers-reduced-motion hold one solid static and frameloop=
+      "demand". Dispose geometry/material on unmount, keep detail scaled to devicePixelRatio, and mark
+      the decorative canvas aria-hidden. See morph targets:
+      https://threejs.org/docs/index.html#api/en/core/BufferGeometry.morphAttributes
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a mesh morphing between platonic solids in react-three-fiber using morph-target
+      attributes. The solids must share a vertex count and index ordering; animate
+      morphTargetInfluences in useFrame to crossfade from one solid to the next. Explain why morph
+      targets require aligned vertex counts, why crossfading two influences (rather than swapping
+      geometry) gives a smooth transform, and why MeshStandardMaterial supports morphTargets out of
+      the box. Include lights and the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production MorphingPlatonic in react-three-fiber + TypeScript. Build morph targets at a shared
+      vertex count once; animate morphTargetInfluences in useFrame to crossfade between solids and
+      spin with delta, no per-frame allocations. Light with ambient + directional. Respect
+      prefers-reduced-motion (single solid static, frameloop="demand"). Scale detail to
+      devicePixelRatio, dispose GPU resources on unmount, and mark the canvas wrapper aria-hidden
+      since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      An abstract hero: a glowing faceted shape smoothly transforming between platonic solids —
+      tetrahedron, cube, octahedron, icosahedron — while slowly spinning, dark stage with a key
+      light. react-three-fiber using geometry morph targets. Include a reduced-motion fallback that
+      holds one solid still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A faceted shape that smoothly transforms between platonic solids as it slowly spins, cycling
+      from one to the next.
+---
+
+## How it works
+
+Morphing between platonic solids uses geometry **morph targets**: a base geometry that carries extra position attributes, one per target shape, and a per-mesh array of influences that blend between them. The hard requirement is that every solid shares the same vertex count and ordering, so the morph can interpolate vertex-by-vertex — the usual trick is to resample each solid (for example as a sphere-projected, equally subdivided version) so the indices line up. Each frame, `useFrame` works out which two solids you are between from `clock.elapsedTime` and crossfades their `morphTargetInfluences` — one easing from `1` to `0`, the next from `0` to `1` — leaving the others at `0`. `MeshStandardMaterial` honours morph targets automatically, so the lit, faceted shape transforms smoothly while it spins.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+function Morpher() {
+  const ref = useRef<THREE.Mesh>(null);
+  const geo = useMemo(() => {
+    // All targets share a vertex count by using the same detail level.
+    const base = new THREE.IcosahedronGeometry(1.4, 4);
+    const oct = new THREE.OctahedronGeometry(1.4, 4);
+    const tet = new THREE.TetrahedronGeometry(1.6, 4);
+    base.morphAttributes.position = [
+      new THREE.Float32BufferAttribute(oct.attributes.position.array, 3),
+      new THREE.Float32BufferAttribute(tet.attributes.position.array, 3),
+    ];
+    return base;
+  }, []);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime * 0.5;
+    const m = ref.current!;
+    m.morphTargetInfluences![0] = (Math.sin(t) + 1) / 2;
+    m.morphTargetInfluences![1] = (Math.cos(t) + 1) / 2;
+    m.rotation.y = clock.elapsedTime * 0.3;
+  });
+
+  return (
+    <mesh ref={ref} geometry={geo}>
+      <meshStandardMaterial color="#a78bfa" flatShading />
+    </mesh>
+  );
+}
+
+export default function MorphingPlatonic() {
+  return (
+    <Canvas camera={{ position: [0, 0, 5], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[4, 5, 5]} />
+      <Morpher />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` hold a single solid static and set `frameloop="demand"` so nothing morphs.
+- **Performance:** build the morph targets once; only the influences animate per frame — keep the detail level scaled to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; morph targets only blend correctly when every solid shares the same vertex count and index order.

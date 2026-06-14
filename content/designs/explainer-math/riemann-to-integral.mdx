@@ -1,0 +1,101 @@
+---
+slug: riemann-to-integral
+title: Riemann to Integral
+pillar: motion-animation
+category: explainer-math
+subcategory: riemann-to-integral
+tags: [manim, integral, riemann, area, calculus]
+summary: Coarse Riemann rectangles under a curve refine into ever-thinner strips that converge on the true area.
+difficulty: intermediate
+stack: [python, manim]
+preview: riemann-to-integral
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that fills the region under a graph with Riemann rectangles, then animates them subdividing into finer and finer strips until they melt into the shaded integral area.
+whereToUse:
+  - Teaching the integral as a limit of Riemann sums
+  - Showing why more rectangles means less error
+  - Motivating the definite-integral notation
+whenNotToUse:
+  - When you only need the final shaded area, not the limit
+  - Functions that dip below the axis without sign handling
+related: [function-plot-draw, tangent-sweep, number-counter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that draws Riemann rectangles under y = x^2 and Transforms
+      them through 6, 12, 24 subdivisions to approximate the area. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class RiemannToIntegral(Scene)`. Create an `Axes` and
+      `graph = axes.plot(lambda x: x**2, x_range=[0, 3], color=BLUE)`. Build the first set of bars with
+      `axes.get_riemann_rectangles(graph, x_range=[0, 3], dx=0.5, color=[BLUE, GREEN])` and `Create`
+      them. Loop over finer `dx` values (0.25, 0.1, 0.05), each time generating new rectangles and
+      `self.play(Transform(rects, finer), run_time=1.5)` so the strips visibly refine. Finish by
+      `Transform`-ing into the shaded area via `axes.get_area(graph, x_range=[0, 3])` and `Write` a
+      `MathTex(r"\int_0^3 x^2 \, dx")`. Note Manim renders video (not interactive); preview with
+      `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` showing the integral as a limit. Plot a curve on `Axes`, generate
+      Riemann rectangles with `axes.get_riemann_rectangles(graph, dx=...)`, and `Transform` the bar
+      group through progressively smaller `dx` so the approximation tightens. End by transforming into
+      `axes.get_area(...)` and writing the `\int` notation in `MathTex`. Render with
+      `manim -pql scene.py RiemannToIntegral`; remember output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 Riemann-sum scene parameterised by `f` and the interval. Use
+      `get_riemann_rectangles` with a list of decreasing `dx` values, `Transform` between successive
+      bar groups (run_time ~1.5 each), then resolve to `get_area` with a `MathTex` definite integral.
+      Use a two-color gradient so individual strips stay legible, pace with self.wait(), and render
+      previews with `manim -pql`, finals with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A calculus clip on dark axes: a blue curve, then green-blue rectangles filling underneath that
+      split into thinner and thinner strips and resolve into a smooth shaded area with an integral
+      symbol. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate rectangles under a curve subdividing into finer strips until they become the smooth
+      area beneath it. Built in Manim, rendered to video.
+---
+
+## How it works
+
+A Riemann sum approximates the area under a curve with a row of rectangles, and the integral is what that sum becomes as the rectangles shrink to zero width. Manim ships `axes.get_riemann_rectangles(graph, dx=...)`, which returns a `VGroup` of bars sized to the function at each step. The lesson writes itself: build a coarse set, then `Transform` it into a finer set with a smaller `dx`, repeating a few times so viewers watch the jagged outline hug the curve ever more tightly.
+
+The payoff is transforming the final bars into `axes.get_area(graph, ...)` — a single shaded region — paired with the `\int` notation in `MathTex`. Manim renders the sequence to video, so each refinement step is timed with its own `run_time`.
+
+```python
+from manim import *
+
+class RiemannToIntegral(Scene):
+    def construct(self):
+        axes = Axes(x_range=[0, 3, 1], y_range=[0, 9, 3])
+        graph = axes.plot(lambda x: x**2, x_range=[0, 3], color=BLUE)
+        self.play(Create(axes), Create(graph), run_time=2)
+
+        rects = axes.get_riemann_rectangles(graph, x_range=[0, 3], dx=0.5,
+                                             color=[BLUE, GREEN], stroke_width=0.5)
+        self.play(Create(rects))
+        for dx in (0.25, 0.1, 0.05):
+            finer = axes.get_riemann_rectangles(graph, x_range=[0, 3], dx=dx,
+                                                color=[BLUE, GREEN], stroke_width=0.2)
+            self.play(Transform(rects, finer), run_time=1.5)
+
+        area = axes.get_area(graph, x_range=[0, 3], color=GREEN, opacity=0.6)
+        label = MathTex(r"\int_0^3 x^2 \, dx").to_corner(UR)
+        self.play(Transform(rects, area), Write(label))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** keep each `Transform` at `run_time≈1.5` and add a `self.wait()` before the final area so the convergence registers before you reveal the integral.
+- **Quality flags:** finer `dx` values mean hundreds of bars; iterate with `manim -pql` and only render the dense final pass at `-pqh`.
+- **Clarity:** use a two-color gradient and a thin stroke so adjacent strips stay distinguishable, and label the definite integral so the limit's meaning is explicit.

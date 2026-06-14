@@ -1,0 +1,93 @@
+---
+slug: sheen-sweep
+title: Sheen Sweep
+pillar: motion-animation
+category: attention-loops
+subcategory: sheen-sweep
+tags: [sheen, shine, gloss, sweep, highlight]
+summary: A diagonal band of light that periodically sweeps across a surface, giving buttons and cards a glossy, premium shine.
+difficulty: beginner
+stack: [css, tailwind]
+preview: sheen-sweep
+images: { cover: "", gallery: [] }
+whatItIs: An attention loop where a skewed, semi-transparent highlight translates across an element from one edge to the other, mimicking light catching a glossy surface, then repeats on a timer.
+whereToUse:
+  - Premium or upgrade CTAs that should feel special
+  - Reward cards, badges, and gift or coupon surfaces
+  - Skeleton and loading states (a slower, subtler sweep)
+whenNotToUse:
+  - On many elements at once where the shine reads as flicker
+  - Body text or surfaces where the highlight reduces legibility
+related: [shimmer-skeleton, glow-pulse, indeterminate-bar]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a sheen sweep to a button: a skewed white/20 band absolutely positioned and
+      translated from left of the element to the right on an infinite loop, clipped by
+      overflow-hidden on the button.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a SheenSweep wrapper (React + Tailwind). The container is relative with
+      overflow-hidden. Inside, an absolutely-positioned -skew-x-12 band (w-1/3, gradient
+      from transparent via white/30 to transparent) animates translateX from -150% to
+      300% over ~2.2s ease-in-out infinite. Add an animation-delay prop and a
+      prefers-reduced-motion branch that hides the band. Keep the band pointer-events-none.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a glossy "Upgrade" button with a light streak that sweeps across every couple
+      of seconds. Use a skewed gradient band translated across the surface on a keyframe,
+      clipped to the button via overflow-hidden. Explain the skew + translate combination
+      and how to pace it so it feels occasional, not constant.
+  - tool: gemini
+    variant: production
+    body: |
+      Production SheenSweep in React + TypeScript + Tailwind. Props: duration, delay, angle.
+      Drive a single keyframe translating a skewed gradient band edge to edge; derive the
+      skew from `angle`. overflow-hidden container, pointer-events-none band,
+      will-change: transform, and a reduced-motion fallback (no sweep). Ensure the band
+      opacity is low enough to preserve text contrast underneath.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a dark premium CTA with a diagonal light sheen sweeping across it on a loop.
+      Rounded, gradient fill, a skewed white highlight band. Tailwind only, with a
+      reduced-motion variant that removes the sweep.
+  - tool: generic
+    variant: minimal
+    body: |
+      A button where a slanted band of light slides across the surface every couple of
+      seconds, clipped to the button's rounded bounds, looping forever.
+---
+
+## How it works
+
+A sheen sweep is a skewed, low-opacity highlight band that translates across a surface. The element clips its overflow, and inside, an absolutely-positioned `-skew-x-12` gradient (transparent → white → transparent) moves from beyond the left edge to beyond the right on a loop. The skew makes the streak read as a diagonal glint; the gradient's soft falloff keeps it from looking like a hard bar. Easing and a generous duration make it feel like an occasional catch of light rather than a constant strobe.
+
+## Build it
+
+```tsx
+export function SheenSweep({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="relative inline-block overflow-hidden rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-3 font-semibold text-white">
+      {children}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent motion-safe:animate-[mo-sheen_2.2s_ease-in-out_infinite]"
+      />
+    </span>
+  );
+}
+
+/* globals.css — reuses the indeterminate translate shape
+@keyframes mo-sheen { 0% { transform: translateX(-150%) skewX(-12deg); } 100% { transform: translateX(300%) skewX(-12deg); } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** hide the band under `prefers-reduced-motion`; the surface still looks finished without it.
+- **Accessibility:** keep the highlight opacity low (≤ 30%) so text beneath stays above AA contrast as the band passes.
+- **Performance:** animate only `transform` on the band and clip with `overflow-hidden`; avoid animating `background-position` on the whole element.

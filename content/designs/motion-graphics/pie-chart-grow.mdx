@@ -1,0 +1,110 @@
+---
+slug: pie-chart-grow
+title: Pie Chart Grow
+pillar: motion-animation
+category: motion-graphics
+subcategory: pie-chart-grow
+tags: [remotion, pie, donut, chart, sweep]
+summary: A donut chart whose segments sweep in by angle, each arc growing from zero as a function of frame.
+difficulty: advanced
+stack: [react, remotion]
+preview: pie-chart-grow
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion donut/pie chart where each segment's sweep angle is interpolated from the current frame so the slices fan in one after another, fully deterministic for data reveals.
+whereToUse:
+  - Share-of-total and breakdown reveals in video
+  - Budget, market-share, and survey infographics
+  - Dashboard recap and report clips
+whenNotToUse:
+  - Many tiny slices where individual sweeps are unreadable
+  - Interactive charts needing hover and live data
+related: [bar-chart-race, line-chart-draw, stat-counter-reel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion pie/donut grow. For each segment, interpolate its sweep angle from
+      frame, build an SVG arc path (or use strokeDasharray on a circle), and stack them with
+      running start angles. Center in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <PieGrow> at fps 30, durationInFrames 120. Data: values[] summing to a
+      total. The cleanest donut approach: one <circle> per segment with
+      strokeDasharray=[segLen, CIRC-segLen] and a rotation offset for its start angle; animate
+      each segment's drawn fraction with const p =
+      interpolate(frame,[seg.start, seg.start+30],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'})
+      so strokeDasharray = [segLen*p, CIRC]. Stagger seg.start per slice so they fan in. Keep
+      everything a pure function of frame (no Date/random) so it is deterministic. Center in
+      <AbsoluteFill>; export with `npx remotion render PieGrow out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion donut grow. At fps 30 over durationInFrames 120, draw each segment as a
+      circle with a strokeDasharray sized to its share and a rotation for its start angle, then
+      animate its drawn fraction with interpolate(frame,[start,start+30],[0,1]) clamped both
+      ends so slices sweep in. Stagger the start frames so segments fan in sequence. Stress that
+      each sweep is a pure function of frame — reproducible, no Date/random — use <AbsoluteFill>,
+      and explain rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion PieGrow (TypeScript). Props: data: {label, value, color}[], donut
+      thickness. fps 30, durationInFrames 120. Normalize values to angles; render each segment
+      as a dashed circle with a rotation offset and animate its drawn fraction via a clamped,
+      staggered interpolate. Keep deterministic — only frame, no Date/random — for reproducible
+      exports. Center in <AbsoluteFill>; render with `npx remotion render`. Provide a legend and
+      accessible data table.
+  - tool: v0
+    variant: detailed
+    body: |
+      A clean donut chart that sweeps to life: four colored segments fan in one after another
+      from the top, a percentage label fades in beside each, a total in the center. Dark
+      background, soft glow. Remotion, fps 30, durationInFrames 120, segments driven by useCurrentFrame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A donut chart whose colored segments sweep in by angle one after another — each slice's
+      drawn fraction computed from the current frame so the chart renders the same every time.
+---
+
+## How it works
+
+A grow-in donut draws each segment as a stroked SVG circle. You size the segment with `strokeDasharray = [segmentLength, CIRC - segmentLength]` and rotate it to its start angle, so each slice occupies its share of the ring. To animate it, you scale the *drawn* length by a per-segment fraction `p` from `interpolate(frame, [start, start + 30], [0, 1])`, making `strokeDasharray = [segLen * p, CIRC]`. Staggering each segment's `start` frame makes the slices fan in one after another.
+
+Every segment's sweep is a pure function of `frame`, so the chart assembles deterministically and renders identically each pass. Clamp the per-segment interpolate so finished slices hold full.
+
+```tsx
+import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+
+const data = [{ v: 0.4, c: "#6ee7ff" }, { v: 0.35, c: "#f9a8d4" }, { v: 0.25, c: "#fde68a" }];
+const R = 80;
+const CIRC = 2 * Math.PI * R;
+
+export const PieGrow: React.FC = () => {
+  const frame = useCurrentFrame();
+  let acc = 0;
+  return (
+    <AbsoluteFill style={{ background: "#0b0f14", alignItems: "center", justifyContent: "center" }}>
+      <svg width={220} height={220} viewBox="0 0 220 220">
+        {data.map((d, i) => {
+          const start = i * 20;
+          const p = interpolate(frame, [start, start + 30], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+          const segLen = CIRC * d.v * p;
+          const rot = acc * 360 - 90;
+          acc += d.v;
+          return (
+            <circle key={i} cx={110} cy={110} r={R} fill="none" stroke={d.c} strokeWidth={28} strokeDasharray={`${segLen} ${CIRC}`} transform={`rotate(${rot} 110 110)`} />
+          );
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** each segment's drawn fraction is `interpolate(frame, …)` with a fixed start offset — no timers or `Date` — so the chart fans in identically every render.
+- **Performance:** the dashed-circle approach avoids recomputing arc-path strings per frame; clamp each segment's `interpolate` so completed slices hold full instead of over-drawing past their share.
+- **Accessibility:** a sweeping donut conveys proportions visually only, so pair it with a legend and an accessible data table or caption listing each value for screen readers.

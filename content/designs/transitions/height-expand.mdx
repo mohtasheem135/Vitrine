@@ -1,0 +1,109 @@
+---
+slug: height-expand
+title: Expand / Collapse Height
+pillar: motion-animation
+category: transitions
+subcategory: height-expand
+tags: [height, expand, collapse, grid-rows, accordion]
+summary: A panel animates open and closed by height using the CSS grid-rows 0fr to 1fr trick, with no measuring.
+difficulty: beginner
+stack: [react, tailwind]
+preview: height-expand
+images: { cover: "", gallery: [] }
+whatItIs: A reveal that animates a container grid template row from 0fr to 1fr while an inner wrapper hides overflow, so content smoothly grows to its natural height without JavaScript measurement.
+whereToUse:
+  - FAQ and accordion items that reveal answers
+  - Show more or read more disclosure sections
+  - Inline detail rows that expand under a list item
+whenNotToUse:
+  - When you need a slide or fade rather than a height reveal
+  - For very large content where an instant toggle reads faster
+related: [accordion-expand, fade-through, crossfade-swap]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate a disclosure open/closed by height in CSS only. Make the outer element a grid
+      with grid-template-rows transitioning between 0fr (closed) and 1fr (open); the inner
+      child has overflow-hidden. No JS height measuring.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Collapse component (React + Tailwind, CSS-only animation). The outer div is
+      display:grid with grid-template-rows transitioning 0fr to 1fr over ~250ms; the inner
+      wrapper is overflow-hidden so content clips during the animation. Drive open state and
+      put role="region" with aria-labelledby on the content and aria-expanded /
+      aria-controls on the trigger button. Wrap the transition in a prefers-reduced-motion
+      check that snaps open instead of animating. No measuring, no resize observers to clean
+      up. Explain why 0fr to 1fr animates where height:auto cannot.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a collapsible panel that animates height with pure CSS using the grid-rows
+      0fr to 1fr trick (outer grid, inner overflow-hidden). Wire aria-expanded /
+      aria-controls on the toggle and role="region" on the panel, and respect
+      prefers-reduced-motion by snapping open. Explain why you cannot transition to
+      height:auto and how this avoids measuring with JS.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Collapse in React + TypeScript + Tailwind, CSS-only height animation via
+      grid-template-rows 0fr to 1fr with an overflow-hidden inner wrapper. Props: open,
+      children, id. Full ARIA: trigger aria-expanded + aria-controls, panel role="region"
+      aria-labelledby. Gate the transition behind prefers-reduced-motion (snap). Keep
+      padding on the inner wrapper, not the grid container, so it does not leak while
+      collapsed. No JS measurement and nothing to clean up on unmount.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an FAQ accordion item where the answer smoothly expands and collapses by
+      height. Use the CSS grid-rows 0fr to 1fr trick with an overflow-hidden inner wrapper,
+      Tailwind only, with a chevron that rotates and a reduced-motion variant that snaps.
+  - tool: generic
+    variant: minimal
+    body: |
+      A panel that smoothly grows from zero to its natural height when opened and shrinks
+      back when closed, done purely in CSS without measuring the content.
+---
+
+## How it works
+
+You cannot CSS-transition to `height: auto`, because the browser has no fixed end value to interpolate toward. The grid-rows trick sidesteps that: make the container a one-column grid and transition its `grid-template-rows` between `0fr` (collapsed) and `1fr` (expanded). Fractional row units *do* interpolate, and `1fr` resolves to exactly the content's natural height — so you get an auto-height animation with no JavaScript and no `ResizeObserver`.
+
+The one requirement is an inner wrapper with `overflow: hidden`. While the row collapses to `0fr` the wrapper has zero height, so its content must be clipped rather than spilling out. Keep padding on that inner wrapper, not on the grid container, or it will show through while collapsed.
+
+```tsx
+"use client";
+import { useState } from "react";
+
+export function HeightExpand({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-white/10">
+      <button
+        aria-expanded={open}
+        aria-controls="panel"
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full justify-between py-3 text-left text-white"
+      >
+        {title}
+        <span className={open ? "rotate-180 transition-transform" : "transition-transform"}>⌄</span>
+      </button>
+      <div
+        className="grid transition-[grid-template-rows] duration-300 ease-out"
+        style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
+      >
+        <div id="panel" role="region" className="overflow-hidden">
+          <p className="pb-4 text-sm text-white/70">{children}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` drop the `transition` so the panel snaps open and closed instantly.
+- **Accessibility:** pair `aria-expanded`/`aria-controls` on the trigger with `role="region"` on the panel so the disclosure relationship is exposed.
+- **Performance:** `grid-template-rows` triggers layout, so keep collapsing sections modest in size; put `overflow-hidden` and padding on the inner wrapper, not the grid container.

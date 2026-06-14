@@ -1,0 +1,112 @@
+---
+slug: glitch-text
+title: Glitch Text
+pillar: motion-animation
+category: text-motion
+subcategory: glitch-text
+tags: [glitch, rgb-split, clip-path, jitter, distortion]
+summary: Text that gets a brief RGB-split glitch jitter using duplicated layers offset with clip-path and translate.
+difficulty: advanced
+stack: [css, tailwind]
+preview: glitch-text
+images: { cover: "", gallery: [] }
+whatItIs: A distortion effect where two colored copies of the same text sit behind the original and jitter via animated clip-path bands and small translateX offsets, producing a chromatic-aberration glitch.
+whereToUse:
+  - Cyberpunk, gaming, or tech-brand hero headlines
+  - Error or "system breach" states and 404 pages
+  - Hover accents on buttons and links that want an edgy feel
+whenNotToUse:
+  - Body copy or anything that must stay calm and legible
+  - Audiences sensitive to flashing or high-frequency motion
+related: [text-scramble, gradient-text-sweep, kinetic-typography]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make glitch text: duplicate the text with two ::before/::after layers
+      tinted cyan and magenta, offset them with translateX and animated
+      clip-path bands so they flicker on a loop.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a GlitchText component (React + Tailwind). The element has its text
+      in a data-text attribute; ::before and ::after pseudo-elements use
+      content: attr(data-text), are tinted cyan and magenta, and are absolutely
+      positioned over the original. Two keyframes animate clip-path inset bands
+      and small translateX jitter (~+-2-4px), offset and quick (~2-3s steps,
+      not smooth) so it reads as a digital glitch. The visible text stays a
+      single real text node so screen readers read it normally; if you instead
+      split it into per-letter spans, put the full text in aria-label on the
+      wrapper and mark the spans aria-hidden. Gate the entire animation behind
+      prefers-reduced-motion (show clean static text). Use transform-gpu/
+      will-change: clip-path, transform for smoothness.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an RGB-split glitch headline with pure CSS. Two duplicate layers
+      (pseudo-elements reading attr(data-text)) tinted cyan and magenta,
+      offset slightly, with separate clip-path keyframes that reveal horizontal
+      bands at different times plus tiny translateX shifts. Use steps()-ish
+      jittery timing. Explain the chromatic-aberration look. Respect
+      prefers-reduced-motion by disabling the animation and hiding the colored
+      layers. Keep it as real text; if you split into spans, aria-label the
+      wrapper with the full text and aria-hidden the spans. Mention
+      will-change/transform-gpu.
+  - tool: gemini
+    variant: production
+    body: |
+      Production GlitchText in React + TypeScript + Tailwind. Props: text,
+      intensity, colors. Pass text into data-text; ::before/::after layers
+      tinted from colors animate clip-path bands and translateX jitter scaled
+      by intensity. Under prefers-reduced-motion render clean static text with
+      no colored layers. The visible text is one node and reads normally;
+      document that a per-letter-span variant must carry aria-label on the
+      wrapper with the full text and aria-hidden spans. Add transform-gpu/
+      will-change and avoid strobe-fast frequencies for photosensitivity.
+  - tool: v0
+    variant: detailed
+    body: |
+      Cyberpunk 404 headline with an RGB-split glitch: cyan and magenta ghost
+      layers jittering via clip-path bands and translateX. Tailwind, pseudo-
+      elements with data-text, dark background. Include a reduced-motion
+      variant that shows clean static text.
+  - tool: generic
+    variant: minimal
+    body: |
+      Text with two offset colored copies behind it that flicker and shift in
+      horizontal bands, producing a brief digital glitch on a loop.
+---
+
+## How it works
+
+A glitch is built from three stacked copies of the same string. The visible text sits on top; two pseudo-elements (`::before`, `::after`) pull the same string from a `data-text` attribute, tint themselves cyan and magenta, and sit directly over the original. Each colored layer runs its own keyframe that animates a `clip-path` inset — revealing thin horizontal bands at different moments — together with a small `translateX` jitter. The mismatched, quick timing makes the bands tear and the colors separate, reading as chromatic-aberration glitch.
+
+The on-screen text is still a single real text node, so assistive tech reads it cleanly. You only need the `aria-label` / `aria-hidden` split-text pattern if you break the headline into per-letter spans for an additional effect.
+
+```tsx
+export function GlitchText({ text }: { text: string }) {
+  return (
+    <span
+      data-text={text}
+      className="glitch relative inline-block font-bold text-white motion-safe:[&::before]:animate-[mo-glitch-a_2.5s_steps(2,end)_infinite] motion-safe:[&::after]:animate-[mo-glitch-b_2s_steps(2,end)_infinite]"
+      style={{ willChange: "transform, clip-path" }}
+    >
+      {text}
+    </span>
+  );
+}
+
+/* globals.css
+.glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; }
+.glitch::before { color: #22d3ee; }   /* cyan  */
+.glitch::after  { color: #f0f; }       /* magenta */
+@keyframes mo-glitch-a { 0%,100% { clip-path: inset(0 0 80% 0); transform: translateX(-2px); } 50% { clip-path: inset(60% 0 10% 0); transform: translateX(3px); } }
+@keyframes mo-glitch-b { 0%,100% { clip-path: inset(70% 0 5% 0); transform: translateX(2px); } 50% { clip-path: inset(20% 0 50% 0); transform: translateX(-3px); } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** wrap with `motion-safe:` (or a `prefers-reduced-motion` query), disable the keyframes, and hide the colored layers so clean static text remains.
+- **Accessibility:** keep the visible text as one real node so it reads normally; if you split it into per-letter spans, put the full text in `aria-label` on the wrapper and mark each span `aria-hidden`.
+- **Performance:** animate only `clip-path` and `transform`, add `will-change: transform, clip-path` (or `transform-gpu`), and avoid strobe-fast frequencies that can trigger photosensitivity.

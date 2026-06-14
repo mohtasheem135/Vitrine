@@ -1,0 +1,101 @@
+---
+slug: audiogram
+title: Audiogram
+pillar: motion-animation
+category: motion-graphics
+subcategory: audiogram
+tags: [remotion, audio, waveform, visualizer, podcast]
+summary: An audio waveform visualizer whose bars react to the track's amplitude at the current frame, the classic podcast audiogram.
+difficulty: advanced
+stack: [react, remotion]
+preview: audiogram
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion audiogram that reads audio amplitude per frame via the visualization helpers and maps it to a row of bars, turning a podcast or music clip into a shareable waveform video.
+whereToUse:
+  - Podcast and audio teasers for social feeds
+  - Music release snippets and quote clips
+  - Any audio-first content that needs a visual hook
+whenNotToUse:
+  - Pure UI without an audio track to visualize
+  - Cases where a static waveform image is enough
+related: [stat-counter-reel, kinetic-captions, feature-reel]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion audiogram. Use <Audio> for the track and useAudioData +
+      visualizeAudio({frame, fps, audioData, numberOfSamples}) to get amplitudes, then render a
+      row of bars scaled by each value. Wrap in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <Audiogram> at fps 30. Load audio with useAudioData(src) (from
+      @remotion/media-utils); guard null. Per frame call
+      const data = visualizeAudio({frame, fps, audioData, numberOfSamples:32}); map each value to
+      a bar height with interpolate(v,[0,1],[8,180],{extrapolateRight:'clamp'}). Render an
+      <Audio src={src}/> plus the bar row. Optionally smooth with a small spring per bar. This
+      is still deterministic — visualizeAudio is a pure function of frame + the loaded buffer
+      (no Date/random). <AbsoluteFill> container; render with `npx remotion render Audiogram out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion audiogram. At fps 30, load the track with useAudioData and play it via
+      <Audio>. Each frame, visualizeAudio({frame, fps, audioData, numberOfSamples}) returns
+      amplitudes; map them with interpolate to bar heights, clamped. Note this stays
+      deterministic because visualizeAudio is a pure function of frame and the decoded buffer —
+      no Date/random. Use <AbsoluteFill>, mirror the bars for a symmetric look, and explain
+      rendering to mp4 (with the audio muxed in) via the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion Audiogram (TypeScript). Props: src, bars, color, title. fps 30. Use
+      useAudioData(src) (null-guarded) and visualizeAudio({frame, fps, audioData,
+      numberOfSamples}) per frame; map amplitudes to heights via clamped interpolate, optionally
+      per-bar spring smoothing. Include <Audio src={src}/>. Deterministic — frame + buffer only,
+      no Date/random — for reproducible exports. <AbsoluteFill>; render with `npx remotion
+      render`. Pair with on-screen captions of the audio for accessibility.
+  - tool: v0
+    variant: detailed
+    body: |
+      A podcast audiogram: a centered title and cover, a symmetric row of bars that dance to
+      the audio amplitude, animated captions beneath. Dark gradient background. Remotion, fps 30,
+      bars driven by visualizeAudio per frame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A row of bars that rise and fall with an audio track's loudness at each moment — the
+      amplitudes sampled per frame from the decoded audio, so the visualizer renders consistently.
+---
+
+## How it works
+
+An audiogram turns sound into bars. You load the track once with `useAudioData(src)` and play it with `<Audio>`. Then on every frame you call `visualizeAudio({ frame, fps, audioData, numberOfSamples })`, which returns an array of amplitudes for that exact moment. Each amplitude maps through `interpolate` to a bar height, so the row dances with the waveform.
+
+This is still deterministic: `visualizeAudio` is a pure function of the current `frame` and the decoded buffer — no `Date`, no random. That is why the audiogram renders identically each pass and the CLI can mux the audio into the exported mp4. A tiny per-bar spring can smooth the jitter if the raw data feels twitchy.
+
+```tsx
+import { AbsoluteFill, Audio, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { useAudioData, visualizeAudio } from "@remotion/media-utils";
+
+export const Audiogram: React.FC<{ src: string }> = ({ src }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const audioData = useAudioData(src);
+  if (!audioData) return null;
+  const bars = visualizeAudio({ frame, fps, audioData, numberOfSamples: 32 });
+  return (
+    <AbsoluteFill style={{ background: "#0a0a14", alignItems: "center", justifyContent: "center", gap: 4, flexDirection: "row" }}>
+      <Audio src={src} />
+      {bars.map((v, i) => (
+        <div key={i} style={{ width: 8, height: interpolate(v, [0, 1], [8, 180], { extrapolateRight: "clamp" }), background: "#7c5cff", borderRadius: 4 }} />
+      ))}
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** `visualizeAudio` is a pure function of `frame` + the decoded buffer — never inject `Date` or random jitter — so the bars render identically every pass and the audio stays in sync.
+- **Performance:** keep `numberOfSamples` reasonable (16-64) and clamp the height `interpolate`; large sample counts recomputed every frame are the main cost in an audiogram.
+- **Accessibility:** the waveform conveys no words, so pair the audiogram with synced captions or a transcript so the actual spoken content is available to everyone.

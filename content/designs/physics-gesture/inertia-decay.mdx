@@ -1,0 +1,106 @@
+---
+slug: inertia-decay
+title: Inertia Decay
+pillar: motion-animation
+category: physics-gesture
+subcategory: inertia-decay
+tags: [inertia, momentum, overshoot, decay, framer-motion]
+summary: A flung or released element overshoots its target and settles with a decaying wobble as momentum bleeds off.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: inertia-decay
+images: { cover: "", gallery: [] }
+whatItIs: A release behavior where carried velocity pushes an element past its resting point, then a low-damping spring pulls it back with oscillations that shrink each cycle until it stops.
+whereToUse:
+  - Snapping a dragged item to a slot with a lively, springy settle
+  - Toggles, sliders, and dials that should overshoot then lock in
+  - Flick-to-dismiss elements that glide and wobble to rest
+whenNotToUse:
+  - Precision inputs where overshoot causes misreads or value errors
+  - Long lists where many decaying springs run at once and stutter
+related: [drag-throw, spring-motion, elastic]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate a motion.div to x: 0 with a low-damping spring (stiffness 300,
+      damping 8) so it overshoots and wobbles to a stop after release.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion InertiaDecay. Make a draggable
+      motion.div and on dragEnd read info.velocity and animate x/y back to 0 with a
+      spring (stiffness 300, damping 8, mass 1) plus restDelta so it overshoots and
+      settles with a shrinking wobble. Pass the release velocity into the transition
+      so a faster flick overshoots more. Add touch-action: none and a grabbing cursor,
+      respect useReducedMotion (snap with damping high / instant), and keep it
+      transform-only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a framer-motion inertia-decay component. On release, the element returns to
+      its target via a spring with low damping (~8) and moderate stiffness (~300) so it
+      overshoots and the oscillation decays each cycle. Feed the pointer release velocity
+      into the spring. Explain how damping below critical produces the wobble and how it
+      decays. Add pointer/touch handling with touch-action none and Tailwind styling.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind + framer-motion InertiaDecay. Typed props
+      for stiffness, damping, and mass (defaults 300 / 8 / 1). Draggable element whose
+      dragEnd passes info.velocity into a return spring with restDelta/restSpeed so it
+      overshoots and settles. Use pointer events with touch-action: none, clean up any
+      animation controls on unmount, gate behind useReducedMotion (critically damped
+      snap), and animate transform only. Export a reusable wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A draggable chip that, when you let go, springs back to center but overshoots and
+      wobbles a few times before settling. framer-motion motion.div, dragEnd velocity fed
+      into a low-damping spring (stiffness 300, damping 8). Tailwind styling, grab cursor,
+      reduced-motion safe with an instant snap.
+  - tool: generic
+    variant: minimal
+    body: |
+      Inertia decay: release an element and it springs past its target then wobbles back
+      and forth with shrinking swings until it stops, using a low-damping framer-motion spring.
+---
+
+## How it works
+
+Inertia decay is what happens when momentum meets a spring that doesn't quite absorb it. When the element is released it carries **velocity**; the return spring pulls it toward the resting point, but because **damping** sits below the critical value, the element sails past the target and back, overshooting on each side. Friction (the damping term) drains a little energy every cycle, so the swings shrink — the classic decaying oscillation — until the motion falls under `restDelta`/`restSpeed` and stops.
+
+Two numbers shape the feel: **stiffness** sets how hard it's pulled back (speed), and **damping** sets how many wobbles survive (lower = more). Feeding the release velocity from `dragEnd` into the spring makes a hard flick overshoot further than a gentle let-go, which is what makes it read as inertia rather than a canned animation.
+
+## Build it
+
+```tsx
+import { motion, useReducedMotion } from "framer-motion";
+
+export function InertiaDecay() {
+  const reduce = useReducedMotion();
+  return (
+    <div className="relative grid h-56 w-full place-items-center rounded-xl bg-slate-100">
+      <motion.div
+        drag
+        dragSnapToOrigin
+        onDragEnd={(_, info) => void info}
+        style={{ touchAction: "none" }}
+        whileTap={{ cursor: "grabbing" }}
+        dragTransition={
+          reduce
+            ? { bounceStiffness: 1000, bounceDamping: 100 }
+            : { bounceStiffness: 300, bounceDamping: 8, restDelta: 0.5 }
+        }
+        className="h-16 w-16 cursor-grab rounded-2xl bg-rose-500"
+      />
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** with `useReducedMotion()` raise damping (or snap instantly) so the element returns without any overshoot or wobble for motion-sensitive users.
+- **Accessibility:** keep the control keyboard-operable and announce the resulting value via ARIA — the decaying wobble is feedback, not the source of truth.
+- **Performance/pointer:** set `touch-action: none` so the browser doesn't hijack the gesture for scrolling, animate only transforms, and rely on `restDelta`/`restSpeed` so the spring actually stops instead of integrating forever.

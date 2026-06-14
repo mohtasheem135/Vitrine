@@ -1,0 +1,113 @@
+---
+slug: split-cta
+title: Split CTA
+pillar: sections-blocks
+category: cta-sections
+subcategory: split-cta
+tags: [cta, conversion, two-column, form, email-capture]
+summary: A horizontal call-to-action band split into a persuasive message on one side and an inline capture form or button on the other.
+difficulty: beginner
+stack: [react, tailwind]
+preview: split-cta
+images:
+  cover: ""
+  gallery: []
+whatItIs: A full-width CTA band divided into two columns — a headline and supporting line on the left, an email field plus action button (or a single bold button) on the right — so the pitch and the action sit on one line.
+whereToUse:
+  - End-of-page conversion bands on marketing sites
+  - Waitlist, early-access, or demo-request prompts
+  - Between content sections to capture intent mid-scroll
+whenNotToUse:
+  - When the action needs many fields (use a dedicated form section)
+  - On very narrow layouts where two columns can't breathe
+related: [cta-band, newsletter-signup, demo-request-cta]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a split CTA band in React + Tailwind: left side has a headline and one line of
+      subcopy; right side has an email input and a submit button inline. Dark gradient
+      background, rounded corners, stacks to one column on mobile. Accessible label on the
+      input and a focus ring on the button.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained Split CTA section as a React + Tailwind component:
+      - A <section> with a rounded, dark gradient panel and generous padding.
+      - Two-column layout: left column has an <h2> headline and a short subcopy line;
+        right column has an inline form (email input + submit button) that stacks under md.
+      - The input has a visually-hidden <label>, the form a noop onSubmit, and the button
+        a visible focus ring. Light text on the dark panel with AA contrast.
+      - Realistic copy for inviting a team to sign up. No external dependencies.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      In one sentence, explain why putting the pitch and the action on the same line lifts
+      conversions. Then build a single React + Tailwind component: a dark, rounded CTA band
+      with a headline + subcopy on the left and an inline email-capture form (input +
+      button) on the right. Make it responsive (stacks on mobile), label the input for
+      screen readers, and add a focus ring to the button.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready SplitCTA in React with TypeScript and Tailwind. Typed
+      props: title, subtitle, and either a form ({ placeholder, buttonLabel, onSubmit }) or
+      a single cta ({ label, href }). Render a rounded gradient <section> with a two-column
+      layout that stacks under md. For the form variant, wire a controlled input with a
+      hidden label, basic email validation, and an aria-describedby error slot. Ensure AA
+      contrast on the gradient, focus-visible rings, and sensible defaults.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a striking, dark-mode-friendly Split CTA band. A deep slate-to-indigo
+      gradient panel with rounded corners: left side a bold white headline and muted
+      subcopy; right side a frosted email input (white/10, ring) beside a solid accent
+      button. Subtle glow at the edges, responsive stacking, Tailwind only with dark:
+      variants.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind CTA band: headline + subcopy on
+      the left, inline email input + submit button on the right, dark gradient panel,
+      rounded corners, stacks on mobile. Hidden input label, focus ring on the button.
+---
+
+## What it is
+
+A Split CTA puts the message and the action shoulder to shoulder. The left column carries the headline and one line of persuasion; the right column carries the field and button. Because the visitor reads the pitch and reaches the input in a single horizontal sweep, there's no scroll or hunt between wanting and doing.
+
+## Build it
+
+```tsx
+export default function SplitCTA() {
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-16">
+      <div className="grid items-center gap-8 rounded-3xl bg-gradient-to-br from-slate-900 to-indigo-950 p-8 text-white sm:p-12 md:grid-cols-[1.3fr_1fr]">
+        <div>
+          <h2 className="text-balance text-3xl font-bold">Bring your team on board today</h2>
+          <p className="mt-2 max-w-md text-white/70">Set up a shared workspace in minutes — no credit card required.</p>
+        </div>
+        <form onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-3 sm:flex-row">
+          <label htmlFor="cta-email" className="sr-only">Work email</label>
+          <input
+            id="cta-email"
+            type="email"
+            required
+            placeholder="you@company.com"
+            className="flex-1 rounded-lg bg-white/10 px-4 py-3 text-white ring-1 ring-white/20 placeholder:text-white/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          />
+          <button className="rounded-lg bg-indigo-500 px-5 py-3 font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            Request access
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}
+```
+
+## Notes
+
+- Keep the form to a single field — every extra input lowers completion.
+- The visually-hidden `<label>` keeps the form accessible without adding visual clutter.
+- On dark gradients, double-check placeholder and body text still clear AA contrast.

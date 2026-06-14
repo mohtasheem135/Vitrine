@@ -1,0 +1,115 @@
+---
+slug: torus-knot-spin
+title: Torus Knot Spin
+pillar: motion-animation
+category: webgl-motion
+subcategory: torus-knot-spin
+tags: [three, r3f, torus-knot, metal, lighting, rotation]
+summary: A metallic torus knot rotating slowly under studio lights, showing off MeshStandardMaterial reflections.
+difficulty: intermediate
+stack: [react, three, react-three-fiber]
+preview: torus-knot-spin
+images: { cover: "", gallery: [] }
+whatItIs: A single TorusKnotGeometry rendered with a metallic MeshStandardMaterial and rotated on two axes every frame, lit so its reflective surface and self-shadowing read as a premium 3D object.
+whereToUse:
+  - Hero centrepieces and product or brand showcases
+  - Abstract loading or splash scenes with a focal object
+  - Empty states that want one polished 3D hero shape
+whenNotToUse:
+  - When the page already has a busy 3D background competing for attention
+  - Low-end devices where high tessellation and reflections drop frames
+related: [orbiting-rings, morphing-platonic, cube-rotate]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Torus Knot Spin: a torusKnotGeometry with a metallic
+      meshStandardMaterial, an ambientLight and a directionalLight, and a useFrame that increments
+      rotation.x and rotation.y slowly.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a TorusKnotSpin with @react-three/fiber. Render a <mesh> with a torusKnotGeometry(1,
+      0.35, 160, 24) and a meshStandardMaterial with metalness ~0.9 and roughness ~0.2. Keep a ref
+      to the mesh and in useFrame increment rotation.x by delta*0.3 and rotation.y by delta*0.5
+      (use the delta argument so speed is framerate-independent, not per-frame constants). Light it
+      with an ambientLight (~0.3) plus a directionalLight and a second coloured pointLight so the
+      metal catches highlights; an Environment from drei or a simple HDRI makes reflections read.
+      Under prefers-reduced-motion hold a static pose and set frameloop="demand". Dispose geometry
+      and material on unmount, keep tessellation modest and scaled to devicePixelRatio, and mark the
+      decorative canvas aria-hidden. See TorusKnotGeometry:
+      https://threejs.org/docs/index.html#api/en/geometries/TorusKnotGeometry
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a slowly spinning metallic torus knot in react-three-fiber. Use TorusKnotGeometry
+      with a MeshStandardMaterial at high metalness and low roughness, and rotate it on two axes in
+      useFrame using the delta argument so the speed is framerate-independent. Explain why
+      MeshStandardMaterial needs lights (or an environment map) to look metallic versus
+      MeshBasicMaterial, and how tessellation affects the silhouette. Include lights and the full
+      component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production TorusKnotSpin in react-three-fiber + TypeScript. Props: metalness, roughness,
+      speed, color. Allocate geometry once; rotate in useFrame using delta (no hardcoded per-frame
+      constants). Light with ambient + directional + a drei Environment for reflections. Respect
+      prefers-reduced-motion (static pose, frameloop="demand"). Scale tessellation to
+      devicePixelRatio, dispose GPU resources on unmount, and mark the canvas wrapper aria-hidden
+      since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A premium hero object: a chrome torus knot slowly rotating on a dark gradient stage, sharp
+      studio highlights and a hint of coloured rim light. react-three-fiber with a metallic
+      MeshStandardMaterial and an environment map. Include a reduced-motion fallback that holds the
+      knot still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A shiny metal torus-knot shape rotating slowly under studio lights, its reflective surface
+      catching highlights as it turns.
+---
+
+## How it works
+
+A torus knot is a built-in showpiece geometry: pass it to a `MeshStandardMaterial` with high `metalness` and low `roughness` and it reads as polished chrome — but only if there are lights or an environment map to reflect, since physically based materials are black in the dark. You keep a ref to the mesh and rotate it in `useFrame` using the `delta` argument so the speed stays the same regardless of framerate. An `ambientLight` lifts the shadows, a `directionalLight` gives the key highlight, and a coloured `pointLight` (or a drei `Environment`) supplies the reflections that sell the metal.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
+
+function Knot() {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame((_, delta) => {
+    ref.current!.rotation.x += delta * 0.3;
+    ref.current!.rotation.y += delta * 0.5;
+  });
+  return (
+    <mesh ref={ref}>
+      <torusKnotGeometry args={[1, 0.35, 160, 24]} />
+      <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
+    </mesh>
+  );
+}
+
+export default function TorusKnotSpin() {
+  return (
+    <Canvas camera={{ position: [0, 0, 5], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.3} />
+      <directionalLight position={[5, 5, 5]} intensity={1.2} />
+      <pointLight position={[-5, -2, -3]} color="#818cf8" intensity={2} />
+      <Knot />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` hold a static pose and set `frameloop="demand"` so the knot stops spinning.
+- **Performance:** allocate geometry once and rotate with `delta`; keep tessellation (`160, 24`) modest and scaled to `devicePixelRatio` so reflections stay smooth.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; remember a `MeshStandardMaterial` renders flat black without lights or an environment map.

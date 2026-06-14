@@ -1,0 +1,96 @@
+---
+slug: tada
+title: Tada
+pillar: motion-animation
+category: attention-loops
+subcategory: tada
+tags: [tada, celebrate, wobble, emphasis, loop]
+summary: A celebratory wobble that scales up and rocks side to side, the classic tada used to celebrate or call attention to an element.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: tada
+images: { cover: "", gallery: [] }
+whatItIs: An emphasis animation where an element dips slightly, then scales up while rotating back and forth a few degrees in alternating directions, finishing at rest, conveying a little fanfare.
+whereToUse:
+  - Success and completion moments worth celebrating
+  - Drawing attention to a newly unlocked feature or reward
+  - Playful empty states and confirmation toasts
+whenNotToUse:
+  - Repeatedly or on many elements, where it becomes annoying
+  - Serious or data-dense interfaces where fanfare feels off
+related: [heartbeat, wiggle, bounce-loop]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a tada animation: scale down slightly, then scale up ~1.1 while rotating between
+      -3 and +3 degrees several times, settling back to rest. Trigger it once on an event.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a Tada component (React + Tailwind). Keyframe: 0% rest; 10%/20% scale .9
+      rotate -3deg; 30/50/70/90% scale 1.1 rotate 3deg; 40/60/80% scale 1.1 rotate -3deg;
+      100% rest. Run ~1s ease once per trigger (e.g. on mount or click). transform-gpu,
+      transform-origin center. Under prefers-reduced-motion, skip to a simple fade or no-op.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create the classic "tada" celebration on an icon: a quick anticipatory shrink, then
+      a scaled-up wobble rocking a few degrees each way, ending at rest. Use a single
+      multi-stop keyframe. Explain how the alternating small rotations create the festive
+      feel and why it should fire once rather than loop.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Tada in React + TypeScript + Tailwind. Trigger via a `play` prop or
+      imperative ref; restart cleanly by toggling the animation. Single keyframe with
+      anticipation + alternating rotations. transform-gpu, prefers-reduced-motion fallback
+      to a gentle scale, and onAnimationEnd cleanup so it can replay.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a success badge that does a celebratory tada wobble when it appears — shrink,
+      then scale up and rock side to side. Tailwind only, reduced-motion safe, fires once.
+  - tool: generic
+    variant: minimal
+    body: |
+      An element that briefly shrinks, then pops bigger while wobbling a few degrees left
+      and right, finishing back at normal size.
+---
+
+## How it works
+
+Tada packs anticipation and release into one keyframe. It opens with a tiny shrink (the wind-up), jumps to ~110% scale, then rocks between +3° and −3° several times before settling at rest. The alternating micro-rotations read as festive energy, while the single scale-up gives it presence. Unlike most loops here, tada is meant to fire **once** on an event — looping it quickly turns celebration into nagging.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+
+export function Tada({ children }: { children: React.ReactNode }) {
+  const [play, setPlay] = useState(true);
+  return (
+    <span
+      onAnimationEnd={() => setPlay(false)}
+      className={`inline-block transform-gpu ${play ? "motion-safe:animate-[mo-tada_1s_ease]" : ""}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+/* globals.css
+@keyframes mo-tada {
+  0%, 100%        { transform: scale(1) rotate(0); }
+  10%, 20%        { transform: scale(.9) rotate(-3deg); }
+  30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); }
+  40%, 60%, 80%   { transform: scale(1.1) rotate(-3deg); }
+}
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** fall back to a quiet scale or no animation; the rocking rotation is the part motion-sensitive users feel most.
+- **Accessibility:** pair celebration with a clear status message or `aria-live` so the meaning isn't carried by motion alone.
+- **Replay:** toggle the animation class (or key) on each trigger and clean up on `animationend` so it can fire again.

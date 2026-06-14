@@ -1,0 +1,103 @@
+---
+slug: scroll-rotate
+title: Scroll Rotate
+pillar: motion-animation
+category: scroll
+subcategory: scroll-rotate
+tags: [scroll, rotate, transform, useScroll, framer-motion]
+summary: An element whose rotation is driven directly by scroll progress, spinning as the reader moves down the page.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: scroll-rotate
+images: { cover: "", gallery: [] }
+whatItIs: A scroll effect that maps scroll progress to an element's rotate value so it turns smoothly as the page or a section scrolls, with the angle scrubbing forward and backward in sync with the scrollbar.
+whereToUse:
+  - Decorative badges, seals, or coins that spin as the page scrolls
+  - Background graphics and blobs that should feel alive on scroll
+  - Playful hero accents tied to scroll for a sense of depth
+whenNotToUse:
+  - Text or icons whose meaning depends on a fixed orientation
+  - Pages where any spinning motion risks distraction or nausea
+related: [scroll-scale-pin, parallax-scroll, color-shift-scroll]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Rotate an element on scroll in React + Framer Motion: useScroll for
+      scrollYProgress and useTransform(progress, [0, 1], [0, 360]) bound to a
+      motion.div rotate. Add will-change transform.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a ScrollRotate component (React + Tailwind + Framer Motion). Use
+      useScroll() (or useScroll({ target, offset }) for a section-local effect) to get
+      scrollYProgress, then useTransform(progress, [0, 1], [0, 360]) for a rotate
+      motion value bound to a motion.div via style={{ rotate }}. Optionally smooth it
+      with useSpring. Apply will-change: transform. Under prefers-reduced-motion, fix
+      rotate to 0 so the element is static. Decorative spinners should be aria-hidden;
+      never put meaningful text on a rotating element. useScroll registers and removes
+      its own listeners on unmount — no manual scroll handler or rAF throttle.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a scroll-driven rotation: an element that turns a full 360 degrees as the
+      user scrolls the page. Use Framer Motion useScroll for scrollYProgress and
+      useTransform to map it to a rotate value on a motion.div, optionally smoothed with
+      useSpring. Mark the element aria-hidden if decorative, fix rotation under
+      prefers-reduced-motion, and explain why rotate stays on the GPU and avoids reflow.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ScrollRotate in React + TypeScript + Tailwind + Framer Motion.
+      useScroll() -> scrollYProgress (or target+offset for section scope);
+      useTransform(progress, [0, 1], [0, turns * 360]); optional useSpring smoothing;
+      bind to motion.div rotate with will-change: transform. Props: turns, smooth,
+      direction. aria-hidden for decorative use. Reduced-motion guard sets rotate to a
+      fixed value. useScroll handles its own passive listeners and cleanup on unmount;
+      do not add a throttled scroll handler.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a decorative circular "★ AVAILABLE FOR WORK ★" badge that slowly rotates as
+      you scroll the page. Sticky or fixed placement, monospace ring text. Use Framer
+      Motion useScroll + useTransform on rotate. Include a reduced-motion variant where
+      the badge sits still, and keep it aria-hidden.
+  - tool: generic
+    variant: minimal
+    body: |
+      A graphic that turns smoothly in time with the scrollbar, rotating one way as you
+      scroll down and back the other way as you scroll up.
+---
+
+## How it works
+
+`useScroll()` gives you a `scrollYProgress` motion value, and `useTransform` remaps that `0 → 1` range to any angle you want — `[0, 360]` for a single turn, `[0, 720]` for two. Bind the result to a `motion.div`'s `rotate` and the element scrubs its rotation against the scrollbar: forward when scrolling down, backward when scrolling up. `rotate` is a transform, so it's GPU-composited and triggers no layout.
+
+Scope it however you like — `useScroll()` alone tracks the whole page; `useScroll({ target, offset })` ties the spin to a single section. A light `useSpring` over the value adds inertia so quick scroll flicks don't feel mechanical.
+
+```tsx
+"use client";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+
+export function ScrollRotate({ children }: { children: React.ReactNode }) {
+  const { scrollYProgress } = useScroll();
+  const rotate = useTransform(scrollYProgress, [0, 1], [0, 360]);
+  const smooth = useSpring(rotate, { stiffness: 80, damping: 20 });
+
+  return (
+    <motion.div
+      aria-hidden
+      style={{ rotate: smooth, willChange: "transform" }}
+      className="grid size-32 place-items-center rounded-full bg-amber-400 font-semibold text-amber-950"
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, fix `rotate` to `0` (or bypass the transform) so the element sits perfectly still.
+- **Accessibility:** only spin decorative elements and mark them `aria-hidden`; never rotate icons or text whose meaning depends on orientation or whose label must be read.
+- **Performance:** `rotate` is a composited transform with no reflow; `useScroll` adds a single passive listener and tears it down on unmount, so there's no rAF loop to manage by hand.

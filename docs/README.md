@@ -54,9 +54,9 @@ free on Vercel. See [mcp-server.md](./mcp-server.md).
 
 ## Current scale
 
-- **12 pillars**, 83 categories, ~557 subcategories. (Run `node scripts/gen-taxonomy-doc.js`
+- **12 pillars**, 87 categories, ~714 subcategories. (Run `node scripts/gen-taxonomy-doc.js`
   to refresh [taxonomy.md](./taxonomy.md) after editing the taxonomy.)
-- **537 design entries.** Seven pillars are built out deepest:
+- **694 design entries.** Eight pillars are built out deepest:
   - **Layout & Structure** — 52 layout techniques across 7 categories (grid systems, flexbox
     patterns, layout primitives à la *Every Layout*, page scaffolds, positioning & stacking,
     responsive patterns, overflow & scroll). Practical CSS/Tailwind write-ups; card visuals are
@@ -67,17 +67,31 @@ free on Vercel. See [mcp-server.md](./mcp-server.md).
     with a live preview + 6 prompts. Each render in `registry/effects.tsx` is pure,
     deterministic JSX/CSS keyed by slug and powers **both** the card thumbnail and the
     full preview; self-running ones reuse the `vfx-*` keyframes in `globals.css`.
-  - **Motion & Animation** — 59 patterns across 10 categories (micro-interactions, scroll,
-    transitions, text, physics/gesture, loading, entrance, attention loops, SVG, 3D), each
-    with a self-running animated preview + 6 prompts.
-  - **Sections & Blocks** — 98 complete, composed page sections across 12 categories (heroes,
+  - **Motion & Animation** — 204 patterns across 14 categories, each with a self-running
+    animated preview + 6 prompts. The core 11 categories (micro-interactions, scroll,
+    transitions, text, physics/gesture, loading, entrance, attention loops, SVG, 3D, and a
+    **Motion Foundations / Craft** concept category) are joined by three **tool-branded**
+    categories whose MDX teaches the real library while the preview stays a cheap CSS/SVG
+    stand-in: **WebGL Motion (Three.js)** — 24 real-time r3f patterns (instanced waves, points
+    morphs, boids, spiral galaxy, portal tunnel…); **Motion Graphics (Remotion)** — 20
+    programmatic-video building blocks (title cards, lower-thirds, kinetic captions, bar-chart
+    race, audiogram, scene transitions…); and **Explainer & Math (Manim)** — 20 educational
+    animations (function plots, Riemann sums, matrix transforms, Fourier epicycles, equation
+    morphs…). Every render in `registry/motion.tsx` is pure JSX driven by `mo-*` keyframes in
+    `globals.css`; the foundations + pure-concept entries use a static schematic preview.
+  - **Sections & Blocks** — 110 complete, composed page sections across 12 categories (heroes,
     feature sections, pricing, social proof, CTAs, content cards, **animated cards**,
     navbars/headers, footers, FAQs, content sections, scroll sections). This is the "organism"
     tier between atomic Components and full Page Templates; each has a fluid live preview + 6
-    prompts. The **Animated Cards** category holds scroll-reveal / entrance-animated cards whose
-    previews self-loop the animation (via `sec-*` keyframes in `globals.css`). Section live
-    previews render the scene inside a **browser-window frame** on a dot-grid backdrop
-    (`PreviewFrame` in `registry/sections.tsx`) so they read as a real page.
+    prompts. Every category carries a base set plus depth additions — e.g. a stats-backed hero,
+    a feature accordion, a Free-vs-Pro pricing block, a review carousel, a split CTA band, a
+    horizontal media card, a cursor-spotlight card, a centered-logo header, a CTA footer, an
+    FAQ-with-support-CTA, a pull-quote section, and a stacking-cards-on-scroll sequence. The
+    **Animated Cards** category holds scroll-reveal / entrance-animated cards whose previews
+    self-loop the animation (via `sec-*` keyframes in `globals.css`; the spotlight card drifts
+    its glow through animated `--x`/`--y` custom properties). Section live previews render the
+    scene inside a **browser-window frame** on a dot-grid backdrop (`PreviewFrame` in
+    `registry/sections.tsx`) so they read as a real page.
   - **Frontend Architecture & Patterns** — 43 patterns across 8 categories (component
     architecture, state management, project structure, rendering & data, design systems &
     tokens, performance, robustness & quality, data flow). These are *concept* entries: each

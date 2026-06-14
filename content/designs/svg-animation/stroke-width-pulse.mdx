@@ -1,0 +1,104 @@
+---
+slug: stroke-width-pulse
+title: Stroke Width Pulse
+pillar: motion-animation
+category: svg-animation
+subcategory: stroke-width-pulse
+tags: [stroke-width, pulse, line-icon, outline, loop]
+summary: An outline icon whose stroke-width animates thicker then thinner on a smooth loop, giving a line icon a gentle breathing weight.
+difficulty: beginner
+stack: [css, tailwind]
+preview: stroke-width-pulse
+images: { cover: "", gallery: [] }
+whatItIs: A line-icon attention loop where the SVG stroke-width keyframes between a thin and a thicker value and back, so the icon's outline appears to inhale and exhale without changing its size or position.
+whereToUse:
+  - Drawing subtle attention to a single outline icon or toggle
+  - Loading or thinking states on a line-style logo mark
+  - Emphasizing an active tool in an icon toolbar
+whenNotToUse:
+  - Toolbars full of icons where one pulsing weight reads as a glitch
+  - Tiny icons where stroke-width changes blur or clip the shape
+related: [animated-line-icon, squiggle-underline, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Pulse an outline icon's weight: animate the SVG path's stroke-width between ~1.5 and
+      ~3 and back on a CSS keyframe, ~1.6s ease-in-out infinite. Keep the viewBox and size
+      fixed so only the line weight breathes.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a StrokeWidthPulse component (React + Tailwind). One outline icon (fill none,
+      stroke currentColor, linecap/linejoin round). Drive a keyframe mo-weight: 0%/100%
+      stroke-width 1.5, 50% stroke-width 3, run 1.6s ease-in-out infinite. Give the svg
+      role="img" + a <title>, or aria-hidden if it duplicates a visible label. Under
+      prefers-reduced-motion render a static medium stroke-width with no animation. For
+      performance keep the path count low and only animate stroke-width.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a line icon whose outline thickness pulses. Animate stroke-width on a keyframe
+      from a thin to a thicker value and back over ~1.6s ease-in-out, keeping the box size
+      fixed so nothing reflows. Add role="img" with a <title> (or aria-hidden when
+      decorative), provide a prefers-reduced-motion fallback to a steady stroke-width, and
+      note that stroke-width animation repaints rather than relayouts.
+  - tool: gemini
+    variant: production
+    body: |
+      Production StrokeWidthPulse in React + TypeScript + Tailwind. Props: min, max,
+      duration, color. Feed min/max into a stroke-width keyframe (min at 0%/100%, max at
+      50%), ease-in-out infinite. Use role="img" + <title> for meaningful icons or
+      aria-hidden for decorative ones, and a prefers-reduced-motion: reduce branch that
+      holds a static (min+max)/2 stroke-width. Keep it performant: animate only
+      stroke-width, round linecaps so the pulse stays smooth at the joints.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an active-tool indicator in an icon toolbar: a single outline icon whose line
+      weight breathes thicker and thinner on a ~1.6s loop, ease-in-out. Tailwind only,
+      with a reduced-motion variant that shows a steady medium weight.
+  - tool: generic
+    variant: minimal
+    body: |
+      An outline icon whose line gently grows thicker and then thinner over and over, a
+      slow breathing pulse, with the icon never changing size.
+---
+
+## How it works
+
+`stroke-width` is animatable, so a line icon can "breathe" by keyframing its outline between a thin and a thicker value. The midpoint of the loop holds the heaviest stroke; the ends return to the lightest, and an `ease-in-out` curve makes the swell feel like an inhale rather than a flicker. Crucially the `viewBox` and rendered size never change — only the stroke's paint thickens — so nothing around the icon reflows.
+
+Round line caps and joins keep the corners smooth as the weight shifts, and using `currentColor` lets the pulse inherit whatever text color the icon sits in. Because only one paint property animates, this is one of the cheapest attention loops in SVG.
+
+```tsx
+export function StrokeWidthPulse() {
+  return (
+    <svg viewBox="0 0 24 24" role="img" className="h-10 w-10 text-violet-500">
+      <title>Notifications</title>
+      <path
+        d="M12 3a6 6 0 0 0-6 6c0 5-2 6-2 6h16s-2-1-2-6a6 6 0 0 0-6-6Z M10.5 19a1.5 1.5 0 0 0 3 0"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="motion-safe:animate-[mo-weight_1.6s_ease-in-out_infinite]"
+        style={{ strokeWidth: 2 }}
+      />
+    </svg>
+  );
+}
+
+/* globals.css
+@keyframes mo-weight {
+  0%, 100% { stroke-width: 1.5; }
+  50%      { stroke-width: 3; }
+}
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` drop the keyframe and hold a single static stroke-width so the icon still looks deliberate.
+- **Accessibility:** give the `<svg>` `role="img"` and a `<title>` when it carries meaning, or `aria-hidden` when it merely decorates a labelled control.
+- **Performance:** animate only `stroke-width` (a paint, not a layout); keep the path simple and use round caps so heavier weights don't clip at the joints.

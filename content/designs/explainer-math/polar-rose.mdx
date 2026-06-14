@@ -1,0 +1,94 @@
+---
+slug: polar-rose
+title: Polar Rose
+pillar: motion-animation
+category: explainer-math
+subcategory: polar-rose
+tags: [manim, polar, parametric, curve, trig]
+summary: A polar rose curve r = cos(k theta) is traced out as the angle sweeps, drawing its petals one by one.
+difficulty: intermediate
+stack: [python, manim]
+preview: polar-rose
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that plots a polar curve on a PolarPlane and animates it being drawn as the angle increases, so the petals of a rose appear in order.
+whereToUse:
+  - Teaching polar coordinates and rose curves
+  - Showing how petal count depends on the parameter k
+  - Trigonometry and parametric-curve explainers
+whenNotToUse:
+  - Curves better understood in Cartesian form
+  - When the static rose is enough and motion adds nothing
+related: [parametric-trace, unit-circle-sine, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that plots the polar rose r = cos(3*theta) on a PolarPlane and
+      draws it with Create. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class PolarRose(Scene)`. Add a `PolarPlane()` and `Create`
+      it. Build the curve with `plane.plot_polar_graph(lambda theta: np.cos(3 * theta),
+      theta_range=[0, TAU, 0.01], color=PINK)` (or a `ParametricFunction` mapping theta to
+      `(r cos theta, r sin theta)`). Animate `self.play(Create(rose), run_time=4)` so the petals draw in
+      order. Add a `MathTex(r"r = \cos(3\theta)")` label with `Write`. Optionally drive a `ValueTracker`
+      over theta with `always_redraw` to also show a moving radius arm. Note Manim renders video (not
+      interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` that draws a polar rose. Add a `PolarPlane`, then plot
+      `r = cos(k*theta)` via `plot_polar_graph` (or a `ParametricFunction` in Cartesian). Animate it
+      with `Create(rose, run_time=4)` so petals appear in sequence, and label it with `MathTex`. Render
+      with `manim -pql scene.py PolarRose`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 polar-rose scene parameterised by k. Add a `PolarPlane`, plot
+      `r = cos(k*theta)` with `plot_polar_graph`, and animate the draw over run_time ~4 so petals
+      resolve in order, with a `MathTex` label. Optionally add a `ValueTracker` radius arm via
+      `always_redraw`. Keep the plane subtle so the curve dominates, pace with self.wait(), and render
+      previews with `manim -pql`, finals with `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A polar-coordinates clip: a faint polar grid on dark with a glowing pink rose curve drawing its
+      petals one after another, labeled r = cos(3 theta). Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a polar rose curve being traced petal by petal as the angle sweeps, on a polar grid.
+      Built in Manim, rendered to video.
+---
+
+## How it works
+
+A polar curve gives the radius as a function of angle, `r = f(θ)`, and a rose `r = cos(kθ)` produces a flower whose petals depend on `k`. Manim's `PolarPlane` provides the radial grid, and `plot_polar_graph(lambda theta: ...)` samples the function across a `theta_range` and stitches it into a smooth path — equivalent to a `ParametricFunction` mapping `θ` to the Cartesian point `(r cos θ, r sin θ)`.
+
+Animating that path with `Create` traces the rose in the order the angle sweeps, so the petals appear one after another rather than all at once. A `MathTex` label keeps the equation present. Manim renders the draw to video, with `run_time` setting how leisurely the petals unfurl.
+
+```python
+from manim import *
+
+class PolarRose(Scene):
+    def construct(self):
+        plane = PolarPlane(radius_max=2, azimuth_units="PI radians",
+                           background_line_style={"stroke_opacity": 0.3})
+        self.play(Create(plane), run_time=1.5)
+
+        rose = plane.plot_polar_graph(
+            lambda theta: np.cos(3 * theta),
+            theta_range=[0, TAU, 0.01], color=PINK)
+        label = MathTex(r"r = \cos(3\theta)").to_corner(UR)
+
+        self.play(Create(rose), run_time=4)
+        self.play(Write(label))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** a `run_time=4` draw lets each petal resolve before the next begins; too fast and the rose just pops into existence.
+- **Quality flags:** a fine `theta_range` step (0.01) makes the curve smooth but heavier — preview at `manim -pql`, render the final at `-pqh`.
+- **Clarity:** dim the polar grid (low stroke opacity) so the bright curve dominates, and label the equation so the petal count's link to `k` is teachable.

@@ -1,0 +1,103 @@
+---
+slug: text-shimmer
+title: Text Shimmer
+pillar: motion-animation
+category: text-motion
+subcategory: text-shimmer
+tags: [shimmer, shine, loading, skeleton, text]
+summary: A bright shine band that passes across muted text via a moving gradient clipped to the glyphs, like a skeleton loading state.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: text-shimmer
+images: { cover: "", gallery: [] }
+whatItIs: A text effect where dim base text carries a narrow bright highlight band, built from a gradient clipped to the letters whose position animates so the shine travels across the word on a loop.
+whereToUse:
+  - Loading and placeholder labels that should feel alive, not frozen
+  - Subtle "processing" or "generating" status text
+  - Muted captions or footnotes that want a faint touch of life
+whenNotToUse:
+  - Primary headlines that need full, steady contrast
+  - Dense paragraphs where a roving highlight becomes distracting
+related: [gradient-text-sweep, highlight-sweep, typewriter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make muted text shimmer: a dim base color with a narrow bright band in a
+      gradient clipped to the text (bg-clip-text), animating background-position
+      so the highlight slides across on a loop.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a TextShimmer component (React + Tailwind). Base text is a muted
+      gray; overlay a gradient (gray -> white -> gray with a tight white stop)
+      via background-clip: text + transparent fill, background-size 200%, and
+      animate background-position across on a keyframe (~2s linear infinite) so
+      the shine travels. It is one text node, so it reads normally for screen
+      readers; if you split into per-letter spans instead, put the full text in
+      aria-label on the wrapper and mark the spans aria-hidden. Gate the
+      animation behind prefers-reduced-motion (static muted text) and add
+      will-change/transform-gpu for a smooth loop.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a skeleton-style shimmering label. Dim base text with a narrow
+      white highlight stop in a gradient, clipped to the glyphs with
+      background-clip: text, background-size 200%, animated background-position
+      (~2s). Explain the tight white stop that makes the band read as a shine
+      rather than a wash. Respect prefers-reduced-motion (freeze to muted
+      text). Keep it as real text; if split into spans, aria-label the wrapper
+      and aria-hidden the spans. Note will-change for performance.
+  - tool: gemini
+    variant: production
+    body: |
+      Production TextShimmer in React + TypeScript + Tailwind. Props: duration,
+      baseColor, shineColor. Compose the gradient from the props, bg-clip-text
+      transparent fill, background-size 200%, animate background-position.
+      Under prefers-reduced-motion show static muted text. Single text node
+      reads normally; document that a per-letter-span variant must carry
+      aria-label on the wrapper with the full text and aria-hidden spans. Add
+      transform-gpu/will-change and ensure the muted base still meets contrast
+      where text must be legible.
+  - tool: v0
+    variant: detailed
+    body: |
+      A muted "Generating..." label with a soft white shimmer sweeping across
+      the letters on a loop, skeleton-loader style. Tailwind, bg-clip-text,
+      animated background-position. Include a reduced-motion variant that shows
+      steady muted text.
+  - tool: generic
+    variant: minimal
+    body: |
+      Dim text with a narrow bright highlight that slides across the letters on
+      a smooth infinite loop, like a loading shimmer.
+---
+
+## How it works
+
+A text shimmer keeps the base glyphs in a muted color, then runs a gradient over them that is mostly the same muted tone with one tight, bright stop in the middle — a `gray → white → gray` band. Clipping that gradient to the text with `background-clip: text` (and a transparent fill) means the bright stop only shows inside the letters. Making the gradient `200%` wide gives the highlight room to travel, and a keyframe animating `background-position` slides the shine across the word on a loop.
+
+The element is still a single text node, so assistive tech reads it normally. The `aria-label` / `aria-hidden` split-text pattern only matters if you choose to break the word into per-letter spans.
+
+```tsx
+export function TextShimmer({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      className="bg-[linear-gradient(90deg,#6b7280_40%,#ffffff_50%,#6b7280_60%)] bg-[length:200%_100%] bg-clip-text font-medium text-transparent motion-safe:animate-[mo-shimmer_2s_linear_infinite]"
+      style={{ willChange: "background-position" }}
+    >
+      {children}
+    </span>
+  );
+}
+
+/* globals.css
+@keyframes mo-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** wrap with `motion-safe:` (or a `prefers-reduced-motion` query) and fall back to static muted text — the label still reads as a placeholder.
+- **Accessibility:** it is one real text node, so it announces normally; if you split it into per-letter spans, put the full text in `aria-label` on the wrapper and mark each span `aria-hidden`.
+- **Performance:** animate only `background-position`, add `will-change: background-position` (or `transform-gpu`), and keep the muted base color readable where the text actually conveys meaning.

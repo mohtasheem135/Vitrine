@@ -1,0 +1,125 @@
+---
+slug: kinetic-type-3d
+title: 3D Kinetic Type
+pillar: motion-animation
+category: webgl-motion
+subcategory: kinetic-type-3d
+tags: [three, r3f, drei, text, extrude, kinetic]
+summary: Extruded 3D text whose letters animate scale and rotation in sequence, kinetic typography in space.
+difficulty: intermediate
+stack: [react, three, react-three-fiber, drei]
+preview: kinetic-type-3d
+images: { cover: "", gallery: [] }
+whatItIs: A word built from drei Text3D (extruded TextGeometry) where each letter is animated on its own staggered offset so the type scales, rotates, and settles in a kinetic wave under lights.
+whereToUse:
+  - Bold hero headlines and brand or title moments
+  - Intro and splash screens with animated wordmarks
+  - Section headers that want dimensional, kinetic type
+whenNotToUse:
+  - Body copy or anything that must stay crisply readable
+  - Low-end devices where extruded glyph geometry drops frames
+related: [morphing-platonic, card-fan-3d, torus-knot-spin]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build react-three-fiber 3D Kinetic Type: drei <Text3D> per letter (or split a word), each in a
+      group. In useFrame animate each letter's rotation.y and scale on a staggered sine of clock time.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a KineticType3D with @react-three/fiber and @react-three/drei. Use drei <Text3D
+      font="/font.json"> which builds extruded TextGeometry — render one Text3D per letter so each can
+      animate independently, positioned left to right, with a meshStandardMaterial. Keep refs to each
+      letter group. In useFrame read clock.elapsedTime; for letter i apply a stagger offset i*0.15 and
+      drive rotation.y = Math.sin(t + offset) * 0.4 and scale = 1 + Math.sin(t*2 + offset)*0.1 so the
+      letters ripple in sequence. Light with ambient + directional + a coloured point light for the
+      bevels. Under prefers-reduced-motion render static upright letters and frameloop="demand".
+      Dispose geometry/material on unmount, keep bevel/curve segments modest and scaled to
+      devicePixelRatio, and mark the decorative canvas aria-hidden. See drei Text3D:
+      https://github.com/pmndrs/drei#text3d
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement kinetic 3D typography in react-three-fiber using drei Text3D (extruded TextGeometry),
+      one mesh per letter so each animates on a staggered offset. In useFrame drive per-letter
+      rotation and scale from a sine of clock time plus the letter index. Explain why a per-letter
+      stagger reads as kinetic rather than the whole word moving as one block, why Text3D needs a
+      loaded font JSON, and how bevels catch the light. Include lights and the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production KineticType3D in react-three-fiber + TypeScript with drei Text3D. Props: text, font,
+      stagger, speed. Render one extruded letter per glyph; animate per-letter rotation/scale in
+      useFrame from a staggered sine with no per-frame allocations. Light with ambient + directional +
+      point. Respect prefers-reduced-motion (static upright letters, frameloop="demand"). Keep bevel
+      segments scaled to devicePixelRatio, dispose GPU resources on unmount, and mark the canvas
+      wrapper aria-hidden since it is decorative; the readable text must also exist in the DOM.
+  - tool: v0
+    variant: detailed
+    body: |
+      A bold hero wordmark: chunky extruded 3D letters spelling a word, each letter gently rotating
+      and pulsing in sequence like a kinetic wave, glossy bevels under a key light, dark stage. r3f
+      with drei Text3D. Include a reduced-motion fallback that shows the word upright and still.
+  - tool: generic
+    variant: minimal
+    body: |
+      Chunky 3D extruded letters spelling a word, each letter rotating and scaling in sequence like a
+      kinetic wave.
+---
+
+## How it works
+
+Kinetic 3D type is extruded text where each letter dances on its own beat. drei's `Text3D` builds an extruded `TextGeometry` from a loaded font JSON, and rendering **one** `Text3D` per glyph lets every letter animate independently. You lay the letters left to right, keep a ref to each, and in `useFrame` apply a stagger offset based on the letter's index — `rotation.y = sin(t + i * 0.15) * 0.4` and a small scale pulse on the same offset. The stagger is the whole effect: it ripples through the word instead of moving as one block. Lights, especially a coloured point light, catch the extruded bevels and give the type its dimension.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Text3D } from "@react-three/drei";
+import { useRef } from "react";
+import * as THREE from "three";
+
+const WORD = "HELLO";
+
+function Kinetic() {
+  const refs = useRef<THREE.Group[]>([]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    refs.current.forEach((g, i) => {
+      const o = i * 0.15;
+      g.rotation.y = Math.sin(t + o) * 0.4;
+      g.scale.setScalar(1 + Math.sin(t * 2 + o) * 0.1);
+    });
+  });
+  return (
+    <>
+      {WORD.split("").map((ch, i) => (
+        <group key={i} ref={(g) => (refs.current[i] = g!)} position={[i * 0.9 - 1.8, 0, 0]}>
+          <Text3D font="/fonts/helvetiker.json" size={0.8} height={0.25} bevelEnabled bevelSize={0.02}>
+            {ch}
+            <meshStandardMaterial color="#38bdf8" metalness={0.4} roughness={0.3} />
+          </Text3D>
+        </group>
+      ))}
+    </>
+  );
+}
+
+export default function KineticType3D() {
+  return (
+    <Canvas camera={{ position: [0, 0, 5], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[3, 4, 5]} />
+      <pointLight position={[-3, -2, 2]} color="#f472b6" intensity={2} />
+      <Kinetic />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` render the word upright and still and set `frameloop="demand"`.
+- **Performance:** keep bevel and curve segments modest and scaled to `devicePixelRatio`; extruded glyphs are heavier than they look.
+- **Accessibility:** the WebGL text is decorative — wrap the canvas `aria-hidden` and put the real, readable headline in the DOM so screen readers and SEO can reach it.

@@ -1,0 +1,106 @@
+---
+slug: dot-along-path
+title: Dot Along Path
+pillar: motion-animation
+category: svg-animation
+subcategory: dot-along-path
+tags: [motion-path, offset-path, offset-distance, dot, trace]
+summary: A glowing dot that travels along a curved route using CSS Motion Path, animating offset-distance from start to finish along an offset-path.
+difficulty: advanced
+stack: [css, tailwind]
+preview: dot-along-path
+images: { cover: "", gallery: [] }
+whatItIs: A marker driven by CSS Motion Path where an element's offset-path defines a curve and offset-distance animates from 0% to 100%, sliding a glowing dot along the route while offset-rotate keeps it aligned to the tangent.
+whereToUse:
+  - Tracing a connection, route, or data flow between two points
+  - Map and journey visualizations showing progress along a path
+  - Decorative accents that lead the eye along a curved hero shape
+whenNotToUse:
+  - Targeting older browsers without robust CSS Motion Path support
+  - When the underlying path geometry changes frequently at runtime
+related: [draw-path, gradient-stroke, animated-line-icon]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate a glowing dot along a curve with CSS Motion Path: give the dot
+      offset-path: path("...") matching the SVG curve, then animate offset-distance from
+      0% to 100% over ~3s linear infinite. Add offset-rotate: auto so it follows the
+      tangent.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a DotAlongPath component (React + Tailwind). Render an SVG with a faint guide
+      <path>, and a separate absolutely-positioned dot div whose offset-path is the same
+      path("M...") string. Animate offset-distance 0% to 100% over 3s linear infinite via
+      a keyframe, with offset-rotate: auto so it banks through curves. Mark the SVG
+      aria-hidden (it is decorative) or give it role="img" + <title> if it conveys
+      progress. Gate the keyframe behind prefers-reduced-motion: reduce by parking the dot
+      at a meaningful offset-distance (e.g. 100%) with no animation. Keep it cheap by
+      animating offset-distance (compositor-friendly) rather than left/top.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a dot that glides along an SVG curve using CSS Motion Path. Set the dot's
+      offset-path to a path() identical to the visible guide path, animate offset-distance
+      from 0% to 100% over ~3s linear, and use offset-rotate: auto to align it to the
+      tangent. Mark the SVG aria-hidden if decorative, provide a prefers-reduced-motion
+      fallback that pins the dot in place, and explain why offset-distance avoids the
+      layout thrash of animating top/left.
+  - tool: gemini
+    variant: production
+    body: |
+      Production DotAlongPath in React + TypeScript + Tailwind. Props: d (path string),
+      duration, dotSize, glowColor. Share the same d between the guide <path> and the
+      dot's offset-path. Animate offset-distance 0% to 100% with a linear keyframe; set
+      offset-rotate: auto and will-change: offset-distance. Use aria-hidden for the
+      decorative svg (or role="img" + <title> when it communicates state), and a
+      prefers-reduced-motion: reduce branch that disables the keyframe and parks the dot.
+      Note the browser-support floor for CSS Motion Path.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a dark connection diagram where a glowing cyan dot traces a curved wire
+      between two nodes, looping every ~3s with CSS Motion Path (offset-path +
+      offset-distance, offset-rotate auto). Tailwind only, with a reduced-motion variant
+      that shows a static dot at the end node.
+  - tool: generic
+    variant: minimal
+    body: |
+      A small glowing dot that follows a curved line from one end to the other, looping
+      smoothly, staying oriented to the curve as it goes.
+---
+
+## How it works
+
+CSS Motion Path lets any element follow a geometric route instead of moving in straight x/y lines. You set `offset-path` to a `path("…")` whose data string matches your visible SVG curve, then drive `offset-distance` from `0%` to `100%` — the element is positioned along that path as a fraction of its total length. Adding `offset-rotate: auto` rotates the element to the path's tangent, so a directional marker banks naturally through each bend.
+
+Because `offset-distance` is animated on the compositor, the dot can travel a complex curve without ever touching `top`/`left` or triggering layout. The visible guide path and the dot's `offset-path` share the exact same `d` string, which keeps the dot welded to the line even as the curve flexes.
+
+```tsx
+export function DotAlongPath() {
+  const d =
+    "M16 96 C 80 16, 160 16, 224 96 S 360 176, 432 96";
+  return (
+    <div className="relative h-32 w-[28rem]" aria-hidden="true">
+      <svg viewBox="0 0 448 192" className="absolute inset-0 h-full w-full text-slate-700">
+        <path d={d} fill="none" stroke="currentColor" strokeWidth={2} strokeDasharray="2 6" />
+      </svg>
+      <span
+        className="absolute h-3 w-3 rounded-full bg-cyan-400 shadow-[0_0_12px_4px_rgba(34,211,238,.7)] motion-safe:animate-[mo-travel_3s_linear_infinite]"
+        style={{ offsetPath: `path("${d}")`, offsetRotate: "auto" }}
+      />
+    </div>
+  );
+}
+
+/* globals.css
+@keyframes mo-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** behind `prefers-reduced-motion: reduce` drop the keyframe and pin the dot at a meaningful `offset-distance` (often `100%`) so nothing moves.
+- **Accessibility:** the trace is decorative — mark the SVG `aria-hidden`, or use `role="img"` with a `<title>` only if the dot's position actually communicates progress.
+- **Performance:** animate `offset-distance` (compositor-friendly) instead of `top`/`left`; keep the dot's `offset-path` string identical to the guide path so they never drift.

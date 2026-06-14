@@ -1,0 +1,127 @@
+---
+slug: instanced-cube-wave
+title: Instanced Cube Wave
+pillar: motion-animation
+category: webgl-motion
+subcategory: instanced-cube-wave
+tags: [three, r3f, instancing, cubes, wave, matrix]
+summary: A grid of cubes drawn as one InstancedMesh whose per-instance Y heights ripple on a sine wave of position and time.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: instanced-cube-wave
+images: { cover: "", gallery: [] }
+whatItIs: A square grid of boxes rendered as a single InstancedMesh where each instance's transform matrix is rewritten every frame so its height follows a sine of its grid position plus elapsed time, producing a travelling wave of cubes in one draw call.
+whereToUse:
+  - Data and audio visualisers with a grid of bars
+  - 3D hero backdrops that feel architectural and rhythmic
+  - Dashboard or landing accents that need many animated boxes cheaply
+whenNotToUse:
+  - When a flat 2D bar chart would communicate the data better
+  - Low-end devices where a large grid still strains the GPU
+related: [lattice-pulse, ripple-plane, wave-grid]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Instanced Cube Wave: one InstancedMesh of boxes laid out in a
+      grid. In useFrame, for each instance compose a matrix whose Y is Math.sin(x + z + time),
+      call setMatrixAt(i, matrix), and set instanceMatrix.needsUpdate.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create an InstancedCubeWave with @react-three/fiber. Render one <instancedMesh args={[null,
+      null, count]}> with a boxGeometry(0.6,0.6,0.6) and a meshStandardMaterial. Precompute the
+      x/z grid coordinates once. Keep a reusable THREE.Object3D dummy and a THREE.Color outside
+      the loop (no per-frame allocations). In useFrame read clock.elapsedTime; for each instance
+      set dummy.position to (x, Math.sin(x*0.5 + z*0.5 + t)*0.8, z), dummy.updateMatrix(), then
+      meshRef.setMatrixAt(i, dummy.matrix); after the loop set instanceMatrix.needsUpdate = true.
+      Add an ambientLight plus a directionalLight so the boxes read in 3D. Under
+      prefers-reduced-motion render one static frame and set frameloop="demand". Dispose geometry
+      and material on unmount, scale count to devicePixelRatio, and mark the decorative canvas
+      aria-hidden. See InstancedMesh docs:
+      https://threejs.org/docs/index.html#api/en/objects/InstancedMesh
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a grid of cubes rippling on a sine wave in react-three-fiber using a single
+      InstancedMesh (not N meshes). Each frame, rewrite every instance's matrix so its Y height is
+      a sine of its grid position plus clock time, using a reused Object3D dummy. Explain why
+      InstancedMesh gives one draw call for thousands of boxes, why you must flag
+      instanceMatrix.needsUpdate, and how lights make the wave legible. Include the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production InstancedCubeWave in react-three-fiber + TypeScript. Props: rows, cols, amplitude,
+      speed. Allocate the InstancedMesh and a single reused Object3D dummy once; write matrices in
+      useFrame with zero per-frame allocations. Light with ambient + directional. Respect
+      prefers-reduced-motion (one static frame, frameloop="demand"). Scale rows*cols to
+      devicePixelRatio and cap it on mobile. Dispose geometry/material on unmount and mark the
+      canvas wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A dark 3D hero: a grid of glossy cubes rippling up and down like a wave across the floor,
+      teal-to-indigo tint, soft key light and gentle shadows. react-three-fiber with a single
+      InstancedMesh. Include a reduced-motion fallback that renders the grid flat and still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A grid of cubes whose heights ripple in a travelling sine wave, all drawn as one instanced
+      object and updated every frame from each cube's position and the elapsed time.
+---
+
+## How it works
+
+A wave of many cubes should be **one** `InstancedMesh`, not one mesh per box — that collapses thousands of cubes into a single draw call. You create the instanced mesh with a `count`, then drive each instance through its transform matrix. The cheap, allocation-free way is to keep one reusable `THREE.Object3D` "dummy": each frame you set its position, call `updateMatrix()`, and copy that matrix into the instance with `setMatrixAt(i, dummy.matrix)`. The height comes from a sine of the cube's grid X/Z plus `clock.elapsedTime`, so the whole field reads as a travelling wave. Flag `instanceMatrix.needsUpdate` once after the loop and lights do the rest.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+const dummy = new THREE.Object3D();
+
+function Cubes({ n = 16 }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const coords = useMemo(() => {
+    const out: [number, number][] = [];
+    for (let x = 0; x < n; x++) for (let z = 0; z < n; z++) out.push([x - n / 2, z - n / 2]);
+    return out;
+  }, [n]);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    coords.forEach(([x, z], i) => {
+      dummy.position.set(x, Math.sin(x * 0.5 + z * 0.5 + t) * 0.8, z);
+      dummy.updateMatrix();
+      ref.current!.setMatrixAt(i, dummy.matrix);
+    });
+    ref.current!.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, coords.length]}>
+      <boxGeometry args={[0.6, 0.6, 0.6]} />
+      <meshStandardMaterial color="#5eead4" />
+    </instancedMesh>
+  );
+}
+
+export default function InstancedCubeWave() {
+  return (
+    <Canvas camera={{ position: [12, 12, 12], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[8, 12, 6]} />
+      <Cubes />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` render a single flat frame and set `frameloop="demand"` so the wave holds still.
+- **Performance:** one `InstancedMesh` plus a single reused `Object3D` dummy — never create meshes or matrices per frame; scale the grid size to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative, so wrap it `aria-hidden`; if you forget `instanceMatrix.needsUpdate`, the cubes stay frozen even though the loop runs.

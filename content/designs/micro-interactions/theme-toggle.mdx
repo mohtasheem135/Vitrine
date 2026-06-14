@@ -1,0 +1,84 @@
+---
+slug: theme-toggle
+title: Theme Toggle
+pillar: motion-animation
+category: micro-interactions
+subcategory: theme-toggle
+tags: [theme, dark-mode, sun, moon, crossfade]
+summary: A sun icon that rotates and crossfades into a moon when toggling between light and dark mode.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: theme-toggle
+images: { cover: "", gallery: [] }
+whatItIs: A light/dark switch where a sun icon rotates out and fades while a moon rotates in and fades, so one celestial icon appears to transform into the other.
+whereToUse:
+  - Navbar or settings controls that flip the color scheme
+  - Reader and editor surfaces offering a quick day/night switch
+  - Anywhere a single button represents a binary appearance preference
+whenNotToUse:
+  - When the theme choice includes a system/auto option (use three states or a menu)
+  - In apps with no real dark theme, where the icon would imply one exists
+related: [play-pause-morph, badge-count-pop, toggle-switch]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + framer-motion theme toggle where a sun rotates and fades out while a moon rotates and fades in on click. Stack both icons and animate rotate + opacity based on a `dark` boolean.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a ThemeToggle (React + Tailwind + framer-motion). Stack a sun and moon motion icon in one box. When dark, the sun animates to rotate -90 opacity 0 scale 0.6 and the moon to rotate 0 opacity 1 scale 1; reverse for light. Use a spring (stiffness 300 damping 24). Drive document/class theme from the same `dark` state. Use a native button with aria-pressed=dark and aria-label "Switch to dark mode"/"Switch to light mode", plus space/enter activation. Under prefers-reduced-motion, crossfade with a 120ms tween and no rotation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a ThemeToggle in TypeScript. Two absolutely-stacked motion icons (sun, moon) animate rotate and opacity/scale based on a dark boolean using a spring (stiffness 300 damping 24). Native button with aria-pressed and a switching aria-label, keyboard support. Under prefers-reduced-motion, drop the rotation and use a short opacity tween.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ThemeToggle in React + TypeScript + Tailwind + framer-motion. Toggle dark; sun and moon crossfade with rotation via a spring (stiffness 300 damping 24). Persist preference and apply the theme class. Accessibility: native button, aria-pressed, switching aria-label, keyboard activation, visible focus ring. Honor prefers-reduced-motion with a rotation-free opacity tween and animate transform/opacity only.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a theme toggle button where a sun spins and fades into a moon when clicked, flipping the page between light and dark. Round icon button in a navbar.
+  - tool: generic
+    variant: minimal
+    body: |
+      A round button whose sun icon spins and fades into a moon when you switch from light to dark, and back the other way.
+---
+
+## How it works
+
+Two icons, a sun and a moon, are stacked in the same box. A single `dark` boolean drives both: the outgoing icon rotates away and fades to zero opacity (shrinking slightly), while the incoming icon rotates into place and fades up to full. A medium spring gives the swap a lively but controlled turn, so the eye reads it as one icon morphing into the other rather than two separate fades. The same `dark` state also applies the theme class to the document, and the button exposes `aria-pressed` plus a descriptive label so the control is meaningful beyond the animation.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+import { useState } from "react";
+
+export function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  const spring = { type: "spring", stiffness: 300, damping: 24 } as const;
+  return (
+    <button
+      aria-pressed={dark}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => setDark((v) => !v)}
+      className="relative grid h-10 w-10 place-items-center rounded-full border"
+    >
+      <motion.span className="absolute"
+        animate={{ rotate: dark ? -90 : 0, opacity: dark ? 0 : 1, scale: dark ? 0.6 : 1 }}
+        transition={spring}>☀️</motion.span>
+      <motion.span className="absolute"
+        animate={{ rotate: dark ? 0 : 90, opacity: dark ? 1 : 0, scale: dark ? 1 : 0.6 }}
+        transition={spring}>🌙</motion.span>
+    </button>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop the rotation and use a short opacity tween so the icons crossfade without spinning.
+- Keep it a native `button` with `aria-pressed` and a switching `aria-label` so the toggle's purpose and state are clear to assistive tech.
+- Animate `transform` and `opacity` only and let the same `dark` state apply the theme; never key the visual swap off the rendered theme alone, which can desync from the control.

@@ -1,0 +1,130 @@
+---
+slug: feature-accordion
+title: Feature Accordion
+pillar: sections-blocks
+category: feature-sections
+subcategory: feature-accordion
+tags: [features, accordion, interactive, two-column, disclosure]
+summary: A two-column feature section where a vertical accordion of features sits beside a media panel that swaps to match the open item.
+difficulty: intermediate
+stack: [react, tailwind]
+preview: feature-accordion
+images:
+  cover: ""
+  gallery: []
+whatItIs: An interactive feature section. A stacked list of expandable feature rows occupies one column; opening a row reveals its description and updates the paired visual in the other column, so one item is in focus at a time.
+whereToUse:
+  - Product pages with a handful of deep, distinct features
+  - Step-by-step "how it works" stories told one item at a time
+  - Replacing a flat feature grid when each feature needs its own visual
+whenNotToUse:
+  - When all features are shallow and scannable at a glance (use a grid)
+  - When there is no distinct visual to pair with each item
+related: [tabbed-features, how-it-works, alternating-feature-rows]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a two-column feature section in React + Tailwind. Left column is a vertical
+      accordion of 3–4 features (title always visible; clicking expands a description).
+      Right column shows an image that changes to match the open feature. Only one item
+      open at a time. Stack to one column on mobile. Use semantic, accessible disclosure markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained Feature Accordion as a React + Tailwind component:
+      - Two-column responsive grid (accordion left, media right) that stacks under md.
+      - Accordion of 4 items; clicking a header expands its body and collapses others.
+      - Each header is a real <button> with aria-expanded and aria-controls; bodies have
+        matching ids and animate height/opacity.
+      - The right media panel reflects the active item (rounded-2xl frame, ring, shadow).
+      - Keyboard support (Enter/Space toggles, focus rings) and AA contrast.
+      - Use React state for the open index; default the first item open. No external deps.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in one sentence why an accordion suits deep, distinct features. Then build a
+      single React + Tailwind component: a left column with an accordion (4 features,
+      one open at a time, smooth expand) and a right column with a visual that swaps to
+      the open feature. Use proper button/aria-expanded disclosure semantics, keyboard
+      operability, and responsive stacking on mobile.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready FeatureAccordion in React with TypeScript and Tailwind.
+      Typed props: items ({ id, title, body, media }[]) and an optional defaultOpenId.
+      Manage open state, allow only one open item, and render an accessible disclosure
+      pattern (button + aria-expanded + aria-controls, region role on bodies). Sync the
+      media panel to the open item with a crossfade. Handle edge cases: one item, very
+      long bodies, and missing media (gradient placeholder). Respect prefers-reduced-motion.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a sleek, dark-mode-friendly Feature Accordion. Left: a stack of feature rows
+      with a small leading icon, a bold title, and a chevron; the open row reveals muted
+      body text and an accent left-border. Right: a floating product visual in a rounded
+      frame with a soft glow that matches the open feature's accent. One open at a time,
+      smooth height animation, responsive stacking. Tailwind only, with dark: variants.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind feature section: a left
+      accordion of 4 expandable features (one open at a time, button/aria-expanded) and a
+      right image that matches the open item. Stacks on mobile. Placeholder content.
+---
+
+## What it is
+
+A Feature Accordion trades the breadth of a feature grid for depth. Each feature gets a collapsible row; opening one reveals its full description and updates a paired visual. Because only one item is expanded at a time, the section stays compact while still giving every feature room to breathe and show itself.
+
+## Build it
+
+```tsx
+import { useState } from "react";
+
+const FEATURES = [
+  { id: "sync", title: "Real-time sync", body: "Every change propagates to all clients in milliseconds." },
+  { id: "audit", title: "Audit history", body: "See who changed what, when — and roll back instantly." },
+  { id: "roles", title: "Granular roles", body: "Scope access down to a single resource or action." },
+];
+
+export default function FeatureAccordion() {
+  const [open, setOpen] = useState(FEATURES[0].id);
+  return (
+    <section className="mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-2 md:items-center">
+      <div className="divide-y divide-slate-200 dark:divide-white/10">
+        {FEATURES.map((f) => {
+          const isOpen = open === f.id;
+          return (
+            <div key={f.id}>
+              <button
+                onClick={() => setOpen(f.id)}
+                aria-expanded={isOpen}
+                aria-controls={`panel-${f.id}`}
+                className="flex w-full items-center justify-between py-4 text-left font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 dark:text-white"
+              >
+                {f.title}
+                <span className={`transition-transform ${isOpen ? "rotate-180" : ""}`}>⌄</span>
+              </button>
+              <div
+                id={`panel-${f.id}`}
+                role="region"
+                className={`grid overflow-hidden text-slate-600 transition-all dark:text-slate-300 ${isOpen ? "grid-rows-[1fr] pb-4 opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+              >
+                <p className="min-h-0">{f.body}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="aspect-[4/3] rounded-2xl bg-gradient-to-br from-indigo-400 to-violet-500 shadow-xl ring-1 ring-black/5" />
+    </section>
+  );
+}
+```
+
+## Notes
+
+- The `grid-rows-[0fr]→[1fr]` trick animates height to content size without measuring it in JS.
+- Keep the open item's visual in sync — the payoff of the pattern is the coupled media swap.
+- Respect `prefers-reduced-motion` by disabling the height/crossfade transitions.

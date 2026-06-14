@@ -1,0 +1,103 @@
+---
+slug: pythagoras-proof
+title: Pythagoras Proof
+pillar: motion-animation
+category: explainer-math
+subcategory: pythagoras-proof
+tags: [manim, geometry, pythagoras, proof, transform]
+summary: Four right triangles rearrange inside a square to reveal a^2 + b^2 = c^2 as a geometric identity.
+difficulty: advanced
+stack: [python, manim]
+preview: pythagoras-proof
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that animates the classic rearrangement proof, sliding congruent right triangles within a fixed square so the leftover area visibly shifts from a^2 + b^2 to c^2.
+whereToUse:
+  - Teaching the Pythagorean theorem visually
+  - Geometry lessons on proof without words
+  - Showing area-preservation arguments
+whenNotToUse:
+  - When an algebraic proof is the learning goal
+  - Short clips with no time for the full rearrangement
+related: [circle-area-unroll, compass-construction, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that proves Pythagoras by rearranging four right triangles
+      inside a square to reveal a^2 + b^2 = c^2. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class PythagorasProof(Scene)`. Draw a big `Square`
+      (side a+b) and four congruent right `Polygon` triangles placed in the corners so the gap is a
+      tilted `c`-by-`c` square; `Create` the square and `FadeIn` the triangles, labelling legs with
+      `MathTex("a")`, `MathTex("b")` and the hypotenuse `MathTex("c")`. Then animate the rearrangement:
+      `self.play(*[t.animate.shift(...) for t in triangles], run_time=3)` so the triangles slide into
+      a configuration leaving two squares of side a and b. `Transform` the `c^2` label into
+      `MathTex("a^2 + b^2")`. Note Manim renders video (not interactive); preview with `manim -pql`.
+      Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` for the rearrangement proof of Pythagoras. Use a fixed outer
+      `Square` and four congruent right triangles (`Polygon`) whose initial arrangement leaves a
+      tilted `c^2` square. Label legs and hypotenuse with `MathTex`. Animate the triangles sliding to
+      a new arrangement that leaves an `a^2` and a `b^2` square, then `Transform` the area label. Pace
+      with `self.wait()`. Render with `manim -pql scene.py PythagorasProof`; output is video.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 Pythagorean rearrangement proof parameterised by leg lengths a and b.
+      Build the outer square, four congruent right `Polygon` triangles, and `MathTex` labels. Animate
+      the corner-to-edge rearrangement with synchronized `.animate.shift`/`.rotate` over run_time ~3,
+      and `Transform` the `c^2` annotation into `a^2 + b^2`. Use distinct fills for triangles vs the
+      leftover squares, pace with self.wait(), and render previews with `manim -pql`, finals `-pqh`.
+      Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A geometry proof-without-words clip: a square holding four teal right triangles that slide and
+      rotate, leaving first a tilted c-square then two squares a and b, with labels. Manim, rendered video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate four right triangles rearranging inside a fixed square so the empty area shifts from one
+      tilted square to two smaller squares, proving a^2 + b^2 = c^2. Built in Manim, rendered to video.
+---
+
+## How it works
+
+The rearrangement proof keeps a square of side `a + b` fixed and fills it with four congruent right triangles. In the first arrangement the triangles leave a single tilted square of side `c`; slide and rotate them into a second arrangement and the same leftover area splits into two upright squares of sides `a` and `b`. Since the outer square and the four triangles never change area, the leftover must be equal: `c² = a² + b²`.
+
+In Manim each triangle is a `Polygon`, and the proof is choreographed by animating their positions with `.animate.shift` and `.animate.rotate` inside one `self.play`. A `MathTex` area label is then `Transform`-ed from `c²` to `a² + b²`. Manim renders the staged rearrangement to video, so timing each move with `run_time` keeps the argument legible.
+
+```python
+from manim import *
+
+class PythagorasProof(Scene):
+    def construct(self):
+        a, b = 1.4, 2.1
+        outer = Square(side_length=a + b, color=WHITE).move_to(ORIGIN)
+        tri = lambda: Polygon([0, 0, 0], [a, 0, 0], [a, b, 0], color=TEAL,
+                              fill_opacity=0.7, stroke_width=1)
+        tris = VGroup(*[tri() for _ in range(4)])
+        corners = outer.get_corners() if hasattr(outer, "get_corners") else None
+
+        self.play(Create(outer))
+        for i, t in enumerate(tris):
+            t.rotate(i * PI / 2).move_to(outer.get_vertices()[i])
+        self.play(FadeIn(tris))
+
+        c_label = MathTex("c^2").move_to(outer.get_center())
+        self.play(Write(c_label))
+        self.wait(0.5)
+        self.play(tris.animate.arrange_in_grid(rows=2, buff=0.0).move_to(outer), run_time=3)
+        self.play(Transform(c_label, MathTex("a^2 + b^2").move_to(outer)))
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** give the slide-and-rotate step a full `run_time=3` and a `self.wait()` on each arrangement so viewers can confirm the leftover area before and after.
+- **Quality flags:** preview the choreography at `manim -pql`; only the final, with crisp edges on the squares, needs `-pqh`.
+- **Clarity:** fill the triangles in one color and the leftover squares in another so the area being conserved is obvious, and label every side so `a`, `b`, and `c` are never ambiguous.

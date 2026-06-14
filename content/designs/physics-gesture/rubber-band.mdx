@@ -1,0 +1,104 @@
+---
+slug: rubber-band
+title: Rubber-Band Overscroll
+pillar: motion-animation
+category: physics-gesture
+subcategory: rubber-band
+tags: [overscroll, rubber-band, resistance, bounce, framer-motion]
+summary: Content stretches past a boundary edge with increasing resistance and snaps back, the iOS overscroll feel.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: rubber-band
+images: { cover: "", gallery: [] }
+whatItIs: A boundary behavior where dragging past an edge moves content a damped fraction of the distance with mounting resistance, then a spring snaps it back to the edge on release, signalling you have hit the end.
+whereToUse:
+  - Carousels, lists, and panels that should signal their end of travel
+  - Custom scroll areas where you want iOS-style bounce at the edges
+  - Bottom sheets that resist being dragged past their open position
+whenNotToUse:
+  - Native scroll containers that already provide overscroll behavior
+  - Strict bounded controls where any overshoot would confuse the value
+related: [drag-throw, elastic, swipe-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a draggable motion.div with drag="x", dragConstraints {left:0,right:0}
+      and dragElastic 0.2 so it stretches past the edge and snaps back.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion RubberBand overscroll. A horizontal
+      track with drag="x", dragConstraints from a container ref, and dragElastic ~0.2 so
+      pulling past an edge only moves a damped fraction and resistance grows. On release a
+      spring (stiffness 400, damping 40) snaps back to the boundary. Add touch-action:
+      pan-y, a grab cursor, respect useReducedMotion (disable the elastic give), clean up
+      listeners, and keep it transform-only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create an iOS-style rubber-band overscroll with framer-motion. Use drag with
+      dragConstraints and a small dragElastic so dragging beyond the edge applies damped
+      resistance, then snaps back via spring. Explain how dragElastic models the rubber
+      band (fraction of finger movement) and how the snap-back spring (stiffness/damping)
+      returns it. Add pointer/touch handling with touch-action and Tailwind styling.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind + framer-motion RubberBand. Typed props for
+      elasticity (maps to dragElastic) and snap firmness (spring stiffness 400, damping 40).
+      Container ref for dragConstraints, damped overscroll past edges, spring snap-back.
+      Use pointer events with appropriate touch-action, clean up on unmount, gate the
+      elastic give behind useReducedMotion, and animate transform only. Export a wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A horizontal card strip that, when you drag past the first or last card, stretches
+      with resistance and bounces back to the edge like iOS. framer-motion drag="x",
+      dragConstraints to the track, dragElastic 0.2, spring snap-back. Tailwind styling,
+      grab cursor, reduced-motion safe by removing the stretch.
+  - tool: generic
+    variant: minimal
+    body: |
+      Rubber-band overscroll: drag content past its edge and it moves only a damped
+      fraction with growing resistance, then springs back to the boundary on release.
+---
+
+## How it works
+
+Rubber-band overscroll communicates "this is the end" through **resistance**. Inside its bounds the content tracks your finger one-to-one, but once you cross an edge the movement is scaled down to a fraction of the drag — so the further you pull, the harder it pushes back, just like stretching a rubber band. In Framer Motion this is exactly what **`dragElastic`** does: `0` is a hard wall, `1` follows your finger freely, and a small value like `0.2` gives the damped iOS give.
+
+On release, the element is outside its **`dragConstraints`**, so a spring (tuned with stiffness and damping) snaps it back to the boundary. Higher stiffness makes the snap quicker; higher damping stops it from overshooting the edge it's returning to.
+
+## Build it
+
+```tsx
+import { useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+
+export function RubberBand({ children }: { children: React.ReactNode }) {
+  const track = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  return (
+    <div ref={track} className="overflow-hidden rounded-xl bg-slate-100 p-2">
+      <motion.div
+        drag="x"
+        dragConstraints={track}
+        dragElastic={reduce ? 0 : 0.2}
+        dragTransition={{ bounceStiffness: 400, bounceDamping: 40 }}
+        style={{ touchAction: "pan-y" }}
+        whileTap={{ cursor: "grabbing" }}
+        className="flex cursor-grab gap-2"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** with `useReducedMotion()` set `dragElastic` to `0` so the content stops dead at the edge with no stretch or bounce for motion-sensitive users.
+- **Accessibility:** overscroll is a hint, not navigation — keep the content reachable by keyboard and don't gate any action behind the drag gesture.
+- **Performance/pointer:** set `touch-action: pan-y` (or the cross axis) so the browser keeps native scrolling on the other axis, and animate only `x`/transforms so the stretch and snap composite on the GPU.

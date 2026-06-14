@@ -1,0 +1,91 @@
+---
+slug: radar-ping
+title: Radar Ping
+pillar: motion-animation
+category: attention-loops
+subcategory: radar-ping
+tags: [ping, radar, ring, pulse, status]
+summary: A status dot that emits expanding rings which scale outward and fade, like a radar ping signalling something is live.
+difficulty: beginner
+stack: [css, tailwind]
+preview: radar-ping
+images: { cover: "", gallery: [] }
+whatItIs: An attention loop where one or more rings spawn at a small dot, scale up several times their size while fading to transparent, then repeat, suggesting an active signal radiating outward.
+whereToUse:
+  - Live and online presence indicators
+  - Map pins or notification dots that need to feel active
+  - Recording or streaming status badges
+whenNotToUse:
+  - When several pings share a screen and compete for attention
+  - Inside scroll areas where the overflow ring would be clipped awkwardly
+related: [glow-pulse, pulse-loop, ripple]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a radar-ping status dot: a solid dot with an absolutely-positioned ring behind
+      it that scales from 1 to ~3 and fades opacity to 0 on an infinite loop. Center the
+      ring on the dot and set pointer-events-none.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a RadarPing (React + Tailwind). Render a relative wrapper with a solid 12px
+      emerald dot and one or two absolutely-inset ring spans behind it. Animate each ring
+      from scale 1 opacity .6 to scale 3 opacity 0 over ~1.8s ease-out infinite, offsetting
+      the second ring's delay by half the duration for a continuous emission. Rings are
+      pointer-events-none. Under prefers-reduced-motion, render just the static dot.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a "live" indicator: a small filled circle with expanding ring waves. Use a
+      keyframe that scales an absolutely-positioned ring from 1 to 3 and fades it out;
+      stack two rings with staggered animation-delay so a new wave starts before the last
+      finishes. Keep the dot itself static and explain why the rings need overflow-visible.
+  - tool: gemini
+    variant: production
+    body: |
+      Production RadarPing in React + TypeScript + Tailwind. Props: color, size, rings
+      (1-3). Generate the ring layers from `rings`, each with an even delay split across
+      the duration. pointer-events-none on rings, will-change: transform, and a
+      prefers-reduced-motion branch that shows the dot only. Provide an aria-label like
+      "Live" since the animation is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a green "Live" dot with radar rings pinging outward on a loop, on a dark card.
+      Two staggered rings, soft fade, pointer-events-none. Tailwind only with a
+      reduced-motion fallback to a steady dot.
+  - tool: generic
+    variant: minimal
+    body: |
+      A small dot that repeatedly emits a ring which grows to a few times its size and
+      fades away, like sonar, looping forever.
+---
+
+## How it works
+
+A radar ping layers expanding rings behind a static dot. Each ring is an absolutely-positioned circle inset to the dot's bounds; a keyframe scales it up to ~3× while fading its opacity to zero. Staggering a second ring by half the cycle means a fresh wave begins before the previous one finishes, so the emission feels continuous. The dot stays put — only the decorative rings move — and `pointer-events-none` keeps them from blocking clicks.
+
+## Build it
+
+```tsx
+export function RadarPing() {
+  return (
+    <span className="relative inline-flex h-3 w-3">
+      <span className="absolute inset-0 rounded-full bg-emerald-400/60 motion-safe:animate-[mo-ping_1.8s_ease-out_infinite]" />
+      <span className="absolute inset-0 rounded-full bg-emerald-400/60 motion-safe:animate-[mo-ping_1.8s_ease-out_infinite] [animation-delay:.9s]" />
+      <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
+    </span>
+  );
+}
+
+/* globals.css — reuses the ripple keyframe shape
+@keyframes mo-ping { from { transform: scale(1); opacity: .6; } to { transform: scale(3); opacity: 0; } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** gate the rings behind `motion-safe:` and keep the solid dot visible so status still reads.
+- **Accessibility:** the rings are decorative — convey "live"/"online" with text or `aria-label`, not the animation alone.
+- **Performance:** animate `transform` + `opacity` on the rings (compositor-only); avoid animating width/height which would trigger layout.

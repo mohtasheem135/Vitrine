@@ -1,0 +1,105 @@
+---
+slug: wobble-sphere
+title: Wobble Sphere
+pillar: motion-animation
+category: webgl-motion
+subcategory: wobble-sphere
+tags: [three, r3f, drei, sphere, distort, material]
+summary: A sphere whose surface gently wobbles and warps via a noise-driven material, like a living blob of jelly.
+difficulty: intermediate
+stack: [react, three, react-three-fiber, drei]
+preview: wobble-sphere
+images: { cover: "", gallery: [] }
+whatItIs: An icosphere rendered with drei's MeshWobbleMaterial (or a custom noise displacement) so its vertices oscillate over time, giving a soft organic wobble without rebuilding geometry on the CPU.
+whereToUse:
+  - Playful brand mascots and organic hero blobs
+  - Loading or idle states that need a friendly living shape
+  - Backgrounds for creative, toy-like, or kids products
+whenNotToUse:
+  - Corporate or data-heavy UIs where a soft blob feels off-brand
+  - When you need hard mechanical precision rather than organic motion
+related: [liquid-metal-blob, ripple-plane, morph-blob]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Wobble Sphere: a sphereGeometry with drei's MeshWobbleMaterial
+      (factor and speed props), plus an ambientLight and a directionalLight. The wobble animates
+      itself each frame.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a WobbleSphere with @react-three/fiber and @react-three/drei. Render a <mesh> with a
+      sphereGeometry(1.2, 64, 64) — enough segments that the wobble looks smooth — and a
+      <MeshWobbleMaterial factor={0.4} speed={1.2} color="..." />, which displaces vertices in its
+      own shader so you do NOT mutate geometry on the CPU. If you prefer no drei, use
+      MeshDistortMaterial or a custom onBeforeCompile that adds a noise to the vertex position with
+      a uTime uniform you tick in useFrame. Light with ambientLight + directionalLight. Under
+      prefers-reduced-motion set factor/speed to 0 (freeze) and frameloop="demand". Dispose
+      geometry/material on unmount, keep segment count scaled to devicePixelRatio, and mark the
+      decorative canvas aria-hidden. See drei MeshWobbleMaterial:
+      https://github.com/pmndrs/drei#meshwobblematerial
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a wobbling 3D sphere in react-three-fiber. Use drei's MeshWobbleMaterial so the
+      displacement happens in the GPU vertex shader rather than mutating a BufferGeometry on the CPU
+      each frame. Explain why a shader-driven wobble is far cheaper than per-vertex JS updates, and
+      why the sphere needs many segments for the wobble to look smooth. Include lights and the full
+      component, plus a custom-shader fallback if drei is unavailable.
+  - tool: gemini
+    variant: production
+    body: |
+      Production WobbleSphere in react-three-fiber + TypeScript with drei. Props: factor, speed,
+      color, detail. Use MeshWobbleMaterial (GPU displacement, no per-frame CPU work). Light with
+      ambient + directional. Respect prefers-reduced-motion by setting factor and speed to 0 and
+      frameloop="demand". Scale sphere detail to devicePixelRatio, dispose GPU resources on unmount,
+      and mark the canvas wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A friendly hero blob: a glossy pastel sphere gently wobbling and warping like soft jelly on a
+      light background, soft shadow underneath. react-three-fiber with drei MeshWobbleMaterial.
+      Include a reduced-motion fallback that renders the sphere perfectly round and still.
+  - tool: generic
+    variant: minimal
+    body: |
+      A soft round sphere whose surface gently wobbles and warps over time like a living blob of
+      jelly.
+---
+
+## How it works
+
+The trick to a cheap wobble is to do the displacement on the GPU, not the CPU. drei's `MeshWobbleMaterial` wraps a standard material and adds a time-driven noise to the vertex position inside its shader, so the sphere ripples without you ever touching the `BufferGeometry` from JavaScript. You give the sphere enough segments that the wobble looks smooth, set a `factor` (how much) and `speed` (how fast), and the material animates itself — you do not even need a `useFrame`. Lights make the soft form read in 3D. If drei is unavailable, the same effect comes from `onBeforeCompile` injecting a noise function plus a `uTime` uniform you advance each frame.
+
+## How it works in code
+
+```tsx
+import { Canvas } from "@react-three/fiber";
+import { MeshWobbleMaterial } from "@react-three/drei";
+
+function Blob() {
+  return (
+    <mesh>
+      <sphereGeometry args={[1.2, 64, 64]} />
+      <MeshWobbleMaterial color="#f472b6" factor={0.4} speed={1.2} roughness={0.3} />
+    </mesh>
+  );
+}
+
+export default function WobbleSphere() {
+  return (
+    <Canvas camera={{ position: [0, 0, 4], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[4, 5, 5]} intensity={1.1} />
+      <Blob />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` set `factor` and `speed` to `0` so the sphere holds its round shape, and use `frameloop="demand"`.
+- **Performance:** the wobble runs in the vertex shader, so there is no per-frame CPU cost; just keep the sphere's segment count scaled to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — mark it `aria-hidden`; too few segments make the wobble look faceted rather than smooth.

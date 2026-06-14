@@ -1,0 +1,116 @@
+---
+slug: percentage-ring
+title: Percentage Ring
+pillar: motion-animation
+category: loading
+subcategory: percentage-ring
+tags: [percentage, ring, svg, stroke-dashoffset, counter]
+summary: A circular SVG ring that fills via stroke-dashoffset while a number counts up to the same percentage in its center.
+difficulty: beginner
+stack: [react, tailwind]
+preview: percentage-ring
+images: { cover: "", gallery: [] }
+whatItIs: An SVG arc whose drawn length is driven by stroke-dashoffset relative to the circumference, paired with a centered label that animates from 0 to the target value so the ring and the number rise together.
+whereToUse:
+  - Determinate uploads, downloads, or imports where exact percent matters
+  - Score, completion, or storage gauges inside cards and dashboards
+  - Onboarding meters where a counting number adds a sense of progress
+whenNotToUse:
+  - Unknown-duration waits — use a spinner or indeterminate bar instead
+  - Tiny sizes where the centered percentage text becomes unreadable
+related: [circular-progress, progress-bar, load-to-success]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a percentage ring in React. An SVG track + progress circle share radius r;
+      C = 2*PI*r, strokeDasharray = C, strokeDashoffset = C * (1 - value/100), rotated -90deg.
+      Show the value as centered text. Add role="progressbar" with aria-valuenow/min/max.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a PercentageRing (React + Tailwind). Props: value (0–100), size, strokeWidth.
+      r = (size - strokeWidth)/2; C = 2*Math.PI*r; offset = C*(1 - clamp(value)/100). Render
+      a muted track circle and a progress circle (strokeLinecap round, transition on
+      stroke-dashoffset ~500ms), rotated -90deg so it starts at top. Center a label that
+      counts up to value. Add role="progressbar" with aria-valuenow/min/max and an accessible
+      name. Under prefers-reduced-motion, snap the offset and show the final number directly.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a circular percentage indicator in React + Tailwind. Compute circumference
+      from radius, set stroke-dasharray to C, and drive fill via stroke-dashoffset =
+      C*(1 - value/100) with a stroke-dashoffset transition. Rotate -90deg to start at top,
+      round linecaps, and animate a center number from 0 to value with a short interval timer
+      you clear on unmount. Add role="progressbar" with aria-valuenow/min/max and a
+      prefers-reduced-motion fallback that snaps to the final value.
+  - tool: gemini
+    variant: production
+    body: |
+      Production PercentageRing in React + TypeScript + Tailwind. Derive circumference from
+      radius; animate stroke-dashoffset (stroke only, compositor-friendly) over ~500ms. Round
+      linecaps, -90deg start. Count the center label up to value using requestAnimationFrame
+      and cancel it on unmount to avoid leaks. Full ARIA: role="progressbar",
+      aria-valuenow/min/max, accessible name. Include a prefers-reduced-motion branch that
+      snaps the ring and shows the final number without counting.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a PercentageRing (React + Tailwind, SVG): a track circle plus a progress circle
+      using strokeDasharray = circumference and strokeDashoffset = C*(1 - value/100),
+      strokeLinecap round, rotated -90deg, with a dashoffset transition, and a centered number
+      that counts up to the value. Add role="progressbar" with aria-valuenow/min/max and a
+      reduced-motion path that snaps.
+  - tool: generic
+    variant: minimal
+    body: |
+      An SVG ring that fills with progress using stroke-dashoffset = C*(1 - percent/100), with
+      a number in the middle counting up to the same percent. Include role="progressbar" with
+      aria-valuenow/min/max.
+---
+
+## How it works
+
+The ring reuses the `stroke-dasharray`/`stroke-dashoffset` trick: a progress `<circle>` sets its dash to the full circumference `C = 2πr`, then `stroke-dashoffset = C * (1 - value/100)` slides that single dash so the visible arc grows with the percentage. Rotating the SVG `-90deg` starts the fill at 12 o'clock. In parallel, a `requestAnimationFrame` loop walks a displayed number from `0` up to the target, so the centered label rises in step with the arc — and the frame loop is cancelled on unmount to prevent leaks.
+
+## Build it
+
+```tsx
+import { useEffect, useState } from "react";
+
+function PercentageRing({ value = 0, size = 80, strokeWidth = 8 }) {
+  const r = (size - strokeWidth) / 2;
+  const C = 2 * Math.PI * r;
+  const pct = Math.min(100, Math.max(0, value));
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    let raf: number, start: number;
+    const step = (t: number) => {
+      start ??= t;
+      const k = Math.min(1, (t - start) / 600);
+      setShown(Math.round(pct * k));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [pct]);
+  return (
+    <div className="relative inline-grid place-items-center" role="progressbar"
+      aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Loading">
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e2e8f0" strokeWidth={strokeWidth} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#6366f1" strokeWidth={strokeWidth}
+          strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)}
+          className="transition-[stroke-dashoffset] duration-500" />
+      </svg>
+      <span className="absolute text-sm font-semibold tabular-nums">{shown}%</span>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` drop the dashoffset transition and the count-up loop, showing the final ring and number immediately.
+- **Accessibility:** use `role="progressbar"` with `aria-valuenow/valuemin/valuemax` and an accessible name; the SVG and counting text are otherwise decorative.
+- **Performance:** cancel the `requestAnimationFrame` loop on unmount, use `tabular-nums` so the label doesn't jitter in width, and animate `stroke-dashoffset` (stroke only).

@@ -1,0 +1,123 @@
+---
+slug: orbiting-rings
+title: Orbiting Rings
+pillar: motion-animation
+category: webgl-motion
+subcategory: orbiting-rings
+tags: [three, r3f, torus, orbit, rings, rotation]
+summary: Concentric torus rings orbiting a centre at different speeds and tilts, a gyroscope-like 3D ornament.
+difficulty: intermediate
+stack: [react, three, react-three-fiber]
+preview: orbiting-rings
+images: { cover: "", gallery: [] }
+whatItIs: Several TorusGeometry rings nested at increasing radii, each placed on its own tilted axis and rotated at its own speed in the render loop, so they sweep around a shared centre like a gyroscope.
+whereToUse:
+  - Loading and processing indicators with a hi-tech feel
+  - Hero ornaments and sci-fi or AI brand moments
+  - Focal centrepieces behind a logo or product
+whenNotToUse:
+  - Minimal or text-heavy layouts where the motion competes
+  - Low-end devices where many tessellated tori drop frames
+related: [dna-helix, torus-knot-spin, cube-rotate]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Orbiting Rings: a few torusGeometry meshes at increasing radii, each
+      tilted differently. In useFrame rotate each ring on its axis at its own speed using delta.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create an OrbitingRings with @react-three/fiber. Render N <mesh> rings, each a
+      torusGeometry(radius, 0.03, 16, 100) with radius increasing per ring, and a
+      meshStandardMaterial. Give each ring a fixed base tilt (rotation set once) and a per-ring speed
+      array. Keep refs to each ring; in useFrame rotate each on its local axis by delta * speed[i]
+      (delta makes it framerate-independent) — for a true gyroscope vary which axis each spins on.
+      Light with ambient + directional + a coloured point light for highlights. Under
+      prefers-reduced-motion hold the static arrangement and frameloop="demand". Dispose
+      geometry/material on unmount, keep tube segments modest and scaled to devicePixelRatio, and
+      mark the decorative canvas aria-hidden. See TorusGeometry:
+      https://threejs.org/docs/index.html#api/en/geometries/TorusGeometry
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement concentric orbiting rings in react-three-fiber. Use several TorusGeometry meshes at
+      increasing radii, each on its own tilt, rotating at independent speeds in useFrame via the
+      delta argument. Explain why you set each ring's base tilt once but rotate in useFrame, why
+      delta keeps speeds framerate-independent, and how varying the spin axis per ring creates the
+      gyroscope look. Include lights and the full component.
+  - tool: gemini
+    variant: production
+    body: |
+      Production OrbitingRings in react-three-fiber + TypeScript. Props: ringCount, baseRadius,
+      speeds. Allocate ring geometries once; rotate each in useFrame using delta * perRingSpeed (no
+      hardcoded constants). Light with ambient + directional + point. Respect prefers-reduced-motion
+      (static arrangement, frameloop="demand"). Scale tube segments to devicePixelRatio, dispose GPU
+      resources on unmount, and mark the canvas wrapper aria-hidden since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A hi-tech loading ornament: three or four thin glowing rings of different sizes nested and
+      spinning around a centre at different tilts, like a gyroscope, dark background with neon-cyan
+      glow. react-three-fiber with TorusGeometry rings. Include a reduced-motion fallback that holds
+      the rings still.
+  - tool: generic
+    variant: minimal
+    body: |
+      Several thin rings of different sizes nested around a centre, each tilted and spinning at its
+      own speed like a gyroscope.
+---
+
+## How it works
+
+Orbiting rings are a set of `TorusGeometry` meshes at increasing radii, each with its **own** tilt and spin speed. You set every ring's base tilt once (its starting `rotation`), keep a ref to each, and in `useFrame` rotate each on a chosen local axis by `delta * speed[i]` — using `delta` keeps the speeds the same on any refresh rate. Spinning different rings on different axes is what reads as a gyroscope rather than a flat stack. A thin tube radius keeps the rings elegant, and an `ambientLight` plus a coloured `pointLight` give the metal or neon highlights that catch as they sweep.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
+
+const RINGS = [
+  { r: 1.0, tilt: [0.4, 0, 0], speed: 0.6, axis: "y" as const },
+  { r: 1.5, tilt: [0, 0.6, 0.3], speed: -0.4, axis: "x" as const },
+  { r: 2.0, tilt: [0.8, 0, 0.5], speed: 0.3, axis: "z" as const },
+];
+
+function Rings() {
+  const refs = useRef<THREE.Mesh[]>([]);
+  useFrame((_, delta) => {
+    RINGS.forEach((ring, i) => {
+      refs.current[i].rotation[ring.axis] += delta * ring.speed;
+    });
+  });
+  return (
+    <>
+      {RINGS.map((ring, i) => (
+        <mesh key={i} ref={(m) => (refs.current[i] = m!)} rotation={ring.tilt as [number, number, number]}>
+          <torusGeometry args={[ring.r, 0.03, 16, 100]} />
+          <meshStandardMaterial color="#22d3ee" metalness={0.7} roughness={0.3} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+export default function OrbitingRings() {
+  return (
+    <Canvas camera={{ position: [0, 0, 6], fov: 50 }} aria-hidden>
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[5, 5, 5]} />
+      <pointLight position={[-4, -2, -3]} color="#818cf8" intensity={2} />
+      <Rings />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` hold the static arrangement and set `frameloop="demand"` so the rings stop sweeping.
+- **Performance:** allocate ring geometries once and rotate with `delta`; keep tube segments modest and scaled to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; set each ring's base tilt once outside `useFrame`, or re-applying it every frame will fight the spin.

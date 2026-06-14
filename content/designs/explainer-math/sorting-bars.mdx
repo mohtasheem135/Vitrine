@@ -1,0 +1,104 @@
+---
+slug: sorting-bars
+title: Sorting Bars
+pillar: motion-animation
+category: explainer-math
+subcategory: sorting-bars
+tags: [manim, sorting, algorithm, bars, swap]
+summary: A row of bars sorts itself with animated swaps so a bubble or selection sort becomes watchable.
+difficulty: intermediate
+stack: [python, manim]
+preview: sorting-bars
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that renders an array as height-scaled bars and animates each comparison and swap of a sorting algorithm, turning an abstract procedure into a visible reordering.
+whereToUse:
+  - Teaching bubble, selection, or insertion sort
+  - Showing comparison and swap counts visually
+  - Algorithm-explainer videos and CS lectures
+whenNotToUse:
+  - Large arrays where individual swaps blur together
+  - Sorts whose mechanism is not swap-based
+related: [graph-traversal, derivative-area-bars, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene that shows ~6 bars and animates a bubble sort by swapping
+      adjacent bars with their positions. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class SortingBars(Scene)`. Build a `VGroup` of `Rectangle`s
+      whose heights map to the array values, arranged with `arrange(RIGHT, aligned_edge=DOWN)`; `Create`
+      them. Run a bubble sort in Python and, for each adjacent comparison, `Indicate` the two bars, and
+      on a swap exchange their screen positions with
+      `self.play(bars[i].animate.move_to(pos_j), bars[j].animate.move_to(pos_i), run_time=0.4)` then
+      swap them in the list so indices stay correct. Track a `Text` comparison counter. Color the final
+      sorted bars green. Note Manim renders video (not interactive); preview with `manim -pql`. Pace
+      with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `Scene` that animates a sort. Map an array to a `VGroup` of `Rectangle`
+      bars, run bubble/selection sort in Python, and animate each swap by moving the two bars to each
+      other's positions (`bar.animate.move_to(...)`), keeping the mobject list in sync. `Indicate` the
+      pair being compared and turn sorted bars green. Render with `manim -pql scene.py SortingBars`;
+      output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 sorting scene parameterised by the array and algorithm. Render bars as a
+      `VGroup` of `Rectangle`s, drive swaps from a Python sort, and animate position exchanges with
+      synchronized `.animate.move_to` over short run_times. Highlight the active comparison and mark
+      finalized bars in a settled color. Keep the array small enough that swaps read clearly, pace with
+      self.wait(), and render previews with `manim -pql`, finals with `-pqh`. Output is fixed-timeline
+      video.
+  - tool: v0
+    variant: detailed
+    body: |
+      An algorithm clip: a row of colorful bars of different heights that compare and swap two at a
+      time, settling into ascending order with sorted bars turning green. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate a row of bars sorting itself with visible adjacent swaps until it is in order. Built in
+      Manim, rendered to video.
+---
+
+## How it works
+
+A sorting visualisation maps the array to a row of bars whose heights are the values, then plays the algorithm's comparisons and swaps as motion. In Manim the bars are `Rectangle`s in a `VGroup`, and a swap is just two simultaneous `.animate.move_to` calls exchanging their screen positions. The catch is bookkeeping: after animating a swap you must also swap the mobjects in your Python list so future indices still point at the right bar.
+
+The sort logic — bubble, selection, insertion — runs as plain Python, and the animation loop visualises each step. `Indicate` flags the pair under comparison, and recoloring a bar green marks it as finalized. Manim renders the whole run to video, so short `run_time`s keep the pace lively without losing legibility.
+
+```python
+from manim import *
+
+class SortingBars(Scene):
+    def construct(self):
+        data = [5, 2, 8, 1, 6, 3]
+        bars = VGroup(*[
+            Rectangle(width=0.8, height=v * 0.5, fill_color=BLUE, fill_opacity=0.9)
+            for v in data
+        ]).arrange(RIGHT, buff=0.2, aligned_edge=DOWN)
+        self.play(Create(bars))
+
+        n = len(data)
+        for i in range(n):
+            for j in range(n - 1 - i):
+                self.play(Indicate(bars[j]), Indicate(bars[j + 1]), run_time=0.3)
+                if data[j] > data[j + 1]:
+                    pj, pk = bars[j].get_center(), bars[j + 1].get_center()
+                    self.play(bars[j].animate.move_to(pk),
+                              bars[j + 1].animate.move_to(pj), run_time=0.4)
+                    data[j], data[j + 1] = data[j + 1], data[j]
+                    bars[j], bars[j + 1] = bars[j + 1], bars[j]
+            bars[n - 1 - i].set_color(GREEN)
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** keep swaps quick (`run_time≈0.4`) but `Indicate` comparisons even faster, and `self.wait()` at the end so the sorted result holds.
+- **Quality flags:** many swaps means many `self.play` calls; preview at `manim -pql` and render the final at `-pqh`.
+- **Clarity:** keep the array short so each swap is distinguishable, and color finalized bars differently so the growing sorted region is obvious.

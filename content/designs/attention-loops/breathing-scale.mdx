@@ -1,0 +1,88 @@
+---
+slug: breathing-scale
+title: Breathing Scale
+pillar: motion-animation
+category: attention-loops
+subcategory: breathing-scale
+tags: [breathe, scale, idle, calm, loop]
+summary: A slow, gentle scale in and out that makes an element appear to breathe, signalling life without urgency.
+difficulty: beginner
+stack: [css, tailwind]
+preview: breathing-scale
+images: { cover: "", gallery: [] }
+whatItIs: A calm attention loop where an element eases between its base size and a slightly larger one, paired with a small opacity lift, so it feels alive and inviting rather than demanding.
+whereToUse:
+  - Idle states for assistants, mics, or voice UIs
+  - Onboarding hints and soft prompts to interact
+  - Logos or orbs in hero and loading moments
+whenNotToUse:
+  - Time-critical alerts that need urgency, not calm
+  - Text blocks, where scaling hurts readability
+related: [pulse-loop, glow-pulse, float-loop]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Add a slow breathing animation to an element: scale 1 to ~1.08 and back with a soft
+      ease-in-out over ~4s infinite, plus a tiny opacity lift, transform-origin center.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a BreathingScale wrapper (React + Tailwind). Animate transform: scale(1) to
+      scale(1.08) and opacity .85 to 1 at the 50% keyframe, ~4s ease-in-out infinite,
+      transform-gpu. Expose `amount` and `duration` props. Under prefers-reduced-motion,
+      hold the element at rest. Keep it slow enough to feel like breathing, not a pulse.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a calm "listening" orb that gently breathes — easing between its size and
+      ~8% larger over several seconds, looping. Animate only transform (scale) plus a
+      subtle opacity change. Explain how duration and easing make this read as calm versus
+      an urgent pulse.
+  - tool: gemini
+    variant: production
+    body: |
+      Production BreathingScale in React + TypeScript + Tailwind. Props: amount, duration,
+      glow. Animate transform-only scale with a midpoint peak, optional soft box-shadow
+      when `glow`. will-change: transform, transform-gpu, and a prefers-reduced-motion
+      branch that disables the loop. Center the transform-origin so it expands evenly.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a soft emerald orb on a dark background that slowly breathes — scaling up and
+      down on a 4s loop with a faint glow. Tailwind only, reduced-motion safe.
+  - tool: generic
+    variant: minimal
+    body: |
+      An element that slowly grows a little and shrinks back on a smooth multi-second loop,
+      as if it were breathing.
+---
+
+## How it works
+
+A breathing scale eases an element between its resting size and a slightly larger one (≈ 8%), peaking at the midpoint of a long, soft cycle. A small opacity lift at the peak reinforces the inhale. The two cues that separate "breathing" from "pulsing" are **duration** (several seconds, not under one) and **easing** (`ease-in-out`, so it never snaps). Only `transform` animates, so the loop is GPU-cheap and reflow-free.
+
+## Build it
+
+```tsx
+export function BreathingScale({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid place-items-center transform-gpu motion-safe:animate-[mo-breathe_4s_ease-in-out_infinite]">
+      {children}
+    </div>
+  );
+}
+
+/* globals.css
+@keyframes mo-breathe {
+  0%, 100% { transform: scale(1);    opacity: .85; }
+  50%      { transform: scale(1.08); opacity: 1; }
+}
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, hold the element at rest — the static state should already look intentional.
+- **Accessibility:** breathing is ambient, not informational; don't use it as the sole signal for an actionable state.
+- **Performance:** animate `transform` (and optionally `opacity`); set `transform-origin: center` so it scales symmetrically.

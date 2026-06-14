@@ -1,0 +1,90 @@
+---
+slug: segmented-slide
+title: Segmented Control
+pillar: motion-animation
+category: micro-interactions
+subcategory: segmented-slide
+tags: [segmented, control, slide, thumb, tabs]
+summary: A pill thumb that slides between segments when a new option is selected.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: segmented-slide
+images: { cover: "", gallery: [] }
+whatItIs: A multi-option control where a highlighted thumb glides from the old segment to the newly selected one using a shared-layout animation, instead of the highlight jumping instantly.
+whereToUse:
+  - Switching between a small fixed set of views like List / Grid or Day / Week / Month
+  - Filter or mode toggles with two to four mutually exclusive options
+  - iOS-style preference selectors that benefit from a physical sliding feel
+whenNotToUse:
+  - When options exceed roughly four, where a dropdown or tabs scale better
+  - For actions that navigate or submit rather than pick one of several states
+related: [play-pause-morph, input-label-float, toggle-switch]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + framer-motion segmented control where a pill thumb slides under the selected option using a shared layoutId. Render labels as buttons; the active one hosts a motion.div with layoutId="thumb".
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a SegmentedControl (React + Tailwind + framer-motion). Map options to buttons in a rounded track. The selected button contains a motion.div with layoutId="thumb" (absolute inset-0, rounded, bg-white shadow) so it animates between segments via shared layout with a spring (stiffness 400 damping 32). Use role tablist/tab or role radiogroup/radio with aria-checked/aria-selected on the active option, and arrow-key navigation. Keep labels above the thumb (z-index). Under prefers-reduced-motion, set the layout transition to a short tween.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a SegmentedControl in TypeScript with options, value, onChange. Use framer-motion shared layout: a single motion.div with layoutId="thumb" rendered inside the active option, animating with a spring (stiffness 400 damping 32). Semantics: role radiogroup with role radio children, aria-checked, arrow-key selection. Respect prefers-reduced-motion by reducing the layout transition to a 120ms tween.
+  - tool: gemini
+    variant: production
+    body: |
+      Production SegmentedControl in React + TypeScript + Tailwind + framer-motion. Props: options, value, onChange. Shared-layout thumb via layoutId with a spring (stiffness 400 damping 32). Accessibility: role radiogroup/radio, aria-checked, full keyboard arrow navigation, visible focus ring. Honor prefers-reduced-motion by swapping the spring for a quick tween, and animate only transform via the layout system.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a segmented control with three options where a white pill thumb slides smoothly under the chosen label. Show List / Grid / Map on a light card.
+  - tool: generic
+    variant: minimal
+    body: |
+      A row of options in a pill track where a highlighted thumb slides across to sit under whichever option you select.
+---
+
+## How it works
+
+The control renders each option as a button inside a rounded track, but only one button — the selected one — hosts the highlight. That highlight is a single `motion.div` carrying a shared `layoutId="thumb"`. When the selection changes, the thumb unmounts from the old button and mounts inside the new one; `framer-motion` recognizes the shared `layoutId` and animates the element from its previous box to its new box with a spring, so the pill appears to slide between segments. The labels sit above the thumb in the stacking order, and the active option exposes `aria-checked` so the state is real, not just visual.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+import { useState } from "react";
+
+export function SegmentedControl({ options = ["List", "Grid", "Map"] }) {
+  const [value, setValue] = useState(options[0]);
+  return (
+    <div role="radiogroup" className="inline-flex rounded-full bg-slate-100 p-1">
+      {options.map((opt) => (
+        <button
+          key={opt}
+          role="radio"
+          aria-checked={value === opt}
+          onClick={() => setValue(opt)}
+          className="relative px-4 py-1.5 text-sm font-medium"
+        >
+          {value === opt && (
+            <motion.span
+              layoutId="thumb"
+              className="absolute inset-0 rounded-full bg-white shadow"
+              transition={{ type: "spring", stiffness: 400, damping: 32 }}
+            />
+          )}
+          <span className="relative z-10">{opt}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, give the layout `transition` a short tween so the thumb moves directly rather than springing across.
+- Use `role="radiogroup"` with `role="radio"` + `aria-checked` (or tablist/tab) and arrow-key navigation so the control is operable without a mouse.
+- Keep the labels in a higher `z-index` than the thumb and let the shared-layout system animate transforms only; avoid animating `left`/`width`, which forces layout.

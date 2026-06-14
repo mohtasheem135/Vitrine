@@ -1,0 +1,107 @@
+---
+slug: quote-section
+title: Pull-Quote Section
+pillar: sections-blocks
+category: content-sections
+subcategory: quote-section
+tags: [quote, editorial, mission, statement, typography]
+summary: A large, centered pull-quote that gives one statement the whole stage — a mission line, a manifesto, or a standout customer voice.
+difficulty: beginner
+stack: [react, tailwind]
+preview: quote-section
+images:
+  cover: ""
+  gallery: []
+whatItIs: A typographic section built around a single oversized quotation, with an optional attribution. Unlike a testimonial block, it's an editorial pause — used for a brand statement, a value, or one resonant line.
+whereToUse:
+  - About and mission pages, manifestos, and brand statements
+  - Editorial breaks between dense content sections
+  - Featuring one standout customer or founder voice
+whenNotToUse:
+  - When you have several quotes to show (use a testimonial wall/carousel)
+  - When the line isn't strong enough to carry a whole section
+related: [single-testimonial, testimonial-card, announcement-banner]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a pull-quote section in React + Tailwind: a large centered <blockquote> with a
+      decorative quote mark and an optional attribution (avatar, name, role) below. Use
+      <figure>/<figcaption> semantics, balanced text wrapping, and generous vertical
+      spacing.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained Pull-Quote Section as a React + Tailwind component:
+      - A centered <figure> with a large decorative opening quote mark, a <blockquote>
+        holding one oversized statement (~text-3xl, balanced wrapping), and a
+        <figcaption> with an avatar + name + role.
+      - Generous vertical padding; a constrained max-width so lines stay readable.
+      - Use semantic figure/blockquote/figcaption, AA contrast, and a subtle accent on the
+        quote mark. No external dependencies.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in one sentence how a pull-quote differs from a testimonial. Then build a
+      single React + Tailwind component: a centered section with a big decorative quote
+      mark, one oversized <blockquote>, and an attribution (avatar, name, role) using
+      figure/figcaption semantics. Keep the line readable with a max-width and balanced
+      wrapping.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready PullQuote in React with TypeScript and Tailwind. Typed
+      props: quote, author ({ name, role, avatar? }). Render a semantic figure/blockquote/
+      figcaption with a decorative (aria-hidden) quote mark, balanced text, and a
+      constrained measure. Handle edge cases: no author (omit caption), missing avatar
+      (initials), and very long quotes (scale type down). Ensure AA contrast and a sensible
+      default render with no props.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design an elegant, dark-mode-friendly Pull-Quote Section. A large indigo opening
+      quotation mark, then an oversized serif-feeling statement in high-contrast ink, and a
+      small avatar + name + muted role centered beneath. Lots of whitespace, a narrow
+      measure, optional faint divider lines on either side of the attribution. Tailwind only
+      with dark: variants.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind pull-quote section: a centered
+      oversized blockquote with a decorative quote mark and an attribution (avatar, name,
+      role). Use figure/figcaption semantics and balanced wrapping. Placeholder content.
+---
+
+## What it is
+
+A Pull-Quote Section hands one line the whole stage. It isn't social proof so much as an editorial beat — a mission statement, a value, a manifesto sentence, or a single resonant voice — set large and centered with room to breathe. The restraint is the point: one idea, nothing competing for attention.
+
+## Build it
+
+```tsx
+export default function PullQuote() {
+  return (
+    <section className="mx-auto max-w-3xl px-6 py-24 text-center">
+      <figure>
+        <span aria-hidden className="block text-6xl leading-none text-indigo-500">“</span>
+        <blockquote className="mt-2 text-balance text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          Great design is invisible — it just makes the right thing feel effortless.
+        </blockquote>
+        <figcaption className="mt-8 flex items-center justify-center gap-3 text-sm">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-slate-200 font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-200">JD</span>
+          <span className="text-left">
+            <span className="block font-semibold text-slate-900 dark:text-white">Jordan Diaz</span>
+            <span className="text-slate-500 dark:text-slate-400">Head of Design</span>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+  );
+}
+```
+
+## Notes
+
+- Use `figure`/`blockquote`/`figcaption` so the quote and its attribution are semantically linked.
+- Keep the measure narrow (`max-w-3xl`) — oversized type needs a short line length to stay readable.
+- Mark the decorative quote glyph `aria-hidden` so it isn't announced as content.

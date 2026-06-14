@@ -27,7 +27,21 @@
       "Bash(sed -n '1,80p' node_modules/mcp-handler/README.md)",
       "Bash(node --input-type=module -e \"import\\('mcp-handler'\\).then\\(m=>console.log\\(Object.keys\\(m\\)\\)\\)\")",
       "Bash(sed -n '1,120p' node_modules/mcp-handler/README.md)",
-      "Bash(git fetch *)"
+      "Bash(git fetch *)",
+      "Bash(python3 -c 'import json,sys; d=json.load\\(sys.stdin\\); *)",
+      "Bash(python3 -c \"import json; d=json.load\\(open\\('content/taxonomy.json'\\)\\); print\\(type\\(d\\)\\); print\\(list\\(d.keys\\(\\)\\) if isinstance\\(d,dict\\) else len\\(d\\)\\)\")",
+      "Bash(sed -n '202,260p' registry/sections.tsx)",
+      "Bash(sed -n '1480,1546p' registry/sections.tsx)",
+      "Bash(mv content/designs/animated-cards/spotlight-card.mdx content/designs/animated-cards/spotlight-hover-card.mdx)",
+      "Bash(python3 -)",
+      "Bash(git reset *)",
+      "mcp__threejs__search_threejs_docs",
+      "mcp__threejs__get_threejs_class_info",
+      "mcp__remotion__remotion-documentation",
+      "mcp__manim__execute_manim_code",
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_close"
     ]
   }
 }

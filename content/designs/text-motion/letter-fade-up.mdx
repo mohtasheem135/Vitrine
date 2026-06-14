@@ -1,0 +1,99 @@
+---
+slug: letter-fade-up
+title: Letter Fade-Up
+pillar: motion-animation
+category: text-motion
+subcategory: letter-fade-up
+tags: [letters, stagger, fade, rise, reveal]
+summary: Letters that rise and fade into place one after another using a staggered per-character animation.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: letter-fade-up
+images: { cover: "", gallery: [] }
+whatItIs: A reveal where a word or line is split into per-letter spans, each animating from a faded, slightly lowered state into place with a small delay between letters via staggerChildren.
+whereToUse:
+  - Short hero words and logos that should assemble with intent
+  - Section titles revealed as they scroll into view
+  - Splash or loading screens where letter-by-letter pacing adds polish
+whenNotToUse:
+  - Long sentences or paragraphs where per-letter motion looks frantic
+  - UI text that must appear instantly on first paint
+related: [word-stagger, gradient-text-sweep, typewriter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Split a word into letters and stagger each one in with a fade and upward
+      rise using Framer Motion staggerChildren on a parent container.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Framer Motion LetterFadeUp component. Split the text into
+      an array of characters and render each as an inline-block motion.span
+      child of a motion parent. The parent uses variants with transition
+      staggerChildren: 0.04; each letter animates from opacity 0, y: 14 to
+      opacity 1, y: 0 with an easeOut tween (~0.4s). CRITICAL a11y: put the
+      full readable string in aria-label on the parent wrapper and mark every
+      letter span aria-hidden so screen readers read the word, not loose
+      letters. Preserve spaces (render a non-breaking space for " "). Under
+      prefers-reduced-motion set y to 0 and stagger to 0 so letters just fade
+      in. Use transform-gpu/will-change for smooth compositing.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a staggered letter reveal. Map over the characters and render each
+      as a motion.span child of a motion container; drive timing with the
+      parent show variant's staggerChildren so you do not hand-compute delays.
+      Animate y and opacity. Each span must be display: inline-block for the y
+      transform. CRITICAL a11y: the parent carries aria-label with the full
+      text and every letter span is aria-hidden. Respect prefers-reduced-motion
+      (fade only, no rise). Mention transform-gpu for performance.
+  - tool: gemini
+    variant: production
+    body: |
+      Production LetterFadeUp with whileInView (viewport once: true) so it
+      fires on scroll. Props: text, stagger, distance. Memoize the character
+      split. Under prefers-reduced-motion set distance and stagger to 0 so
+      letters simply fade. a11y is critical for split text: the wrapper carries
+      aria-label with the full string and each letter span is aria-hidden.
+      Provide TypeScript types, transform-gpu/will-change, and preserve spaces
+      as non-breaking spaces.
+  - tool: v0
+    variant: detailed
+    body: |
+      Hero word where each letter fades and rises into place in sequence.
+      Framer Motion, Tailwind text-5xl font-bold. Container variant with
+      staggerChildren; letter children animate y: 16 -> 0, opacity 0 -> 1. The
+      wrapper has aria-label with the full word and the letter spans are
+      aria-hidden. Include a reduced-motion fallback that fades letters together.
+  - tool: generic
+    variant: minimal
+    body: |
+      Split text into letters and animate each one in with a short delay
+      between letters, fading and rising into place.
+---
+
+## How it works
+
+The word is split into an array of characters, each rendered as an `inline-block` child span. A parent container holds `hidden`/`show` variants; the parent's `show` transition sets `staggerChildren`, so Framer Motion offsets each letter's start by a fixed gap automatically. Every letter animates from `opacity: 0, y: 14` to `opacity: 1, y: 0`. Because the stagger lives on the parent, adding or removing characters needs no manual delay math.
+
+Splitting into per-letter spans wrecks the accessible name unless you fix it: the parent wrapper carries an `aria-label` with the full readable text, and every letter span is `aria-hidden`, so screen readers announce the word once instead of spelling it out.
+
+```tsx
+const parent = { show: { transition: { staggerChildren: 0.04 } } };
+const letter = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
+
+<motion.span variants={parent} initial="hidden" animate="show" aria-label={text}>
+  {[...text].map((c, i) => (
+    <motion.span key={i} variants={letter} className="inline-block transform-gpu" aria-hidden>
+      {c === " " ? " " : c}
+    </motion.span>
+  ))}
+</motion.span>
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, set `y` to `0` and stagger to `0` so letters simply fade in together instead of rising.
+- **Accessibility:** splitting into letters breaks the accessible name — put the full text in `aria-label` on the parent wrapper and mark every letter span `aria-hidden`, so screen readers read the word, not loose characters.
+- **Performance:** keep spans `inline-block transform-gpu` so the `y` transform composites on the GPU; render `" "` as a non-breaking space so spacing survives the split.

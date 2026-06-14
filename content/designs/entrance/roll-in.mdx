@@ -1,0 +1,107 @@
+---
+slug: roll-in
+title: Roll In
+pillar: motion-animation
+category: entrance
+subcategory: roll-in
+tags: [roll, translate, rotate, wheel, framer-motion]
+summary: An element rolls in from the left like a wheel, combining a horizontal slide with a coupled rotation that unwinds to zero.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: roll-in
+images: { cover: "", gallery: [] }
+whatItIs: A wheel-like entrance where translateX moves the element in from off-screen left while rotate unwinds from a few hundred degrees to 0, so the slide and spin read as a single roll.
+whereToUse:
+  - Icons, stickers, or coins that should arrive with playful momentum
+  - Onboarding or marketing moments that benefit from a lighthearted entry
+  - Badges and chips rolling into a row one after another
+whenNotToUse:
+  - For body text or form fields, where the spinning slide hurts legibility
+  - In data-dense or serious UIs where the playful roll feels off-tone
+related: [rotate-in, slide-in, bounce-in]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Framer Motion roll-in from the left: initial { opacity: 0, x: -120,
+      rotate: -200 }, animate { opacity: 1, x: 0, rotate: 0 }, duration 0.6
+      easeOut, transformOrigin center. React + Tailwind.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a RollIn component with framer-motion and Tailwind. motion.div with
+      initial { opacity: 0, x: -120, rotate: -200 }, animate to opacity 1, x 0,
+      rotate 0 so the horizontal slide and the rotation resolve together like a
+      wheel. Use a tween 0.6s ease [0.16,1,0.3,1] or a spring stiffness 200
+      damping 22, transformOrigin center, className transform-gpu. Fire once
+      with whileInView and viewport { once: true, amount: 0.3 }. Call
+      useReducedMotion and, when set, drop the x and rotate and fade opacity
+      only. Keep the element's box reserved so the roll causes no layout shift,
+      and put any label or alt text on the child so the motion stays decorative.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a React + framer-motion RollIn. Animate a motion.div from
+      { opacity: 0, x: -120, rotate: -200 } to { opacity: 1, x: 0, rotate: 0 }
+      over 600ms easeOut, center transform-origin, transform-gpu, so the slide
+      and spin couple into a single roll. Trigger once via whileInView once:true.
+      Read prefers-reduced-motion with useReducedMotion and fade only when set.
+      Keep semantics (aria-label or alt) on the child so the decorative roll is
+      ignored by assistive tech, and explain how pairing translateX with rotate
+      sells the wheel illusion.
+  - tool: gemini
+    variant: production
+    body: |
+      Production RollIn for a React/Tailwind system. Typed props for direction
+      and distance. framer-motion initial { opacity: 0, x: -120, rotate: -200 },
+      animate to rest with spring stiffness 200 damping 22, transformOrigin
+      center, transform-gpu. Fire once with whileInView viewport once:true. Use
+      useReducedMotion to collapse to an opacity-only fade and respect
+      prefers-reduced-motion. Keep ARIA label on the child and reserve the box
+      to prevent CLS.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a RollIn component. motion.div rolls from x -120 + rotate -200 +
+      opacity 0 to rest, 0.6s easeOut, center origin, transform-gpu, whileInView
+      once. Tailwind, reduced-motion safe via useReducedMotion. Demo with a
+      circular coin badge rolling in.
+  - tool: generic
+    variant: minimal
+    body: |
+      Slide an element in from the left while spinning its rotation back to zero
+      so it reads as a wheel rolling into place, ~0.6s easeOut. Trigger once;
+      under reduced motion, fade only.
+---
+
+## How it works
+
+A roll-in fakes a wheel by **coupling** two transforms: `translateX` carries the element in from off-screen left, and at the same time `rotate` unwinds from a few hundred degrees (say `-200deg`) down to `0`. Because the slide distance and the rotation finish together, the brain reads them as one rolling motion rather than a slide and a separate spin. A round element sells it best, since the rim appears to grip the surface. The `transform-origin` stays at center, and a tween or a lightly damped spring lets the roll ease to a stop. Driving it with `whileInView` and `once: true` means it rolls in a single time per element.
+
+## Build it
+
+```tsx framer-motion
+import { motion, useReducedMotion } from "framer-motion";
+
+export function RollIn({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className="transform-gpu"
+      style={{ transformOrigin: "center" }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, x: -120, rotate: -200 }}
+      whileInView={reduce ? { opacity: 1 } : { opacity: 1, x: 0, rotate: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ type: "spring", stiffness: 200, damping: 22 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, drop the slide and the rotation and animate opacity only — a spinning entrance combined with horizontal travel is a strong vestibular trigger.
+- Keep meaning on the child (alt text or `aria-label`); the roll is decorative, so assistive tech should read the content, not the motion.
+- Animate only `transform` and opacity with `transform-gpu`, and reserve the element's box so the off-screen start position never causes a horizontal scrollbar or layout shift.

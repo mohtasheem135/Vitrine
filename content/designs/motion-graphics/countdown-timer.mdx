@@ -1,0 +1,104 @@
+---
+slug: countdown-timer
+title: Countdown Timer
+pillar: motion-animation
+category: motion-graphics
+subcategory: countdown-timer
+tags: [remotion, countdown, timer, ring, sweep]
+summary: An animated countdown from N to zero with a sweeping ring, the digit and arc both derived from the current frame.
+difficulty: beginner
+stack: [react, remotion]
+preview: countdown-timer
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion countdown where seconds tick down from N to 0 as a function of frame, paired with an SVG ring that sweeps via strokeDashoffset, fully deterministic from useCurrentFrame.
+whereToUse:
+  - Pre-roll countdowns before a reveal or stream
+  - Giveaway, launch, and sale timers in promo clips
+  - Quiz and game-show style timers
+whenNotToUse:
+  - Live countdowns to a real wall-clock deadline
+  - UI timers that must react to user input
+related: [progress-story, stat-counter-reel, number-counter]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion countdown. seconds = N - Math.floor(frame/fps); render Math.max(0,
+      seconds). Add an SVG ring whose strokeDashoffset = interpolate(frame,[0,N*fps],...).
+      Center in <AbsoluteFill>.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <Countdown> at fps 30, durationInFrames = N*fps. Props: from (N).
+      const elapsed = frame/fps; const seconds = Math.max(0, Math.ceil(N - elapsed)). Ring:
+      const progress = interpolate(frame,[0,N*fps],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+      strokeDashoffset = CIRC*progress. Pop each new digit with a spring keyed on the second
+      boundary: spring({frame: frame - (N-seconds)*fps, fps}) for scale. Keep everything a pure
+      function of frame (no Date/random) so the countdown is deterministic. Center in
+      <AbsoluteFill>; export with `npx remotion render Countdown out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion countdown. At fps 30 over N*fps frames, derive seconds = ceil(N -
+      frame/fps) clamped at 0, and sweep an SVG ring by animating strokeDashoffset with
+      interpolate(frame,[0,N*fps],[0,CIRC]) clamped both ends. Pop each digit with a spring
+      keyed to its second boundary (frame - secondsElapsed*fps). Stress that the digit and arc
+      are pure functions of frame — reproducible, no Date/random — use <AbsoluteFill>, and
+      explain rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion Countdown (TypeScript). Props: from, color, size. fps 30,
+      durationInFrames = from*fps. seconds via clamped ceil(from - frame/fps); ring sweep via
+      clamped interpolate on strokeDashoffset; per-digit spring pop on each second boundary.
+      Keep deterministic — only frame, no Date/random — for reproducible exports. Center in
+      <AbsoluteFill>; render with `npx remotion render`. Announce the count in an accessible
+      caption since color alone should not carry urgency.
+  - tool: v0
+    variant: detailed
+    body: |
+      A dramatic 5-second countdown: a big number in the center pops as it changes, a neon ring
+      sweeps around it draining to empty, a soft flash at zero. Dark background. Remotion, fps
+      30, digit and ring derived from useCurrentFrame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A number counting down from N to 0 with a ring sweeping around it as time drains — both
+      the digit and the arc computed from the current frame, so the countdown renders the same each time.
+---
+
+## How it works
+
+A countdown maps `frame` to seconds remaining: `seconds = Math.ceil(N - frame / fps)`, clamped at 0. The sweeping ring is an SVG circle whose `strokeDashoffset` is driven by `interpolate(frame, [0, N*fps], [0, CIRCUMFERENCE])`, so the arc drains evenly to empty over the full duration. Each time the digit changes you pop it with a `spring` keyed to that second's boundary frame, giving the tick a bit of snap.
+
+Both the number and the arc are pure functions of `frame`, so the countdown is exact and reproducible — no `Date.now()`, which would make it depend on wall-clock time and break deterministic rendering.
+
+```tsx
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+const R = 90;
+const CIRC = 2 * Math.PI * R;
+
+export const Countdown: React.FC<{ from?: number }> = ({ from = 5 }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const seconds = Math.max(0, Math.ceil(from - frame / fps));
+  const progress = interpolate(frame, [0, from * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const pop = spring({ frame: frame - (from - seconds) * fps, fps, config: { damping: 12 } });
+  return (
+    <AbsoluteFill style={{ background: "#06070d", alignItems: "center", justifyContent: "center" }}>
+      <svg width={220} height={220} style={{ position: "absolute" }}>
+        <circle cx={110} cy={110} r={R} fill="none" stroke="#1f2937" strokeWidth={10} />
+        <circle cx={110} cy={110} r={R} fill="none" stroke="#22d3ee" strokeWidth={10} strokeDasharray={CIRC} strokeDashoffset={CIRC * progress} transform="rotate(-90 110 110)" />
+      </svg>
+      <span style={{ color: "#fff", fontSize: 110, fontWeight: 800, transform: `scale(${interpolate(pop, [0, 1], [1.3, 1])})` }}>{seconds}</span>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** compute seconds and the ring from `frame / fps`, never `Date.now()` — a wall-clock countdown would render differently every pass and is non-reproducible.
+- **Performance:** clamp the ring `interpolate` so `strokeDashoffset` stops exactly at empty and the arc does not over-sweep on frames past `N*fps`.
+- **Accessibility:** do not rely on the ring color for urgency — announce the remaining seconds as text and avoid a harsh flash at zero for photosensitive viewers.

@@ -1,0 +1,104 @@
+---
+slug: choreography-sequencing
+title: Choreography & Sequencing
+pillar: motion-animation
+category: motion-foundations
+subcategory: choreography-sequencing
+tags: [choreography, sequencing, orchestration, timeline, foundations]
+summary: Sequencing multiple elements into a designed, readable entrance so a whole view assembles in a deliberate order.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: choreography-sequencing
+images: { cover: "", gallery: [] }
+whatItIs: The practice of orchestrating several elements across a view so they animate in a planned order and rhythm — like a storyboard for a screen — rather than each piece animating independently on its own timer.
+whereToUse:
+  - Landing pages and hero sections where elements should arrive in a story
+  - Onboarding and empty states that guide attention step by step
+  - Modal or dashboard entrances that reveal structure before detail
+whenNotToUse:
+  - Frequently re-rendered UI where a long entrance replays and annoys
+  - Content users need immediately, which should not wait for a sequence
+related: [stagger-orchestration, anticipation-followthrough, easing-curves]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Choreograph this hero so the heading, subtext, then CTA arrive in order
+      using Framer Motion variants with delayChildren and staggerChildren.
+  - tool: claude
+    variant: detailed
+    body: |
+      Choreograph the entrance of this view. Use a parent motion container with
+      variants; stagger top-level groups (header, body, actions) with
+      staggerChildren: 0.12 and delayChildren: 0.15, and let each group stagger
+      its own children at 0.05. Children animate opacity 0, y: 16 to opacity 1,
+      y: 0 with ease-out cubic-bezier(0, 0, 0.2, 1) over ~0.4s. Reveal structure
+      before detail. Transform/opacity only. Under useReducedMotion, set all
+      stagger and y to 0 so the view fades in as one.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Design a readable entrance for this screen by sequencing its elements.
+      Treat it like a storyboard: heading first, then supporting text, then
+      actions, then peripheral chrome. Drive it with nested Framer Motion
+      variants (parent staggerChildren ~0.12, delayChildren ~0.15). Animate y
+      and opacity with ease-out. Explain why sequence creates a reading order.
+      Keep it transform/opacity only and respect prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      Production entrance choreography in React + TypeScript + Framer Motion.
+      Build nested variant groups so the view assembles structure-first: header
+      group, content group, actions group, each with its own staggerChildren
+      (~0.05) under a parent staggerChildren (~0.12) and delayChildren (~0.15).
+      Children animate transform/opacity with ease-out cubic-bezier(0, 0, 0.2,
+      1) over 0.4s. Fire on whileInView (once: true). Under useReducedMotion
+      flatten all timing to a single fade. Provide typed variant objects.
+  - tool: v0
+    variant: detailed
+    body: |
+      A landing hero that choreographs its entrance: eyebrow, then headline,
+      then subtext, then the CTA buttons, each rising y: 16 to 0 and fading in,
+      spaced by a parent staggerChildren ~0.12. Framer Motion + Tailwind,
+      ease-out ~0.4s. Include a motion-reduce fallback that fades the whole hero
+      in at once.
+  - tool: generic
+    variant: minimal
+    body: |
+      Reveal the parts of this screen in a planned order, one group after
+      another, so the entrance reads like a sequence instead of everything
+      appearing at once.
+---
+
+## How it works
+
+Where a stagger sequences items *within* one list, choreography sequences elements *across* a whole view. You step back and decide the order in which a screen should assemble — what the eye should see first, second, third. The most readable entrances reveal **structure before detail**: the headline before the body, the layout before the content inside it, the primary action before the peripheral chrome. That ordering is a design decision, the same as a storyboard, and it gives a screen a narrative even though it takes under a second.
+
+Mechanically this is nested orchestration. A top-level parent staggers its major groups (header, body, actions) with a larger gap, and each group in turn staggers its own children with a smaller gap. Framer Motion's variants propagate down the tree, so a parent's `staggerChildren` and `delayChildren` cascade into nested `motion` containers without any per-element delay math. The result is a layered rhythm: groups arrive in sequence, and within each group items arrive in sequence, producing a coherent reading flow rather than a scatter of independent timers.
+
+The discipline is the same as with any expressive motion: an entrance plays once and sets a tone, so it can afford to be a little longer and more deliberate than a routine transition. But it must never gate access to content — users who arrive mid-animation, scroll quickly, or have reduced motion enabled need the full view immediately. Choreography is a first impression, not a paywall on the content.
+
+```tsx
+const view = {
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
+};
+const group = {
+  show: { transition: { staggerChildren: 0.05 } },
+};
+const piece = {
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { ease: [0, 0, 0.2, 1], duration: 0.4 } },
+};
+
+<motion.section variants={view} initial="hidden" animate="show">
+  <motion.header variants={group}>{/* eyebrow, headline, subtext as `piece` */}</motion.header>
+  <motion.div variants={group}>{/* body content as `piece` */}</motion.div>
+  <motion.div variants={group}>{/* CTAs as `piece` */}</motion.div>
+</motion.section>
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `useReducedMotion`, flatten every stagger and `y` offset so the choreographed view simply fades in as a single unit.
+- **Accessibility:** keep DOM order the true reading order; choreography should reinforce it, and content must be present and interactive even before the sequence finishes.
+- **Performance:** nested staggers multiply elements in flight, so keep each on `transform`/`opacity` and cap total entrance time so the last piece does not land seconds in.

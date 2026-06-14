@@ -1,0 +1,90 @@
+---
+slug: tooltip-pop
+title: Tooltip Pop
+pillar: motion-animation
+category: micro-interactions
+subcategory: tooltip-pop
+tags: [tooltip, pop, scale, fade, hover]
+summary: A tooltip that scales and fades in with a slight rise from its anchor on hover or focus.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: tooltip-pop
+images: { cover: "", gallery: [] }
+whatItIs: A small contextual label that, when its anchor is hovered or focused, pops in by scaling up from slightly small while fading and rising a few pixels, then reverses on leave.
+whereToUse:
+  - Explaining icon-only buttons in a toolbar or navbar
+  - Surfacing extra detail on a truncated label or a status chip
+  - Lightweight hints that should not occupy permanent layout space
+whenNotToUse:
+  - For essential information that must always be visible, not hover-gated
+  - On touch-primary interfaces where hover is unreliable and tap conflicts
+related: [badge-count-pop, theme-toggle, button-press]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + framer-motion tooltip that pops in on hover/focus: animate from opacity 0 scale 0.9 y 4 to opacity 1 scale 1 y 0. Use AnimatePresence so it animates out on leave.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Tooltip (React + Tailwind + framer-motion). Track open on the anchor's onMouseEnter/Leave and onFocus/Blur. Render the bubble inside AnimatePresence: initial opacity 0 scale 0.9 y 4, animate to opacity 1 scale 1 y 0, exit back, with a tween ~150ms ease-out (origin at the anchor edge). Wire accessibility: anchor gets aria-describedby pointing at the tooltip id, the tooltip has role tooltip, and Escape closes it. Tooltip is pointer-events-none. Under prefers-reduced-motion, fade only (no scale/translate).
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a Tooltip in TypeScript with a label and children anchor. Show on hover and focus, hide on leave/blur/Escape. Use AnimatePresence with initial/exit opacity 0 scale 0.9 y 4 and animate opacity 1 scale 1 y 0 over ~150ms ease-out. Accessibility: role tooltip, aria-describedby linking anchor to tooltip id. Under prefers-reduced-motion, animate opacity only.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Tooltip in React + TypeScript + Tailwind + framer-motion. Props: label, side. Open on hover and keyboard focus; close on blur and Escape. AnimatePresence pop: opacity/scale/y tween ~150ms ease-out with transform-origin at the anchor. Accessibility: role tooltip, aria-describedby, pointer-events-none, focus-visible support. Honor prefers-reduced-motion by fading without scale or translate.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a tooltip that pops above an icon button on hover with a gentle scale-and-rise, fading out on leave. Show a small toolbar of icon buttons each with a tooltip.
+  - tool: generic
+    variant: minimal
+    body: |
+      A little label that gently grows and fades into view just above a button when you hover or focus it, and fades away when you move off.
+---
+
+## How it works
+
+The anchor tracks an `open` flag from both pointer (`onMouseEnter`/`Leave`) and keyboard (`onFocus`/`Blur`) events, so the tooltip works for mouse and keyboard users alike. The bubble lives inside `AnimatePresence`, entering from a slightly small, lowered, transparent state (`scale: 0.9`, `y: 4`, `opacity: 0`) to its resting `scale: 1`, `y: 0`, `opacity: 1`, and reversing on exit. A short ease-out tween with the transform origin near the anchor edge makes it appear to spring out of the trigger. The anchor links to the tooltip via `aria-describedby`, and `role="tooltip"` plus Escape-to-close keep it accessible.
+
+## Build it
+
+```tsx
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+
+export function Tooltip({ label, children }: { label: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-flex"
+      onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <span aria-describedby="tt">{children}</span>
+      <AnimatePresence>
+        {open && (
+          <motion.span
+            id="tt" role="tooltip"
+            initial={{ opacity: 0, scale: 0.9, y: 4 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 4 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+            className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded bg-slate-900 px-2 py-1 text-xs text-white"
+          >
+            {label}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, animate `opacity` only and drop the scale and translate so the tooltip simply fades.
+- Open on focus as well as hover, link the anchor with `aria-describedby` to a `role="tooltip"` bubble, and support Escape to dismiss.
+- Keep the tooltip `pointer-events-none` and animate `transform`/`opacity` only so it never intercepts clicks or forces layout.

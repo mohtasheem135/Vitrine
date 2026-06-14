@@ -1,0 +1,106 @@
+---
+slug: load-to-success
+title: Loading to Success
+pillar: motion-animation
+category: loading
+subcategory: load-to-success
+tags: [loading, success, checkmark, transition, framer-motion]
+summary: A spinner ring that resolves into a drawn checkmark the moment loading completes, confirming the result in place.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: load-to-success
+images: { cover: "", gallery: [] }
+whatItIs: A two-state indicator that spins a ring while pending, then on completion swaps to a check icon whose path is drawn with an animated pathLength, giving a single satisfying load-then-confirm beat.
+whereToUse:
+  - Submit, save, and form actions that need clear success confirmation
+  - Async operations where the same widget should report both wait and done
+  - Inline buttons that transition from working to a confirmed checkmark
+whenNotToUse:
+  - Operations that often fail — design the error state with equal care first
+  - Background tasks the user never explicitly triggered or watches
+related: [success-checkmark, spinner, percentage-ring]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React indicator with a `done` prop. While false, show a spinning ring
+      (animate-spin). When true, swap to an SVG checkmark whose path animates pathLength 0 to
+      1 over ~0.4s with framer-motion. Use AnimatePresence for the swap.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a LoadToSuccess component (React + Tailwind + framer-motion). Prop: status of
+      "loading" | "success". While loading, render a rotating ring (border-top accent,
+      animate-spin). On success, AnimatePresence-swap to a check SVG drawn via motion.path
+      animate pathLength 0 to 1, ~0.4s ease-out. Wrap with role="status" and an aria-live
+      region whose text changes from "Loading" to "Done". Under prefers-reduced-motion, skip
+      the spin and pathLength draw and snap to the final check.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a React + Tailwind + framer-motion indicator that transitions from loading to
+      success. Loading state spins a ring; success state cross-fades to a checkmark whose SVG
+      path animates pathLength from 0 to 1 (~0.4s ease-out). Use AnimatePresence for the swap.
+      Add role="status" with aria-live="polite" that announces "Done", respect
+      prefers-reduced-motion by snapping to the final check, and clean up so no stray timers
+      remain.
+  - tool: gemini
+    variant: production
+    body: |
+      Production LoadToSuccess in React + TypeScript + Tailwind + framer-motion. Prop: status.
+      Loading spins a ring (transform: rotate, compositor-friendly); success swaps via
+      AnimatePresence to a motion.path checkmark animating pathLength 0 to 1, ~0.4s ease-out.
+      role="status" with an aria-live="polite" message that updates to "Done". Include a
+      prefers-reduced-motion branch that snaps both states, and ensure any timers are cleared
+      on unmount to avoid leaks.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a save button indicator that starts as a spinning indigo ring and, when done,
+      morphs into a green checkmark that draws itself in. React + Tailwind + framer-motion,
+      AnimatePresence swap, pathLength draw, role="status" with aria-live, plus a
+      reduced-motion fallback that snaps straight to the check.
+  - tool: generic
+    variant: minimal
+    body: |
+      A spinner that, when the task finishes, switches to a checkmark whose stroke is drawn on
+      from start to end, confirming success in the same spot.
+---
+
+## How it works
+
+The component holds two visual states behind one slot. While `status` is `loading`, a ring rotates via a `transform: rotate` loop. When `status` flips to `success`, `AnimatePresence` cross-fades the spinner out and mounts an SVG check whose stroke is drawn by animating `pathLength` from `0` to `1` — Framer Motion maps that onto the path's `stroke-dasharray`/`offset` for you, so the tick appears to write itself. The result is a single legible beat: it was working, now it's done.
+
+## Build it
+
+```tsx
+import { motion, AnimatePresence } from "framer-motion";
+
+export function LoadToSuccess({ status }: { status: "loading" | "success" }) {
+  return (
+    <span className="relative inline-flex h-8 w-8" role="status"
+      aria-live="polite" aria-label={status === "success" ? "Done" : "Loading"}>
+      <AnimatePresence mode="wait">
+        {status === "loading" ? (
+          <motion.span key="ring" exit={{ opacity: 0 }}
+            className="absolute inset-0 rounded-full border-2 border-slate-200 border-t-indigo-500 motion-safe:animate-spin" />
+        ) : (
+          <motion.svg key="check" viewBox="0 0 24 24" className="absolute inset-0 h-8 w-8"
+            fill="none" stroke="#22c55e" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.path d="M5 13l4 4L19 7"
+              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
+              transition={{ duration: 0.4, ease: "easeOut" }} />
+          </motion.svg>
+        )}
+      </AnimatePresence>
+    </span>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, skip the spin and the `pathLength` draw and snap straight to the final ring or fully-drawn check.
+- **Accessibility:** wrap in `role="status"` with `aria-live="polite"` and an `aria-label` that updates to "Done" so the success is announced, not just shown.
+- **Performance:** spin with `transform: rotate` (compositor-only) and let Framer drive `pathLength`; avoid stacking extra timers and ensure the swap unmounts the old state cleanly.

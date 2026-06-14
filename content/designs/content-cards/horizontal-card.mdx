@@ -1,0 +1,112 @@
+---
+slug: horizontal-card
+title: Horizontal Card
+pillar: sections-blocks
+category: content-cards
+subcategory: horizontal-card
+tags: [card, media, list, horizontal, blog]
+summary: A landscape card with the image on the left and content on the right — ideal for dense, scannable lists.
+difficulty: beginner
+stack: [react, tailwind]
+preview: horizontal-card
+images:
+  cover: ""
+  gallery: []
+whatItIs: A media card laid out horizontally — a fixed-width image column beside a flexible content column with category, title, excerpt, and a meta footer. It packs more rows into a viewport than image-on-top cards.
+whereToUse:
+  - Article and blog lists, search results, and feeds
+  - Sidebars and digests where vertical space is tight
+  - Anywhere a row-based scan beats a card grid
+whenNotToUse:
+  - When the image is the hero and deserves full width (use a media card)
+  - On very narrow screens without a graceful stacked fallback
+related: [blog-card, media-card, product-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a horizontal content card in React + Tailwind: a fixed-width image on the left
+      and a content column on the right with a category eyebrow, title, two-line excerpt,
+      and a meta footer (avatar, author, read time). Make the whole card a link, stack to
+      image-on-top on mobile. Semantic, accessible markup.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained Horizontal Card as a React + Tailwind component:
+      - A flex row: a fixed-width (~33%) image column with object-cover, and a flexible
+        content column (category label, an <h3> title, a clamped 2-line excerpt, and a
+        footer with avatar + author + read time).
+      - Wrap it as a single accessible link (stretched-link pattern) with a visible focus
+        ring; hover lifts the card subtly.
+      - Below the sm breakpoint, stack to image-on-top. Use line-clamp for the excerpt,
+        AA contrast, and no external dependencies.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in one sentence when a horizontal card beats a vertical one. Then build a
+      single React + Tailwind component: a landscape card with a left image and a right
+      content column (category, title, 2-line excerpt, author + read-time footer). Make
+      the entire card clickable and focusable, clamp the excerpt, and stack to
+      image-on-top on small screens.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready HorizontalCard in React with TypeScript and Tailwind.
+      Typed props: { href, image, alt, category, title, excerpt, author: { name, avatar },
+      readTime }. Render a semantic <article> wrapped in a stretched link, with a
+      fixed-width image column and a content column. Use line-clamp for the excerpt,
+      object-cover for the image, and a gradient placeholder when image is missing. Handle
+      long titles, missing avatar (initials), and ensure AA contrast + focus-visible rings.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a refined, dark-mode-friendly Horizontal Card. Left: a rounded image that
+      fills its column. Right: a small indigo uppercase category, a bold title, muted
+      two-line excerpt, and a footer with a tiny avatar, author name, and a right-aligned
+      read time. Soft ring, subtle hover lift and shadow, responsive stacking on mobile.
+      Tailwind only with dark: variants.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one responsive, accessible React + Tailwind horizontal card: left image,
+      right content (category, title, 2-line excerpt, author + read-time footer). Whole
+      card is a focusable link; stacks to image-on-top on mobile. Placeholder content.
+---
+
+## What it is
+
+A Horizontal Card turns a card on its side: a fixed image column on the left, a flexible content column on the right. That orientation lets you stack many rows in a small space while keeping each one scannable — perfect for article lists, feeds, and sidebars where image-on-top cards would waste vertical room.
+
+## Build it
+
+```tsx
+export default function HorizontalCard() {
+  return (
+    <article className="group relative flex max-w-xl overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition hover:shadow-lg dark:bg-slate-900 dark:ring-white/10">
+      <div className="hidden w-1/3 shrink-0 bg-gradient-to-br from-sky-300 to-indigo-400 sm:block" aria-hidden />
+      <div className="flex flex-1 flex-col p-5">
+        <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Guide</span>
+        <h3 className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
+          <a href="#" className="before:absolute before:inset-0 focus-visible:outline-none">
+            Designing scannable content lists
+          </a>
+        </h3>
+        <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">
+          When density matters, horizontal cards let readers skim more rows without losing the visual anchor of an image.
+        </p>
+        <div className="mt-auto flex items-center gap-2 pt-4 text-sm text-slate-500 dark:text-slate-400">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-200">AR</span>
+          Ava Reyes
+          <span className="ml-auto">5 min read</span>
+        </div>
+      </div>
+    </article>
+  );
+}
+```
+
+## Notes
+
+- The stretched-link pattern (`before:absolute before:inset-0` on the title's `<a>`) makes the whole card clickable while keeping one real link for accessibility.
+- `group` + `transition hover:shadow-lg` gives a subtle lift without animating layout.
+- Hide the image column on the smallest screens, or move it on top, so the text never gets squeezed.

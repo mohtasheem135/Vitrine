@@ -1,0 +1,98 @@
+---
+slug: limit-zoom
+title: Limit Zoom
+pillar: motion-animation
+category: explainer-math
+subcategory: limit-zoom
+tags: [manim, limit, zoom, camera, calculus]
+summary: The camera zooms into a point on a curve until it looks locally straight, building limit and continuity intuition.
+difficulty: advanced
+stack: [python, manim]
+preview: limit-zoom
+images: { cover: "", gallery: [] }
+whatItIs: A Manim scene that animates the camera frame scaling toward a point on a graph so the curve flattens into its tangent line, the visual heart of local linearity and limits.
+whereToUse:
+  - Teaching local linearity and the limit concept
+  - Showing why a smooth curve looks straight up close
+  - Motivating the derivative as a zoom limit
+whenNotToUse:
+  - Discontinuous or non-smooth points that never flatten
+  - When a static tangent figure already makes the point
+related: [tangent-sweep, function-plot-draw, draw-path]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Write a Manim scene using MovingCameraScene that zooms the camera into a point on
+      y = x^2 until the curve looks straight. Render with manim -pql.
+  - tool: claude
+    variant: detailed
+    body: |
+      Write a Manim Community v0.18 scene `class LimitZoom(MovingCameraScene)`. Create an `Axes` and
+      `graph = axes.plot(lambda x: x**2, color=BLUE)`; `Create` them. Mark a point with a `Dot` at
+      `axes.c2p(1, 1)`. Save the camera state with `self.camera.frame.save_state()`, then animate the
+      zoom: `self.play(self.camera.frame.animate.scale(0.15).move_to(dot), run_time=4)` so the frame
+      tightens onto the point and the parabola flattens to near-straight. Overlay the tangent line and a
+      `MathTex` note about local linearity. Optionally `Restore` the camera at the end. Note Manim
+      renders video (not interactive); preview with `manim -pql`. Pace with run_time and self.wait().
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Build a Manim v0.18 `MovingCameraScene` that illustrates a limit by zooming. Plot a curve on
+      `Axes`, mark a point with a `Dot`, save the camera frame, then
+      `self.play(self.camera.frame.animate.scale(0.15).move_to(dot))` so the curve appears locally
+      straight. Add the tangent line and a `MathTex` caption on local linearity, and `Restore` the
+      camera. Render with `manim -pql scene.py LimitZoom`; output is video, not interactive.
+  - tool: gemini
+    variant: production
+    body: |
+      Produce a Manim v0.18 `MovingCameraScene` that zooms toward a point to convey a limit.
+      Parameterise the function and the zoom target, save the camera state, animate
+      `self.camera.frame.animate.scale(s).move_to(point)` over run_time ~4 so the curve flattens, then
+      overlay the tangent and a `MathTex` note. Restore the frame to pull back out. Keep the dot and
+      tangent high-contrast, pace with self.wait(), and render previews with `manim -pql`, finals
+      `-pqh`. Output is fixed-timeline video.
+  - tool: v0
+    variant: detailed
+    body: |
+      A calculus clip: a parabola on dark axes with a glowing point, the camera slowly diving in until
+      the curve looks like a straight line, with a local-linearity caption. Manim, rendered to video.
+  - tool: generic
+    variant: minimal
+    body: |
+      Animate the camera zooming into a point on a curve until it looks straight, to show local
+      linearity and limits. Built in Manim, rendered to video.
+---
+
+## How it works
+
+Local linearity says a smooth curve, viewed closely enough, is indistinguishable from a straight line — its tangent. The cleanest way to *feel* that is to physically zoom in. Manim's `MovingCameraScene` exposes `self.camera.frame`, a mobject you can animate like any other: scaling it down narrows the visible window, and moving it onto a point centres the zoom there.
+
+So the scene plots a curve, marks a point with a `Dot`, saves the camera state, and animates the frame to a small scale centred on the dot. As the window shrinks, the parabola flattens until it overlaps its tangent. Overlaying that tangent and a `MathTex` caption makes the limit explicit, and `Restore` pulls back out. Manim renders the dive to video.
+
+```python
+from manim import *
+
+class LimitZoom(MovingCameraScene):
+    def construct(self):
+        axes = Axes(x_range=[-3, 3, 1], y_range=[-1, 9, 2])
+        graph = axes.plot(lambda x: x**2, color=BLUE)
+        dot = Dot(axes.c2p(1, 1), color=YELLOW)
+        tangent = axes.plot(lambda x: 2 * (x - 1) + 1, color=GREEN)
+
+        self.play(Create(axes), Create(graph))
+        self.play(FadeIn(dot))
+        self.camera.frame.save_state()
+
+        self.play(self.camera.frame.animate.scale(0.15).move_to(dot), run_time=4)
+        self.play(Create(tangent))
+        self.wait(1)
+        self.play(Restore(self.camera.frame), run_time=2)
+        self.wait(1)
+```
+
+## Tips & gotchas
+
+- **Pacing:** make the zoom slow (`run_time=4`) so viewers watch the curve straighten gradually; an instant scale loses the whole insight.
+- **Quality flags:** deep zooms can reveal the polyline sampling of `plot` — raise the curve's resolution and preview at `manim -pql` before rendering `-pqh`.
+- **Clarity:** keep the marked point and the tangent in high-contrast colors that stay visible at full zoom, and caption the local-linearity idea so the zoom's meaning is explicit.

@@ -1,0 +1,108 @@
+---
+slug: reduced-motion
+title: Reduced Motion
+pillar: motion-animation
+category: motion-foundations
+subcategory: reduced-motion
+tags: [accessibility, prefers-reduced-motion, a11y, vestibular, foundations]
+summary: Designing motion that respects prefers-reduced-motion by deciding what to reduce, what to keep, and how to wire the media query.
+difficulty: beginner
+stack: [css, tailwind]
+preview: reduced-motion
+images: { cover: "", gallery: [] }
+whatItIs: An accessibility practice where animations honor the user's prefers-reduced-motion setting — cutting large, vestibular-triggering movement while keeping subtle feedback like opacity changes — implemented via a media query or useReducedMotion.
+whereToUse:
+  - Any product that ships motion, as a baseline accessibility requirement
+  - Parallax, large slides, zooms, and spins that can trigger discomfort
+  - Replacing big movement with a calm crossfade for opted-out users
+whenNotToUse:
+  - As an excuse to remove all motion — keep essential, non-vestibular feedback
+  - Critical state changes that still need a perceivable cue when reduced
+related: [transform-only-performance, easing-curves, duration-scale]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Wrap the animations in this component so they only play when
+      prefers-reduced-motion is no-preference, with a static or fade fallback.
+  - tool: claude
+    variant: detailed
+    body: |
+      Make this component respect prefers-reduced-motion. Keep subtle opacity
+      fades, but under prefers-reduced-motion: reduce remove large movement —
+      set translate/scale distances and stagger to 0, drop parallax and spins,
+      and collapse durations toward 0.01ms. In React, branch on useReducedMotion
+      to flatten Framer Motion variants. Do not remove all feedback; a reduced
+      crossfade should still confirm the state change. Keep remaining motion on
+      transform/opacity.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Add proper reduced-motion support to this UI. Explain that
+      prefers-reduced-motion targets vestibular triggers, so cut large
+      translate/scale/parallax/spin motion but keep gentle opacity transitions.
+      Implement with a @media (prefers-reduced-motion: reduce) block (and
+      useReducedMotion for the React parts) that zeroes distances and stagger
+      and shortens durations. Ensure every state change still has a perceivable,
+      non-motion cue.
+  - tool: gemini
+    variant: production
+    body: |
+      Production reduced-motion strategy for this component. Default to an
+      opt-in pattern: define animations inside @media (prefers-reduced-motion:
+      no-preference) or use Tailwind motion-safe, and provide a calm fallback
+      (instant or short opacity fade) for reduce. In React, gate Framer Motion
+      variants on useReducedMotion to set distance, scale delta, and stagger to
+      0. Keep essential feedback perceivable without motion. Document which
+      motions are cut vs kept and keep all remaining motion transform/opacity.
+  - tool: v0
+    variant: detailed
+    body: |
+      Add reduced-motion handling to this animated UI with Tailwind's
+      motion-safe and motion-reduce variants: motion-safe drives the full
+      slide/scale entrance, motion-reduce shows a simple opacity fade with no
+      movement. Keep state changes visible either way and avoid parallax under
+      motion-reduce.
+  - tool: generic
+    variant: minimal
+    body: |
+      Honor the user's reduced-motion setting: cut the big movement and parallax
+      but keep a gentle fade so changes are still visible.
+---
+
+## How it works
+
+Some users get motion sickness, dizziness, or migraines from on-screen movement — large translations, parallax, zooms, and spins are the worst offenders. Every major OS exposes a "reduce motion" accessibility setting, and the web surfaces it through the `prefers-reduced-motion` media query (and Framer Motion's `useReducedMotion` hook). Honoring it is not optional polish; it is a baseline accessibility requirement, and ignoring it can make a product literally unusable for someone.
+
+The common mistake is treating reduced motion as "turn off all animation." The goal is more nuanced: **reduce the vestibular triggers, keep the helpful feedback.** Big movement is what causes discomfort — so cut large `translate`/`scale` distances to zero, drop parallax and continuous spins, flatten staggers, and shorten durations toward instant. But an opacity crossfade does not move anything across the field of view, so a gentle fade is generally safe to keep and still tells the user that state changed. The aim is *calm*, not *frozen*.
+
+There are two implementation shapes. The **opt-out** shape writes the full animation normally and then overrides it inside `@media (prefers-reduced-motion: reduce)`. The **opt-in** shape (often cleaner) does the reverse: it only applies motion inside `@media (prefers-reduced-motion: no-preference)`, which is exactly what Tailwind's `motion-safe:` variant compiles to. In React, branch on `useReducedMotion()` to swap distance, scale delta, and stagger to `0` in your variants. Whichever you choose, every meaningful state change must still have a perceivable cue when motion is reduced — a color change, an icon, text — never motion alone.
+
+```css
+/* Opt-in: motion only when the user hasn't asked to reduce it */
+@media (prefers-reduced-motion: no-preference) {
+  .panel { transition: transform 300ms cubic-bezier(0, 0, 0.2, 1), opacity 300ms; }
+  .panel[data-open="false"] { transform: translateY(8px); opacity: 0; }
+}
+
+/* Reduced: keep a calm fade, drop the movement */
+@media (prefers-reduced-motion: reduce) {
+  .panel { transition: opacity 120ms linear; }
+  .panel[data-open="false"] { transform: none; opacity: 0; }
+}
+```
+
+```tsx
+// React: flatten variants when reduced motion is on
+const reduce = useReducedMotion();
+const item = {
+  hidden: { opacity: 0, y: reduce ? 0 : 16 },
+  show: { opacity: 1, y: 0, transition: { staggerChildren: reduce ? 0 : 0.06 } },
+};
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** prefer the opt-in shape (`motion-safe:` / `no-preference`) so the safe, calm state is the default and motion is layered on only when allowed.
+- **Accessibility:** never strip *all* feedback — keep a non-vestibular cue (fade, color, icon, text) so reduced-motion users still perceive every state change.
+- **Performance:** the leftover fade should still be `opacity`-only and short; reduced motion is about comfort, but it is also a chance to drop heavy effects entirely.

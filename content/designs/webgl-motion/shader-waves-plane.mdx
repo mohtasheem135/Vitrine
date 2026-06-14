@@ -1,0 +1,128 @@
+---
+slug: shader-waves-plane
+title: Shader Wave Plane
+pillar: motion-animation
+category: webgl-motion
+subcategory: shader-waves-plane
+tags: [three, r3f, shader, glsl, vertex, displacement]
+summary: A plane displaced in a custom GLSL vertex shader, waves computed entirely on the GPU.
+difficulty: advanced
+stack: [react, three, react-three-fiber]
+preview: shader-waves-plane
+images: { cover: "", gallery: [] }
+whatItIs: A subdivided plane rendered with a custom ShaderMaterial whose vertex shader offsets each vertex by a sum of sines of its position and a uTime uniform, so the entire wave is computed on the GPU with zero CPU per-vertex work.
+whereToUse:
+  - High-density animated surfaces and hero backdrops
+  - Audio and data visualisers needing many vertices
+  - Cases where CPU per-vertex updates are too slow
+whenNotToUse:
+  - Teams without GLSL comfort who need quick edits
+  - Low-end devices where high vertex counts still strain fill rate
+related: [ripple-plane, wave-grid, instanced-cube-wave]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a react-three-fiber Shader Wave Plane: a subdivided plane with a shaderMaterial whose
+      vertex shader displaces position.z by sin of position and a uTime uniform. Tick uTime in
+      useFrame.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a ShaderWavesPlane with @react-three/fiber. Render a planeGeometry(8, 8, 128, 128)
+      rotated flat with a raw <shaderMaterial>. Provide uniforms { uTime: { value: 0 } }. In the
+      vertexShader, take position, compute a displacement = sin(position.x*3.0 + uTime) * 0.3 +
+      cos(position.y*2.0 + uTime*0.8) * 0.2, set the vertex's z to that, and pass a varying (height or
+      uv) to the fragment shader. In the fragmentShader mix two colours by the height for a gradient.
+      In useFrame set material.uniforms.uTime.value = clock.elapsedTime — that single uniform update
+      is the ONLY per-frame work; all displacement happens on the GPU (no BufferAttribute mutation).
+      Under prefers-reduced-motion stop advancing uTime (freeze) and frameloop="demand". Dispose
+      geometry/material on unmount, scale segments to devicePixelRatio, and mark the decorative canvas
+      aria-hidden. See ShaderMaterial:
+      https://threejs.org/docs/index.html#api/en/materials/ShaderMaterial
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Implement a GPU-displaced wave plane in react-three-fiber with a custom GLSL ShaderMaterial.
+      Subdivide a plane and, in the vertex shader, offset each vertex by a sum of sines of its
+      position plus a uTime uniform; colour by height in the fragment shader. Explain why doing the
+      displacement in the vertex shader (one uTime update per frame) is dramatically cheaper than
+      mutating a BufferAttribute on the CPU, and how varyings pass height to the fragment shader.
+      Include the full component with both shaders.
+  - tool: gemini
+    variant: production
+    body: |
+      Production ShaderWavesPlane in react-three-fiber + TypeScript. Custom ShaderMaterial with a
+      uTime uniform; vertex shader sums sines for displacement, fragment shader gradients by height.
+      The only per-frame work is updating uTime in useFrame (all GPU, no BufferAttribute writes).
+      Respect prefers-reduced-motion by freezing uTime and frameloop="demand". Scale plane segments
+      to devicePixelRatio, dispose GPU resources on unmount, and mark the canvas wrapper aria-hidden
+      since it is decorative.
+  - tool: v0
+    variant: detailed
+    body: |
+      A high-fidelity hero surface: a dense gradient plane rolling in smooth sine waves, computed in
+      a GLSL shader, cyan-to-violet gradient by height, dark background. react-three-fiber with a
+      custom ShaderMaterial. Include a reduced-motion fallback that freezes the surface mid-wave.
+  - tool: generic
+    variant: minimal
+    body: |
+      A dense surface rolling in smooth sine waves, with the wave shape and colour gradient computed
+      entirely in a GPU shader.
+---
+
+## How it works
+
+This is the GPU version of a wave grid. Instead of mutating a `BufferAttribute` on the CPU each frame, you write a custom `ShaderMaterial` whose **vertex shader** offsets each vertex's `z` by a sum of sines of its `position` plus a `uTime` uniform. The only thing JavaScript touches per frame is `uTime` — you set `material.uniforms.uTime.value = clock.elapsedTime` in `useFrame`, and the GPU recomputes the whole 128×128 surface in parallel. A varying passes each vertex's height to the **fragment shader**, where you `mix` two colours to gradient the surface by elevation. Because there is no per-vertex CPU work, this scales to far higher vertex counts than a CPU-driven plane.
+
+## How it works in code
+
+```tsx
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+const vertex = /* glsl */ `
+  uniform float uTime;
+  varying float vH;
+  void main() {
+    vec3 p = position;
+    float h = sin(p.x * 3.0 + uTime) * 0.3 + cos(p.y * 2.0 + uTime * 0.8) * 0.2;
+    p.z += h;
+    vH = h;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }`;
+
+const fragment = /* glsl */ `
+  varying float vH;
+  void main() {
+    vec3 a = vec3(0.13, 0.83, 0.93), b = vec3(0.55, 0.36, 0.96);
+    gl_FragColor = vec4(mix(a, b, vH * 1.5 + 0.5), 1.0);
+  }`;
+
+function Plane() {
+  const mat = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+  useFrame(({ clock }) => { mat.current!.uniforms.uTime.value = clock.elapsedTime; });
+  return (
+    <mesh rotation={[-Math.PI / 2.2, 0, 0]}>
+      <planeGeometry args={[8, 8, 128, 128]} />
+      <shaderMaterial ref={mat} vertexShader={vertex} fragmentShader={fragment} uniforms={uniforms} />
+    </mesh>
+  );
+}
+
+export default function ShaderWavesPlane() {
+  return (
+    <Canvas camera={{ position: [0, 3, 6], fov: 50 }} aria-hidden>
+      <Plane />
+    </Canvas>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` stop advancing `uTime` so the surface freezes mid-wave, and set `frameloop="demand"`.
+- **Performance:** the only per-frame cost is one uniform update — the displacement runs on the GPU, so this scales far better than CPU per-vertex updates; still scale segments to `devicePixelRatio`.
+- **Accessibility:** the canvas is decorative — wrap it `aria-hidden`; a `ShaderMaterial` ignores scene lights, so do any shading you want inside the fragment shader.

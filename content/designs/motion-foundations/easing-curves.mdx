@@ -1,0 +1,107 @@
+---
+slug: easing-curves
+title: Easing & Curves
+pillar: motion-animation
+category: motion-foundations
+subcategory: easing-curves
+tags: [easing, cubic-bezier, ease-in-out, timing, foundations]
+summary: How easing functions shape the feel of motion by mapping linear time onto an accelerating or decelerating progress curve.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: easing-curves
+images: { cover: "", gallery: [] }
+whatItIs: An easing function remaps an animation's linear timeline onto a progress curve, so a transition can start slow and finish fast (ease-in), do the reverse (ease-out), or both (ease-in-out), changing how natural the motion feels.
+whereToUse:
+  - Entrances and reveals, where ease-out lets elements decelerate into place
+  - Exits and dismissals, where ease-in accelerates content off-screen
+  - Any transition that currently uses linear and feels mechanical
+whenNotToUse:
+  - Continuous loops like spinners, where linear keeps a steady pace
+  - Physics-driven motion that is better expressed as a spring
+related: [easing-cheatsheet, spring-vs-tween, duration-scale]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Replace the linear timing on this transition with ease-out so it
+      decelerates into place. Use cubic-bezier(0, 0, 0.2, 1) over ~250ms.
+  - tool: claude
+    variant: detailed
+    body: |
+      Audit the transitions in this component and assign easing by intent.
+      Entrances/reveals: ease-out cubic-bezier(0, 0, 0.2, 1). Exits/dismissals:
+      ease-in cubic-bezier(0.4, 0, 1, 1). Move-and-settle (e.g. an accordion):
+      ease-in-out cubic-bezier(0.4, 0, 0.2, 1). Keep durations 200-300ms for
+      small UI. Animate only transform/opacity so it stays compositor-only, and
+      under prefers-reduced-motion collapse durations toward 0 or swap to a
+      crossfade.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Walk through this component and pick an easing curve for each transition
+      based on what it does. Decelerate entrances with ease-out, accelerate
+      exits with ease-in, and use ease-in-out for things that move then settle.
+      Give the cubic-bezier values you choose and explain why linear feels
+      mechanical. Keep animations on transform and opacity, and respect
+      prefers-reduced-motion.
+  - tool: gemini
+    variant: production
+    body: |
+      Define a small set of CSS easing tokens (--ease-out: cubic-bezier(0, 0,
+      0.2, 1); --ease-in: cubic-bezier(0.4, 0, 1, 1); --ease-in-out:
+      cubic-bezier(0.4, 0, 0.2, 1)) and apply them across this component by
+      intent: ease-out for reveals, ease-in for dismissals, ease-in-out for
+      move-and-settle. Durations 200-300ms. Animate transform/opacity only for
+      compositor-only motion, and gate everything behind a
+      prefers-reduced-motion: reduce query that drops to an instant or fade.
+  - tool: v0
+    variant: detailed
+    body: |
+      Apply intentional easing to the transitions in this UI. Use Tailwind's
+      ease-out for elements entering, ease-in for elements leaving, and a custom
+      ease-[cubic-bezier(0.4,0,0.2,1)] for things that move and settle. Keep
+      durations around 250ms, animate transform/opacity, and include a
+      motion-reduce variant that removes the easing-driven motion.
+  - tool: generic
+    variant: minimal
+    body: |
+      Give this transition an easing curve so it decelerates into place instead
+      of moving at a constant linear speed.
+---
+
+## How it works
+
+Every timed animation has two clocks. The first is real time, which always ticks forward at a constant rate. The second is *progress* — how far along the animation is, from 0 to 1. An easing function is the mapping between them. With `linear`, progress equals time, so the element moves at a constant speed; nothing in the physical world moves like that, which is why linear motion reads as mechanical and cheap.
+
+Easing curves bend that mapping. `ease-out` spends most of its progress early and decelerates into the final frames, so elements *arrive* gently — ideal for entrances, where you want motion to settle rather than slam. `ease-in` does the opposite, starting slow and accelerating away, which suits exits where content is leaving and does not need a soft landing. `ease-in-out` combines both: a slow start, a fast middle, and a slow finish, which is the natural shape for something that moves from one resting place to another (a drawer, an accordion).
+
+In CSS each of these is shorthand for a `cubic-bezier(x1, y1, x2, y2)` — two control points that pull the curve between (0,0) and (1,1). The x values control timing along the horizontal axis and the y values control progress, so you can dial in exactly how aggressive the acceleration is. Picking easing by *intent* (decelerate in, accelerate out) does more for perceived quality than any single duration tweak.
+
+| Named easing | cubic-bezier | Best for |
+| --- | --- | --- |
+| ease-out | `cubic-bezier(0, 0, 0.2, 1)` | entrances, reveals |
+| ease-in | `cubic-bezier(0.4, 0, 1, 1)` | exits, dismissals |
+| ease-in-out | `cubic-bezier(0.4, 0, 0.2, 1)` | move-and-settle |
+| linear | `cubic-bezier(0, 0, 1, 1)` | spinners, continuous loops |
+
+```css
+:root {
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.enter  { transition: transform 250ms var(--ease-out), opacity 250ms var(--ease-out); }
+.leave  { transition: transform 200ms var(--ease-in),  opacity 200ms var(--ease-in); }
+.drawer { transition: transform 300ms var(--ease-in-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter, .leave, .drawer { transition-duration: 0.01ms; }
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** easing only shapes motion — under `prefers-reduced-motion: reduce`, collapse durations toward zero or swap to a plain crossfade so there is no travel to ease.
+- **Accessibility:** never put meaning in the curve alone; the easing should make a change feel good, not be the only signal that the change happened.
+- **Performance:** easing is free, but the property you ease is not — keep it on `transform`/`opacity` so the curve plays out on the compositor and never triggers layout.

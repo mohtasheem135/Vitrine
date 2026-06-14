@@ -1,0 +1,104 @@
+---
+slug: fade-through
+title: Fade Through
+pillar: motion-animation
+category: transitions
+subcategory: fade-through
+tags: [material, fade-through, scale, opacity, animatepresence]
+summary: A Material fade-through where the outgoing view fades and scales down slightly as the incoming fades in and scales up.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: fade-through
+images: { cover: "", gallery: [] }
+whatItIs: A non-directional swap where the leaving view fades to zero while shrinking a touch, then the entering view fades in from a slightly smaller scale, used when two views have no spatial relationship.
+whereToUse:
+  - Switching between unrelated top-level destinations
+  - Bottom-nav tab swaps with no inherent order
+  - Refreshing a region's content with new, distinct data
+whenNotToUse:
+  - When views are sequential and direction matters (use shared axis)
+  - For tiny inline swaps where a plain crossfade is enough
+related: [shared-axis, crossfade-swap, page-transition]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Material fade-through in React + Framer Motion. With AnimatePresence
+      mode="wait", the outgoing exits opacity:0 scale:0.92 and the incoming enters
+      opacity:0 scale:0.92 to opacity:1 scale:1. Key by the active view.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a FadeThrough component (React + Tailwind + Framer Motion) implementing Material
+      fade-through. AnimatePresence mode="wait": each view enters from opacity 0 / scale 0.92
+      to opacity 1 / scale 1 and exits in reverse, ~300ms Material easing. Because the fades
+      do not overlap, the surface briefly goes empty, which is intended. Add role="group"
+      with aria-live so the new content is announced, and move focus to the new view's
+      heading. Gate scale/opacity behind prefers-reduced-motion (instant or fade-only) and
+      let AnimatePresence unmount the old view so nothing leaks.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a Material fade-through transition in React + Framer Motion for swapping
+      unrelated tabs. Outgoing fades out while scaling down slightly; incoming fades in while
+      scaling up, via AnimatePresence mode="wait". Respect prefers-reduced-motion (fade
+      only), announce the change with aria-live, and move focus to the new heading. Explain
+      how fade-through differs from a crossfade (the fades do not overlap) and when to use
+      each.
+  - tool: gemini
+    variant: production
+    body: |
+      Production FadeThrough (Material fade-through) in React + TypeScript + Tailwind +
+      Framer Motion. Prop: activeKey plus children. AnimatePresence mode="wait", enter/exit
+      opacity 0 to 1 with scale 0.92 to 1, Material easing ~300ms. role="group",
+      aria-live="polite" announcements, focus moved to the new view, prefers-reduced-motion
+      fallback (fade or instant). Ensure exiting views unmount with no lingering effects, and
+      keep both views the same size so the scale does not shift surrounding layout.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a bottom-nav content area that uses a Material fade-through when switching tabs:
+      old content fades out and shrinks slightly, new content fades in and grows to full
+      size. Tailwind, Framer Motion AnimatePresence mode="wait", with a reduced-motion
+      variant that fades.
+  - tool: generic
+    variant: minimal
+    body: |
+      Switching views, the old one fades away while shrinking a little, then the new one
+      fades in while growing to full size, with no left/right direction implied.
+---
+
+## How it works
+
+Material's fade-through is for swaps between views that have no spatial relationship. Unlike a crossfade, the two fades do *not* overlap: the outgoing view fades to `0` (shrinking slightly to `scale: 0.92`) and only then does the incoming view fade in from that same smaller scale up to `scale: 1`. That brief empty moment is intentional — it signals "this is different content," not a continuation.
+
+`AnimatePresence` with `mode="wait"` is exactly the right tool, because `mode="wait"` enforces the non-overlap by fully exiting the old view before mounting the new one. The subtle scale is what distinguishes fade-through from a plain opacity crossfade and gives it the characteristic Material "bloom."
+
+```tsx
+"use client";
+import { AnimatePresence, motion } from "framer-motion";
+
+export function FadeThrough({ activeKey, children }: { activeKey: string; children: React.ReactNode }) {
+  return (
+    <div className="relative" role="group" aria-live="polite">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeKey}
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.92 }}
+          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion` drop the scale and shorten or remove the fade so the swap is calm or instant.
+- **Accessibility:** wrap the region in `aria-live` and move focus to the new view's heading; the fade alone does not tell assistive tech the content changed.
+- **Performance:** animate only `opacity` and `transform: scale`, and keep both views the same size so the scale does not nudge surrounding layout.

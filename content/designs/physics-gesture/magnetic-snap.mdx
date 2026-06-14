@@ -1,0 +1,122 @@
+---
+slug: magnetic-snap
+title: Magnetic Snap
+pillar: motion-animation
+category: physics-gesture
+subcategory: magnetic-snap
+tags: [magnetic, snap, attraction, spring, framer-motion]
+summary: An element is pulled toward a target point as it nears it and snaps on with a spring settle.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: magnetic-snap
+images: { cover: "", gallery: [] }
+whatItIs: An assisted-placement behavior where a dragged element is attracted to the nearest target within a threshold, snaps onto it on release, and settles with a small spring so the lock-in feels alive.
+whereToUse:
+  - Snapping draggable items into slots, grids, or alignment guides
+  - Connectors and nodes that should lock onto ports when close
+  - Sliders or knobs that snap to discrete stops with a satisfying settle
+whenNotToUse:
+  - Free-form placement where forced snapping fights the user's intent
+  - Targets packed so densely that snapping flickers between them
+related: [drag-throw, spring-motion, inertia-decay]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Make a draggable motion.div that, on dragEnd, animates to the nearest target point
+      with a spring (stiffness 500, damping 22) so it snaps and settles.
+  - tool: claude
+    variant: detailed
+    body: |
+      Build a React + Tailwind + framer-motion MagneticSnap. A draggable motion.div over a
+      target dot; on drag, if within a threshold distance bias it toward the target, and on
+      dragEnd animate x/y to the target with a spring (stiffness 500, damping 22, mass 1) so
+      it snaps and settles with a tiny overshoot. Use pointer events with touch-action: none
+      and a grab cursor, clean up the animation controls on unmount, respect useReducedMotion
+      (instant snap, no overshoot), and keep it transform-only.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Create a framer-motion magnetic-snap component. A draggable element measures distance
+      to a target; within a radius it is pulled in, and on release it animates onto the
+      target with a spring (stiffness ~500, damping ~22) for a lively lock-in. Explain how
+      the attraction threshold and the snap spring (stiffness/damping) combine. Add pointer/
+      touch handling with touch-action none and Tailwind styling.
+  - tool: gemini
+    variant: production
+    body: |
+      Production React + TypeScript + Tailwind + framer-motion MagneticSnap. Typed props for
+      snap radius and spring firmness (stiffness 500, damping 22, mass 1). Track distance to
+      targets, attract within the radius, and on dragEnd animate to the chosen target with a
+      spring. Use pointer events with touch-action: none, clean up controls on unmount, gate
+      behind useReducedMotion (instant placement, no overshoot), animate transform only, and
+      keep the result announced via ARIA. Export a reusable wrapper.
+  - tool: v0
+    variant: detailed
+    body: |
+      A draggable chip that gets pulled toward a target dot when it is close and snaps onto
+      it with a springy settle when you let go. framer-motion motion.div, dragEnd animates
+      x/y to the target with a spring (stiffness 500, damping 22). Tailwind styling, grab
+      cursor, target marker, reduced-motion safe with an instant snap.
+  - tool: generic
+    variant: minimal
+    body: |
+      Magnetic snap: drag an element near a target and it is pulled in, then on release it
+      snaps onto the point and settles with a small spring bounce.
+---
+
+## How it works
+
+Magnetic snap blends a **threshold** with a **spring**. As you drag, the element measures its distance to the target; once it crosses inside a snap radius it is biased toward the point so it feels "grabbed" by a magnet rather than dropped wherever the finger lifts. On release, an `animate()` call drives `x`/`y` to the target's coordinates using a spring — and a spring (not a tween) is what makes the lock-in feel physical: a touch of overshoot and a quick settle read as the element clicking into place.
+
+The two tuning knobs are the **radius** (how forgiving the attraction is) and the spring's **stiffness/damping** (how snappy and how bouncy the settle is). High stiffness with moderate damping gives a firm, satisfying snap; lower damping adds a livelier wobble before it locks.
+
+## Build it
+
+```tsx
+import { useRef } from "react";
+import { motion, useAnimate, useReducedMotion } from "framer-motion";
+
+const TARGET = { x: 120, y: 0 };
+const RADIUS = 60;
+
+export function MagneticSnap() {
+  const [scope, animate] = useAnimate();
+  const reduce = useReducedMotion();
+  const last = useRef({ x: 0, y: 0 });
+
+  return (
+    <div className="relative grid h-56 w-full place-items-center rounded-xl bg-slate-100">
+      <div
+        className="absolute h-16 w-16 rounded-full border-2 border-dashed border-slate-300"
+        style={{ transform: `translateX(${TARGET.x}px)` }}
+      />
+      <motion.div
+        ref={scope}
+        drag
+        style={{ touchAction: "none" }}
+        whileTap={{ cursor: "grabbing" }}
+        onDrag={(_, info) => (last.current = { x: info.offset.x, y: info.offset.y })}
+        onDragEnd={() => {
+          const d = Math.hypot(last.current.x - TARGET.x, last.current.y - TARGET.y);
+          const to = d < RADIUS ? TARGET : { x: 0, y: 0 };
+          animate(
+            scope.current,
+            to,
+            reduce
+              ? { duration: 0.15 }
+              : { type: "spring", stiffness: 500, damping: 22, mass: 1 }
+          );
+        }}
+        className="h-14 w-14 cursor-grab rounded-full bg-violet-500"
+      />
+    </div>
+  );
+}
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** with `useReducedMotion()` swap the snap spring for a near-instant move so motion-sensitive users get the placement without overshoot or bounce.
+- **Accessibility:** support keyboard placement and announce the snapped target via `aria-live`/labels — never make snapping the only way to position something.
+- **Performance/pointer:** set `touch-action: none` so the gesture isn't stolen by scrolling, animate only `x`/`y` transforms, and clean up the `animate()` controls on unmount so no spring keeps integrating after the element is gone.

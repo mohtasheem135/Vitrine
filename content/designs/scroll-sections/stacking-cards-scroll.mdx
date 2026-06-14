@@ -1,0 +1,126 @@
+---
+slug: stacking-cards-scroll
+title: Stacking Cards on Scroll
+pillar: sections-blocks
+category: scroll-sections
+subcategory: stacking-cards-scroll
+tags: [scroll, sticky, cards, parallax, reveal]
+summary: A scroll sequence where each card sticks at the top and the next slides up to stack on it, building a deck as you scroll.
+difficulty: advanced
+stack: [react, tailwind]
+preview: stacking-cards-scroll
+images:
+  cover: ""
+  gallery: []
+whatItIs: A scroll-driven section where a series of full cards each become sticky in turn; as you scroll, the following card rises and overlaps the previous one, slightly scaling it back, so the cards pile into a layered deck.
+whereToUse:
+  - Storytelling sequences (steps, features, chapters) with strong visuals
+  - Product pages that want a memorable scroll moment
+  - Showcasing 3–5 cards where order and progression matter
+whenNotToUse:
+  - Content-dense pages where users need to scan quickly
+  - When motion would distract from a primary task or conversion
+related: [sticky-scroll-narrative, scroll-snap-sections, parallax-section]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a stacking-cards-on-scroll section in React + Tailwind using CSS
+      position: sticky. Render 3–4 tall cards; each is sticky to the top so the next one
+      scrolls up and overlaps it. Add a slight scale-down to lower cards. Honor
+      prefers-reduced-motion by falling back to a normal stacked list.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a self-contained Stacking Cards on Scroll section as a React + Tailwind
+      component:
+      - A wrapper with several card "slides"; each card is `sticky top-N` so it pins while
+        the next scrolls over it.
+      - Give each successive card an increasing top offset and a subtle scale (lower cards
+        recede) using an index-based transform.
+      - Each card has a label, heading, body, and a gradient panel; rounded, shadowed.
+      - Prefer CSS-only (sticky) for the core effect; if you add JS scroll progress, throttle
+        with requestAnimationFrame and respect prefers-reduced-motion (render a plain stack).
+      - AA contrast and keyboard-reachable links inside cards. No heavy dependencies.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Explain in one sentence why sticky positioning can create a stacking-card effect
+      without a scroll library. Then build a single React + Tailwind component: 4 tall
+      cards that each pin to the top with position: sticky and increasing offsets, so they
+      stack and slightly scale as the user scrolls. Add a reduced-motion fallback to a plain
+      vertical list and keep card content accessible.
+  - tool: gemini
+    variant: production
+    body: |
+      Implement a production-ready StackingCards in React with TypeScript and Tailwind.
+      Typed props: cards ({ label, title, body, tone }[]). Use position: sticky with a
+      per-index top offset and scale for the recede effect; optionally enhance with an
+      IntersectionObserver/scroll-progress value (rAF-throttled) for smoother scaling. Provide
+      a prefers-reduced-motion fallback (static stack), handle 2–6 cards, long bodies, and
+      ensure AA contrast plus focus-visible rings on any card links.
+  - tool: v0
+    variant: detailed
+    body: |
+      Design a striking, dark-mode-friendly Stacking Cards on Scroll section. 3–4 large
+      rounded cards in vivid gradients (indigo, sky, fuchsia) that pin and pile up as you
+      scroll, lower cards scaling back with a soft shadow between layers. Each card: a small
+      label, a bold heading, a line of body, and a ghost button. Smooth, tasteful motion;
+      Tailwind only; include a reduced-motion fallback.
+  - tool: generic
+    variant: minimal
+    body: |
+      Generate one React + Tailwind scroll section: 4 tall cards using position: sticky with
+      increasing top offsets and a slight scale so they stack as you scroll. Reduced-motion
+      fallback to a normal stacked list. Placeholder content, accessible markup.
+---
+
+## What it is
+
+Stacking Cards on Scroll turns vertical scrolling into a deck-building motion. Each card pins to the top of the viewport in turn; the next one scrolls up and overlaps it, while the cards beneath recede slightly. The result is a memorable, tactile sequence — and the core of it needs nothing more than `position: sticky`.
+
+## Build it
+
+```tsx
+const CARDS = [
+  { label: "01", title: "Capture", body: "Pull everything into one place.", tone: "from-indigo-500 to-violet-600" },
+  { label: "02", title: "Organize", body: "Structure it without busywork.", tone: "from-sky-500 to-indigo-600" },
+  { label: "03", title: "Ship", body: "Turn plans into shipped work.", tone: "from-fuchsia-500 to-purple-600" },
+];
+
+export default function StackingCards() {
+  return (
+    <section className="mx-auto max-w-3xl px-6 py-20">
+      {CARDS.map((c, i) => (
+        <div
+          key={c.label}
+          className="sticky"
+          style={{ top: `${4 + i * 1.5}rem`, marginBottom: "2rem" }}
+        >
+          <article
+            className={`rounded-3xl bg-gradient-to-br ${c.tone} p-8 text-white shadow-2xl ring-1 ring-black/10`}
+            style={{ transform: `scale(${1 - (CARDS.length - 1 - i) * 0.03})` }}
+          >
+            <span className="text-sm font-semibold text-white/60">{c.label}</span>
+            <h3 className="mt-2 text-2xl font-bold">{c.title}</h3>
+            <p className="mt-2 max-w-sm text-white/80">{c.body}</p>
+          </article>
+        </div>
+      ))}
+    </section>
+  );
+}
+```
+
+```css
+/* Disable the stack for users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .sticky { position: static; }
+}
+```
+
+## Notes
+
+- The whole effect rides on `position: sticky` + increasing `top` offsets — no scroll library required.
+- The per-index `scale` makes lower cards recede; keep it subtle (~3% per layer) so text stays legible.
+- Always provide a reduced-motion fallback that renders the cards as a normal vertical stack.

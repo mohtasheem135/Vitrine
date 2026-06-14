@@ -1,0 +1,94 @@
+---
+slug: image-ken-burns
+title: Ken Burns Pan
+pillar: motion-animation
+category: motion-graphics
+subcategory: image-ken-burns
+tags: [remotion, ken-burns, pan, zoom, image]
+summary: A slow pan-and-zoom over a still image, the Ken Burns effect with scale and offset interpolated across the frames.
+difficulty: beginner
+stack: [react, remotion]
+preview: image-ken-burns
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion still-image treatment that slowly zooms and drifts across a photo by interpolating scale and translate over the duration, turning a static image into living footage.
+whereToUse:
+  - Photo-based slideshows and documentary-style video
+  - Adding motion to testimonial or location stills
+  - Title backgrounds that need subtle life
+whenNotToUse:
+  - Footage that already moves on its own
+  - Cases where any zoom crops out important detail
+related: [before-after-wipe, text-mask-reveal, animated-title-card]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion Ken Burns. interpolate(frame,[0,durationInFrames],...) drives a scale
+      (1 to 1.15) and a small translate on an <Img>. Wrap in <AbsoluteFill> with overflow hidden.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <KenBurns> at fps 30, durationInFrames 150. Use <Img src> from remotion.
+      const scale = interpolate(frame,[0,150],[1,1.15],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+      const x = interpolate(frame,[0,150],[0,-40],{...clamp}); const y =
+      interpolate(frame,[0,150],[0,-24],{...clamp}). Apply transform: scale(scale)
+      translate(x px,y px) to the <Img>, sized larger than the frame so the pan never reveals
+      edges. Keep it a pure function of frame (no Date/random) so the move is deterministic.
+      <AbsoluteFill> with overflow:hidden; export with `npx remotion render KenBurns out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach the Remotion Ken Burns effect. At fps 30 over durationInFrames 150, interpolate
+      frame to a scale (e.g. 1 to 1.15) and a small translate (clamped both ends) and apply
+      them to an <Img> that overfills the frame so edges never show. Combining a slow zoom with
+      a slight drift sells the "living photo" look. Stress that the transform is a pure function
+      of frame — reproducible, no Date/random — use <AbsoluteFill> with overflow hidden, and
+      explain rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion KenBurns (TypeScript). Props: src, from/to scale, from/to offset,
+      origin. fps 30, durationInFrames 150. Interpolate scale and translate from frame
+      (clamped), apply to an overfilled <Img>; respect a transform-origin for the focal point.
+      Keep deterministic — only frame, no Date/random — for reproducible exports. <AbsoluteFill>
+      overflow hidden; render with `npx remotion render`. Add alt text/caption describing the image.
+  - tool: v0
+    variant: detailed
+    body: |
+      A cinematic Ken Burns over a landscape photo: slow zoom in toward the horizon with a gentle
+      drift left, a subtle vignette and a fade-in title overlay. Remotion, fps 30,
+      durationInFrames 150, scale and translate from useCurrentFrame.
+  - tool: generic
+    variant: minimal
+    body: |
+      A still photo that slowly zooms and drifts to feel alive — the scale and offset
+      interpolated from the current frame so the pan renders the same every time.
+---
+
+## How it works
+
+The Ken Burns effect gives a still photo motion by slowly changing its `scale` and position over the whole clip. You feed `frame` into two `interpolate` calls — one for scale (say 1 to 1.15) and one or two for a small translate — and apply them as a `transform` on Remotion's `<Img>`. Combining a gentle zoom with a slight drift is what sells the "living photo" feel; a pure zoom alone reads as flat.
+
+The image must overfill the frame so the pan never exposes an edge, and the container clips with `overflow: hidden`. Every value is a pure function of `frame`, so the move renders identically each pass.
+
+```tsx
+import { AbsoluteFill, Img, interpolate, useCurrentFrame } from "remotion";
+
+export const KenBurns: React.FC<{ src: string }> = ({ src }) => {
+  const frame = useCurrentFrame();
+  const scale = interpolate(frame, [0, 150], [1, 1.15], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const x = interpolate(frame, [0, 150], [0, -40], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const y = interpolate(frame, [0, 150], [0, -24], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
+      <Img src={src} style={{ width: "120%", height: "120%", objectFit: "cover", transform: `scale(${scale}) translate(${x}px, ${y}px)` }} />
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** scale and translate come only from `interpolate(frame, …)` — no timers or `Date` — so the pan-and-zoom renders identically on every pass.
+- **Performance:** animate `transform` (scale/translate) on an overfilled image and clamp the ranges so the move never drifts past the image edges; avoid animating width/height, which forces layout.
+- **Accessibility:** the motion is decorative, so give the image meaningful alt text or a caption, keep the zoom subtle, and offer a static frame for reduced-motion re-edits.

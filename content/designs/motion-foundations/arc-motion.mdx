@@ -1,0 +1,98 @@
+---
+slug: arc-motion
+title: Arc Motion
+pillar: motion-animation
+category: motion-foundations
+subcategory: arc-motion
+tags: [arc, path, principle, natural, easing]
+summary: Moving elements along a gentle arc instead of a straight line, the animation principle that makes motion feel natural.
+difficulty: intermediate
+stack: [css, tailwind]
+preview: arc-motion
+images: { cover: "", gallery: [] }
+whatItIs: The principle that most natural motion follows a curved path, not a ruler-straight one. Routing an element along an arc, often paired with easing, gives UI movement an organic, weighted quality.
+whereToUse:
+  - Elements that fly between two positions (FAB to menu, add-to-cart)
+  - Playful or brand-led transitions and onboarding
+  - Anywhere straight-line motion feels robotic
+whenNotToUse:
+  - Functional, utilitarian moves where directness reads as faster
+  - Tiny distances where an arc is imperceptible and just adds cost
+related: [anticipation-followthrough, easing-curves, timing-spacing]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Animate an element from A to B along a curved arc instead of a straight line. Use a CSS
+      offset-path (a quadratic path) with offset-distance 0% to 100%, eased, so the move bows
+      upward and feels natural.
+  - tool: claude
+    variant: detailed
+    body: |
+      Demonstrate the arc-motion principle in React + CSS. Move a chip from a corner to a target
+      along a curved path using CSS Motion Path: set offset-path: path("M0,0 Q60,-80 160,-20")
+      and animate offset-distance from 0% to 100% with an ease-in-out (or a cubic-bezier like
+      0.45,0,0.2,1) over ~600ms. Show the same move with a straight translate for comparison and
+      explain why the arc reads as more lifelike. Respect prefers-reduced-motion by jumping
+      straight to the end state with no path animation.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach arc motion: most real movement curves. Build two demos side by side — a box that
+      translates in a straight line, and one that follows a quadratic Bezier arc via CSS
+      offset-path — using the same duration and easing. Explain how combining the arc with an
+      ease (slow-out / slow-in) compounds the natural feel, and when a straight line is actually
+      the better, faster-reading choice.
+  - tool: gemini
+    variant: production
+    body: |
+      Production helper that animates an element between two points along a computed arc. Accept
+      start, end, and an arcHeight; generate the offset-path quadratic, and drive offset-distance
+      with the Web Animations API using an easing equivalent to Remotion's Easing.bezier
+      (e.g. cubic-bezier(0.45,0,0.2,1)) — note the Remotion Easing module mirrors this curve set
+      (ease, cubic, bezier, elastic, back). Respect prefers-reduced-motion (snap to end). Clean
+      up the animation on unmount and keep transform/offset on the compositor.
+  - tool: v0
+    variant: detailed
+    body: |
+      An "add to cart" interaction where the product thumbnail flies along a graceful arc into
+      the cart icon, scaling down as it goes, then the cart badge pops. CSS offset-path arc +
+      ease-in-out. Include a reduced-motion variant that just updates the badge.
+  - tool: generic
+    variant: minimal
+    body: |
+      Move an element from one spot to another along a curved arc rather than a straight line,
+      eased so it accelerates and settles, making the motion feel natural.
+---
+
+## How it works
+
+Almost nothing in the physical world moves in a perfectly straight line — a thrown ball, a swinging arm, a turning head all trace arcs. **Arc motion** brings that to UI: instead of translating an element straight from A to B, you route it along a gentle curve. The cleanest modern way is CSS Motion Path — set an `offset-path` to a quadratic Bezier and animate `offset-distance` from `0%` to `100%`. Pairing the arc with an easing curve (a slow-out / slow-in) compounds the effect: the *shape* of the path and the *rate* along it both contribute to how lifelike the move feels.
+
+The easing half of that pairing has a well-known vocabulary — `ease`, `cubic`, `bezier`, `elastic`, `back` — the same set Remotion exposes in its [`Easing`](https://www.remotion.dev/docs/easing) module and that CSS expresses as `cubic-bezier()`.
+
+## How it works in code
+
+```tsx
+export function FlyToCart() {
+  return (
+    <div className="relative h-40">
+      <span
+        className="absolute h-6 w-6 rounded-md bg-indigo-500 motion-safe:animate-[arc_1.6s_cubic-bezier(0.45,0,0.2,1)_infinite]"
+        style={{ offsetPath: 'path("M10,120 Q120,-10 220,90")' }}
+      />
+    </div>
+  );
+}
+
+/* globals.css
+@keyframes arc { 0% { offset-distance: 0%; } 70%, 100% { offset-distance: 100%; } }
+@media (prefers-reduced-motion: reduce) { .arc { animation: none; offset-distance: 100%; } }
+*/
+```
+
+## Tips & gotchas
+
+- **Reduced motion:** under `prefers-reduced-motion`, skip the path animation and jump to the end state — arcs are exactly the kind of large motion sensitive users want suppressed.
+- **Performance:** `offset-distance` and `transform` are compositor-friendly; animate those rather than `top`/`left` to avoid layout work along the path.
+- **Restraint:** keep the arc shallow and reserve it for moves where naturalness matters — for small, utilitarian shifts a straight line reads as faster and cleaner.

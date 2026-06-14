@@ -1,0 +1,86 @@
+---
+slug: play-pause-morph
+title: Play / Pause Morph
+pillar: motion-animation
+category: micro-interactions
+subcategory: play-pause-morph
+tags: [play, pause, morph, svg, toggle]
+summary: A play triangle that smoothly morphs into two pause bars when the control is toggled.
+difficulty: intermediate
+stack: [react, tailwind, framer-motion]
+preview: play-pause-morph
+images: { cover: "", gallery: [] }
+whatItIs: A media toggle where a single SVG path animates between a play-triangle shape and two pause bars, so the icon transforms in place rather than swapping.
+whereToUse:
+  - Audio and video players where the transport button toggles playback
+  - Podcast and music mini-players that want a polished tactile control
+  - Any binary play/pause affordance where an icon swap feels abrupt
+whenNotToUse:
+  - When play and pause must sit as two separate persistent buttons
+  - On low-end targets where animating complex SVG paths is too costly
+related: [theme-toggle, segmented-slide, toggle-switch]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + framer-motion button whose SVG icon morphs a play triangle into two pause bars on toggle. Animate the SVG path `d` (or two animated rects) between the two shapes.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a PlayPause (React + Tailwind + framer-motion). Toggle `playing` in state. Render two motion.rect bars; in pause state they are two upright bars, in play state they collapse and skew into a triangle, animated with a spring (stiffness 300 damping 26). Alternatively animate a single motion.path `d` between the two shapes. Use role button or a native button with aria-pressed reflecting playing, aria-label "Play"/"Pause", and space/enter activation. Under prefers-reduced-motion, cut the morph to a 100ms tween. Keep transforms on the compositor.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a PlayPauseButton in TypeScript that morphs between a play triangle and pause bars using framer-motion. Use two motion.rect elements whose x/width/scaleX animate between bar and wedge geometry with a spring (stiffness 300 damping 26). Native button, aria-pressed, dynamic aria-label, keyboard support. Under prefers-reduced-motion, replace the spring with a short tween.
+  - tool: gemini
+    variant: production
+    body: |
+      Production PlayPause in React + TypeScript + Tailwind + framer-motion. Toggle playing; animate the SVG between triangle and two bars with a spring (stiffness 300 damping 26) on transform-friendly props. Accessibility: native button, aria-pressed, aria-label switching Play/Pause, keyboard activation. Honor prefers-reduced-motion with a 100ms tween fallback and avoid layout-triggering path animations where possible.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a circular media button whose white play triangle morphs into two pause bars with a springy settle when clicked. Place it on a dark player bar.
+  - tool: generic
+    variant: minimal
+    body: |
+      A round media button whose play triangle smoothly reshapes into two pause bars when you press it, and back again.
+---
+
+## How it works
+
+Rather than swapping two icons, the control animates a single shape between geometries. The simplest robust approach uses two `motion.rect` bars: in the pause state they stand upright and spaced apart, and in the play state they slide together and stretch into a wedge, with `framer-motion` springing their `x`, `width`, and skew between the two layouts. A stiff, well-damped spring gives the morph a quick mechanical settle. Because the animated properties are transforms and geometry on the GPU-friendly SVG, the morph stays smooth, and the `playing` boolean is the single source of truth for both the visual state and the button's `aria-pressed`.
+
+## Build it
+
+```tsx
+import { motion } from "framer-motion";
+import { useState } from "react";
+
+export function PlayPause() {
+  const [playing, setPlaying] = useState(false);
+  const spring = { type: "spring", stiffness: 300, damping: 26 } as const;
+  return (
+    <button
+      aria-pressed={playing}
+      aria-label={playing ? "Pause" : "Play"}
+      onClick={() => setPlaying((v) => !v)}
+      className="grid h-12 w-12 place-items-center rounded-full bg-slate-900 text-white"
+    >
+      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+        <motion.rect y="4" width="6" height="16" rx="1"
+          animate={{ x: playing ? 5 : 7, scaleX: playing ? 1 : 1.6, skewX: playing ? 0 : 12 }}
+          transition={spring} style={{ originX: 0 }} />
+        <motion.rect y="4" width="6" height="16" rx="1"
+          animate={{ x: playing ? 13 : 11, opacity: playing ? 1 : 0 }}
+          transition={spring} />
+      </svg>
+    </button>
+  );
+}
+```
+
+## Tips & gotchas
+
+- For `prefers-reduced-motion`, replace the spring with a ~100ms tween so the icon changes without a bouncy morph.
+- Drive `aria-pressed` and a switching `aria-label` ("Play" / "Pause") from the same `playing` state, and keep it a native `button` for keyboard activation.
+- Animate transforms and SVG geometry rather than re-rendering whole icon components per frame; springs on a couple of rects stay on the compositor.

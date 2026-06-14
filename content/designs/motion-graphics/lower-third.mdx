@@ -1,0 +1,103 @@
+---
+slug: lower-third
+title: Lower Third
+pillar: motion-animation
+category: motion-graphics
+subcategory: lower-third
+tags: [remotion, lower-third, broadcast, slide, caption]
+summary: A broadcast lower-third bar that slides in from the edge, holds a name and title, then slides back out, timed by frame.
+difficulty: beginner
+stack: [react, remotion]
+preview: lower-third
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion overlay that animates a name/role bar in from the left, holds it on screen, then slides it off, with all timing derived from useCurrentFrame so it composites cleanly over footage.
+whereToUse:
+  - Naming speakers in interviews and talking-head videos
+  - Tagging locations, segments, or sources on screen
+  - Branded callouts layered over b-roll
+whenNotToUse:
+  - Live broadcast UI that needs real-time data, not a render
+  - Static graphics where no entrance or exit is needed
+related: [animated-title-card, kinetic-captions, quote-reveal]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a Remotion lower-third. Use useCurrentFrame() + spring({frame, fps}) to slide a
+      name/role bar in from the left, hold it, then interpolate(frame,[exit,end]) to slide it
+      back out. Layout in <AbsoluteFill>, anchored bottom-left.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <LowerThird> at fps 30, durationInFrames 120. Props: name, role.
+      Slide in: const enter = spring({frame, fps, config:{damping:18}}); translateX =
+      interpolate(enter,[0,1],[-360,0]). Hold from ~25 to ~95. Slide out:
+      const out = interpolate(frame,[95,120],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'})
+      mapped to translateX 0 to -360 and opacity 1 to 0. Stagger the role line a few frames
+      behind the name with a second spring delayed by frame-6. Everything is a pure function
+      of frame (no Date/random) so the render is deterministic. Anchor the bar bottom-left in
+      <AbsoluteFill>. Export with `npx remotion render LowerThird out.mp4`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach a Remotion lower-third overlay. At fps 30 over durationInFrames 120, drive a
+      spring(frame, fps) to slide the bar in from translateX -360 to 0 via interpolate, hold,
+      then an exit interpolate(frame,[95,120],...) clamped on both ends to slide it off and
+      fade. Stagger the role text behind the name using a frame-offset spring. Emphasize that
+      frame is the only input so renders are reproducible, use <AbsoluteFill> for positioning,
+      and show rendering to mp4 with the Remotion CLI.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion LowerThird (TypeScript). Props: name, role, accent, side. fps 30,
+      durationInFrames 120. Entrance spring({frame, fps, config:{damping:18, stiffness:140}})
+      to translateX; clamped interpolate exit over the last 25 frames. Keep it deterministic —
+      only frame, no Date/random — for reproducible exports. Compose bottom-anchored in
+      <AbsoluteFill>; render via `npx remotion render`. Ensure name/role contrast holds over
+      arbitrary footage and note matching captions for accessibility.
+  - tool: v0
+    variant: detailed
+    body: |
+      A sleek lower-third for a documentary interview: a slim accent bar slides in from the
+      left, the speaker's name appears, then their role fades in just beneath. Holds, then
+      slides off. Remotion, fps 30, durationInFrames 120, animated from useCurrentFrame +
+      spring + interpolate.
+  - tool: generic
+    variant: minimal
+    body: |
+      A name-and-title bar that slides in from the side, holds, then slides back out — its
+      position computed from the current frame so it composites over video deterministically.
+---
+
+## How it works
+
+A lower-third is an overlay you composite over footage, so its job is purely to enter, hold, and exit cleanly. In Remotion you read `useCurrentFrame()` and feed a `spring({frame, fps})` into `interpolate` to translate the bar in from off-screen. After a hold, a second `interpolate(frame, [exit, end], …)` slides it back out and fades it. Staggering the role line a few frames behind the name — by sampling a spring with `frame - 6` — gives the classic two-beat reveal.
+
+Because every transform is a pure function of `frame`, the overlay renders identically each pass and slots predictably onto your timeline. `<AbsoluteFill>` anchors it bottom-left without disturbing the video underneath.
+
+```tsx
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+export const LowerThird: React.FC<{ name: string; role: string }> = ({ name, role }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const enter = spring({ frame, fps, config: { damping: 18, stiffness: 140 } });
+  const x = interpolate(enter, [0, 1], [-360, 0]);
+  const out = interpolate(frame, [95, 120], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const roleEnter = spring({ frame: frame - 6, fps, config: { damping: 18 } });
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-end", padding: 48 }}>
+      <div style={{ transform: `translateX(${x - out * 360}px)`, opacity: 1 - out, background: "#111", padding: "12px 20px", borderLeft: "4px solid #6ee7ff", width: "fit-content" }}>
+        <div style={{ color: "#fff", fontSize: 36, fontWeight: 700 }}>{name}</div>
+        <div style={{ color: "#9ca3af", fontSize: 22, opacity: roleEnter }}>{role}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** drive the slide and stagger purely from `frame` (use `frame - 6` for offsets, never timers) so the overlay renders the same on every pass.
+- **Performance:** clamp the exit `interpolate` with `extrapolateLeft/Right:'clamp'` so the bar parks fully off-screen instead of drifting further each frame past the range.
+- **Accessibility:** a lower-third names a speaker, so add the same name/role to your captions or transcript — viewers with motion sensitivity or no audio still need the identification.

@@ -1,0 +1,86 @@
+---
+slug: badge-count-pop
+title: Notification Badge Pop
+pillar: motion-animation
+category: micro-interactions
+subcategory: badge-count-pop
+tags: [badge, count, pop, spring, notification]
+summary: A notification count badge that pops with a scale spring whenever its number changes.
+difficulty: beginner
+stack: [react, tailwind, framer-motion]
+preview: badge-count-pop
+images: { cover: "", gallery: [] }
+whatItIs: A small count badge on an icon that briefly scales up and springs back each time the underlying number increments, drawing a quick glance to the change.
+whereToUse:
+  - Unread counts on bell, inbox, or cart icons in a navbar
+  - Tab badges that update live as items arrive
+  - Any numeric indicator where a silent number change is easy to miss
+whenNotToUse:
+  - When counts update very frequently and the pop becomes a distracting flicker
+  - For decorative dot badges with no number, where a pop adds little meaning
+related: [like-heart-burst, theme-toggle, button-press]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build a React + framer-motion notification badge whose number pops (scale spring) when the count changes. Key the motion element by count so it re-mounts and animates scale from 1.4 to 1.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a CountBadge (React + Tailwind + framer-motion). Render a bell icon with an absolutely-positioned badge. Wrap the number in a motion.span keyed by the count value; on change it animates scale from 1.4 to 1 with a spring (stiffness 600 damping 18) for a quick pop. Expose the live value via an aria-live="polite" region and an aria-label like "5 unread notifications". Hide the badge at zero. Under prefers-reduced-motion, render the new number without the pop.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Write a CountBadge in TypeScript that pops when its `count` prop changes. Use a motion.span with key={count} animating initial scale 1.4 to animate scale 1 via a spring (stiffness 600 damping 18). Announce the count through an aria-live polite region and aria-label. Respect prefers-reduced-motion by skipping the scale animation.
+  - tool: gemini
+    variant: production
+    body: |
+      Production CountBadge in React + TypeScript + Tailwind + framer-motion. Props: count, max (cap like 99+). Re-key the number span on count so it springs scale 1.4 to 1 (stiffness 600 damping 18). Accessibility: aria-live polite, descriptive aria-label, hide at zero. Disable the pop under prefers-reduced-motion and animate transform only.
+  - tool: v0
+    variant: detailed
+    body: |
+      Generate a v0 component showcasing a bell icon with a red notification badge that pops with a springy scale when the count goes up. Add a button to increment so the pop is visible.
+  - tool: generic
+    variant: minimal
+    body: |
+      A little number badge on a bell icon that briefly puffs up and springs back to size each time the count changes.
+---
+
+## How it works
+
+The pop is driven by re-mounting the number. The badge wraps its count in a `motion.span` whose React `key` is the count value itself; when the number changes, React unmounts the old span and mounts a new one, and `framer-motion` plays its `initial`-to-`animate` transition on the fresh element. Setting `initial` to `scale: 1.4` and `animate` to `scale: 1` with a snappy spring makes the new number burst in and settle. Because only `transform` animates, the pop is compositor-cheap, and the count is mirrored into an `aria-live` region so assistive tech hears the update too.
+
+## Build it
+
+```tsx
+import { AnimatePresence, motion } from "framer-motion";
+
+export function CountBadge({ count }: { count: number }) {
+  if (count <= 0) return <span className="text-2xl">🔔</span>;
+  return (
+    <span className="relative inline-block text-2xl">
+      🔔
+      <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-xs font-bold text-white"
+        aria-label={`${count} unread notifications`}>
+        <AnimatePresence mode="popLayout">
+          <motion.span
+            key={count}
+            initial={{ scale: 1.4 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 600, damping: 18 }}
+          >
+            {count > 99 ? "99+" : count}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      <span className="sr-only" aria-live="polite">{count} unread</span>
+    </span>
+  );
+}
+```
+
+## Tips & gotchas
+
+- Under `prefers-reduced-motion`, render the new count without the scale pop so the change is instant and calm.
+- Mirror the count into an `aria-live="polite"` region and give the badge a descriptive `aria-label`; a silent visual pop is invisible to screen-reader users.
+- Animate `transform` (scale) only and hide the badge entirely at zero; avoid animating font size or width, which forces layout on every change.

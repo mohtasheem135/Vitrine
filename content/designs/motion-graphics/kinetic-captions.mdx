@@ -1,0 +1,104 @@
+---
+slug: kinetic-captions
+title: Kinetic Captions
+pillar: motion-animation
+category: motion-graphics
+subcategory: kinetic-captions
+tags: [remotion, captions, kinetic, subtitles, social]
+summary: Word-by-word captions that pop in synced to time, the TikTok-style subtitles where each word springs as it is spoken.
+difficulty: intermediate
+stack: [react, remotion]
+preview: kinetic-captions
+images: { cover: "", gallery: [] }
+whatItIs: A Remotion caption system that reveals words one at a time on a spring as their timestamp passes, driven entirely by the current frame so the animated subtitles stay locked to the audio.
+whereToUse:
+  - Short-form social video where animated captions boost retention
+  - Tutorials and explainers that need readable on-screen speech
+  - Reels and shorts repurposed for sound-off feeds
+whenNotToUse:
+  - Long-form content where plain subtitle tracks read better
+  - Live captioning that cannot be pre-rendered from timestamps
+related: [typewriter-video, kinetic-typography, stagger-children]
+prompts:
+  - tool: claude
+    variant: minimal
+    body: |
+      Build Remotion kinetic captions. Given words with start frames, use useCurrentFrame()
+      and spring({frame: frame - word.start, fps}) to pop each word in when its time passes.
+      Lay them out in <AbsoluteFill>, wrapped on one line.
+  - tool: claude
+    variant: detailed
+    body: |
+      Create a Remotion <Captions> component at fps 30. Input: words = [{text, start}]
+      where start is a frame number. For each word compute
+      const local = frame - word.start; const enter = spring({frame: local, fps, config:{damping:12}});
+      use interpolate(enter,[0,1],[0.6,1]) for scale and enter for opacity, and only render
+      words whose start <= frame. Active word is brighter via an interpolate on local for color.
+      Everything is a pure function of frame (no Date/random) so captions stay frame-accurate
+      and reproducible. Center the line in <AbsoluteFill>; render with `npx remotion render`.
+  - tool: chatgpt
+    variant: detailed
+    body: |
+      Teach Remotion TikTok-style captions. At fps 30, take an array of words with start
+      frames; for each, spring({frame: frame - start, fps}) drives a pop-in (scale 0.6 to 1
+      via interpolate, opacity 0 to 1), clamped on both ends. Gate visibility on start <= frame.
+      Stress that frame is the only timing source — captions stay synced and reproducible
+      across renders — use <AbsoluteFill> for layout, and explain exporting to mp4 with the
+      Remotion CLI plus how @remotion/captions can parse real transcripts into this shape.
+  - tool: gemini
+    variant: production
+    body: |
+      Production Remotion Captions (TypeScript). Input: Word[] with { text, startFrame }.
+      fps 30. Per word: spring({frame: frame - startFrame, fps, config:{damping:12, stiffness:160}})
+      to scale/opacity via clamped interpolate; highlight the currently-spoken word. Keep it
+      deterministic — only frame, no Date/random — so output is reproducible. Layout in
+      <AbsoluteFill> with high-contrast outlined text for legibility over any footage. Render
+      with `npx remotion render`. Note these double as accessible subtitles when synced to audio.
+  - tool: v0
+    variant: detailed
+    body: |
+      Bold karaoke-style captions for a vertical reel: each word pops up with a spring as it
+      is spoken, the active word glows, previous words stay visible. Thick outline for
+      readability. Remotion, fps 30, animated from useCurrentFrame + spring per word.
+  - tool: generic
+    variant: minimal
+    body: |
+      Subtitles where each word springs into view exactly when it is spoken — visibility and
+      pop driven by the current frame against each word's start time, so it stays synced.
+---
+
+## How it works
+
+Kinetic captions are an array of words, each with a `start` frame. On every frame you compute a per-word local time, `frame - word.start`, and feed it into `spring({frame: local, fps})`. Words whose `start` has not arrived yet are skipped; words past their start scale up from 0.6 to 1 and fade in via `interpolate`. The word whose window is currently active gets a brighter color, giving the karaoke "now speaking" feel.
+
+This is timestamp-driven motion done the Remotion way: the playhead `frame` is the only clock, so captions stay perfectly locked to the audio and render identically every pass. In production you would derive the `start` frames from a transcript (e.g. via `@remotion/captions`) rather than hand-typing them.
+
+```tsx
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+const words = [{ text: "Make", start: 0 }, { text: "captions", start: 8 }, { text: "pop", start: 18 }];
+
+export const Captions: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: 120, gap: 12, flexDirection: "row" }}>
+      {words.filter((w) => frame >= w.start).map((w, i) => {
+        const enter = spring({ frame: frame - w.start, fps, config: { damping: 12, stiffness: 160 } });
+        const active = frame - w.start < 8;
+        return (
+          <span key={i} style={{ transform: `scale(${interpolate(enter, [0, 1], [0.6, 1])})`, opacity: enter, color: active ? "#ffe14d" : "#fff", fontSize: 64, fontWeight: 800, WebkitTextStroke: "3px #000" }}>
+            {w.text}
+          </span>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+```
+
+## Tips & gotchas
+
+- **Determinism:** key every word's pop off `frame - word.start`, never a real timer, so captions stay frame-accurate and reproducible across renders.
+- **Performance:** filter to visible words and clamp each spring-fed `interpolate` so off-window words do not compute invalid scales — cheaper than mounting every word every frame.
+- **Accessibility:** these are still subtitles, so keep contrast high (a thick text stroke), match the spoken words exactly, and ship them as a real caption track for sound-off and hard-of-hearing viewers.
